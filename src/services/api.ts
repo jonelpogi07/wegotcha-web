@@ -85,7 +85,7 @@ import type {
 import type { WegotchaApi } from './contract'
 import { ApiError, tokenStorage } from './token'
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'https://kanto-jobs-backend.onrender.com/api/v1'
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'https://wegotcha-backend.onrender.com/api/v1'
 
 export const http = axios.create({
   baseURL: API_BASE_URL,
