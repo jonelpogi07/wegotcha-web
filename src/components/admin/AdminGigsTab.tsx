@@ -203,7 +203,7 @@ export function AdminGigsTab({
   const rows = data?.content ?? []
   const exportReport = () => exportAdminXlsx<AdminGigDTO>({
     reportName: 'Admin Gigs Report',
-    fileName: 'kanto-jobs-gigs',
+    fileName: 'wegotcha-gigs',
     filters: [
       ['Search', debouncedQ.trim() || 'Any'],
       ['Status', filters.status === 'ALL' ? 'All statuses' : JOB_STATUS_LABELS[filters.status]],

@@ -158,7 +158,7 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
           ) : null}
           <p className="flex justify-between text-base font-extrabold"><span>Total to pay at the property</span><span>{formatPeso(clientTotal)}</span></p>
         </div>
-        <p className="text-xs text-muted-foreground">Pay at the property. Kanto does not collect payment.</p>
+        <p className="text-xs text-muted-foreground">Pay at the property. wegotcha does not collect payment.</p>
       </div>
 
       <div className="border-t border-border p-4">

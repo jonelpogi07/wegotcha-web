@@ -146,7 +146,7 @@ export function AdminUsersTab({
   const rows = data?.content ?? []
   const exportReport = () => exportAdminXlsx<AdminUserDTO>({
     reportName: 'Admin Users Report',
-    fileName: 'kanto-jobs-users',
+    fileName: 'wegotcha-users',
     filters: [
       ['Search', debouncedQ.trim() || 'Any'],
       ['Role', role === 'ALL' ? 'All roles' : role === 'USER' ? 'User' : 'Admin'],

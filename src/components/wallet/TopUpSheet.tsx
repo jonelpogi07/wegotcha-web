@@ -104,7 +104,7 @@ export function TopUpSheet() {
       const urlPath = new URL(qrUrl).pathname
       const ext = urlPath.split('.').pop()?.toLowerCase()
       const validExt = ['png', 'jpg', 'jpeg', 'webp', 'svg'].includes(ext || '') ? ext : 'png'
-      const filename = `kanto-jobs-gcash-qr.${validExt}`
+      const filename = `wegotcha-gcash-qr.${validExt}`
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url

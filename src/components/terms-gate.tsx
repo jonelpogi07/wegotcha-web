@@ -52,7 +52,7 @@ export function TermsGate() {
         <DialogHeader>
           <DialogTitle>We updated our Terms and Privacy Policy</DialogTitle>
           <DialogDescription>
-            Please read and accept the new version to keep using Kanto-Jobs. Links:{' '}
+            Please read and accept the new version to keep using wegotcha. Links:{' '}
             <Link to="/terms">Terms</Link>, <Link to="/privacy">Privacy</Link>,{' '}
             <Link to="/guidelines">Guidelines</Link>, <Link to="/refunds">Refunds</Link>.
           </DialogDescription>

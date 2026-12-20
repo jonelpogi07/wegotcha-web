@@ -16,7 +16,7 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     question: 'What is the service fee?',
     answer: (
       <p>
-        The service fee is Kanto's fee for running the app. It is 10% of the item subtotal, service rate or stay
+        The service fee is wegotcha's fee for running the app. It is 10% of the item subtotal, service rate or stay
         total, rounded up to the nearest peso, and shown on your receipt before you pay. The store, provider or host
         receives your total and is charged the same amount in GigCoins when the work is completed.
       </p>

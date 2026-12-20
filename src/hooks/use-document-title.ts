@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const DEFAULT_TITLE = 'wegotcha | Hyperlocal Gigs in Your Barangay'
+const DEFAULT_TITLE = 'For everything you need, wegotcha!'
 
 export function useDocumentTitle(title: string | null | undefined) {
   useEffect(() => {

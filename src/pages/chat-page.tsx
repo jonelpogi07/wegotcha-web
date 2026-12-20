@@ -288,7 +288,7 @@ function ChatConversation() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">{thread.otherUser.fullName?.trim() || 'System Notification'}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {thread.otherUser.phoneVerified ? 'Phone verified' : 'Kanto-Jobs member'}
+                    {thread.otherUser.phoneVerified ? 'Phone verified' : 'wegotcha member'}
                   </p>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-soft px-2 py-1 text-[10px] font-bold text-success-ink">
@@ -344,12 +344,12 @@ function ChatConversation() {
               <div className="min-w-0 flex-1">
                 <p className="leading-relaxed">
                   {isAccepted
-                    ? 'Gig accepted — verified contact details are now shared. Keep agreements and updates in Kanto-Jobs for dispute protection.'
-                    : 'Safety tip: Keep chats here for now. Once a gig is accepted, Kanto-Jobs automatically shares your contact details with your match—any personal info shared before acceptance is at your own discretion.'}
+                    ? 'Gig accepted — verified contact details are now shared. Keep agreements and updates in wegotcha for dispute protection.'
+                    : 'Safety tip: Keep chats here for now. Once a gig is accepted, wegotcha automatically shares your contact details with your match—any personal info shared before acceptance is at your own discretion.'}
                 </p>
                 {!isAccepted ? (
                   <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                    Personal information you choose to share before acceptance is outside Kanto-Jobs&apos; responsibility.
+                    Personal information you choose to share before acceptance is outside wegotcha&apos; responsibility.
                   </p>
                 ) : null}
               </div>

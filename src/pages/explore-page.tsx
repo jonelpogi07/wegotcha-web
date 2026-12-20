@@ -1273,7 +1273,7 @@ setAppsByGig(map)
         <div className="flex h-12 shrink-0 items-center justify-between gap-2">
           <Link
             to="/explore"
-            aria-label="Kanto Jobs home"
+            aria-label="wegotcha home"
             className="shrink-0 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <BrandLogo size="sm" />

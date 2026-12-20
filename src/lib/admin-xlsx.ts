@@ -82,7 +82,7 @@ export async function exportAdminWorkbook({
 }) {
   const { default: ExcelJS } = await import('exceljs')
   const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'Kanto Jobs Admin'
+  workbook.creator = 'wegotcha Admin'
   workbook.created = new Date()
 
   const summary = workbook.addWorksheet(summarySheetName)

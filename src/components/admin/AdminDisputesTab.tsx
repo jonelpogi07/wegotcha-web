@@ -201,7 +201,7 @@ export function AdminDisputesTab({
   const rows = data?.content ?? []
   const exportReport = () => exportAdminXlsx<AdminReportDTO>({
     reportName: 'Admin Disputes Report',
-    fileName: 'kanto-jobs-disputes',
+    fileName: 'wegotcha-disputes',
     filters: [
       ['Status', status === 'ALL' ? 'All statuses' : REPORT_STATUS_FILTER_LABELS[status]],
       ['Date range', describeAdminDateRange(dateRange)],

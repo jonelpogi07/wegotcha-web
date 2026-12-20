@@ -4,10 +4,10 @@ import { SUPPORT_EMAIL } from '@/lib/legal'
 export function TermsPage() {
   return (
     <LegalPage title="Terms of Use">
-      <LegalSection heading="What Kanto-Jobs is">
+      <LegalSection heading="What wegotcha is">
         <p>
-          Kanto-Jobs is a marketplace for barangay gigs. It connects people who need help with people who can do
-          the work. Kanto-Jobs is not the employer, and it is not a party to the work agreement. The client and
+          wegotcha is a marketplace for barangay gigs. It connects people who need help with people who can do
+          the work. wegotcha is not the employer, and it is not a party to the work agreement. The client and
           the gigster agree on the job, the price and the schedule themselves.
         </p>
       </LegalSection>
@@ -28,7 +28,7 @@ export function TermsPage() {
           items={[
             'GigCoins are prepaid credits inside the app. They are not money and they have no cash value.',
             'Posting a gig costs GigCoins. The cost is shown before you confirm the post.',
-            'A store, service provider or property host sets its own prices. When you pay through Kanto, the receipt shows the price plus a service fee (10% by default, rounded up to the nearest peso). You pay that total to the partner. When the order, job or stay is completed, the partner pays the same service fee to Kanto in GigCoins. A gigster who is booked directly still pays a flat booking fee in GigCoins after the gig is completed; the person who books pays nothing extra.',
+            'A store, service provider or property host sets its own prices. When you pay through wegotcha, the receipt shows the price plus a service fee (10% by default, rounded up to the nearest peso). You pay that total to the partner. When the order, job or stay is completed, the partner pays the same service fee to Kanto in GigCoins. A gigster who is booked directly still pays a flat booking fee in GigCoins after the gig is completed; the person who books pays nothing extra.',
             'If a partner or gigster has fewer GigCoins than the fee, their balance is reduced to zero and the shortfall is logged for admin review.',
             'GigCoins cannot be refunded or cashed out. See the Refund Policy for the full rule.',
           ]}

@@ -12,7 +12,7 @@ self.addEventListener('push', (event) => {
   } catch {
     payload = {}
   }
-  const title = typeof payload.title === 'string' && payload.title ? payload.title : 'Kanto-Jobs'
+  const title = typeof payload.title === 'string' && payload.title ? payload.title : 'wegotcha'
   const body = typeof payload.body === 'string' ? payload.body : 'You have a new notification.'
   event.waitUntil(
     Promise.all([

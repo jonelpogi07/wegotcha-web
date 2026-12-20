@@ -106,7 +106,7 @@ export function AdminApplicationsTab({
   const rows = data?.content ?? []
   const exportReport = () => exportAdminXlsx<AdminApplicationDTO>({
     reportName: 'Admin Applications Report',
-    fileName: 'kanto-jobs-applications',
+    fileName: 'wegotcha-applications',
     filters: [
       ['Search', debouncedQ.trim() || 'Any'],
       ['Status', status === 'ALL' ? 'All statuses' : APPLICATION_STATUS_LABELS[status]],

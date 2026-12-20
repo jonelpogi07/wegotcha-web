@@ -299,7 +299,7 @@ function ProfileContent() {
         open={confirmLogout}
         onOpenChange={setConfirmLogout}
         intent="destructive"
-        title="Log out of Kanto-Jobs?"
+        title="Log out of wegotcha?"
         description="You can sign back in anytime with your email and password."
         confirmLabel="Log out"
         cancelLabel="Stay signed in"
@@ -599,7 +599,7 @@ export function AppPwaUtilitiesSection() {
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">Install App / Add to Home Screen</p>
-          <p className="text-xs text-muted-foreground">Install Kanto-Jobs for quick access</p>
+          <p className="text-xs text-muted-foreground">Install wegotcha for quick access</p>
         </div>
         {installed ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-muted-foreground">
@@ -630,7 +630,7 @@ export function AppPwaUtilitiesSection() {
           <div className="rounded-2xl border border-border bg-card p-4 text-sm max-w-xs w-full" onClick={(e) => e.stopPropagation()}>
             <p className="flex items-center gap-2 font-semibold">
               <Download className="size-4" aria-hidden="true" />
-              Install Kanto-Jobs
+              Install wegotcha
             </p>
             <div className="mt-3 space-y-3 text-xs text-muted-foreground">
               <div>
@@ -734,7 +734,7 @@ function PushNotificationSetting() {
   }
 
   const description = !supported
-    ? 'Not available in this browser. On iPhone, add Kanto-Jobs to your Home Screen and open it from there.'
+    ? 'Not available in this browser. On iPhone, add wegotcha to your Home Screen and open it from there.'
     : 'Alerts for applications, offers, orders and messages, even when the app is closed. Applies to this device.'
 
   return (

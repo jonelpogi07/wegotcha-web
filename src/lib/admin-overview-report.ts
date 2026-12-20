@@ -347,8 +347,8 @@ export async function exportAdminOverviewReport(
   )
 
   return exportAdminWorkbook({
-    reportName: 'Kanto Jobs Admin Overview Report',
-    fileName: 'kanto-jobs-overview-report',
+    reportName: 'wegotcha Admin Overview Report',
+    fileName: 'wegotcha-overview-report',
     summarySheetName: 'Overview',
     summaryRows,
     sheets: [
