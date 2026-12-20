@@ -380,17 +380,15 @@ export function AdminCatalogPartnersTab({ kind }: { kind: 'merchants' | 'service
                         <Input
                           type="number"
                           min="0"
-                          max={kind === 'merchants' ? 1000 : 100}
+                          max={100}
                           className="w-full"
-                          placeholder={kind === 'merchants' ? 'Standard screening cost' : 'Standard service cost'}
+                          placeholder="Standard service cost"
                           value={draftPostCost}
                           onChange={(event) => onPostCostChange(partner, event.target.value)}
                           onBlur={() => onPostCostBlur(partner)}
                         />
                         <p className="text-xs text-muted-foreground">
-                          {kind === 'merchants'
-                            ? 'Leave blank to use the standard screening cost. Charged once after an applicant applies.'
-                            : 'Charged when a client books a direct service. Leave blank to use the standard service cost.'}
+                          Charged when a client books a direct service. Leave blank to use the standard service cost.
                         </p>
                       </div> : null}
                     </div>
