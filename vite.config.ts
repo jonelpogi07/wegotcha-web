@@ -15,8 +15,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Kanto-Jobs',
-        short_name: 'Kanto-Jobs',
+        name: 'wegotcha',
+        short_name: 'wegotcha',
         description: 'Hyper-local neighborhood side hustle and odd-jobs finder',
         start_url: '/',
         display: 'standalone',

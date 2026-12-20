@@ -92,15 +92,15 @@ export function InstallPwaPrompt() {
           {showIos ? <Share className="size-4" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-foreground">Install Kanto-Jobs</p>
+          <p className="text-sm font-bold text-foreground">Install wegotcha</p>
           {showIos ? (
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
               Tap the <span className="font-semibold text-foreground">Share</span> button, then{' '}
-              <span className="font-semibold text-foreground">“Add to Home Screen”</span> to install Kanto-Jobs.
+              <span className="font-semibold text-foreground">“Add to Home Screen”</span> to install wegotcha.
             </p>
           ) : (
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              Add Kanto-Jobs to your home screen for a faster, full-screen experience.
+              Add wegotcha to your home screen for a faster, full-screen experience.
             </p>
           )}
           {!showIos ? (
