@@ -373,9 +373,9 @@ export function AdminCatalogPartnersTab({ kind }: { kind: 'merchants' | 'service
                           Balance: {(details?.gigCoinsBalance ?? partner.gigCoinsBalance ?? 0).toLocaleString()} GigCoins. Blank placeholder shows the current rate (default 10).
                         </p> : null}
                       </div>
-                      {kind !== 'properties' ? <div className="space-y-1">
+                      {kind === 'service-providers' ? <div className="space-y-1">
                         <Label className="text-xs">
-                          {kind === 'merchants' ? 'Screening Unlock Cost (GigCoins)' : 'Direct Service Posting Cost (GigCoins)'}
+                          Direct Service Posting Cost (GigCoins)
                         </Label>
                         <Input
                           type="number"

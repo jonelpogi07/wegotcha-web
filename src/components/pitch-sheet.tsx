@@ -75,6 +75,11 @@ export function PitchSheet({
           <SheetDescription className="text-pretty">
             {`${job.title} · ${formatPay(job.amount, job.compensationType)}`}
           </SheetDescription>
+          {systemSettings?.gigsterBookingFee ? (
+            <p className="text-xs text-muted-foreground">
+              If you are hired, a fee of {systemSettings.gigsterBookingFee} GigCoins is deducted when you complete the gig.
+            </p>
+          ) : null}
         </SheetHeader>
 
         <div className="flex flex-col gap-3 px-4">

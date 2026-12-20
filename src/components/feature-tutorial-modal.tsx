@@ -476,7 +476,7 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   },
   {
     title: 'Review your free gig post',
-    description: 'Posting a regular gig is free. Screening is charged once only after an applicant applies and you unlock their profiles.',
+    description: 'Posting a regular gig is free. Screening applicants is free too. Only the gigster pays a small GigCoins fee when the gig is completed.',
     icon: Coins,
     visual: (
       <div className="space-y-2 rounded-2xl border border-border bg-muted/50 p-4">
@@ -491,7 +491,7 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
           </p>
           <div className="mt-2 space-y-1 text-xs text-foreground">
             <p className="flex justify-between gap-3"><span>Posting fee</span><span>0 GigCoins</span></p>
-            <p className="flex justify-between gap-3"><span>Screening fee</span><span>After applicants apply</span></p>
+            <p className="flex justify-between gap-3"><span>Screening fee</span><span>0 GigCoins</span></p>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">Publish when your gig details are ready.</p>

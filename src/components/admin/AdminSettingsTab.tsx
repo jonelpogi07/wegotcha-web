@@ -267,14 +267,6 @@ export function AdminSettingsTab() {
               onBlur={() => normalizeNumber('standardGigPostCost')} />
             <p className="text-xs text-muted-foreground">Charged when a client books a direct service. Regular and merchant gigs are free to post.</p>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="standard-screening-cost">Standard Screening Unlock Cost (GigCoins)</Label>
-            <Input id="standard-screening-cost" type="text" inputMode="numeric" min="0" max="1000"
-              value={numberInputs.standardScreeningUnlockCost}
-              onChange={(event) => setNumber('standardScreeningUnlockCost', event.target.value)}
-              onBlur={() => normalizeNumber('standardScreeningUnlockCost')} />
-            <p className="text-xs text-muted-foreground">Default GigCoins charged to unlock applicant screening for regular gigs, and fallback for merchants without a custom screening cost.</p>
-          </div>
         </div>
       </section>
       <section className="rounded-2xl border border-border bg-card p-4 space-y-4">
@@ -288,12 +280,12 @@ export function AdminSettingsTab() {
           <p className="text-xs text-muted-foreground">Lowest amount a client can set when posting a gig. The rate is required on the Pay &amp; location step.</p>
         </div>
         <div className="max-w-xs space-y-1.5">
-          <Label htmlFor="gigster-booking-fee">Gigster booking fee (GigCoins, charged to the gigster after completion)</Label>
+          <Label htmlFor="gigster-booking-fee">Gigster completion fee (GigCoins, charged to the gigster)</Label>
           <Input id="gigster-booking-fee" type="text" inputMode="numeric" min="0" max="1000"
             value={numberInputs.gigsterBookingFee}
             onChange={(event) => setNumber('gigsterBookingFee', event.target.value)}
             onBlur={() => normalizeNumber('gigsterBookingFee')} />
-          <p className="text-xs text-muted-foreground">Flat fee taken from the hired gigster once a direct booking is completed. The booker pays nothing.</p>
+          <p className="text-xs text-muted-foreground">Flat fee taken from the gigster when a booked gig or a regular gig is completed. Posters pay nothing, and screening applicants is free.</p>
         </div>
       </section>
       <section className="rounded-2xl border border-border bg-card p-4 space-y-4">

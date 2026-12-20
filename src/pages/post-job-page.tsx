@@ -690,7 +690,7 @@ export function PostJobModalContent() {
                     <span className="block text-muted-foreground">You can still post; gigsters will find it on Explore.</span>
                   )}
                   <span className="block rounded-xl border border-border bg-muted/50 p-3 text-sm font-medium">
-                    Publishing is free (0 GigCoins). A one-time screening fee applies only after an applicant applies.
+                    Publishing is free (0 GigCoins), and so is screening applicants.
                   </span>
                 </DialogDescription>
               </>
@@ -1331,7 +1331,7 @@ function StepReview({
       <div className="rounded-2xl border border-border bg-card p-5">
         <h3 className="text-lg font-bold text-foreground">Posting cost</h3>
         <p className="mt-2 text-sm text-muted-foreground">
-          Free to publish (0 GigCoins). The screening fee is charged once only when you unlock applicants after someone applies.
+          Free to publish (0 GigCoins), and screening applicants is free too. Nothing is charged to you when the gig is completed.
         </p>
       </div>
     </div>

@@ -196,9 +196,6 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
     ? applicationsList.filter((a) => a.status !== 'REJECTED' && a.status !== 'CANCELLED').length
     : job.applicantCount ?? 0
   const hasApplicants = applicantCount > 0
-  const screeningFee = job.screeningUnlockCost ?? 25
-  const currentBalance = user?.gigCoins ?? 0
-  const insufficientScreeningBalance = currentBalance < screeningFee
   const noShowRefund = !isDirectService && job.screeningFeePaid != null ? job.screeningFeePaid : 1
   const noShowRefundLabel = `${noShowRefund} GigCoin${noShowRefund === 1 ? '' : 's'}`
   const appealDeadline = parseManilaDateTime(job.appealDeadline)
@@ -233,10 +230,10 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   async function unlockScreening() {
     setUnlockingScreening(true)
     try {
-      const result = await api.jobs.screen(job.id)
+      await api.jobs.screen(job.id)
       setConfirmScreening(false)
       toast.success('Applicant screening unlocked', {
-        description: `${result.screeningFee} GigCoin${result.screeningFee === 1 ? '' : 's'} charged. You can now review applicants.`,
+        description: 'You can now review applicants. Screening is free.',
       })
       await refreshAll()
     } catch (e) {
@@ -312,7 +309,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
           <div className="min-w-0">
             <p className="text-sm font-semibold">Unlock applicant screening</p>
             <p className="text-xs text-muted-foreground">
-              One-time fee: {screeningFee} GigCoin{screeningFee === 1 ? '' : 's'}
+              Free
             </p>
           </div>
           <Button className="shrink-0" onClick={() => setConfirmScreening(true)}>
@@ -403,11 +400,11 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                   </p>
                 ) : job.isScreened ? (
                   <p className="text-warning-ink font-medium">
-                    Screening has been unlocked for this gig. The screening fee is not refunded on cancellation.
+                    Screening has been unlocked for this gig. Screening is free, so there is nothing to refund.
                   </p>
                 ) : (
                   <p className="text-muted-foreground">
-                    Posting is free. A screening fee is charged only if you unlock applicant reviews.
+                    Posting and screening applicants are free.
                   </p>
                 )}
               </div>
@@ -473,24 +470,9 @@ onSubmit={async (_reason, _note) => {
           <DialogHeader>
             <DialogTitle>Unlock applicant screening?</DialogTitle>
             <DialogDescription>
-              This one-time fee unlocks applicant profiles and lets you screen applicants for this gig.
+              Screening is free. This unlocks applicant profiles and lets you screen applicants for this gig.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2 rounded-xl bg-muted/50 p-3 text-sm">
-            <div className="flex justify-between gap-3">
-              <span>Screening fee</span>
-              <strong>{screeningFee} GigCoin{screeningFee === 1 ? '' : 's'}</strong>
-            </div>
-            <div className="flex justify-between gap-3">
-              <span>Current balance</span>
-              <strong>{currentBalance} GigCoin{currentBalance === 1 ? '' : 's'}</strong>
-            </div>
-          </div>
-          {insufficientScreeningBalance ? (
-            <p className="text-sm text-destructive" role="alert">
-              Insufficient balance. Top up your GigCoins before screening this gig.
-            </p>
-          ) : null}
           <DialogFooter className="flex flex-row gap-2">
             <Button
               variant="outline"
@@ -503,7 +485,7 @@ onSubmit={async (_reason, _note) => {
             <Button
               className="flex-1"
               onClick={() => void unlockScreening()}
-              disabled={unlockingScreening || insufficientScreeningBalance}
+              disabled={unlockingScreening}
             >
               {unlockingScreening ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
               Confirm &amp; Screen

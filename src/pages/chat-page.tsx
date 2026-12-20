@@ -376,7 +376,7 @@ function ChatConversation() {
             {thread.applicationStatus === 'INVITED'
               ? 'Review this invitation in Explore → Gigs → Applied to accept or decline it.'
               : user && user.id === thread.posterId
-              ? 'Unlock screening for this gig in Explore → Gigs → Posted to message applicants. The fee is charged once per gig.'
+              ? 'Screen the applicants of this gig for free in Explore → Gigs → Posted to message them.'
               : 'Waiting for the client to screen your application to unlock messaging.'}
           </div>
         ) : null}
