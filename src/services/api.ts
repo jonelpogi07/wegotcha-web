@@ -82,7 +82,7 @@ import type {
   ScreeningUnlockResponse,
   UpdateLocationRequest,
 } from '@/types'
-import type { KantoApi } from './contract'
+import type { WegotchaApi } from './contract'
 import { ApiError, tokenStorage } from './token'
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'https://kanto-jobs-backend.onrender.com/api/v1'
@@ -176,7 +176,7 @@ function mapRegisterRequest(req: RegisterRequest): {
   }
 }
 
-const springBootApi: KantoApi = {
+const springBootApi: WegotchaApi = {
   settings: {
     get: () => data(http.get<SystemSettingsDTO>('/settings')),
   },
@@ -472,4 +472,4 @@ const springBootApi: KantoApi = {
   },
 }
 
-export const api: KantoApi = springBootApi
+export const api: WegotchaApi = springBootApi

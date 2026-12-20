@@ -103,7 +103,7 @@ import type {
  * Axios (Spring Boot) implementation satisfy this interface, so swapping
  * them is a one-line change in `api.ts`.
  */
-export interface KantoApi {
+export interface WegotchaApi {
   settings: {
     get(): Promise<SystemSettingsDTO>
   }

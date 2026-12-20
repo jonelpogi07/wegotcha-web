@@ -28,7 +28,7 @@ export function TermsPage() {
           items={[
             'GigCoins are prepaid credits inside the app. They are not money and they have no cash value.',
             'Posting a regular gig and screening applicants are free. A direct service booking shows its cost before you confirm.',
-            'A store, service provider or property host sets its own prices. When you pay through wegotcha, the receipt shows the price plus a service fee (10% by default, rounded up to the nearest peso). You pay that total to the partner. When the order, job or stay is completed, the partner pays the same service fee to Kanto in GigCoins. A gigster pays a flat fee in GigCoins when a gig they were hired for is completed, whether it was a direct booking or a regular gig; the person who posts or books pays nothing extra, and screening applicants is free.',
+            'A store, service provider or property host sets its own prices. When you pay through wegotcha, the receipt shows the price plus a service fee (10% by default, rounded up to the nearest peso). You pay that total to the partner. When the order, job or stay is completed, the partner pays the same service fee to wegotcha in GigCoins. A gigster pays a flat fee in GigCoins when a gig they were hired for is completed, whether it was a direct booking or a regular gig; the person who posts or books pays nothing extra, and screening applicants is free.',
             'If a partner or gigster has fewer GigCoins than the fee, their balance is reduced to zero and the shortfall is logged for admin review.',
             'GigCoins cannot be refunded or cashed out. See the Refund Policy for the full rule.',
           ]}
