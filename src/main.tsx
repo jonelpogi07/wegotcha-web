@@ -1,3 +1,4 @@
+import '@/lib/old-domain-redirect'
 import '@/lib/migrate-storage'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
