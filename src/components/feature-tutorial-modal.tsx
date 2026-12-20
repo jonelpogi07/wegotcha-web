@@ -38,8 +38,8 @@ export interface FeatureTutorialStep {
   visual?: ReactNode
 }
 
-const HIDE_TUTORIAL_BUTTONS_KEY = 'kanto_hide_tutorial_buttons'
-const TUTORIAL_BUTTONS_VISIBILITY_EVENT = 'kanto:tutorial-buttons-visibility-change'
+const HIDE_TUTORIAL_BUTTONS_KEY = 'wegotcha_hide_tutorial_buttons'
+const TUTORIAL_BUTTONS_VISIBILITY_EVENT = 'wegotcha:tutorial-buttons-visibility-change'
 
 function readHideTutorialButtons() {
   if (typeof window === 'undefined') return false
@@ -96,7 +96,7 @@ interface FeatureTutorialModalProps {
 }
 
 function getSeenKey(tutorialId: string) {
-  return `kanto_tutorial_seen_${tutorialId.replace(/-/g, '_')}`
+  return `wegotcha_tutorial_seen_${tutorialId.replace(/-/g, '_')}`
 }
 
 export function hasSeenTutorial(tutorialId: string) {

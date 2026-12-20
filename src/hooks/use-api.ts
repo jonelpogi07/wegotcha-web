@@ -19,7 +19,7 @@ import type {
   RiderHistoryParams,
 } from '@/types'
 
-const CHAT_UPDATE_EVENT = 'kanto:chat-update'
+const CHAT_UPDATE_EVENT = 'wegotcha:chat-update'
 
 /** Open-chat poll: pushes already trigger an instant refetch, so polling is only the safety net. */
 const CHAT_POLL_MS = 3_000
@@ -383,7 +383,7 @@ export function useChatThread(threadId: number | null) {
 }
 
 /**
- * The service worker posts `kanto:push` to open tabs when a web push arrives. Refetch now rather than
+ * The service worker posts `wegotcha:push` to open tabs when a web push arrives. Refetch now rather than
  * waiting for the next poll; polling stays as the safety net when pushes are dropped.
  */
 /** Order keys refreshed the moment an order push arrives or the tab becomes visible again. */
@@ -421,7 +421,7 @@ export function usePushRefresh() {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
     const onMessage = (e: MessageEvent) => {
-      if (e.data?.type !== 'kanto:push') return
+      if (e.data?.type !== 'wegotcha:push') return
       if (e.data.kind === 'chat') window.dispatchEvent(new CustomEvent(CHAT_UPDATE_EVENT))
       void mutate((key) => isOrderKey(key))
       void mutate(NOTIFICATIONS_UNREAD_KEY)

@@ -30,7 +30,7 @@ self.addEventListener('push', (event) => {
 // Tell open tabs something changed so they refetch now instead of waiting for the next poll.
 async function notifyClients(payload) {
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-  const message = { type: 'kanto:push', kind: typeof payload.kind === 'string' ? payload.kind : '', link: safeLink(payload.link) }
+  const message = { type: 'wegotcha:push', kind: typeof payload.kind === 'string' ? payload.kind : '', link: safeLink(payload.link) }
   windows.forEach((c) => c.postMessage(message))
 }
 

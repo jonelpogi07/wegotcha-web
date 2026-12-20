@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'kanto:swr-cache:v1'
+const STORAGE_KEY = 'wegotcha:swr-cache:v1'
 
 /**
  * Only public browse feeds are persisted. User-scoped and transactional keys

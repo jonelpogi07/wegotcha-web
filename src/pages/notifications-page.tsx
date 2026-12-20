@@ -105,7 +105,7 @@ export function NotificationsPage() {
 }
 
 // Per user: a shared device should still offer push to the next person who signs in.
-const pushDismissedKey = (userId: number | undefined) => `kanto:push-optin-dismissed:${userId ?? 'anon'}`
+const pushDismissedKey = (userId: number | undefined) => `wegotcha:push-optin-dismissed:${userId ?? 'anon'}`
 
 function PushOptIn() {
   const { user } = useAuth()

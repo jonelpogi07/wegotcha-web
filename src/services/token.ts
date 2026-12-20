@@ -1,7 +1,7 @@
-const TOKEN_KEY = 'kanto-jobs:access-token'
+const TOKEN_KEY = 'wegotcha:access-token'
 // JWT storage is intentionally explicit for SPA auth; XSS risk is mitigated by CSP and never storing secrets beyond the short-lived token.
 
-export const AUTH_CHANGED_EVENT = 'kanto-jobs:auth-changed'
+export const AUTH_CHANGED_EVENT = 'wegotcha:auth-changed'
 
 export const tokenStorage = {
   get(): string | null {

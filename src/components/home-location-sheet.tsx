@@ -11,7 +11,7 @@ import { tokenStorage } from '@/services/token'
 import { api } from '@/services/api'
 import type { Pin } from '@/types'
 
-const OPEN_EVENT = 'kanto:open-home-pin'
+const OPEN_EVENT = 'wegotcha:open-home-pin'
 
 /** Open the home-pin sheet from a button or an action that needs a pin. It never opens on its own. */
 export function openHomePinSheet() {

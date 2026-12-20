@@ -11,7 +11,7 @@ function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
 }
 
 /** Set when the user turns phone notifications off on this device, so a sign-in does not turn them back on. */
-const PUSH_OFF_KEY = 'kanto:push-off'
+const PUSH_OFF_KEY = 'wegotcha:push-off'
 
 export function setPushOptOut(off: boolean): void {
   try {
