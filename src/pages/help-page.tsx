@@ -25,7 +25,7 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     question: 'How do I cancel a gig or an order?',
     answer: (
       <p>
-        Open the gig or order and tap Cancel. A cancelled gig stays cancelled and its post cost is not returned.
+        Open the gig or order and tap Cancel. A cancelled gig stays cancelled. GigCoins spent to book a service are returned only if the provider has not responded yet.
         Store orders that were already paid are refunded by an admin through GCash.
       </p>
     ),

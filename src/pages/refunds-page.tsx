@@ -15,7 +15,7 @@ export function RefundsPage() {
       <LegalSection heading="Post costs and completion fees">
         <LegalList
           items={[
-            'GigCoins spent to post a gig are not returned, even if the gig is cancelled.',
+            'Posting a gig is free. Booking a service costs GigCoins. They are returned if you cancel before the provider responds, and are not returned after that.',
             'Service fees charged in GigCoins to a store, service provider or property host on completion are not returned. A fee on cancelled work that was never charged is not taken. The fee charged to a gigster when a gig is completed is not returned.',
             'If a partner or gigster has fewer GigCoins than the fee, the balance is reduced to zero. The shortfall is logged for admin review and is not collected as debt.',
           ]}
@@ -32,7 +32,7 @@ export function RefundsPage() {
       <LegalSection heading="Cancellations, no-shows and orders">
         <LegalList
           items={[
-            'A cancelled gig stays cancelled. The post cost is not returned.',
+            'A cancelled gig stays cancelled.',
             'A no-show or a cancelled booking can be reported. An admin reviews the report and the appeal.',
             'For store orders paid through GCash, a refund is a separate manual GCash transfer made by an admin. Contact support with your order reference number.',
           ]}
