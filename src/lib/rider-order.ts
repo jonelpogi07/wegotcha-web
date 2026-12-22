@@ -92,6 +92,16 @@ export function locationFreshness(updatedAt: string, now: Date): 'live' | 'stale
 /** Statuses where a rider may be attached and the order is still moving. */
 export const IN_FLIGHT_ORDER_STATUSES = ['SEARCHING_RIDER', 'PENDING_PAYMENT', 'PREPARING', 'READY_FOR_PICKUP', 'PICKED_UP']
 
+/** Still on the road: once the rider hands the order over, the map, GPS and keep-awake stop. */
+export function isMoving(order: { rider?: unknown; status: string; riderDeliveredAt?: string | null }): boolean {
+  return Boolean(order.rider) && IN_FLIGHT_ORDER_STATUSES.includes(order.status) && !order.riderDeliveredAt
+}
+
+/** What the store itself is paid. COD: the rider pays the store at pickup and keeps the delivery fee from the client's cash. */
+export function storeReceives(order: { paymentMethod: string; totalPayable: number; deliveryFee: number }): number {
+  return order.paymentMethod === 'COD' ? order.totalPayable - order.deliveryFee : order.totalPayable
+}
+
 /** The store's delivery fee handover applies to online orders only; COD settles at the door. */
 export function riderFeeOwed(order: { paymentMethod: string; riderFeePaidAt: string | null }): boolean {
   return order.paymentMethod !== 'COD' && !order.riderFeePaidAt

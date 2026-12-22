@@ -24,6 +24,8 @@ export function MyOrders() {
       title: order.merchantName,
       kind: `Order #${order.id}`,
       status: order.status,
+      confirm: order.status === 'PICKED_UP' && Boolean(order.riderDeliveredAt),
+      rate: order.status === 'DELIVERED' && !order.storeRated,
       total: order.totalPayable,
       createdAt: order.createdAt,
     })),
@@ -38,10 +40,10 @@ export function MyOrders() {
           <div className="min-w-0">
             <p className="truncate font-semibold">{order.title}</p>
             <p className="truncate text-xs text-muted-foreground">
-              {order.kind} · {STATUS_LABELS[order.status] ?? order.status} · {formatPeso(order.total)}
+              {order.kind} · {order.confirm ? 'Did you get it?' : STATUS_LABELS[order.status] ?? order.status} · {formatPeso(order.total)}
             </p>
           </div>
-          <span className="shrink-0 text-xs font-semibold text-[var(--accent-ink)]">View</span>
+          <span className="shrink-0 text-xs font-semibold text-[var(--accent-ink)]">{order.confirm ? 'Confirm' : order.rate ? '★ Rate' : 'View'}</span>
         </Link>
       ))}
     </section>

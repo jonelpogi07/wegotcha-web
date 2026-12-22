@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@/lib/auth'
 import { hasPushSubscription } from '@/lib/push'
 import { isPublicFeedKey } from '@/lib/swr-cache'
+import { mergeChat, pollFrom } from '@/lib/chat-poll'
 import { api } from '@/services/api'
 import { AUTH_CHANGED_EVENT } from '@/services/token'
 import type {
@@ -475,6 +476,7 @@ export function useNotifications() {
  * re-downloaded on every tick, and appends only what is new.
  */
 export function useChatMessages(threadId: number | null) {
+  const me = useAuth().user?.id
   const { mutate, cache } = useSWRConfig()
   const key = threadId ? ['/chat/threads/:id/messages', threadId] : null
 
@@ -509,12 +511,8 @@ export function useChatMessages(threadId: number | null) {
     async () => {
       const cached = (key ? cache.get(unstable_serialize(key))?.data : undefined) as ChatMessageDTO[] | undefined
       const lastId = cached?.length ? cached[cached.length - 1].id : undefined
-      const fresh = await api.chat.messages(threadId!, lastId)
-      if (!cached?.length) return fresh
-      // An id at or below the cached tail means the server sent a full window again.
-      if (fresh.length === 0) return cached
-      if (fresh[0].id <= lastId!) return fresh
-      return [...cached, ...fresh]
+      const fresh = await api.chat.messages(threadId!, pollFrom(cached ?? [], lastId, me))
+      return cached?.length ? mergeChat(cached, fresh) : fresh
     },
     {
       refreshInterval: () => (document.hidden ? 0 : pushOn ? CHAT_POLL_WITH_PUSH_MS : CHAT_POLL_MS),

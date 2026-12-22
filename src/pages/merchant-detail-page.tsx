@@ -6,7 +6,9 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
 import { ProductPicker, type ProductSelection } from '@/components/merchant/product-picker'
 import { GenerateGigModal } from '@/components/merchant/generate-gig-modal'
+import { ListingReviews } from '@/components/listing-reviews'
 import { RatingInline } from '@/components/rating'
+import { useAuth } from '@/lib/auth'
 import { useMerchant } from '@/hooks/use-api'
 import { MERCHANT_CATEGORY_LABELS } from '@/lib/format'
 import { useDocumentTitle } from '@/hooks/use-document-title'
@@ -18,6 +20,7 @@ export function MerchantDetailPage() {
   const { id } = useParams()
   const merchantId = Number(id)
   const navigate = useNavigate()
+  const { user } = useAuth()
   const { data: merchant, error, isLoading } = useMerchant(merchantId)
   const [selection, setSelection] = useState<Record<number, ProductSelection>>({})
   const [confirming, setConfirming] = useState(false)
@@ -45,6 +48,7 @@ export function MerchantDetailPage() {
 
   const selectedCount = Object.values(selection).reduce((sum, item) => sum + item.quantity, 0)
   const subtotal = merchant.products.reduce((sum, product) => sum + Number(product.price) * (selection[product.id]?.quantity ?? 0), 0)
+  const isMine = user?.id === merchant.ownerId
   const products = merchant.products.filter((item) => item.inStock)
 
   return (
@@ -79,7 +83,7 @@ export function MerchantDetailPage() {
         </section>
         <div className="space-y-4 px-4 py-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-            <RatingInline average={merchant.ratingAverage} count={merchant.ratingCount} />
+            <RatingInline average={merchant.ratingAverage} count={merchant.ratingCount} className="text-sm" />
             <span>{merchant.barangay}, {merchant.city}</span>
             <span>{merchant.prepTimeMin}–{merchant.prepTimeMax} min prep</span>
             <span>{merchant.open24Hours ? 'Open 24 hours' : `${merchant.openTime}–${merchant.closeTime}`}</span>
@@ -88,6 +92,7 @@ export function MerchantDetailPage() {
             <span>Runner fee</span>
             <strong>Set by you when posting</strong>
           </div>
+          {isMine ? <p className="rounded-xl bg-muted p-3 text-center text-sm font-semibold text-muted-foreground">This is your store. Customers order here.</p> : null}
           {merchant.lat == null || merchant.lng == null ? (
             <p className="rounded-xl bg-warning-soft p-3 text-center text-sm font-semibold text-warning-ink">
               Store location not set — ordering is unavailable until the owner adds a store pin.
@@ -115,10 +120,11 @@ export function MerchantDetailPage() {
               )}
             </>
           )}
+          <ListingReviews kind="merchants" id={merchant.id} />
           <ReportListingButton kind="MERCHANT" targetId={merchant.id} title={merchant.name} />
         </div>
       </main>
-      {merchant.acceptingOrders && merchant.lat != null && selectedCount > 0 ? (
+      {!isMine && merchant.acceptingOrders && merchant.lat != null && selectedCount > 0 ? (
         // Anchored like the bottom nav (fixed on phones, absolute in the desktop frame), flush on top of its h-16 + border.
         <div className="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-30 mx-auto w-full max-w-md border-t border-border bg-background px-4 pt-3 pb-3 sm:absolute animate-in slide-in-from-bottom fade-in duration-300 ease-out motion-reduce:animate-none">
           <Button className="h-12 w-full text-base font-bold" onClick={() => setConfirming(true)}>

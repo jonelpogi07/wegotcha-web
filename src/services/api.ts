@@ -247,6 +247,7 @@ const springBootApi: WegotchaApi = {
     search: (params: CatalogSearchParams) =>
       data(http.get<Page<MerchantDTO>>('/merchants', { params, paramsSerializer: { indexes: null } })),
     getById: (id: number) => data(http.get<MerchantDTO>(`/merchants/${id}`)),
+    reviews: (id: number) => data(http.get<Page<ReviewDTO>>(`/merchants/${id}/reviews`)),
     mine: () => data(http.get<MerchantDTO | null>('/merchants/me')),
     create: (req: MerchantProfileRequest) => data(http.post<MerchantDTO>('/merchants', req)),
     update: (id: number, req: MerchantProfileRequest) => data(http.put<MerchantDTO>(`/merchants/${id}`, req)),
@@ -263,6 +264,7 @@ const springBootApi: WegotchaApi = {
   serviceProviders: {
     search: (params: CatalogSearchParams) => data(http.get<Page<ServiceProviderDTO>>('/service-providers', { params })),
     getById: (id: number) => data(http.get<ServiceProviderDTO>(`/service-providers/${id}`)),
+    reviews: (id: number) => data(http.get<Page<ReviewDTO>>(`/service-providers/${id}/reviews`)),
     mine: () => data(http.get<ServiceProviderDTO | null>('/service-providers/me')),
     create: (req: ServiceProviderProfileRequest) => data(http.post<ServiceProviderDTO>('/service-providers', req)),
     update: (id: number, req: ServiceProviderProfileRequest) =>
@@ -341,6 +343,9 @@ const springBootApi: WegotchaApi = {
     riderFeePaid: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/rider-fee-paid`)),
     riderFeeReport: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/rider-fee-report`)),
     delivered: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/delivered`)),
+    confirmDelivered: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/confirm-delivered`)),
+    notDelivered: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/not-delivered`)),
+    closeUndelivered: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/close-undelivered`)),
     rate: (id, req) => data(http.post<ReviewDTO>(`/merchant-orders/${id}/rating`, req)),
     rateStore: (id, req) => data(http.post<ReviewDTO>(`/merchant-orders/${id}/store-rating`, req)),
     report: (id, req) => data(http.post<ReportDTO>(`/merchant-orders/${id}/report`, req)),

@@ -174,6 +174,8 @@ export interface JobPostDTO {
   appealDeadline?: string | null
   /** Whether 1 GigCoin was already refunded for this cancellation. */
   gigCoinRefunded?: boolean
+  /** The booked provider or gigster declined this direct booking. */
+  declinedAt?: string | null
   refundedAt?: string | null
   /** Whether the current viewer (poster) already submitted a no-show report for this gig. */
   reportedByMe?: boolean
@@ -1421,6 +1423,8 @@ interface RiderOrderBase {
   paymentSubmittedAt: string | null
   paymentConfirmedAt: string | null
   statusChangedAt: string | null
+  /** The rider says it was handed over; the client still has to confirm. */
+  riderDeliveredAt?: string | null
   deliveredAt: string | null
   flaggedAt: string | null
   flagReason: string | null
@@ -1485,6 +1489,8 @@ export interface RiderJobDTO {
   feePercent?: number | null
   paymentMethod: RiderPaymentMethod
   searchStartedAt: string
+  /** Handed over; waiting for the client to confirm. */
+  riderDeliveredAt?: string | null
   items: OrderItemDTO[]
 }
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -61,6 +62,7 @@ export function AdminPartnerRidersTab() {
   const [pending, setPending] = useState<PendingAction | null>(null)
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
+  const [closing, setClosing] = useState<number | null>(null)
 
   const riders = data?.content ?? []
   const flaggedOrders = [
@@ -75,6 +77,20 @@ export function AdminPartnerRidersTab() {
       await mutateUnpaidFees()
     } catch (cause) {
       toast.error('Could not mark the fee as paid', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function settleReport(id: number, arrived: boolean) {
+    setSaving(true)
+    try {
+      await (arrived ? api.merchantOrders.confirmDelivered(id) : api.merchantOrders.closeUndelivered(id))
+      toast.success(arrived ? 'Order marked as delivered' : 'Order closed')
+      setClosing(null)
+      await mutateFlagged()
+    } catch (cause) {
+      toast.error('Could not update the order', { description: cause instanceof Error ? cause.message : 'Please try again.' })
     } finally {
       setSaving(false)
     }
@@ -223,7 +239,7 @@ export function AdminPartnerRidersTab() {
               <li key={path} className="flex flex-col gap-2 rounded-2xl border border-destructive/30 bg-destructive/5 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">{order.flagReason ?? 'Flagged'}</p>
+                    <p className="truncate font-semibold">{`Order #${order.id} · ${order.flagReason === 'CLIENT_NOT_RECEIVED' ? 'Client says it did not arrive' : order.flagReason ?? 'Flagged'}`}</p>
                     <p className="text-xs text-muted-foreground">
                       Client {order.clientName} · Rider {order.rider?.name ?? '—'} · {formatPeso(order.totalPayable)}
                     </p>
@@ -234,6 +250,12 @@ export function AdminPartnerRidersTab() {
                   <Link to={path} className="text-xs font-semibold text-[var(--accent-ink)] underline">
                     Open order
                   </Link>
+                  {order.flagReason === 'CLIENT_NOT_RECEIVED' && order.status === 'PICKED_UP' ? (
+                    <>
+                      <Button size="sm" disabled={saving} onClick={() => void settleReport(order.id, true)}>It arrived</Button>
+                      <Button size="sm" variant="outline" disabled={saving} onClick={() => setClosing(order.id)}>Did not arrive</Button>
+                    </>
+                  ) : null}
                   {order.rider ? (
                     <Button
                       size="sm"
@@ -254,6 +276,18 @@ export function AdminPartnerRidersTab() {
           </ul>
         )}
       </section>
+
+      <ConfirmDialog
+        open={closing !== null}
+        onOpenChange={(open) => !open && setClosing(null)}
+        title={`Close order #${closing}?`}
+        description="The order is cancelled and the store pays no service fee. This cannot be undone."
+        cancelLabel="Go back"
+        confirmLabel="Close order"
+        intent="destructive"
+        loading={saving}
+        onConfirm={() => { if (closing !== null) void settleReport(closing, false) }}
+      />
 
       <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         <DialogContent className="sm:max-w-sm">

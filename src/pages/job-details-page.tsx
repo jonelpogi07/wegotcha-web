@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button'
 import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
 import { toast } from 'sonner'
 import { ApplicationStatusBadge, JobStatusBadge, NegotiableBadge, PaymentPill, UrgencyBadge, VerifiedBadge } from '@/components/badges'
-import { ContactBar } from '@/components/contact-bar'
+import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { APPLY_TO_GIG_TUTORIAL_STEPS, FeatureTutorialModal, hasSeenTutorial } from '@/components/feature-tutorial-modal'
 import { PitchSheet } from '@/components/pitch-sheet'
 import { ReportListingButton } from '@/components/listing-report-button'
@@ -31,6 +31,9 @@ import { useJob, useMyApplications, useRefreshAll, useServiceProvider, useMyJobR
 import { useAuth } from '@/lib/auth'
 import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatPay, formatSchedule, timeAgo } from '@/lib/format'
 import { RouteMap } from '@/components/location/route-map'
+import { bookingLine, isDirectBooking, shownStatus } from '@/lib/service-booking'
+import { LowBalanceNote } from '@/components/low-balance-note'
+import { OfferNegotiationPanel, isNegotiating } from '@/components/offer-negotiation'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { JobStatus } from '@/types'
@@ -136,6 +139,9 @@ export function JobDetailsPage() {
   const myApplication = isAdmin ? undefined : myApps?.content.find(
     (a) => a.jobId === job.id && a.status !== 'CANCELLED'
   )
+  const isBooking = isDirectBooking(job)
+  const answering = job.status === 'OPEN' && (myApplication?.status === 'INVITED' || myApplication?.status === 'OFFERED')
+  const pricing = job.status === 'OPEN' && myApplication != null && isNegotiating(myApplication) && myApplication.status !== 'REJECTED'
   const isProviderView = !isOwner && myApplication?.status === 'ACCEPTED'
   const platformFee = job.platformFee ?? 0
   const platformFeePercent = job.platformFeePercent ?? 10
@@ -180,7 +186,7 @@ export function JobDetailsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <UrgencyBadge timing={job.timing} />
             {job.status !== 'OPEN' ? <JobStatusBadge status={job.status} /> : null}
-            <span className="text-xs text-muted-foreground">{`Posted ${timeAgo(job.createdAt)}`}</span>
+            <span className="text-xs text-muted-foreground">{`${isBooking ? 'Booked' : 'Posted'} ${timeAgo(job.createdAt)}`}</span>
           </div>
           <h1 className="text-balance text-2xl leading-tight font-extrabold">{job.title}</h1>
           <div className="flex items-end justify-between gap-3 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4">
@@ -241,7 +247,7 @@ export function JobDetailsPage() {
               {platformFee > 0 ? (
                 <p className="flex justify-between"><span>Service fee ({platformFeePercent}%)</span><span>₱{platformFee.toFixed(2)}</span></p>
               ) : null}
-              <p className="flex justify-between font-bold"><span>Total to pay provider</span><span>₱{clientTotal.toFixed(2)}</span></p>
+              <p className="flex justify-between font-bold"><span>{isOwner ? 'Total to pay provider' : 'The client pays you'}</span><span>₱{clientTotal.toFixed(2)}</span></p>
               {platformFee > 0 && isProviderView ? (
                 <p className="text-xs text-muted-foreground">
                   Service fee ({platformFeePercent}%) ₱{platformFee.toFixed(2)} — deducted from your GigCoins on completion
@@ -268,8 +274,8 @@ export function JobDetailsPage() {
             value={`${job.barangay}, ${job.city}`}
           />
           {job.landmark ? <InfoRow icon={Landmark} label="Landmark" value={job.landmark} /> : null}
-          {job.visibility === 'DIRECT' ? (
-            <InfoRow icon={Users} label="Booking" value="Booking request sent" />
+          {isBooking || job.visibility === 'DIRECT' ? (
+            <InfoRow icon={Users} label="Booking" value={bookingLine(job, !isOwner)} />
           ) : (
             // The count also holds gigsters the poster invited, who may not have pitched yet.
             <InfoRow icon={Users} label="Applicants" value={`${job.applicantCount} interested`} />
@@ -278,7 +284,7 @@ export function JobDetailsPage() {
 
         <section aria-labelledby="desc-heading" className="flex flex-col gap-2">
           <h2 id="desc-heading" className="text-sm font-bold">
-            About the gig
+            {isBooking ? 'About the booking' : 'About the gig'}
           </h2>
           <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/90">{job.description}</p>
         </section>
@@ -302,7 +308,7 @@ export function JobDetailsPage() {
 
         <section aria-labelledby="poster-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
           <h2 id="poster-heading" className="text-xs font-semibold text-muted-foreground">
-            Posted by
+            {isBooking ? 'Booked by' : 'Posted by'}
           </h2>
           <div className="flex items-center gap-3">
             <UserAvatar user={job.poster} className="size-12 text-base" />
@@ -318,34 +324,48 @@ export function JobDetailsPage() {
               Mobile number confirmed via OTP
             </p>
           ) : (
-            <p className="text-xs text-muted-foreground">This poster has not verified their phone yet.</p>
+            <p className="text-xs text-muted-foreground">{isBooking ? 'This client' : 'This poster'} has not verified their phone yet.</p>
           )}
         </section>
 
         {myApplication ? (
-          <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4" aria-label="Your pitch">
+          <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4" aria-label={isBooking ? 'Booking' : 'Your pitch'}>
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold">Your pitch</h2>
-              <ApplicationStatusBadge status={myApplication.status} />
+              <h2 className="text-sm font-bold">{isBooking ? 'Booking' : 'Your pitch'}</h2>
+              <ApplicationStatusBadge status={shownStatus(myApplication.status, job.status)} />
             </div>
-            <p className="text-sm text-muted-foreground italic">{`"${myApplication.pitch}"`}</p>
-            {myApplication.quoteAmount ? (
+            {isBooking
+              ? <p className="text-sm">{`${job.poster.fullName} booked ${isDirectService ? 'your service' : 'you'}.`}</p>
+              : <p className="text-sm text-muted-foreground italic">{`"${myApplication.pitch}"`}</p>}
+            {pricing ? (
+              <OfferNegotiationPanel
+                app={myApplication}
+                viewer="APPLICANT"
+                booking={isBooking}
+                fixedPrice={isBooking && !job.isNegotiable}
+                budget={job.amount}
+                compensationType={job.compensationType}
+                onChanged={refreshAll}
+              />
+            ) : myApplication.quoteAmount ? (
               <p className="text-xs font-semibold text-muted-foreground">
-                {`Your price: ${formatPay(myApplication.quoteAmount, job.compensationType)}`}
+                {`${myApplication.offerStatus === 'ACCEPTED' ? 'Agreed price' : myApplication.offerBy === 'POSTER' ? "Client's price" : 'Your price'}: ${formatPay(myApplication.quoteAmount, job.compensationType)}`}
               </p>
             ) : null}
-            {myApplication.status === 'INVITED' || myApplication.status === 'OFFERED' ? (
+            {answering && !isBooking ? (
               <p className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
                 {myApplication.status === 'OFFERED'
                   ? 'The client offered you this gig.'
                   : 'The client invited you to apply.'}
               </p>
             ) : null}
-            {contactShared(myApplication.status) && myApplication.posterContact ? (
-              <ContactBar contact={myApplication.posterContact} name={job.poster.fullName} />
-            ) : (
+            {contactShared(myApplication.status) ? (
+              <ContactBar contact={myApplication.posterContact ?? NO_CONTACT} name={job.poster.fullName} />
+            ) : job.status !== 'OPEN' || myApplication.status === 'REJECTED' ? null : (
               <p className="text-xs text-muted-foreground">
-                {myApplication.status === 'OFFERED'
+                {isBooking && answering
+                  ? 'Accept to take this booking. Contact numbers and the exact place show after you accept.'
+                  : myApplication.status === 'OFFERED'
                   ? 'Accept the offer to take this gig. Contact numbers and the exact place show once you both accept.'
                   : myApplication.status === 'INVITED'
                     ? 'Accept the invitation to go through the client\u2019s screening.'
@@ -354,8 +374,9 @@ export function JobDetailsPage() {
                       : 'Messaging unlocks when the client screens you. Contact numbers and the exact place show once you both accept.'}
               </p>
             )}
-            {myApplication.status === 'INVITED' || myApplication.status === 'OFFERED' ? (
-              <div className="grid grid-cols-2 gap-2">
+            {answering && !isDirectService ? <LowBalanceNote /> : null}
+            {answering ? (
+              <div className={cn('grid gap-2', pricing ? 'grid-cols-1' : 'grid-cols-2')}>
                 <Button
                   variant="destructive"
                   className="h-10 font-bold"
@@ -365,14 +386,14 @@ export function JobDetailsPage() {
                   {responding === 'decline' ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X className="size-4" />}
                   Decline
                 </Button>
-                <Button
+                {pricing ? null : <Button
                   className="h-10 font-bold"
                   onClick={() => respondToInvitation(myApplication.id, true)}
                   disabled={responding !== null}
                 >
                   {responding === 'accept' ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}
-                  {myApplication.status === 'OFFERED' ? 'Accept Offer' : 'Accept Invitation'}
-                </Button>
+                  {isBooking ? 'Accept booking' : myApplication.status === 'OFFERED' ? 'Accept Offer' : 'Accept Invitation'}
+                </Button>}
               </div>
             ) : null}
             {canChat(myApplication.status) ? (
@@ -387,7 +408,10 @@ export function JobDetailsPage() {
           </section>
         ) : null}
         <div className="flex flex-col gap-2 pt-1">
+          {user && !isOwner && !isAdmin && !myApplication && job.status === 'OPEN' ? <LowBalanceNote /> : null}
           <GigAction
+            booking={isBooking}
+            accepted={myApplication?.status === 'ACCEPTED'}
             isAdmin={isAdmin}
             isOwner={isOwner}
             isGuest={!user}
@@ -430,6 +454,8 @@ export function JobDetailsPage() {
 }
 
 function GigAction({
+  booking,
+  accepted,
   isAdmin,
   isOwner,
   isGuest,
@@ -442,6 +468,8 @@ function GigAction({
   hasRatedByMe,
   onOpenRating,
 }: {
+  booking: boolean
+  accepted: boolean
   isAdmin: boolean
   isOwner: boolean
   isGuest: boolean
@@ -465,15 +493,15 @@ function GigAction({
   if (isOwner && jobStatus === 'OPEN') {
     return (
       <Link to={`/jobs/${jobId}/edit`} className={cn(buttonVariants({ variant: 'outline' }), big)}>
-        Edit gig
+        {booking ? 'Edit booking' : 'Edit gig'}
       </Link>
     )
   }
-  if (applied) {
+  if (applied && jobOpen) {
     return (
       <Button disabled variant="secondary" className={big}>
         <CheckCircle2 aria-hidden="true" />
-        {invited ? 'Invitation received' : 'Pitch sent'}
+        {booking ? 'Booking received' : invited ? 'Invitation received' : 'Pitch sent'}
       </Button>
     )
   }
@@ -489,7 +517,7 @@ function GigAction({
     return (
       <Button disabled variant="secondary" className={big}>
         <Clock aria-hidden="true" />
-        No longer accepting pitches
+        {booking ? (accepted && jobStatus === 'IN_PROGRESS' ? 'You accepted this booking' : 'This booking is closed') : accepted && jobStatus === 'IN_PROGRESS' ? 'You were hired' : 'No longer accepting pitches'}
       </Button>
     )
   }

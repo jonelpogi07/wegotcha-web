@@ -1,8 +1,44 @@
-import type { JobPostDTO, MerchantDTO } from '@/types'
+import type { ApplicationStatus, JobPostDTO, MerchantDTO } from '@/types'
 
 /** A client booked one provider's package: no applicant pool, and accepting it hires the provider. */
 export function isServiceBooking(job: Pick<JobPostDTO, 'sourceType' | 'targetProviderId'>): boolean {
   return job.sourceType === 'SERVICE' && job.targetProviderId != null
+}
+
+/** Set only when the booked provider or gigster declined. */
+export function declinedLine(job: JobPostDTO): string | null {
+  if (!job.declinedAt) return null
+  return isServiceBooking(job) ? 'The provider declined. Any GigCoins you paid are back in your balance.' : 'The gigster declined.'
+}
+
+/** A client booked one named provider or gigster, so nobody else can answer it. */
+export function isDirectBooking(job: Pick<JobPostDTO, 'sourceType' | 'targetProviderId' | 'targetGigsterId'>): boolean {
+  return isServiceBooking(job) || job.targetGigsterId != null
+}
+
+/** Where a direct booking stands, as the client or the booked person reads it. */
+export function bookingLine(job: JobPostDTO, booked: boolean): string {
+  if (job.status === 'CANCELLED') return job.declinedAt ? 'Declined' : 'Cancelled'
+  if (job.status === 'COMPLETED') return 'Completed'
+  if (job.status === 'IN_PROGRESS') return 'Accepted'
+  return booked ? 'Waiting for your answer' : `Waiting for the ${isServiceBooking(job) ? 'provider' : 'gigster'} to accept`
+}
+
+/** An application still open on a cancelled gig is over too. */
+export function shownStatus(status: ApplicationStatus, jobStatus: string | undefined): ApplicationStatus {
+  return jobStatus === 'CANCELLED' && status !== 'ACCEPTED' && status !== 'REJECTED' ? 'CANCELLED' : status
+}
+
+/** What the client gets back when a no-show is confirmed. Same rule as the server's refund. */
+export function noShowRefundNote(job: JobPostDTO, hired: ApplicationStatus | undefined): string {
+  const start = 'Reporting starts a 24-hour appeal window.'
+  if (isServiceBooking(job)) {
+    return job.status === 'CANCELLED' && hired !== 'CANCELLED'
+      ? `${start} You cancelled this booking, so no GigCoins are returned.`
+      : `${start} If the no-show is confirmed, you get back the GigCoins you paid for this booking.`
+  }
+  const refund = job.screeningFeePaid ?? 1
+  return `${start} If the no-show is confirmed, ${refund} GigCoin${refund === 1 ? '' : 's'} will be refunded to your balance.`
 }
 
 /** What cancelling costs, shown before the client confirms. Same rule as the server's refund. */

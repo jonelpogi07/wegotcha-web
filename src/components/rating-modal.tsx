@@ -52,7 +52,7 @@ export function RatingModal({
       // Complete the job if not already completed
       let completed = job.status === 'COMPLETED'
       try {
-        await api.jobs.complete(job.id)
+        if (!completed) await api.jobs.complete(job.id)
         completed = true
       } catch {
         // Ignore - the rate endpoint will validate completion status
@@ -69,7 +69,7 @@ export function RatingModal({
         return
       }
       setSubmitted(true)
-      toast.success('Gig completed', {
+      toast.success(job.status === 'COMPLETED' ? 'Rating sent' : 'Gig completed', {
         description: `Thanks for rating ${counterparty.fullName.split(' ')[0]}.`,
       })
       onOpenChange(false)
@@ -87,7 +87,7 @@ export function RatingModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>{hasRatedByMe ? 'Edit Rating' : 'Mark Completed & Rate'}</DialogTitle>
+          <DialogTitle>{hasRatedByMe ? 'Edit Rating' : job.status === 'COMPLETED' ? `Rate ${counterparty.fullName.split(' ')[0]}` : 'Mark Completed & Rate'}</DialogTitle>
           <DialogDescription className="text-pretty">{job.title}</DialogDescription>
         </DialogHeader>
 
@@ -135,7 +135,7 @@ export function RatingModal({
             onClick={submit}
           >
             {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            {hasRatedByMe ? 'Update Rating' : 'Complete & Rate'}
+            {hasRatedByMe ? 'Update Rating' : job.status === 'COMPLETED' ? 'Send rating' : 'Complete & Rate'}
           </Button>
         </DialogFooter>
       </DialogContent>

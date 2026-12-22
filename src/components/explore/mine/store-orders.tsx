@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { OrderStepTracker } from '@/components/rider-order/order-step-tracker'
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useOrderRoute, useRefreshAll, useStoreOrders } from '@/hooks/use-api'
-import { IN_FLIGHT_ORDER_STATUSES, deliverySteps, etaLabel, formatPeso, isClosedOrder, secondsLeft } from '@/lib/rider-order'
+import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, secondsLeft, storeReceives } from '@/lib/rider-order'
 import { api } from '@/services/api'
 import type { MerchantOrderDTO, MerchantOrderStatus } from '@/types'
 
@@ -49,7 +49,7 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
   const cod = order.paymentMethod === 'COD'
   const steps = deliverySteps('store', cod)
   const closed = isClosedOrder(order.status)
-  const showMap = Boolean(order.rider) && IN_FLIGHT_ORDER_STATUSES.includes(order.status)
+  const showMap = isMoving(order)
   const { data: route } = useOrderRoute(order.id, showMap)
   const eta = etaLabel('store', order.status, route?.etaMinutes)
 
@@ -90,15 +90,15 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
           <p className="flex justify-between"><span>Service fee ({order.feePercent ?? 10}%)</span><span>{formatPeso(order.serviceFee)}</span></p>
         ) : null}
         <p className="flex justify-between"><span>Delivery fee</span><span>{formatPeso(order.deliveryFee)}</span></p>
-        <p className="flex justify-between font-bold"><span>You receive from the customer</span><span>{formatPeso(order.totalPayable)}</span></p>
-        {order.serviceFee > 0 ? (
+        <p className="flex justify-between font-bold"><span>{closed ? 'Order total' : cod ? 'The rider pays you at pickup' : 'You receive from the customer'}</span><span>{formatPeso(closed ? order.totalPayable : storeReceives(order))}</span></p>
+        {order.serviceFee > 0 && !closed ? (
           <p className="text-xs text-muted-foreground">
             Service fee ({order.feePercent ?? 10}%) {formatPeso(order.serviceFee)} — deducted from your GigCoins on delivery
           </p>
         ) : null}
       </div>
-      {cod ? (
-        <p className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold">COD · Rider pays you on pickup</p>
+      {cod && !closed ? (
+        <p className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold">{`COD · Get ${formatPeso(storeReceives(order))} cash from the rider. The rider keeps the ${formatPeso(order.deliveryFee)} delivery fee.`}</p>
       ) : null}
 
       {!closed ? (
@@ -178,7 +178,7 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
           )}
         </div>
       ) : null}
-      {order.status === 'PICKED_UP' ? <p className="text-sm text-muted-foreground">On the way to the client.</p> : null}
+      {order.status === 'PICKED_UP' ? <p className="text-sm text-muted-foreground">{order.riderDeliveredAt ? 'The rider says it was delivered. Waiting for the client to confirm.' : 'On the way to the client.'}</p> : null}
 
       {showMap && order.rider ? (
         <RiderLiveMap

@@ -2,6 +2,8 @@ import { MessageCircle, MessageSquareText, Phone, Smartphone } from 'lucide-reac
 import { toE164 } from '@/lib/format'
 import type { ContactInfoDTO } from '@/types'
 
+export const NO_CONTACT: ContactInfoDTO = { phoneNumber: '', viberNumber: null, messengerUsername: null }
+
 export function ContactBar({ contact, name }: { contact: ContactInfoDTO; name: string }) {
   const e164 = contact.phoneNumber ? toE164(contact.phoneNumber) : null
   const actions = [
@@ -20,6 +22,10 @@ export function ContactBar({ contact, name }: { contact: ContactInfoDTO; name: s
       className: 'bg-[#0866FF] text-white',
     },
   ].filter(Boolean) as { label: string; href: string; icon: typeof Phone; className: string }[]
+
+  if (actions.length === 0) {
+    return <p className="text-xs text-muted-foreground">{`${name.split(' ')[0]} has not saved a contact number. Use Message here in the app.`}</p>
+  }
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-success/30 bg-success-soft p-3">

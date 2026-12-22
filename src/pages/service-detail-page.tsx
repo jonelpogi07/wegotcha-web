@@ -5,6 +5,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
 import { PackagePicker } from '@/components/service/package-picker'
 import { BookServiceModal } from '@/components/service/book-service-modal'
+import { ListingReviews } from '@/components/listing-reviews'
 import { RatingInline } from '@/components/rating'
 import { VerifiedBadge } from '@/components/badges'
 import { useServiceProvider } from '@/hooks/use-api'
@@ -95,6 +96,7 @@ export function ServiceDetailPage() {
               )}
             </>
           )}
+          <ListingReviews kind="serviceProviders" id={provider.id} />
           <ReportListingButton kind="SERVICE" targetId={provider.id} title={provider.name} />
         </div>
       </main>

@@ -5,13 +5,15 @@ import { ArrowRightLeft, Loader2, MessageCircle, Star, UserCheck, X } from 'luci
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ApplicationStatusBadge, NegotiableBadge } from '@/components/badges'
-import { ContactBar } from '@/components/contact-bar'
+import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ReportNoShowModal } from '@/components/report-no-show-modal'
 import { UserAvatar } from '@/components/user-avatar'
 import { useMyApplications, useRefreshAll, useCrossTabRevalidation } from '@/hooks/use-api'
 import { canChat, contactShared } from '@/lib/application-access'
 import { APPLICATION_STATUS_LABELS, formatPay, timeAgo } from '@/lib/format'
+import { isDirectBooking, isServiceBooking, shownStatus } from '@/lib/service-booking'
+import { LowBalanceNote } from '@/components/low-balance-note'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { ApplicationDTO, ApplicationStatus } from '@/types'
@@ -125,12 +127,17 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
             No {filter !== 'ALL' ? APPLICATION_STATUS_LABELS[filter as ApplicationStatus].toLowerCase() : 'applications'}.
           </li>
         ) : null}
-        {filteredApps.map((app) => (
+        {filteredApps.map((app) => {
+          const direct = app.job ? isDirectBooking(app.job) : false
+          // An invitation on a gig that is already over can no longer be answered.
+          const open = !app.job || app.job.status === 'OPEN'
+          const answering = open && (app.status === 'INVITED' || app.status === 'OFFERED')
+          return (
           <li key={app.id}>
             <article className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
               <div className="flex items-center justify-between gap-2">
-                <ApplicationStatusBadge status={app.status} />
-                <span className="text-xs text-muted-foreground">{`Sent ${timeAgo(app.createdAt)}`}</span>
+                <ApplicationStatusBadge status={shownStatus(app.status, app.job?.status)} />
+                <span className="text-xs text-muted-foreground">{`${direct ? 'Booked' : 'Sent'} ${timeAgo(app.createdAt)}`}</span>
               </div>
               {app.job ? (
                 <>
@@ -163,36 +170,39 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                 />
               ) : app.quoteAmount ? (
                 <p className="text-xs font-semibold text-muted-foreground">
-                  {`${app.offerStatus === 'ACCEPTED' ? 'Agreed price' : 'Your price'}: ${formatPay(app.quoteAmount, app.job?.compensationType ?? 'FIXED')}`}
+                  {`${app.offerStatus === 'ACCEPTED' ? 'Agreed price' : app.offerBy === 'POSTER' ? "Client's price" : 'Your price'}: ${formatPay(app.quoteAmount, app.job?.compensationType ?? 'FIXED')}`}
                 </p>
               ) : null}
-               {contactShared(app.status) && app.posterContact && app.job ? (
+               {contactShared(app.status) && app.job ? (
                  app.job.status === 'COMPLETED' ? (
                    <p className="flex items-center gap-1.5 text-sm font-semibold text-success-ink">
                      <Star className="size-4 fill-amber-400 text-amber-400" aria-hidden="true" />
-                     Gig completed. Great work!
+                     {direct ? 'Booking' : 'Gig'} completed. Great work!
                    </p>
                  ) : (
-                   <ContactBar contact={app.posterContact} name={app.job.poster?.fullName ?? 'Client'} />
+                   <ContactBar contact={app.posterContact ?? NO_CONTACT} name={app.job.poster?.fullName ?? 'Client'} />
                  )
-               ) : app.status === 'INVITED' || app.status === 'OFFERED' ? (
+               ) : answering ? (
                  <>
                    <p className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
-                     {app.status === 'OFFERED' ? 'The client offered you this gig.' : 'The client invited you to apply.'}
+                     {direct ? `${app.job?.poster?.fullName ?? 'A client'} booked you.` : app.status === 'OFFERED' ? 'The client offered you this gig.' : 'The client invited you to apply.'}
                    </p>
                    <p className="text-xs text-muted-foreground">
-                     {app.status === 'OFFERED'
+                     {direct
+                       ? 'Accept to take this booking. Contact numbers and the exact place show after you accept.'
+                       : app.status === 'OFFERED'
                        ? 'Accept the offer to take the gig. Contact numbers and the exact place show once you both accept.'
                        : 'Accept the invitation and your application goes to their screening.'}
                    </p>
+                   {app.job && !isServiceBooking(app.job) ? <LowBalanceNote /> : null}
                  </>
-               ) : app.status === 'PENDING' ? (
+               ) : !open ? null : app.status === 'PENDING' ? (
                  <p className="text-xs text-muted-foreground">🔒 Messaging unlocks when the client screens you. Contact numbers and the exact place show once you both accept.</p>
                ) : app.status === 'SCREENING' ? (
                  <p className="text-xs text-muted-foreground">You can message the client. Contact numbers and the exact place show once you both accept.</p>
                ) : null}
                <div className="flex flex-col gap-2">
-                 {app.status === 'INVITED' || app.status === 'OFFERED' ? (
+                 {answering ? (
                    <div className={cn('grid w-full gap-2', isBooking(app) && isNegotiating(app) ? 'grid-cols-1' : 'grid-cols-2')}>
                      <Button
                        variant="destructive"
@@ -218,7 +228,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                        ) : (
                          <UserCheck className="size-4" />
                        )}
-                       {app.status === 'OFFERED' ? 'Accept Offer' : 'Accept Invitation'}
+                       {direct ? 'Accept booking' : app.status === 'OFFERED' ? 'Accept Offer' : 'Accept Invitation'}
                      </Button>
                      )}
                    </div>
@@ -256,7 +266,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                       {app.job?.status === 'CANCELLED' ? 'Report Client Cancelled / No-Show' : 'Report Cancelled / Client No-Show'}
                     </Button>
                   ) : null}
-                  {app.status === 'PENDING' && (
+                  {app.status === 'PENDING' && open && (
                     <Button
                       variant="destructive"
                       className="h-10 w-full font-bold"
@@ -270,7 +280,8 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                 </div>
             </article>
           </li>
-        ))}
+          )
+        })}
       </ul>
 
       {counterTarget?.job ? (
@@ -311,12 +322,12 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
         intent="destructive"
         title={isWithdrawing ? 'Withdraw from gig?' : isDecliningCounter ? 'Decline their counteroffer?' : 'Cancel your application?'}
         description={isWithdrawing
-          ? `Withdrawing from "${cancelTargetTitle}" will reopen the gig for other applicants and notify the client. Your application will be cancelled.`
+          ? `This cancels "${cancelTargetTitle}" and tells the client, who can report it.`
           : isDecliningCounter
             ? `This declines the price and withdraws your pitch for "${cancelTargetTitle}". To keep talking, send a counteroffer instead.`
             : `Your pitch for "${cancelTargetTitle}" will be withdrawn. You can apply again later if the gig is still open.`}
         confirmLabel={isWithdrawing ? 'Withdraw from gig' : isDecliningCounter ? 'Decline & withdraw' : 'Cancel application'}
-        cancelLabel="Keep application"
+        cancelLabel={isWithdrawing ? 'Keep it' : 'Keep application'}
         loading={cancellingId != null}
         onConfirm={cancel}
       />

@@ -1,6 +1,9 @@
+import { useEffect } from 'react'
+import { useSWRConfig } from 'swr'
 import { useNavigate, useLocation } from 'react-router'
 import { Coins } from 'lucide-react'
-import { useAuth } from '@/lib/auth'
+import { useUnreadNotificationCount } from '@/hooks/use-api'
+import { ME_KEY, useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 
 interface GigCoinBadgeProps {
@@ -17,6 +20,12 @@ export function GigCoinBadge({
   ariaLabel,
 }: GigCoinBadgeProps) {
   const { user } = useAuth()
+  const { mutate } = useSWRConfig()
+  const unread = useUnreadNotificationCount().data?.count
+  // Every GigCoin change also sends an alert, so a new alert means the balance may have moved.
+  useEffect(() => {
+    if (unread != null) void mutate((key) => Array.isArray(key) && key[0] === ME_KEY)
+  }, [unread, mutate])
   const navigate = useNavigate()
   const location = useLocation()
   const isOnTopUpPage = location.pathname === '/top-up'

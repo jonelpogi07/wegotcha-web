@@ -1,16 +1,15 @@
-import { cancelGigNote, isServiceBooking } from '@/lib/service-booking'
+import { cancelGigNote, declinedLine, isDirectBooking, isServiceBooking, noShowRefundNote } from '@/lib/service-booking'
 import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
-import { CheckCircle2, ChevronDown, Coins, Loader2, MapPin, X } from 'lucide-react'
+import { CheckCircle2, ChevronDown, Loader2, MapPin, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { JobStatusBadge, NegotiableBadge } from '@/components/badges'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ReportNoShowModal } from '@/components/report-no-show-modal'
 import { RatingModal } from '@/components/rating-modal'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useJobApplications, useMyJobs, useRefreshAll, useCrossTabRevalidation, useMyJobReview } from '@/hooks/use-api'
 import { formatPay, formatSchedule, timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -167,11 +166,12 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   const [reporting, setReporting] = useState(false)
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [cancelling, setCancelling] = useState(false)
-  const [confirmScreening, setConfirmScreening] = useState(false)
   const [unlockingScreening, setUnlockingScreening] = useState(false)
   const { user } = useAuth()
   const isDirectService = isServiceBooking(job)
-  const screeningUnlocked = isDirectService || Boolean(job.isScreened)
+  const isDirect = isDirectBooking(job)
+  const worker = isDirectService ? 'Provider' : 'Gigster'
+  const screeningUnlocked = isDirect || Boolean(job.isScreened)
   const { data: applicationsPage, isLoading } = useJobApplications(
     job.id,
     isExpanded,
@@ -196,8 +196,6 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   const applicantCount = isExpanded && applicationsPage
     ? applicationsList.filter((a) => a.status !== 'REJECTED' && a.status !== 'CANCELLED').length
     : job.applicantCount ?? 0
-  const noShowRefund = !isDirectService && job.screeningFeePaid != null ? job.screeningFeePaid : 1
-  const noShowRefundLabel = `${noShowRefund} GigCoin${noShowRefund === 1 ? '' : 's'}`
   const appealDeadline = parseManilaDateTime(job.appealDeadline)
   const reportWindowOpen = appealDeadline ? appealDeadline.getTime() > Date.now() : false
   
@@ -213,10 +211,10 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
     try {
       const updated = await api.jobs.cancel(job.id)
       const refunded = Boolean(updated.gigCoinRefunded)
-      toast.success('Gig cancelled', {
+      toast.success(isDirect ? 'Booking cancelled' : 'Gig cancelled', {
         description: refunded
           ? 'The applicable GigCoin refund has been returned to your balance.'
-          : 'Applicants have been notified. No posting fee was charged for this gig.',
+          : cancelGigNote(job),
       })
       setConfirmCancel(false)
       await refreshAll()
@@ -231,8 +229,8 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
     setUnlockingScreening(true)
     try {
       await api.jobs.screen(job.id)
-      setConfirmScreening(false)
-      toast.success('Applicant screening unlocked', {
+      if (!isExpanded) onToggle()
+      toast.success('Applicants shown', {
         description: 'You can now review applicants. Screening is free.',
       })
       await refreshAll()
@@ -243,6 +241,21 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
     }
   }
 
+  const cancelButton = canCancel ? (
+    <div className="mt-2 flex flex-col gap-1">
+      <Button
+        variant="destructive"
+        className="h-10 font-semibold"
+        onClick={() => setConfirmCancel(true)}
+        disabled={cancelling}
+      >
+        <X className="size-4" />
+        {isDirectService ? 'Cancel booking' : 'Cancel Gig'}
+      </Button>
+      <p className="text-xs leading-relaxed text-muted-foreground">{cancelGigNote(job)}</p>
+    </div>
+  ) : null
+
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="flex flex-col gap-2 p-4">
@@ -252,11 +265,11 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
         </div>
         {job.status === 'CANCELLED' && (
           <p className="text-xs text-muted-foreground">
-            {job.gigCoinRefunded
+            {declinedLine(job) ?? (job.gigCoinRefunded
               ? '1 GigCoin refunded to your balance.'
               : job.reportId
-                ? `Reported &middot; appeal window ${reportWindowOpen ? 'open' : 'closed'}`
-                : ''}
+                ? `Reported · appeal window ${reportWindowOpen ? 'open' : 'closed'}`
+                : '')}
           </p>
         )}
         <div className="flex items-center gap-2">
@@ -292,29 +305,29 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
         className="flex w-full items-center justify-between border-t border-border bg-secondary/50 px-4 py-3 text-sm font-semibold hover:bg-secondary"
       >
         <span>
-          {job.status === 'OPEN'
+          {isDirect ? worker : job.status === 'OPEN'
             ? `${applicantCount} applicant${applicantCount === 1 ? '' : 's'}`
             : inProgress
               ? 'Accepted applicant'
               : 'Applicants'}
-          {job.status === 'OPEN' && applicantCount > 0 ? (
+          {job.status === 'OPEN' && !isDirect && applicantCount > 0 ? (
             <span className="ml-2 rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground">Review</span>
           ) : null}
         </span>
         <ChevronDown className={cn('size-4 transition-transform', isExpanded && 'rotate-180')} aria-hidden="true" />
       </button>
 
-      {!isDirectService && !job.isScreened && applicantCount > 0 ? (
+      {job.status === 'OPEN' && !isDirect && !job.isScreened && applicantCount > 0 ? (
         <div className="flex items-center justify-between gap-3 border-t border-border bg-primary-soft/40 px-4 py-3">
           <div className="min-w-0">
-            <p className="text-sm font-semibold">Unlock applicant screening</p>
+            <p className="text-sm font-semibold">See who applied</p>
             <p className="text-xs text-muted-foreground">
-              Free
+              Free. Shows names, photos and pitches.
             </p>
           </div>
-          <Button className="shrink-0" onClick={() => setConfirmScreening(true)}>
-            <Coins className="size-4" aria-hidden="true" />
-            Screen
+          <Button className="shrink-0" disabled={unlockingScreening} onClick={() => void unlockScreening()}>
+            {unlockingScreening ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+            Show applicants
           </Button>
         </div>
       ) : null}
@@ -337,7 +350,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
             <>
               {!screeningUnlocked ? (
                 <p className="text-xs text-muted-foreground">
-                  🔒 Names, photos, pitches and chat unlock once you screen this gig.
+                  Tap Show applicants to see names, photos and pitches.
                 </p>
               ) : null}
               {visibleApps.map((app) => (
@@ -351,22 +364,22 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                ) : null}
                {canReport && job.status === 'IN_PROGRESS' ? (
                  <Button variant="destructive" className="h-10 font-semibold" onClick={() => setReportOpen(true)}>
-                   Report Cancelled / Gigster No-Show
+                   Report Cancelled / {worker} No-Show
                  </Button>
                ) : null}
                {canReport && job.status === 'IN_PROGRESS' ? (
                  <p className="text-xs text-muted-foreground">
-                   Reporting starts a 24-hour appeal window. If the no-show is confirmed, {noShowRefundLabel} will be refunded to your balance.
+                   {noShowRefundNote(job, targetApplication?.status)}
                  </p>
                ) : null}
                {canReport && job.status === 'CANCELLED' && !job.reportId ? (
                  <Button variant="destructive" className="h-10 font-semibold" onClick={() => setReportOpen(true)}>
-                   Report Gigster Cancelled
+                   Report {worker} Cancelled
                  </Button>
                ) : null}
                {canReport && job.status === 'CANCELLED' && !job.reportId ? (
                  <p className="text-xs text-muted-foreground">
-                   Reporting starts a 24-hour appeal window. If the no-show is confirmed, {noShowRefundLabel} will be refunded to your balance.
+                   {noShowRefundNote(job, targetApplication?.status)}
                  </p>
                ) : null}
                 {job.reportId && !job.reportedByMe ? (
@@ -376,22 +389,11 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                 ) : null}
             </>
           )}
-          {canCancel && (
-            <div className="mt-2 flex flex-col gap-1">
-              <Button
-                variant="destructive"
-                className="h-10 font-semibold"
-                onClick={() => setConfirmCancel(true)}
-                disabled={cancelling}
-              >
-                <X className="size-4" />
-                {isDirectService ? 'Cancel booking' : 'Cancel Gig'}
-              </Button>
-              <p className="text-xs leading-relaxed text-muted-foreground">{cancelGigNote(job)}</p>
-            </div>
-          )}
+          {isDirect ? null : cancelButton}
         </div>
       ) : null}
+      {/* A booking has nobody else to look at, so its Cancel is always in sight. */}
+      {isDirect && cancelButton ? <div className="border-t border-border px-4 pb-4 pt-2">{cancelButton}</div> : null}
 
               {accepted ? (
          <RatingModal
@@ -416,7 +418,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
        ) : null}<ReportNoShowModal
           open={reportOpen}
           onOpenChange={setReportOpen}
-          reasons={['Gigster Cancelled', 'Gigster No-Show']}
+          reasons={[`${worker} Cancelled`, `${worker} No-Show`]}
           loading={reporting}
 onSubmit={async (_reason, _note) => {
             setReporting(true)
@@ -438,41 +440,13 @@ onSubmit={async (_reason, _note) => {
         open={confirmCancel}
         onOpenChange={setConfirmCancel}
         intent="destructive"
-        title={isDirectService ? 'Cancel this booking?' : 'Cancel this gig?'}
-        description={isDirectService ? `The provider will be told. ${cancelGigNote(job)} This cannot be undone.` : 'This will stop new pitches and notify applicants. This action cannot be undone.'}
-        confirmLabel={isDirectService ? 'Yes, cancel booking' : 'Yes, cancel gig'}
-        cancelLabel={isDirectService ? 'Keep booking' : 'Keep gig'}
+        title={isDirect ? 'Cancel this booking?' : 'Cancel this gig?'}
+        description={isDirect ? `The ${worker.toLowerCase()} will be told. ${cancelGigNote(job)} This cannot be undone.` : 'This will stop new pitches and notify applicants. This action cannot be undone.'}
+        confirmLabel={isDirect ? 'Yes, cancel booking' : 'Yes, cancel gig'}
+        cancelLabel={isDirect ? 'Keep booking' : 'Keep gig'}
         loading={cancelling}
         onConfirm={cancel}
       />
-      <Dialog open={confirmScreening} onOpenChange={(open) => !unlockingScreening && setConfirmScreening(open)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Unlock applicant screening?</DialogTitle>
-            <DialogDescription>
-              Screening is free. This unlocks applicant profiles and lets you screen applicants for this gig.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="flex flex-row gap-2">
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={() => setConfirmScreening(false)}
-              disabled={unlockingScreening}
-            >
-              Cancel
-            </Button>
-            <Button
-              className="flex-1"
-              onClick={() => void unlockScreening()}
-              disabled={unlockingScreening}
-            >
-              {unlockingScreening ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-              Confirm &amp; Screen
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </article>
   )
 }

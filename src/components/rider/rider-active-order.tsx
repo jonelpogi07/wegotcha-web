@@ -6,7 +6,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useMerchantOrder, useOrderRoute } from '@/hooks/use-api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { IN_FLIGHT_ORDER_STATUSES, deliverySteps, formatPeso, stepIndex } from '@/lib/rider-order'
+import { deliverySteps, formatPeso, isMoving, stepIndex, storeReceives } from '@/lib/rider-order'
 import { api } from '@/services/api'
 import { cn } from '@/lib/utils'
 import type { MerchantOrderDTO, RiderJobDTO } from '@/types'
@@ -14,7 +14,7 @@ import type { MerchantOrderDTO, RiderJobDTO } from '@/types'
 /** The order a rider is holding, with the step actions for its status. */
 export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChanged: () => Promise<unknown> }) {
   const { data: order, mutate: mutateOrder } = useMerchantOrder(job.id)
-  const { data: route } = useOrderRoute(job.id, Boolean(order?.rider) && IN_FLIGHT_ORDER_STATUSES.includes(order?.status ?? ''))
+  const { data: route } = useOrderRoute(job.id, order != null && isMoving(order))
   const [busy, setBusy] = useState(false)
   const [confirmDrop, setConfirmDrop] = useState(false)
 
@@ -39,7 +39,8 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
   const status = order.status
   const cod = order.paymentMethod === 'COD'
   const riderSteps = deliverySteps('rider', cod)
-  const statusLabel = riderSteps[stepIndex(riderSteps, status)]?.label ?? status.replaceAll('_', ' ').toLowerCase()
+  const handedOver = status === 'PICKED_UP' && Boolean(order.riderDeliveredAt)
+  const statusLabel = handedOver ? 'Waiting for the client' : riderSteps[stepIndex(riderSteps, status)]?.label ?? status.replaceAll('_', ' ').toLowerCase()
   // Free deep links: open the installed Google Maps / Waze app (or their website), no API key.
   const toClient = status === 'PICKED_UP'
   const client = `${order.dropoffLat},${order.dropoffLng}`
@@ -61,13 +62,13 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">{statusLabel}</span>
       </div>
 
-      <RiderLiveMap
+      {handedOver ? null : <RiderLiveMap
         pickup={{ lat: order.merchantLat, lng: order.merchantLng, label: order.merchantName }}
         dropoff={{ lat: order.dropoffLat, lng: order.dropoffLng, label: order.dropoffLabel }}
         rider={order.riderLocation}
         route={route}
         height={160}
-      />
+      />}
 
       {status === 'PENDING_PAYMENT' ? (
         <div className="flex flex-col gap-2 rounded-xl bg-secondary p-3">
@@ -86,7 +87,11 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
 
       {status === 'READY_FOR_PICKUP' ? (
         <div className="flex flex-col gap-2">
-          {cod ? null : (
+          {cod ? (
+            <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-semibold">
+              {`Pay the store ${formatPeso(storeReceives(order))} cash before you tap Picked up. You collect ${formatPeso(order.totalPayable)} from the client and keep the ${formatPeso(order.deliveryFee)} delivery fee.`}
+            </p>
+          ) : (
             <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-semibold">
               {order.riderFeePaidAt
                 ? `Delivery fee received · ${formatPeso(order.deliveryFee)}`
@@ -98,7 +103,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
             disabled={busy || (!cod && !order.riderFeePaidAt && !order.riderFeeReportedAt)}
             onClick={() => void run(() => api.merchantOrders.pickedUp(job.id), 'Marked as picked up')}
           >
-            Picked up
+            {cod ? `Picked up · Paid ${formatPeso(storeReceives(order))}` : 'Picked up'}
           </Button>
           {!cod && !order.riderFeePaidAt && !order.riderFeeReportedAt ? (
             <Button
@@ -113,17 +118,21 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         </div>
       ) : null}
 
-      {status === 'PICKED_UP' ? (
+      {handedOver ? (
+        <p role="status" className="rounded-xl bg-secondary px-3 py-2 text-sm">
+          {order.flagReason === 'CLIENT_NOT_RECEIVED' ? 'The client says the order did not arrive. Admin will check it.' : 'We asked the client to confirm. If they do not answer, it counts as delivered after 24 hours. You can take other orders now.'}
+        </p>
+      ) : status === 'PICKED_UP' ? (
         <Button
           className="h-10 w-full font-bold"
           disabled={busy}
-          onClick={() => void run(() => api.merchantOrders.delivered(job.id), 'Order delivered')}
+          onClick={() => void run(() => api.merchantOrders.delivered(job.id), 'We asked the client to confirm')}
         >
           {cod ? `Delivered · Collect ${formatPeso(order.totalPayable)}` : 'Delivered'}
         </Button>
       ) : null}
 
-      <div className="flex flex-col gap-1">
+      {handedOver ? null : <div className="flex flex-col gap-1">
         <p className="text-xs font-semibold text-muted-foreground">
           <Navigation className="mr-1 inline size-3" aria-hidden="true" />
           {toClient ? 'Navigate to the client' : 'Google Maps: you → store → client · Waze: you → store'}
@@ -136,7 +145,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
             Waze
           </a>
         </div>
-      </div>
+      </div>}
 
       {order.chatThreadId ? (
         <Link to={`/messages/${order.chatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-10 font-bold')}>
@@ -153,6 +162,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         onOpenChange={setConfirmDrop}
         title="Drop this order?"
         description="The client has not paid yet. The order goes back to other riders."
+        cancelLabel="Keep order"
         confirmLabel="Drop order"
         intent="destructive"
         loading={busy}

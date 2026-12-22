@@ -191,6 +191,7 @@ export interface WegotchaApi {
   merchants: {
     search(params: CatalogSearchParams): Promise<Page<MerchantDTO>>
     getById(id: number): Promise<MerchantDTO>
+    reviews(id: number): Promise<Page<ReviewDTO>>
     mine(): Promise<MerchantDTO | null>
     create(req: MerchantProfileRequest): Promise<MerchantDTO>
     update(id: number, req: MerchantProfileRequest): Promise<MerchantDTO>
@@ -203,6 +204,7 @@ export interface WegotchaApi {
   serviceProviders: {
     search(params: CatalogSearchParams): Promise<Page<ServiceProviderDTO>>
     getById(id: number): Promise<ServiceProviderDTO>
+    reviews(id: number): Promise<Page<ReviewDTO>>
     mine(): Promise<ServiceProviderDTO | null>
     create(req: ServiceProviderProfileRequest): Promise<ServiceProviderDTO>
     update(id: number, req: ServiceProviderProfileRequest): Promise<ServiceProviderDTO>
@@ -308,6 +310,10 @@ export interface WegotchaApi {
     pickedUp(id: number): Promise<MerchantOrderDTO>
     /** Rider. */
     delivered(id: number): Promise<MerchantOrderDTO>
+    confirmDelivered(id: number): Promise<MerchantOrderDTO>
+    notDelivered(id: number): Promise<MerchantOrderDTO>
+    /** Admin only: closes an order the client says never arrived. */
+    closeUndelivered(id: number): Promise<MerchantOrderDTO>
     rate(id: number, req: CreateReviewRequest): Promise<ReviewDTO>
     rateStore(id: number, req: CreateReviewRequest): Promise<ReviewDTO>
     report(id: number, req: Pick<CreateTargetReportRequest, 'reason' | 'note'>): Promise<ReportDTO>

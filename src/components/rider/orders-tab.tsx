@@ -66,7 +66,7 @@ export function OrdersTab({ query = '', payment, history }: { query?: string; pa
   const { data: rider, isLoading, error, mutate } = useMyPartnerRider()
   const approved = rider?.status === 'APPROVED'
   const { data: active, error: activeError, mutate: mutateActive } = useActiveRiderJobs(approved)
-  const { lat, lng, error: locationError } = useRiderLocation(approved && (Boolean(rider?.isAvailable) || (active?.length ?? 0) > 0))
+  const { lat, lng, error: locationError } = useRiderLocation(approved && (Boolean(rider?.isAvailable) || (active ?? []).some((job) => !job.riderDeliveredAt)))
   const { data: jobs, mutate: mutateJobs } = useAvailableRiderJobs(approved && Boolean(rider?.isAvailable), lat, lng)
   // Orders that arrived while this tab was open: badge on the pill and a toast, so a new job never slips by.
   const seenJobIds = useRef<Set<number> | null>(null)
@@ -115,6 +115,7 @@ export function OrdersTab({ query = '', payment, history }: { query?: string; pa
     try {
       await api.merchantOrders.accept(job.id)
       toast.success('You took the order')
+      setNewJobs(0)
       await mutateJobs()
       await mutateActive()
     } catch (cause) {
@@ -186,9 +187,9 @@ export function OrdersTab({ query = '', payment, history }: { query?: string; pa
           >
             {p.label}
             {p.id === 'mine' && activeJobs.length > 0 ? <span className="ml-1 tabular-nums">({activeJobs.length})</span> : null}
-            {p.id === 'available' && newJobs > 0 ? (
+            {p.id === 'available' && Math.min(newJobs, jobs?.length ?? 0) > 0 ? (
               <span className="ml-1 rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground tabular-nums">
-                {newJobs}
+                {Math.min(newJobs, jobs?.length ?? 0)}
               </span>
             ) : null}
           </button>

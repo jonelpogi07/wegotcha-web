@@ -17,7 +17,7 @@ import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useMerchantOrder, useMyPartnerRider, useOrderRoute, useRefreshAll } from '@/hooks/use-api'
 import { useAuth } from '@/lib/auth'
 import { TARGET_REPORT_REASONS, TARGET_REPORT_REASON_LABELS, type TargetReportReason } from '@/lib/legal'
-import { deliverySteps, etaLabel, formatPeso, isClosedOrder, secondsLeft, type OrderViewer } from '@/lib/rider-order'
+import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, secondsLeft, storeReceives, type OrderViewer } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 
@@ -69,8 +69,6 @@ const STATUS_COPY_BY_VIEWER: Record<OrderViewer, Record<string, string>> = {
   rider: RIDER_STATUS_COPY,
 }
 
-const IN_FLIGHT = ['SEARCHING_RIDER', 'PENDING_PAYMENT', 'PREPARING', 'READY_FOR_PICKUP', 'PICKED_UP']
-
 /** Client order page: tracker, payment, map, chat, report, rating. */
 export function RiderOrderPage({ title, backPath }: { title: string; backPath: string }) {
   const { id } = useParams()
@@ -78,7 +76,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const goBack = useGoBack(backPath)
   const { user } = useAuth()
   const { data: order, isLoading, error, mutate } = useMerchantOrder(orderId)
-  const { data: route } = useOrderRoute(orderId, Boolean(order?.rider) && IN_FLIGHT.includes(order?.status ?? ''))
+  const { data: route } = useOrderRoute(orderId, order != null && isMoving(order))
   const { data: myRider } = useMyPartnerRider()
   // The app shell keeps the previous page's scroll; open each order at its top.
   useLayoutEffect(() => {
@@ -90,6 +88,8 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
+  const [answer, setAnswer] = useState<'got' | 'missing' | null>(null)
+  const [answering, setAnswering] = useState(false)
   const [reason, setReason] = useState<TargetReportReason | null>(null)
   const [note, setNote] = useState('')
   const [reporting, setReporting] = useState(false)
@@ -113,6 +113,22 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
       toast.error('Could not cancel', { description: cause instanceof Error ? cause.message : 'Please try again.' })
     } finally {
       setCancelling(false)
+    }
+  }
+
+  async function sendAnswer() {
+    if (!answer) return
+    setAnswering(true)
+    try {
+      await (answer === 'got' ? api.merchantOrders.confirmDelivered(orderId) : api.merchantOrders.notDelivered(orderId))
+      toast.success(answer === 'got' ? 'Thanks. Your order is complete.' : 'Admin was told')
+      setAnswer(null)
+      await mutate()
+      await refreshAll()
+    } catch (cause) {
+      toast.error('Could not send your answer', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+    } finally {
+      setAnswering(false)
     }
   }
 
@@ -189,7 +205,9 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const cod = order.paymentMethod === 'COD'
   const steps = deliverySteps(viewer, cod)
   const closed = isClosedOrder(order.status)
-  const showMap = Boolean(order.rider) && IN_FLIGHT.includes(order.status)
+  const showMap = isMoving(order)
+  const handedOver = order.status === 'PICKED_UP' && Boolean(order.riderDeliveredAt)
+  const disputed = order.flagReason === 'CLIENT_NOT_RECEIVED'
   const eta = etaLabel(isClient ? 'client' : 'store', order.status, route?.etaMinutes)
   const canCancel = order.status === 'SEARCHING_RIDER'
     || (order.status === 'PENDING_PAYMENT' && !order.paymentSubmittedAt)
@@ -206,7 +224,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {order.merchantName}
           </p>
-          <p className="mt-1 text-xl font-extrabold">{statusCopy[order.status] ?? order.status}</p>
+          <p className="mt-1 text-xl font-extrabold">{handedOver ? (isClient ? 'Did you get your order?' : 'Waiting for the client to confirm') : statusCopy[order.status] ?? order.status}</p>
           {order.status === 'PENDING_MERCHANT' && isClient ? <Countdown deadline={order.merchantDeadline} label="The store replies within" /> : null}
           {order.status === 'SEARCHING_RIDER' && isClient ? <p className="mt-1 text-sm text-muted-foreground">Nearby riders see your order now.</p> : null}
           {order.status === 'PENDING_PAYMENT' ? (
@@ -220,6 +238,31 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           ) : null}
           {order.status === 'REJECTED_BY_MERCHANT' && order.declineReason ? <p className="mt-2 text-sm">{order.declineReason}</p> : null}
         </section>
+
+        {isClient && handedOver ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm">{disputed ? 'You said it did not arrive. Admin will check it. If it comes later, tap below.' : 'Your rider says it was delivered. If you do not answer, it counts as delivered after 24 hours.'}</p>
+            <Button className="h-12 font-bold" onClick={() => setAnswer('got')}>Yes, I got my order</Button>
+            {disputed ? null : <Button variant="destructive" className="h-11 font-semibold" onClick={() => setAnswer('missing')}>No, it did not arrive</Button>}
+          </div>
+        ) : null}
+
+        {isClient && order.status === 'DELIVERED' ? (
+          <div className="flex flex-col gap-2">
+            {order.status === 'DELIVERED' && !rated.store && !order.storeRated ? (
+              <Button variant="outline" className="h-11 font-semibold" onClick={() => openRating('store')}>
+                <Star aria-hidden="true" />
+                Rate the store
+              </Button>
+            ) : null}
+            {order.status === 'DELIVERED' && order.rider && !rated.rider && !order.riderRated ? (
+              <Button variant="outline" className="h-11 font-semibold" onClick={() => openRating('rider')}>
+                <Star aria-hidden="true" />
+                Rate your rider
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
 
         {!closed ? (
           <section className="rounded-2xl border border-border bg-card p-4">
@@ -278,9 +321,15 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
               <span>{formatPeso(order.deliveryFee)}</span>
             </p>
             <p className="flex justify-between font-bold">
-              <span>{cod ? (isRiderView ? 'Collect from the client' : 'Pay at the door') : isRiderView ? 'Collect the delivery fee from the store' : 'Total payable to the store'}</span>
+              <span>{cod ? (isRiderView ? 'Collect from the client' : isClient ? 'Pay at the door' : 'The client pays the rider') : isRiderView ? 'Collect the delivery fee from the store' : 'Total payable to the store'}</span>
               <span>{formatPeso(cod || !isRiderView ? order.totalPayable : order.deliveryFee)}</span>
             </p>
+            {cod && !isClient && !closed ? (
+              <p className="flex justify-between font-bold">
+                <span>{isRiderView ? 'Pay the store at pickup' : 'The rider pays you at pickup'}</span>
+                <span>{formatPeso(storeReceives(order))}</span>
+              </p>
+            ) : null}
             <p className="flex justify-between text-xs text-muted-foreground">
               <span>{cod ? 'Cash on delivery' : isRiderView ? 'The store keeps the item money' : 'GCash to the store'}</span>
               {order.referenceNumber ? <span>GCash ref no. {order.referenceNumber}</span> : null}
@@ -317,18 +366,6 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
                 Report rider
               </Button>
             ) : null}
-            {order.status === 'DELIVERED' && !rated.store && !order.storeRated ? (
-              <Button variant="outline" className="h-11 font-semibold" onClick={() => openRating('store')}>
-                <Star aria-hidden="true" />
-                Rate the store
-              </Button>
-            ) : null}
-            {order.status === 'DELIVERED' && order.rider && !rated.rider && !order.riderRated ? (
-              <Button variant="outline" className="h-11 font-semibold" onClick={() => openRating('rider')}>
-                <Star aria-hidden="true" />
-                Rate your rider
-              </Button>
-            ) : null}
           </div>
         ) : null}
       </main>
@@ -340,10 +377,23 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
         onOpenChange={setConfirmCancel}
         title="Cancel this order?"
         description="You have not paid anyone yet, so nothing is charged."
+        cancelLabel="Keep order"
         confirmLabel="Cancel order"
         intent="destructive"
         loading={cancelling}
         onConfirm={cancelOrder}
+      />
+
+      <ConfirmDialog
+        open={answer != null}
+        onOpenChange={(open) => !open && setAnswer(null)}
+        title={answer === 'got' ? 'Did you get your order?' : 'Your order did not arrive?'}
+        description={answer === 'got' ? 'This closes the order. Only confirm when you have it.' : 'Admin will be told and will check with the rider and the store. Try messaging your rider first.'}
+        cancelLabel={answer === 'got' ? 'Not yet' : 'Go back'}
+        confirmLabel={answer === 'got' ? 'Yes, I got it' : 'Tell admin'}
+        intent={answer === 'got' ? 'success' : 'destructive'}
+        loading={answering}
+        onConfirm={sendAnswer}
       />
 
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>

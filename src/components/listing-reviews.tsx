@@ -1,0 +1,32 @@
+import useSWR from 'swr'
+import { Loader2 } from 'lucide-react'
+import { Stars } from '@/components/rating'
+import { timeAgo } from '@/lib/format'
+import { api } from '@/services/api'
+
+/** What clients wrote about a store or service, newest first. shortcut: shows the latest 20, add "Load more" when listings pass that. */
+export function ListingReviews({ kind, id }: { kind: 'merchants' | 'serviceProviders'; id: number }) {
+  const { data, error } = useSWR([`/${kind}/:id/reviews`, id], () => api[kind].reviews(id))
+  return (
+    <section aria-labelledby="listing-reviews" className="flex flex-col gap-3">
+      <h2 id="listing-reviews" className="text-lg font-extrabold">Customer ratings</h2>
+      {error && !data ? <p className="text-xs text-muted-foreground">Could not load ratings.</p>
+        : !data ? <Loader2 className="size-5 animate-spin" aria-label="Loading ratings" />
+        : data.content.length === 0 ? <p className="text-xs text-muted-foreground">No ratings yet.</p>
+        : (
+          <ul className="flex flex-col gap-3">
+            {data.content.map((r) => (
+              <li key={r.id} className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-sm font-bold">{r.reviewer.fullName}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(r.createdAt)}</span>
+                </div>
+                <Stars value={r.rating} />
+                {r.comment ? <p className="text-sm">{r.comment}</p> : null}
+              </li>
+            ))}
+          </ul>
+        )}
+    </section>
+  )
+}

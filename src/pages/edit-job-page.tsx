@@ -25,6 +25,7 @@ import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { venueEditFields } from '@/lib/venue'
 import type { CompensationType, JobCategory, JobPostDTO, JobTiming, PaymentMethod, Pin } from '@/types'
+import { isDirectBooking } from '@/lib/service-booking'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 
 type GigImage = { id: string; url: string; file?: File }
@@ -228,7 +229,7 @@ export function EditJobPage() {
   return (
     <>
       <PageHeader
-        title="Edit gig"
+        title={job && isDirectBooking(job) ? 'Edit booking' : 'Edit gig'}
         action={
           <>
             <GigCoinBadge />

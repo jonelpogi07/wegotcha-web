@@ -75,7 +75,7 @@ export function RiderJobCard({ job, onAccept }: { job: RiderJobDTO; onAccept: (j
       </div>
       <p className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold">
         {cod
-          ? `Collect ${formatPeso(job.orderTotal)} cash from the client at the door.`
+          ? `Bring ${formatPeso(job.orderTotal - job.deliveryFee)} cash to pay the store at pickup. Collect ${formatPeso(job.orderTotal)} from the client at the door.`
           : `Collect ${formatPeso(job.deliveryFee)} cash from the store at pickup.`}
       </p>
       <Button className="h-10 w-full font-bold" disabled={busy} onClick={() => void accept()}>
