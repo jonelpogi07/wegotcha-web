@@ -136,7 +136,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
               <div className="inline-flex items-center gap-2">
                 <RatingInline average={app.applicant.ratingAverage} count={app.applicant.ratingCount} />
                 <span className="text-xs text-muted-foreground whitespace-nowrap">
-                  {app.applicantCompletedGigs ?? app.applicant.completedGigs ?? app.applicant.ratingCount} gigs completed
+                  {app.applicantCompletedGigs ?? app.applicant.completedGigs ?? app.applicant.ratingCount} completed
                 </span>
               </div>
               <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">

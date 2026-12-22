@@ -48,6 +48,7 @@ test('noShowNotePromisesOnlyWhatTheServerPays', () => {
   assert.equal(gig.noShowRefundNote(as({ ...service, status: 'CANCELLED' }), 'CANCELLED'), `${start} If the no-show is confirmed, you get back the GigCoins you paid for this booking.`)
   assert.equal(gig.noShowRefundNote(as({ ...service, status: 'CANCELLED' }), 'ACCEPTED'), `${start} You cancelled this booking, so no GigCoins are returned.`)
   assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS', screeningFeePaid: 25 }), 'ACCEPTED'), `${start} If the no-show is confirmed, 25 GigCoins will be refunded to your balance.`)
+  assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS', screeningFeePaid: 0 }), 'ACCEPTED'), `${start} Posting this gig was free, so there is nothing to refund.`)
   assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS' }), 'ACCEPTED'), `${start} If the no-show is confirmed, 1 GigCoin will be refunded to your balance.`)
 })
 

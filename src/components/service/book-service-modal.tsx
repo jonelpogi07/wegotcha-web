@@ -180,7 +180,7 @@ export function BookServiceModal({
               </div>
               {paymentMethods.length === 0 ? <p className="text-xs text-destructive">Choose at least one payment method.</p> : null}
             </fieldset>
-            <p className="text-xs text-muted-foreground">This direct request is visible only to you, your selected service provider, and admins. Booking uses {catalogPostCost} GigCoin{catalogPostCost !== 1 ? 's' : ''}. Cancel before the provider accepts, or after they decline, to get {catalogPostCost !== 1 ? 'them' : 'it'} back.</p>
+            <p className="text-xs text-muted-foreground">This direct request is visible only to you, your selected service provider, and admins. Booking uses {catalogPostCost} GigCoin{catalogPostCost !== 1 ? 's' : ''}. You get {catalogPostCost !== 1 ? 'them' : 'it'} back if the provider declines or you cancel before they accept.</p>
           </div>
           <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || paymentMethods.length === 0 || selected.length === 0 || user.gigCoins < catalogPostCost}>

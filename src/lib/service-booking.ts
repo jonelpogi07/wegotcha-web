@@ -38,6 +38,7 @@ export function noShowRefundNote(job: JobPostDTO, hired: ApplicationStatus | und
       : `${start} If the no-show is confirmed, you get back the GigCoins you paid for this booking.`
   }
   const refund = job.screeningFeePaid ?? 1
+  if (refund === 0) return `${start} Posting this gig was free, so there is nothing to refund.`
   return `${start} If the no-show is confirmed, ${refund} GigCoin${refund === 1 ? '' : 's'} will be refunded to your balance.`
 }
 
