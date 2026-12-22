@@ -31,7 +31,7 @@ import { useJob, useMyApplications, useRefreshAll, useServiceProvider, useMyJobR
 import { useAuth } from '@/lib/auth'
 import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatPay, formatSchedule, timeAgo } from '@/lib/format'
 import { RouteMap } from '@/components/location/route-map'
-import { bookingLine, isDirectBooking, shownStatus } from '@/lib/service-booking'
+import { bookingLine, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
 import { OfferNegotiationPanel, isNegotiating } from '@/components/offer-negotiation'
 import { cn } from '@/lib/utils'
@@ -374,7 +374,7 @@ export function JobDetailsPage() {
                       : 'Messaging unlocks when the client screens you. Contact numbers and the exact place show once you both accept.'}
               </p>
             )}
-            {answering && !isDirectService ? <LowBalanceNote /> : null}
+            {answering && needsHiringFee(job) ? <LowBalanceNote /> : null}
             {answering ? (
               <div className={cn('grid gap-2', pricing ? 'grid-cols-1' : 'grid-cols-2')}>
                 <Button
@@ -408,7 +408,7 @@ export function JobDetailsPage() {
           </section>
         ) : null}
         <div className="flex flex-col gap-2 pt-1">
-          {user && !isOwner && !isAdmin && !myApplication && job.status === 'OPEN' ? <LowBalanceNote /> : null}
+          {user && !isOwner && !isAdmin && !myApplication && job.status === 'OPEN' && needsHiringFee(job) ? <LowBalanceNote /> : null}
           <GigAction
             booking={isBooking}
             accepted={myApplication?.status === 'ACCEPTED'}

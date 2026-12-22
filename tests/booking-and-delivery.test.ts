@@ -65,3 +65,10 @@ test('mergeChatReplacesReadMessagesAndKeepsOrder', () => {
   const m = (id: number, readAt: string | null) => as({ id, senderId: 5, readAt }) as { id: number; readAt: string | null }
   assert.deepEqual(chat.mergeChat([m(1, null), m(2, null)] as never, [m(1, 'x'), m(3, null)] as never).map((x) => [x.id, x.readAt]), [[1, 'x'], [2, null], [3, null]])
 })
+
+test('onlyOrdinaryGigsNeedTheHiringFee', () => {
+  assert.equal(gig.needsHiringFee({ sourceType: 'STANDARD' }), true)
+  assert.equal(gig.needsHiringFee({}), true)
+  assert.equal(gig.needsHiringFee({ sourceType: 'SERVICE' }), false)
+  assert.equal(gig.needsHiringFee({ sourceType: 'MERCHANT' }), false)
+})

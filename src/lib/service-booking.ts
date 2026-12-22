@@ -41,6 +41,11 @@ export function noShowRefundNote(job: JobPostDTO, hired: ApplicationStatus | und
   return `${start} If the no-show is confirmed, ${refund} GigCoin${refund === 1 ? '' : 's'} will be refunded to your balance.`
 }
 
+/** Store deliveries and service bookings charge their own fees, so the worker needs no balance to be hired. Same rule as the server. */
+export function needsHiringFee(job: Pick<JobPostDTO, 'sourceType'>): boolean {
+  return job.sourceType !== 'MERCHANT' && job.sourceType !== 'SERVICE'
+}
+
 /** What cancelling costs, shown before the client confirms. Same rule as the server's refund. */
 export function cancelGigNote(job: JobPostDTO): string {
   if (!isServiceBooking(job)) return 'Posting and screening are free, so there is nothing to refund.'

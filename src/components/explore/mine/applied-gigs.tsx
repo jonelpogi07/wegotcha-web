@@ -12,7 +12,7 @@ import { UserAvatar } from '@/components/user-avatar'
 import { useMyApplications, useRefreshAll, useCrossTabRevalidation } from '@/hooks/use-api'
 import { canChat, contactShared } from '@/lib/application-access'
 import { APPLICATION_STATUS_LABELS, formatPay, timeAgo } from '@/lib/format'
-import { isDirectBooking, isServiceBooking, shownStatus } from '@/lib/service-booking'
+import { isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
@@ -194,7 +194,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                        ? 'Accept the offer to take the gig. Contact numbers and the exact place show once you both accept.'
                        : 'Accept the invitation and your application goes to their screening.'}
                    </p>
-                   {app.job && !isServiceBooking(app.job) ? <LowBalanceNote /> : null}
+                   {app.job && needsHiringFee(app.job) ? <LowBalanceNote /> : null}
                  </>
                ) : !open ? null : app.status === 'PENDING' ? (
                  <p className="text-xs text-muted-foreground">🔒 Messaging unlocks when the client screens you. Contact numbers and the exact place show once you both accept.</p>
