@@ -1,3 +1,4 @@
+import { serviceBookingTotal } from '@/lib/service-booking'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Loader2 } from 'lucide-react'
@@ -53,7 +54,8 @@ export function BookServiceModal({
   const saveHomePin = useSaveHomePin()
   const [submitting, setSubmitting] = useState(false)
   const selected = provider.packages.filter((item) => packageIds.includes(item.id))
-  const total = selected.reduce((sum, item) => sum + item.rate, 0)
+  const feePercent = provider.serviceFeePercent ?? 10
+  const price = serviceBookingTotal(selected.reduce((sum, item) => sum + item.rate, 0), feePercent)
 
   function togglePayment(method: PaymentMethod) {
     setPaymentMethods((current) => current.includes(method)
@@ -115,8 +117,11 @@ export function BookServiceModal({
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 flex justify-between border-t border-border pt-2 font-extrabold">
-                <span>Service rate</span><span>₱{total.toFixed(2)}</span>
+              <p className="mt-3 flex justify-between border-t border-border pt-2 text-xs text-muted-foreground">
+                <span>Service fee ({feePercent}%)</span><span>₱{price.fee.toFixed(2)}</span>
+              </p>
+              <p className="mt-1 flex justify-between font-extrabold">
+                <span>You pay the provider</span><span>₱{price.total.toFixed(2)}</span>
               </p>
             </section>
             <div className="flex flex-col gap-1.5">
@@ -175,7 +180,7 @@ export function BookServiceModal({
               </div>
               {paymentMethods.length === 0 ? <p className="text-xs text-destructive">Choose at least one payment method.</p> : null}
             </fieldset>
-            <p className="text-xs text-muted-foreground">This direct request is visible only to you, your selected service provider, and admins. Posting uses {catalogPostCost} GigCoin{catalogPostCost !== 1 ? 's' : ''}.</p>
+            <p className="text-xs text-muted-foreground">This direct request is visible only to you, your selected service provider, and admins. Booking uses {catalogPostCost} GigCoin{catalogPostCost !== 1 ? 's' : ''}. Cancel before the provider accepts, or after they decline, to get {catalogPostCost !== 1 ? 'them' : 'it'} back.</p>
           </div>
           <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || paymentMethods.length === 0 || selected.length === 0 || user.gigCoins < catalogPostCost}>

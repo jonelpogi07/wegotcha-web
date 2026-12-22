@@ -10,7 +10,6 @@ import { BrandLogo } from '@/components/brand-logo'
 import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
-import { LOCATIONS } from '@/lib/locations'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { LegalLinks } from '@/components/legal/legal-page'
 import { LEGAL_VERSION } from '@/lib/legal'
@@ -31,7 +30,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
-  const [regLocationKey, setRegLocationKey] = useState(`${LOCATIONS[0].barangay}|${LOCATIONS[0].city}`)
+  const [regLocationKey, setRegLocationKey] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [submitting, setSubmitting] = useState<'form' | null>(null)
@@ -78,6 +77,11 @@ export function LoginPage() {
       }
       if (!/^(09\d{9}|\+639\d{9})$/.test(phoneNumber)) {
         setError('Invalid phone number. Use 09XXXXXXXXX or +639XXXXXXXXX.')
+        setSubmitting(null)
+        return
+      }
+      if (!regLocationKey) {
+        setError('Choose your barangay.')
         setSubmitting(null)
         return
       }

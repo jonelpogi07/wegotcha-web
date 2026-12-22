@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  KeyRound,
   LogOut,
   Mail,
   MapPin,
@@ -52,6 +53,7 @@ import { useDocumentTitle } from '@/hooks/use-document-title'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { hasPushSubscription, isPushSupported, lastPushError, resyncPushSubscription, setPushOptOut, subscribeToPush, unsubscribeFromPush } from '@/lib/push'
 import { BlockedUsersList } from '@/components/blocked-users-list'
+import { ChangePasswordDialog } from '@/components/change-password-dialog'
 import { DeleteAccountDialog } from '@/components/delete-account-dialog'
 import { LegalLinks } from '@/components/legal/legal-page'
 
@@ -77,6 +79,7 @@ function ProfileContent() {
   const { accent, setAccent, presets } = useAccent()
   const [editing, setEditing] = useState(false)
   const [confirmLogout, setConfirmLogout] = useState(false)
+  const [changingPassword, setChangingPassword] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -279,6 +282,12 @@ function ProfileContent() {
           </div>
         </section>
       ) : null}
+
+      <Button variant="outline" className="h-11 w-full" onClick={() => setChangingPassword(true)}>
+        <KeyRound aria-hidden="true" />
+        Change password
+      </Button>
+      {changingPassword ? <ChangePasswordDialog onClose={() => setChangingPassword(false)} /> : null}
 
       <LegalLinks className="self-center" />
 

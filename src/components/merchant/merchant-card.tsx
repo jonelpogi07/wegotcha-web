@@ -41,7 +41,7 @@ export function MerchantCard({ merchant }: { merchant: MerchantDTO }) {
         <DistanceLine target={merchant.lat != null && merchant.lng != null ? { lat: merchant.lat, lng: merchant.lng } : null} />
         <div className="flex items-center justify-between text-xs">
           <span className={cn('font-bold', merchant.acceptingOrders ? 'text-success-ink' : 'text-muted-foreground')}>
-            {merchant.acceptingOrders ? 'OPEN' : 'CLOSED'}
+            {merchant.acceptingOrders ? 'OPEN' : merchant.canReceivePayment === false ? 'NOT TAKING ORDERS YET' : 'CLOSED'}
           </span>
           <span className={cn('font-semibold', merchant.lat == null && 'text-warning-ink')}>
             {merchant.lat == null ? 'Store location not set' : merchant.open24Hours ? 'Open 24 hours' : `${merchant.openTime}–${merchant.closeTime}`}

@@ -104,7 +104,7 @@ http.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiErrorDTO>) => {
     const status = error.response?.status ?? 0
-    if (status === 401) tokenStorage.clear()
+    if (status === 401) tokenStorage.expire(error.config?.headers?.Authorization)
     const message =
       error.response?.data?.message || (status === 0 ? 'Cannot reach the server. Check your connection.' : error.message)
     return Promise.reject(new ApiError(status, message))
@@ -188,6 +188,8 @@ const springBootApi: WegotchaApi = {
   users: {
     me: () => data(http.get<UserDTO>('/users/me')).then(mapUserDTO),
     updateMe: (req) => data(http.put<UserDTO>('/users/me', req)).then(mapUserDTO),
+    changePassword: (currentPassword, newPassword) =>
+      data(http.post<AuthResponse>('/users/me/password', { currentPassword, newPassword })).then(mapAuthResponse),
     updateMyLocation: (req: UpdateLocationRequest) =>
       data(http.put<UserDTO>('/users/me/location', req)).then(mapUserDTO),
     reviews: (id, page = 0, size = 20) =>
@@ -340,6 +342,7 @@ const springBootApi: WegotchaApi = {
     riderFeeReport: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/rider-fee-report`)),
     delivered: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/delivered`)),
     rate: (id, req) => data(http.post<ReviewDTO>(`/merchant-orders/${id}/rating`, req)),
+    rateStore: (id, req) => data(http.post<ReviewDTO>(`/merchant-orders/${id}/store-rating`, req)),
     report: (id, req) => data(http.post<ReportDTO>(`/merchant-orders/${id}/report`, req)),
   },
   riderOrders: {
@@ -450,6 +453,7 @@ const springBootApi: WegotchaApi = {
       data(http.get<Page<AdminStayDTO>>('/admin/stays', { params })),
     setUserStatus: (id, enabled) =>
       data(http.patch<AdminUserDTO>(`/admin/users/${id}/status`, { enabled })),
+    resetPassword: (id) => data(http.post<{ temporaryPassword: string }>(`/admin/users/${id}/reset-password`)),
     adjustGigCoins: (id, req: AdjustGigCoinsRequest) =>
       data(http.post<AdminUserDTO>(`/admin/users/${id}/gigcoins`, req)),
     reports: (params: AdminReportSearchParams) => data(http.get<Page<AdminReportDTO>>('/admin/reports', { params })),

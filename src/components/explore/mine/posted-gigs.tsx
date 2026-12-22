@@ -1,3 +1,4 @@
+import { cancelGigNote, isServiceBooking } from '@/lib/service-booking'
 import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSWRConfig } from 'swr'
@@ -169,7 +170,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   const [confirmScreening, setConfirmScreening] = useState(false)
   const [unlockingScreening, setUnlockingScreening] = useState(false)
   const { user } = useAuth()
-  const isDirectService = job.sourceType === 'SERVICE'
+  const isDirectService = isServiceBooking(job)
   const screeningUnlocked = isDirectService || Boolean(job.isScreened)
   const { data: applicationsPage, isLoading } = useJobApplications(
     job.id,
@@ -195,7 +196,6 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   const applicantCount = isExpanded && applicationsPage
     ? applicationsList.filter((a) => a.status !== 'REJECTED' && a.status !== 'CANCELLED').length
     : job.applicantCount ?? 0
-  const hasApplicants = applicantCount > 0
   const noShowRefund = !isDirectService && job.screeningFeePaid != null ? job.screeningFeePaid : 1
   const noShowRefundLabel = `${noShowRefund} GigCoin${noShowRefund === 1 ? '' : 's'}`
   const appealDeadline = parseManilaDateTime(job.appealDeadline)
@@ -385,29 +385,9 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                 disabled={cancelling}
               >
                 <X className="size-4" />
-                Cancel Gig
+                {isDirectService ? 'Cancel booking' : 'Cancel Gig'}
               </Button>
-              <div className="text-xs leading-relaxed">
-                {!hasApplicants ? (
-                  <p className="text-success-ink">
-                    {isDirectService
-                      ? 'This direct service booking was charged at posting; its booking terms still apply.'
-                      : 'This gig was free to post; there is no unfilled-posting refund.'}
-                  </p>
-                ) : isDirectService ? (
-                  <p className="text-muted-foreground">
-                    Direct service bookings are paid at posting and do not use applicant screening.
-                  </p>
-                ) : job.isScreened ? (
-                  <p className="text-warning-ink font-medium">
-                    Screening has been unlocked for this gig. Screening is free, so there is nothing to refund.
-                  </p>
-                ) : (
-                  <p className="text-muted-foreground">
-                    Posting and screening applicants are free.
-                  </p>
-                )}
-              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">{cancelGigNote(job)}</p>
             </div>
           )}
         </div>
@@ -458,10 +438,10 @@ onSubmit={async (_reason, _note) => {
         open={confirmCancel}
         onOpenChange={setConfirmCancel}
         intent="destructive"
-        title="Cancel this gig?"
-        description="This will stop new pitches and notify applicants. This action cannot be undone."
-        confirmLabel="Yes, cancel gig"
-        cancelLabel="Keep gig"
+        title={isDirectService ? 'Cancel this booking?' : 'Cancel this gig?'}
+        description={isDirectService ? `The provider will be told. ${cancelGigNote(job)} This cannot be undone.` : 'This will stop new pitches and notify applicants. This action cannot be undone.'}
+        confirmLabel={isDirectService ? 'Yes, cancel booking' : 'Yes, cancel gig'}
+        cancelLabel={isDirectService ? 'Keep booking' : 'Keep gig'}
         loading={cancelling}
         onConfirm={cancel}
       />

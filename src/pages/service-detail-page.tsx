@@ -73,7 +73,7 @@ export function ServiceDetailPage() {
             </div>
             <h1 className="mt-1 text-xl font-extrabold">{provider.name}</h1>
             <RatingInline average={provider.ratingAverage} count={provider.ratingCount} />
-            {provider.responseTimeEstimate ? <p className="mt-1 text-xs text-muted-foreground">Usually responds {provider.responseTimeEstimate}</p> : null}
+            {provider.responseTimeEstimate ? <p className="mt-1 text-xs text-muted-foreground">Response time: {provider.responseTimeEstimate}</p> : null}
           </div>
         </section>
         <div className="space-y-4 px-4 py-4">

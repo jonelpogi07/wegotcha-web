@@ -318,6 +318,8 @@ function ChatConversation() {
             <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--accent-ink)]">
               Stay
             </span>
+          ) : thread.jobStatus === 'CANCELLED' ? (
+            <ApplicationStatusBadge status="CANCELLED" />
           ) : (
             <ApplicationStatusBadge status={thread.applicationStatus} />
           )}
@@ -343,13 +345,15 @@ function ChatConversation() {
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="leading-relaxed">
-                  {isAccepted
+                  {isStayThread
+                    ? 'Keep stay plans and changes in wegotcha, so there is a record if something goes wrong.'
+                    : isAccepted
                     ? 'Gig accepted — verified contact details are now shared. Keep agreements and updates in wegotcha for dispute protection.'
                     : 'Safety tip: Keep chats here for now. Once a gig is accepted, wegotcha automatically shares your contact details with your match—any personal info shared before acceptance is at your own discretion.'}
                 </p>
                 {!isAccepted ? (
                   <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                    Personal information you choose to share before acceptance is outside wegotcha&apos; responsibility.
+                    Personal information you choose to share before acceptance is outside wegotcha&apos;s responsibility.
                   </p>
                 ) : null}
               </div>
@@ -374,7 +378,9 @@ function ChatConversation() {
         {isLocked && !isSystemThread ? (
           <div className="mb-4 rounded-xl border border-warning-border bg-warning-soft px-3 py-2 text-xs font-medium text-warning-ink">
             {thread.applicationStatus === 'INVITED'
-              ? 'Review this invitation in Explore → Gigs → Applied to accept or decline it.'
+              ? user?.id === thread.posterId
+                ? 'Messaging opens once they accept.'
+                : 'Open the gig above to accept or decline.'
               : user && user.id === thread.posterId
               ? 'Screen the applicants of this gig for free in Explore → Gigs → Posted to message them.'
               : 'Waiting for the client to screen your application to unlock messaging.'}

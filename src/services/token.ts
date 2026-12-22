@@ -11,6 +11,11 @@ export const tokenStorage = {
     localStorage.setItem(TOKEN_KEY, token)
     window.dispatchEvent(new Event(AUTH_CHANGED_EVENT))
   },
+  /** A 401 ends the session only if it was for the current token: a late reply to an old one must not. */
+  expire(authorization: unknown) {
+    const token = this.get()
+    if (token && authorization === `Bearer ${token}`) this.clear()
+  },
   clear() {
     localStorage.removeItem(TOKEN_KEY)
     window.dispatchEvent(new Event(AUTH_CHANGED_EVENT))

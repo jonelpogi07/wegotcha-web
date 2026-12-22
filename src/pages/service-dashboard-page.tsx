@@ -1,3 +1,4 @@
+import { useAuth } from '@/lib/auth'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowDown, ArrowUp, Camera, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
@@ -14,13 +15,14 @@ import { PageHeader } from '@/components/layout/app-shell'
 import { useMyServiceProvider, useRefreshAll } from '@/hooks/use-api'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS } from '@/lib/format'
-import { LOCATIONS } from '@/lib/locations'
+import { defaultLocationKey } from '@/lib/locations'
 import { api } from '@/services/api'
 import { uploadServicePackageImage, uploadServiceProviderImage } from '@/lib/upload'
 import type { ServiceCategory, ServicePackageDTO, ServicePackageRequest, Pin } from '@/types'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 
 export function ServiceDashboardPage() {
+  const { user } = useAuth()
   const { data: provider, isLoading, error } = useMyServiceProvider()
   const refreshAll = useRefreshAll()
   const [tab, setTab] = useState<'profile' | 'packages'>('profile')
@@ -29,7 +31,7 @@ export function ServiceDashboardPage() {
   const [bio, setBio] = useState('')
   const [thumbnailImage, setThumbnailImage] = useState('')
   const [category, setCategory] = useState<ServiceCategory>('OTHER')
-  const [locationKey, setLocationKey] = useState(`${LOCATIONS[0].barangay}|${LOCATIONS[0].city}`)
+  const [locationKey, setLocationKey] = useState(() => defaultLocationKey(user))
   const [basePin, setBasePin] = useState<Pin | null>(null)
   const [isAvailable, setIsAvailable] = useState(true)
   const [responseTimeEstimate, setResponseTimeEstimate] = useState('')
@@ -80,7 +82,7 @@ export function ServiceDashboardPage() {
       setProfileFile(null)
       if (profileInput.current) profileInput.current.value = ''
       await refreshAll()
-      toast.success(provider ? 'Service profile updated' : 'Service profile created')
+      toast.success(provider ? 'Service profile updated' : 'Service profile created. Next, add your packages.')
     } catch (saveError) {
       toast.error('Could not save service profile', {
         description: saveError instanceof Error ? saveError.message : 'Please review your details and try again.',
@@ -241,17 +243,21 @@ export function ServiceDashboardPage() {
             {provider.packages.length === 0 ? <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Add packages so clients can book your services.</p> : (
               <ul className="space-y-2">
                 {[...provider.packages].sort((a, b) => a.sortOrder - b.sortOrder).map((item, index, list) => (
-                  <li key={item.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-                    {item.image ? <img src={item.image} alt="" className="size-14 rounded-lg object-cover" /> : <div className="size-14 rounded-lg bg-secondary" />}
-                    <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{item.name}</p><p className="text-xs text-muted-foreground">₱{item.rate} · {item.isActive ? 'Active' : 'Inactive'}</p></div>
-                    <div className="flex flex-col gap-1">
-                      <Button size="icon-sm" variant="outline" aria-label={`Move ${item.name} up`} disabled={index === 0 || packageBusy} onClick={() => void movePackage(item, -1)}><ArrowUp aria-hidden="true" /></Button>
-                      <Button size="icon-sm" variant="outline" aria-label={`Move ${item.name} down`} disabled={index === list.length - 1 || packageBusy} onClick={() => void movePackage(item, 1)}><ArrowDown aria-hidden="true" /></Button>
+                  <li key={item.id} className="rounded-xl border border-border bg-card">
+                    <div className="flex items-center gap-3 p-3">
+                      {item.image ? <img src={item.image} alt="" className="size-14 rounded-lg object-cover" /> : <div className="size-14 rounded-lg bg-secondary" />}
+                      <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{item.name}</p><p className="text-xs text-muted-foreground">₱{item.rate} · {item.isActive ? 'Active' : 'Hidden'}</p></div>
+                      <ToggleSwitch aria-label={`${item.name}: active`} checked={item.isActive} onChange={() => !packageBusy && void toggleActive(item)} />
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <Button size="icon-sm" variant="outline" aria-label={`Edit ${item.name}`} onClick={() => setEditingPackage(item)}><Pencil aria-hidden="true" /></Button>
-                      <Button size="icon-sm" variant="outline" aria-label={`${item.isActive ? 'Deactivate' : 'Activate'} ${item.name}`} disabled={packageBusy} onClick={() => void toggleActive(item)}><span className="text-[9px]">{item.isActive ? 'OFF' : 'ON'}</span></Button>
-                      <Button size="icon-sm" variant="outline" aria-label={`Delete ${item.name}`} onClick={() => void deletePackage(item)}><Trash2 aria-hidden="true" /></Button>
+                    <div className="flex items-center justify-between border-t border-border p-3">
+                      <div className="flex items-center gap-1">
+                        <Button size="icon-sm" variant="outline" className="min-h-11 min-w-11" aria-label={`Move ${item.name} up`} disabled={index === 0 || packageBusy} onClick={() => void movePackage(item, -1)}><ArrowUp aria-hidden="true" /></Button>
+                        <Button size="icon-sm" variant="outline" className="min-h-11 min-w-11" aria-label={`Move ${item.name} down`} disabled={index === list.length - 1 || packageBusy} onClick={() => void movePackage(item, 1)}><ArrowDown aria-hidden="true" /></Button>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button variant="outline" className="min-h-11 gap-1.5 px-3" aria-label={`Edit ${item.name}`} onClick={() => setEditingPackage(item)}><Pencil className="size-3.5" aria-hidden="true" /><span className="text-xs font-medium">Edit</span></Button>
+                        <Button variant="destructive" className="min-h-11 gap-1.5 border-destructive/25 bg-destructive/10 px-3 text-destructive hover:bg-destructive/20" aria-label={`Delete ${item.name}`} onClick={() => void deletePackage(item)}><Trash2 className="size-3.5" aria-hidden="true" /><span className="text-xs font-medium">Delete</span></Button>
+                      </div>
                     </div>
                   </li>
                 ))}

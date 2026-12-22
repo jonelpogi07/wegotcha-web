@@ -1,3 +1,4 @@
+import { storeClosedReason } from '@/lib/service-booking'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, Loader2, Store } from 'lucide-react'
@@ -93,7 +94,7 @@ export function MerchantDetailPage() {
             </p>
           ) : !merchant.acceptingOrders ? (
             <p className="rounded-xl bg-muted p-3 text-center text-sm font-semibold text-muted-foreground">
-              {merchant.open24Hours ? 'This store is paused by the owner right now.' : `This store is closed. It opens at ${merchant.openTime}.`}
+              {storeClosedReason(merchant)}
             </p>
           ) : (
             <>

@@ -64,7 +64,7 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
         paymentMethod,
         negotiable,
       })
-      toast.success('Stay booked. Pay at the property.')
+      toast.success('Request sent. The property will confirm your stay.')
       onClose()
       if (booking.threadId != null) navigate(`/messages/${booking.threadId}`)
     } catch (e) {

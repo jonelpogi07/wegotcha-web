@@ -247,6 +247,8 @@ export interface MerchantDTO {
   open24Hours: boolean
   /** The open switch is on and the current Manila time is inside the open window. */
   acceptingOrders: boolean
+  /** False while the store has no GCash details. */
+  canReceivePayment?: boolean
   /** Owner only (GET /merchants/me); never sent on the public store page. */
   gcashAccountName?: string | null
   gcashNumber?: string | null
@@ -322,6 +324,8 @@ export interface ServiceProviderDTO {
   ratingCount: number
   responseTimeEstimate: string | null
   startingRate: number
+  /** Service fee percent the client pays on top. */
+  serviceFeePercent?: number | null
   /** Per-service gig post cost override; null falls back to the standard gig post cost. */
   gigPostCost: number | null
   createdAt: string
@@ -1429,6 +1433,7 @@ interface RiderOrderBase {
   canReportRider: boolean
   /** The viewing client already rated this order's rider. */
   riderRated?: boolean | null
+  storeRated?: boolean | null
   /** Chat between the client and the rider; null until a rider is attached. */
   chatThreadId: number | null
   /** Only for the order's client and the merchant owner while a rider is attached and the order is active. */

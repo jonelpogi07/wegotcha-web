@@ -62,6 +62,7 @@ export function AdminUsersTab({
   const [draftTimeRange, setDraftTimeRange] = useState(timeRange)
   const [togglingId, setTogglingId] = useState<number | null>(null)
   const [adjustTarget, setAdjustTarget] = useState<AdminUserDTO | null>(null)
+  const [resetTarget, setResetTarget] = useState<AdminUserDTO | null>(null)
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const { role, status, activity, gigCoinFilter } = filters
   const dateBounds = useMemo(() => getAdminDateRangeBounds(dateRange), [dateRange])
@@ -334,7 +335,7 @@ export function AdminUsersTab({
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <StatusPill label={`${(u.gigCoins ?? 0).toLocaleString()} GigCoins`} tone="amber" />
                     <span className="text-xs text-muted-foreground">
-                      {u.completedGigs} completed · {u.ratingAverage.toFixed(1)} rating
+                      {u.completedGigs} completed · {u.ratingAverage > 0 ? `${u.ratingAverage.toFixed(1)} rating` : 'no ratings yet'}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -350,6 +351,9 @@ export function AdminUsersTab({
                     <Button variant="outline" size="sm" onClick={() => setAdjustTarget(u)}>
                       Adjust Coins
                     </Button>
+                    {u.role !== 'ADMIN' && u.enabled ? (
+                      <Button variant="outline" size="sm" onClick={() => setResetTarget(u)}>Reset password</Button>
+                    ) : null}
                     <Button
                       variant="outline"
                       size="sm"
@@ -421,6 +425,9 @@ export function AdminUsersTab({
                       <Button variant="outline" size="sm" onClick={() => setAdjustTarget(u)}>
                         Coins
                       </Button>
+                      {u.role !== 'ADMIN' && u.enabled ? (
+                        <Button variant="outline" size="sm" onClick={() => setResetTarget(u)}>Reset password</Button>
+                      ) : null}
                       <Button
                         variant="outline"
                         size="sm"
@@ -453,6 +460,8 @@ export function AdminUsersTab({
         totalElements={data?.totalElements ?? 0}
         onPageChange={setPage}
       />
+
+      {resetTarget ? <ResetPasswordDialog user={resetTarget} onClose={() => setResetTarget(null)} /> : null}
 
       <AdjustGigCoinsDialog
         user={adjustTarget}
@@ -521,6 +530,53 @@ function UserGigsterCatalog({ userId }: { userId: number }) {
         ))}
       </ul>
     </section>
+  )
+}
+
+/** Two steps: confirm, then show the temporary password. The server never shows it again. */
+function ResetPasswordDialog({ user, onClose }: { user: AdminUserDTO; onClose: () => void }) {
+  const [password, setPassword] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const name = user.fullName || user.email || `User #${user.id}`
+
+  async function reset() {
+    setSaving(true)
+    try {
+      setPassword((await api.admin.resetPassword(user.id)).temporaryPassword)
+    } catch (e) {
+      toast.error('Could not reset the password', { description: e instanceof Error ? e.message : 'Please try again.' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>{password ? 'Temporary password' : `Reset password for ${name}?`}</DialogTitle>
+          <DialogDescription>
+            {password
+              ? `Give this to ${name}. It is shown only once. Ask them to change it in Profile after logging in.`
+              : 'Their old password stops working and they are logged out everywhere. Make sure the person asking owns this account.'}
+          </DialogDescription>
+        </DialogHeader>
+        {password ? <p className="select-all rounded-xl bg-secondary p-3 text-center font-mono text-lg font-bold">{password}</p> : null}
+        <DialogFooter>
+          {password ? (
+            <Button onClick={onClose}>Done</Button>
+          ) : (
+            <>
+              <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+              <Button variant="destructive" onClick={() => void reset()} disabled={saving}>
+                {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                Reset password
+              </Button>
+            </>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 

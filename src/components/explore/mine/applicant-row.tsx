@@ -1,3 +1,4 @@
+import { isServiceBooking } from '@/lib/service-booking'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useSWRConfig } from 'swr'
@@ -158,7 +159,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
           onChanged={refreshAll}
         />
       ) : null}
-      {app.pitch ? (
+      {app.pitch && !isServiceBooking(job) ? (
         <p className="text-sm leading-relaxed text-foreground/90">{`"${app.pitch}"`}</p>
       ) : null}
       {app.applicant.skills.length ? (
@@ -180,6 +181,8 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
            <MessageCircle aria-hidden="true" />
            Message
          </button>
+       ) : (isInvited || isOffered) && isServiceBooking(job) ? (
+        job.status === 'OPEN' ? <p className="text-xs text-muted-foreground">Waiting for the provider to accept.</p> : null
        ) : (isInvited || isOffered) && job.status === 'OPEN' ? (
         <div className="flex flex-col gap-2">
           <p className="text-xs text-muted-foreground">

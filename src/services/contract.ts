@@ -120,6 +120,8 @@ export interface WegotchaApi {
     me(): Promise<UserDTO>
     /** PUT /users/me */
     updateMe(req: UpdateUserRequest): Promise<UserDTO>
+    /** POST /users/me/password — ends every other session and returns a fresh token for this one. */
+    changePassword(currentPassword: string, newPassword: string): Promise<AuthResponse>
     /** PUT /users/me/location — saves the caller's home pin. */
     updateMyLocation(req: UpdateLocationRequest): Promise<UserDTO>
     /** GET /users/{id}/reviews */
@@ -307,6 +309,7 @@ export interface WegotchaApi {
     /** Rider. */
     delivered(id: number): Promise<MerchantOrderDTO>
     rate(id: number, req: CreateReviewRequest): Promise<ReviewDTO>
+    rateStore(id: number, req: CreateReviewRequest): Promise<ReviewDTO>
     report(id: number, req: Pick<CreateTargetReportRequest, 'reason' | 'note'>): Promise<ReportDTO>
   }
   /** /api/v1/rider-orders: pricing helpers for the order forms. */
@@ -443,6 +446,8 @@ export interface WegotchaApi {
     stays(params: AdminStaySearchParams): Promise<Page<AdminStayDTO>>
     /** PATCH /admin/users/{id}/status */
     setUserStatus(id: number, enabled: boolean): Promise<AdminUserDTO>
+    /** POST /admin/users/{id}/reset-password — the temporary password is returned once. */
+    resetPassword(id: number): Promise<{ temporaryPassword: string }>
     /** POST /admin/users/{id}/gigcoins */
     adjustGigCoins(id: number, req: AdjustGigCoinsRequest): Promise<AdminUserDTO>
     /** GET /admin/reports */

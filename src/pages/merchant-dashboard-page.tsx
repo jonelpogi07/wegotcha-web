@@ -1,3 +1,4 @@
+import { useAuth } from '@/lib/auth'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ArrowDown, ArrowUp, Camera, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
@@ -13,7 +14,7 @@ import { PageHeader } from '@/components/layout/app-shell'
 import { useMyMerchant } from '@/hooks/use-api'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { MERCHANT_CATEGORIES, MERCHANT_CATEGORY_LABELS } from '@/lib/format'
-import { LOCATIONS } from '@/lib/locations'
+import { defaultLocationKey } from '@/lib/locations'
 import { api } from '@/services/api'
 import { uploadMerchantImage, uploadMerchantProductImage } from '@/lib/upload'
 import type { MerchantCategory, MerchantProductDTO, MerchantProductRequest, Pin } from '@/types'
@@ -21,6 +22,7 @@ import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useSWRConfig } from 'swr'
 
 export function MerchantDashboardPage() {
+  const { user } = useAuth()
   const { data: merchant, isLoading, error } = useMyMerchant()
   const { mutate } = useSWRConfig()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -33,7 +35,7 @@ export function MerchantDashboardPage() {
   const [tagline, setTagline] = useState('')
   const [bannerImage, setBannerImage] = useState('')
   const [categories, setCategories] = useState<MerchantCategory[]>(['FOOD'])
-  const [locationKey, setLocationKey] = useState(`${LOCATIONS[0].barangay}|${LOCATIONS[0].city}`)
+  const [locationKey, setLocationKey] = useState(() => defaultLocationKey(user))
   const [storePin, setStorePin] = useState<Pin | null>(null)
   const [isOpen, setIsOpen] = useState(true)
   const [prepTimeMin, setPrepTimeMin] = useState('15')
@@ -124,7 +126,7 @@ export function MerchantDashboardPage() {
       if (bannerInput.current) bannerInput.current.value = ''
       if (gcashQrInput.current) gcashQrInput.current.value = ''
       await mutate('/merchants/me')
-      toast.success(merchant ? 'Storefront updated' : 'Merchant profile created')
+      toast.success(merchant ? 'Storefront updated' : 'Store created. Next, add your products.')
     } catch (saveError) {
       toast.error('Could not save storefront', {
         description: saveError instanceof Error ? saveError.message : 'Please review your details and try again.',
@@ -264,9 +266,12 @@ export function MerchantDashboardPage() {
             Add your store pin so customers can order
           </p>
         ) : null}
-        {merchant && !merchant.gcashNumber ? (
+        {merchant && !merchant.isVerified ? (
+          <p role="status" className="rounded-xl border border-border bg-secondary p-3 text-sm font-semibold">Pending verification. An admin will check your store.</p>
+        ) : null}
+        {merchant && (!merchant.gcashNumber || !merchant.gcashQrUrl) ? (
           <p role="status" className="rounded-xl border border-warning-border bg-warning-soft p-3 text-sm font-semibold text-warning-ink">
-            Add your GCash details so customers can pay you
+            Customers can&apos;t order yet. Add your GCash number and QR below.
           </p>
         ) : null}
         <div className="grid grid-cols-2 rounded-full bg-muted p-1" role="tablist" aria-label="Merchant dashboard">
@@ -471,11 +476,11 @@ export function MerchantDashboardPage() {
                               {product.image ? <img src={product.image} alt="" className="size-14 rounded-lg object-cover" /> : <div className="size-14 rounded-lg bg-secondary" />}
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-bold">{product.name}</p>
-                                <p className="text-xs text-muted-foreground">₱{product.price}</p>
+                                <p className="text-xs text-muted-foreground">₱{product.price} · {effectiveStock ? 'In stock' : 'Out of stock'}</p>
                               </div>
                             </div>
                             <ToggleSwitch
-                              aria-label={effectiveStock ? 'Mark out of stock' : 'Mark in stock'}
+                              aria-label={`${product.name}: in stock`}
                               checked={effectiveStock}
                               onChange={() => void toggleStock(product)}
                             />
@@ -485,7 +490,7 @@ export function MerchantDashboardPage() {
                               <Button
                                 size="icon-sm"
                                 variant="outline"
-                                className="min-h-[36px] min-w-[36px]"
+                                className="min-h-11 min-w-11"
                                 aria-label={`Move ${product.name} up`}
                                 disabled={index === 0 || isMoveBusy}
                                 onClick={() => void moveProduct(product, -1)}
@@ -495,7 +500,7 @@ export function MerchantDashboardPage() {
                               <Button
                                 size="icon-sm"
                                 variant="outline"
-                                className="min-h-[36px] min-w-[36px]"
+                                className="min-h-11 min-w-11"
                                 aria-label={`Move ${product.name} down`}
                                 disabled={index === list.length - 1 || isMoveBusy}
                                 onClick={() => void moveProduct(product, 1)}
@@ -506,7 +511,7 @@ export function MerchantDashboardPage() {
                             <div className="flex items-center gap-2">
                               <Button
                                 variant="outline"
-                                className="min-h-[36px] px-3 gap-1.5"
+                                className="min-h-11 px-3 gap-1.5"
                                 aria-label={`Edit ${product.name}`}
                                 onClick={() => setEditingProductId(product.id)}
                               >
@@ -515,7 +520,7 @@ export function MerchantDashboardPage() {
                               </Button>
                               <Button
                                 variant="destructive"
-                                className="min-h-[36px] gap-1.5 border-destructive/25 bg-destructive/10 px-3 text-destructive hover:bg-destructive/20"
+                                className="min-h-11 gap-1.5 border-destructive/25 bg-destructive/10 px-3 text-destructive hover:bg-destructive/20"
                                 aria-label={`Delete ${product.name}`}
                                 onClick={() => void deleteProduct(product)}
                               >

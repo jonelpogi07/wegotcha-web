@@ -93,11 +93,11 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const [reason, setReason] = useState<TargetReportReason | null>(null)
   const [note, setNote] = useState('')
   const [reporting, setReporting] = useState(false)
-  const [ratingOpen, setRatingOpen] = useState(false)
+  const [ratingOpen, setRatingOpen] = useState<'store' | 'rider' | null>(null)
   const [stars, setStars] = useState(0)
   const [comment, setComment] = useState('')
   const [rating, setRating] = useState(false)
-  const [rated, setRated] = useState(false)
+  const [rated, setRated] = useState({ store: false, rider: false })
 
   useDocumentTitle(order ? `Order from ${order.merchantName}` : title)
 
@@ -133,6 +133,12 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
     }
   }
 
+  function openRating(who: 'store' | 'rider') {
+    setStars(0)
+    setComment('')
+    setRatingOpen(who)
+  }
+
   async function submitRating() {
     if (stars < 1) {
       toast.error('Pick a star rating first')
@@ -141,13 +147,13 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
     setRating(true)
     try {
       const request = { rating: stars, comment: comment.trim() }
-      await api.merchantOrders.rate(orderId, request)
-      toast.success('Thanks for rating your rider')
-      setRated(true)
-      setRatingOpen(false)
+      await (ratingOpen === 'store' ? api.merchantOrders.rateStore(orderId, request) : api.merchantOrders.rate(orderId, request))
+      toast.success(`Thanks for rating ${ratingOpen === 'store' ? 'the store' : 'your rider'}`)
+      setRated((current) => ({ ...current, [ratingOpen ?? 'rider']: true }))
+      setRatingOpen(null)
       await refreshAll()
     } catch (cause) {
-      if (cause instanceof Error && cause.message.includes('already rated')) setRated(true)
+      if (cause instanceof Error && cause.message.includes('already rated')) setRated((current) => ({ ...current, [ratingOpen ?? 'rider']: true }))
       toast.error('Could not send your rating', { description: cause instanceof Error ? cause.message : 'Please try again.' })
     } finally {
       setRating(false)
@@ -311,8 +317,14 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
                 Report rider
               </Button>
             ) : null}
-            {order.status === 'DELIVERED' && !rated && !order.riderRated ? (
-              <Button variant="outline" className="h-11 font-semibold" onClick={() => setRatingOpen(true)}>
+            {order.status === 'DELIVERED' && !rated.store && !order.storeRated ? (
+              <Button variant="outline" className="h-11 font-semibold" onClick={() => openRating('store')}>
+                <Star aria-hidden="true" />
+                Rate the store
+              </Button>
+            ) : null}
+            {order.status === 'DELIVERED' && order.rider && !rated.rider && !order.riderRated ? (
+              <Button variant="outline" className="h-11 font-semibold" onClick={() => openRating('rider')}>
                 <Star aria-hidden="true" />
                 Rate your rider
               </Button>
@@ -373,18 +385,18 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
         </DialogContent>
       </Dialog>
 
-      <Dialog open={ratingOpen} onOpenChange={setRatingOpen}>
+      <Dialog open={ratingOpen != null} onOpenChange={(open) => !open && setRatingOpen(null)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Rate {order.rider?.name ?? 'your rider'}</DialogTitle>
-            <DialogDescription>Your rating helps other clients trust this rider.</DialogDescription>
+            <DialogTitle>Rate {ratingOpen === 'store' ? order.merchantName : order.rider?.name ?? 'your rider'}</DialogTitle>
+            <DialogDescription>Your rating helps other clients trust this {ratingOpen ?? 'rider'}.</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">
             <StarInput value={stars} onChange={setStars} />
             <Textarea value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Anything to add? (optional)" maxLength={1000} className="min-h-20" />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRatingOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setRatingOpen(null)}>Cancel</Button>
             <Button onClick={() => void submitRating()} disabled={rating || stars < 1}>
               {rating ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
               Send rating

@@ -7,7 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { ApplicationStatusBadge } from '@/components/badges'
 import { useMyApplications, useRefreshAll } from '@/hooks/use-api'
 import { canChat } from '@/lib/application-access'
-import { formatPay } from '@/lib/format'
+import { formatPay, formatSchedule } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { ApplicationDTO } from '@/types'
@@ -53,7 +53,8 @@ export function DirectRequests({ providerId }: { providerId: number }) {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <Link to={`/jobs/${job.id}`} className="font-bold hover:text-[var(--accent-ink)]">{job.title}</Link>
-                  <p className="mt-1 text-xs text-muted-foreground">{job.barangay}, {job.city}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{[job.landmark, job.barangay, job.city].filter(Boolean).join(', ')}</p>
+                  <p className="mt-1 text-xs">Booked by {job.poster.fullName} · {formatSchedule(job)}</p>
                 </div>
                 <ApplicationStatusBadge status={application.status} />
               </div>
@@ -66,7 +67,7 @@ export function DirectRequests({ providerId }: { providerId: number }) {
                   {job.orderItems.map((item) => <li key={item.productId}>{item.productName} · ₱{item.unitPrice.toFixed(2)}</li>)}
                 </ul>
               ) : null}
-              {application.status === 'INVITED' ? (
+              {application.status === 'INVITED' || application.status === 'OFFERED' ? (
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="destructive" onClick={() => void respond(application, false)} disabled={responding?.id === application.id}>
                     {responding?.id === application.id && !responding.accept ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X aria-hidden="true" />}

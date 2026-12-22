@@ -1,3 +1,4 @@
+import { useAuth } from '@/lib/auth'
 import { useEffect, useId, useState } from 'react'
 import { Camera, Loader2, MessageCircle, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -14,7 +15,7 @@ import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { PageHeader } from '@/components/layout/app-shell'
 import { useMyProperties, useMyStays, useRefreshAll } from '@/hooks/use-api'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
-import { LOCATIONS } from '@/lib/locations'
+import { defaultLocationKey } from '@/lib/locations'
 import { api } from '@/services/api'
 import { uploadPropertyImage } from '@/lib/upload'
 import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
@@ -281,6 +282,7 @@ function PropertyEditor({
   onDone: () => Promise<void>
   onCancel: () => void
 }) {
+  const { user } = useAuth()
   const [name, setName] = useState(property?.name ?? '')
   const [type, setType] = useState<PropertyType>(property?.type ?? 'APARTMENT')
   const [description, setDescription] = useState(property?.description ?? '')
@@ -288,7 +290,7 @@ function PropertyEditor({
     const existing = property?.photos ?? []
     return property?.thumbnailImage && !existing.includes(property.thumbnailImage) ? [property.thumbnailImage, ...existing] : existing
   })
-  const [locationKey, setLocationKey] = useState(`${property?.barangay ?? LOCATIONS[0].barangay}|${property?.city ?? LOCATIONS[0].city}`)
+  const [locationKey, setLocationKey] = useState(() => property?.barangay && property.city ? `${property.barangay}|${property.city}` : defaultLocationKey(user))
   const [pin, setPin] = useState<Pin | null>(property?.lat != null && property?.lng != null ? { lat: property.lat, lng: property.lng } : null)
   const [checkInTime, setCheckInTime] = useState(property?.checkInTime?.slice(0, 5) ?? '14:00')
   const [checkOutTime, setCheckOutTime] = useState(property?.checkOutTime?.slice(0, 5) ?? '12:00')
@@ -474,7 +476,7 @@ function RoomBlocksSheet({ property, room, onClose }: { property: PropertyDTO; r
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="flex flex-col gap-1"><Label htmlFor="block-start">From</Label><DatePicker id="block-start" aria-label="Block from date" value={startDate} onChange={setStartDate} /></div>
-        <div className="flex flex-col gap-1"><Label htmlFor="block-end">To (exclusive)</Label><DatePicker id="block-end" aria-label="Block to date (exclusive)" value={endDate} min={startDate || undefined} onChange={setEndDate} /></div>
+        <div className="flex flex-col gap-1"><Label htmlFor="block-end">Free again on</Label><DatePicker id="block-end" aria-label="Free again on date" value={endDate} min={startDate || undefined} onChange={setEndDate} /></div>
         <div className="flex flex-col gap-1"><Label htmlFor="block-units">Units</Label><Input id="block-units" type="number" min={1} value={units} onChange={(e) => setUnits(e.target.value)} /></div>
         <div className="flex flex-col gap-1"><Label htmlFor="block-note">Note</Label><Input id="block-note" value={note} onChange={(e) => setNote(e.target.value)} /></div>
       </div>
