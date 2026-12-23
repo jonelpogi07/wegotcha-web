@@ -8,7 +8,7 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
       <p>
         GigCoins are prepaid credits with one use: paying the wegotcha system fee for real-world jobs, services, store orders and stays completed through the app.
         Clients are not charged: posting a gig, screening applicants, and booking a gigster or a service are free. When the work is completed, the gigster pays a flat fee (currently 25 GigCoins), and a store, property or service provider pays a service fee.
-        You top up with GCash, and an admin checks the payment. GigCoins cannot be refunded or cashed out.
+        You top up with GCash on the website, and an admin checks the payment. GigCoins cannot be refunded or cashed out.
       </p>
     ),
   },

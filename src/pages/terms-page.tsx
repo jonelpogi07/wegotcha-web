@@ -30,7 +30,7 @@ export function TermsPage() {
             'Clients are not charged GigCoins. Posting a gig, screening applicants, and booking a gigster or a service are free. The fee is charged only when the work is completed.',
             'A store, service provider or property host sets its own prices. When you pay through wegotcha, the receipt shows the price plus a service fee (10% by default, rounded up to the nearest peso). You pay that total to the partner. When the order, job or stay is completed, the partner pays the same service fee to wegotcha in GigCoins. A gigster pays a flat fee (currently 25 GigCoins) when a gig they were hired for is completed, whether it was a direct booking or a regular gig; the person who posts or books pays nothing extra, and screening applicants is free.',
             'If a partner or gigster has fewer GigCoins than the fee, their balance is reduced to zero and the shortfall is logged for admin review.',
-            'You can top up GigCoins with GCash in the app or on the website. An admin checks the payment before the GigCoins are added.',
+            'You can top up GigCoins with GCash on the website. An admin checks the payment before the GigCoins are added.',
             'GigCoins cannot be refunded or cashed out. See the Refund Policy for the full rule.',
           ]}
         />

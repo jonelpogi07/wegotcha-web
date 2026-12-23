@@ -17,7 +17,7 @@ export function GuidelinesPage() {
         <LegalList
           items={[
             'Agree on the price in the gig or chat before the work starts.',
-            'Pay GigCoins only inside the app top-up flow. Never send money to a person who says they are admin.',
+            'Pay for GigCoins only on the top-up page of the wegotcha website. Never send money to a person who says they are admin.',
             'Do not ask the other party to move to another app to avoid the record of the deal.',
           ]}
         />
