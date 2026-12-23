@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/layout/app-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useAuth } from '@/lib/auth'
 import { useMyIdCheck } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { ID_TYPE_LABELS, idCheckError } from '@/lib/id-check'
@@ -16,6 +17,7 @@ import type { IdType } from '@/types'
 /** Profile → Verify your ID: send an ID and selfie once, then see the result. */
 export function VerifyIdPage() {
   const { data, error, isLoading, mutate } = useMyIdCheck()
+  const { user } = useAuth()
   useDocumentTitle('Verify your ID')
 
   return (
@@ -28,6 +30,12 @@ export function VerifyIdPage() {
             <p role="alert" className="text-sm text-destructive">Could not load your ID check.</p>
             <Button onClick={() => void mutate()}>Try again</Button>
           </div>
+        ) : null}
+        {data && data.status !== 'APPROVED' && user && !user.phoneVerified ? (
+          <Link to="/verify-phone" className="block rounded-2xl border border-warning-border bg-warning-soft p-3 text-sm">
+            <span className="block font-bold">Verify your phone number too</span>
+            <span className="block text-xs">We can only approve your ID after your number is verified.</span>
+          </Link>
         ) : null}
         {data?.status === 'APPROVED' ? <Status title="Your ID is verified" body="You can take gigs and deliveries, and open a store, service or property." /> : null}
         {data?.status === 'PENDING' ? <Status title="Waiting for review" body="Usually reviewed within 24 hours. You can still book and order while you wait." /> : null}

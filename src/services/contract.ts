@@ -48,7 +48,9 @@ import type {
   OrderRouteDTO,
   SubmitPaymentRequest,
   AdminIdCheckDTO,
+  AdminPhoneCheckDTO,
   IdCheckDTO,
+  PhoneCheckDTO,
   IdCheckRequest,
   IdCheckStatus,
   PartnerRiderDTO,
@@ -347,6 +349,12 @@ export interface WegotchaApi {
     /** GET /rider/jobs/summary — earnings, delivered, km and cancelled for a period (ignores q and status). */
     summary(params: Pick<RiderHistoryParams, 'from' | 'to' | 'payment'>): Promise<RiderSummaryDTO>
   }
+  /** /api/v1/phone-check */
+  phoneCheck: {
+    mine(): Promise<PhoneCheckDTO>
+    request(): Promise<PhoneCheckDTO>
+    confirm(code: string): Promise<PhoneCheckDTO>
+  }
   /** /api/v1/id-check */
   idCheck: {
     mine(): Promise<IdCheckDTO>
@@ -485,6 +493,9 @@ export interface WegotchaApi {
     approveTopup(id: number): Promise<GigcoinTopupRequestDTO>
     /** POST /admin/topups/{id}/reject */
     rejectTopup(id: number, req: ReviewGigcoinTopupRequest): Promise<GigcoinTopupRequestDTO>
+    /** GET /admin/phone-checks: codes to text by hand, then the ones sent in the last 24 hours. */
+    phoneChecks(): Promise<AdminPhoneCheckDTO[]>
+    markPhoneCodeSent(id: number): Promise<AdminPhoneCheckDTO>
     /** GET /admin/id-checks?status=&page= */
     idChecks(status: IdCheckStatus, page?: number): Promise<Page<AdminIdCheckDTO>>
     /** GET /admin/id-checks/{id}/{id|selfie}: the photo itself, only while the ID is pending. */

@@ -1003,6 +1003,7 @@ export interface AdminOverviewDTO {
   openReportsCount: number
   pendingAppealsCount: number
   pendingIdChecks?: number
+  pendingPhoneChecks?: number
   topBarangays: BarangayStatsDTO[]
   totalProperties?: number
   activeProperties?: number
@@ -1536,6 +1537,12 @@ export interface RiderHistoryParams {
 export type IdType = 'NATIONAL_ID' | 'DRIVERS_LICENSE' | 'PASSPORT' | 'UMID' | 'POSTAL_ID' | 'PRC_ID' | 'VOTERS_ID'
 export type IdCheckStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
 
+export interface PhoneCheckDTO {
+  /** REQUESTED: waiting for an admin to text the code. SENT: the code can be typed. */
+  status: 'NONE' | 'REQUESTED' | 'SENT' | 'VERIFIED'
+  phone: string | null
+}
+
 export interface IdCheckDTO {
   status: 'NONE' | IdCheckStatus
   /** Why it was rejected. */
@@ -1550,6 +1557,16 @@ export interface IdCheckRequest {
   consent: boolean
   idPhoto: File
   selfie: File
+}
+
+export interface AdminPhoneCheckDTO {
+  id: number
+  userId: number
+  userName: string
+  phone: string
+  code: string
+  createdAt: string
+  sentAt: string | null
 }
 
 export interface AdminIdCheckDTO {

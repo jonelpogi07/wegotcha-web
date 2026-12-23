@@ -159,10 +159,10 @@ function ProfileContent() {
               {user.phoneVerified ? (
                 <VerifiedBadge />
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                <Link to="/verify-phone" className="inline-flex min-h-8 items-center gap-1 rounded-full bg-secondary px-3 py-0.5 text-xs font-semibold text-muted-foreground underline">
                   <ShieldAlert className="size-3.5" aria-hidden="true" />
-                  Phone not verified
-                </span>
+                  Phone not verified. Verify now
+                </Link>
               )}
             </div>
           </div>

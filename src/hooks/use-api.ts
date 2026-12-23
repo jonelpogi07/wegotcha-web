@@ -165,6 +165,13 @@ export function useCodStatus(total: number) {
 }
 
 /** 404 (no application yet) surfaces as an error. */
+/** Phone verification; an admin texts the code by hand, so this is checked again on focus. */
+export function usePhoneCheck() {
+  const { isAuthenticated, user } = useAuth()
+  const key = isAuthenticated && user?.role !== 'ADMIN' ? '/phone-check' : null
+  return useSWR(key, () => api.phoneCheck.mine(), { revalidateOnFocus: true })
+}
+
 /** The person's own ID check; status is NONE before they send anything. */
 export function useMyIdCheck() {
   const { isAuthenticated, user } = useAuth()

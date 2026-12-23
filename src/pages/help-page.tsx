@@ -23,6 +23,14 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     ),
   },
   {
+    question: 'How do I verify my phone number?',
+    answer: (
+      <p>
+        Open Profile and tap Phone not verified. We text a 6-digit code to your number, then you type it in. A person sends the code, so it can take a few hours. You need this before we can approve your ID. Never share the code: wegotcha will not call to ask for it.
+      </p>
+    ),
+  },
+  {
     question: 'Why do I need to verify my ID?',
     answer: (
       <p>

@@ -27,6 +27,7 @@ type AdminOverviewTabProps = {
   onSelectApplicationStatus: (status: ApplicationStatus) => void
   onSelectReportStatus: (status: ReportStatus) => void
   onOpenIds: () => void
+  onOpenPhones: () => void
 }
 
 export function AdminOverviewTab({
@@ -35,6 +36,7 @@ export function AdminOverviewTab({
   onSelectApplicationStatus,
   onSelectReportStatus,
   onOpenIds,
+  onOpenPhones,
 }: AdminOverviewTabProps) {
   const { data: allTimeData, isLoading: allTimeLoading, error: allTimeError } = useAdminOverview()
   const [dateRange, setDateRange] = useState(DEFAULT_ADMIN_DATE_RANGE)
@@ -119,6 +121,7 @@ export function AdminOverviewTab({
   const attentionItems = useMemo(() => {
     const items: Array<{ label: string; count: number; action: () => void; variant: 'destructive' | 'warning' | 'default' }> = [
       { label: 'Pending Top-Ups', count: 0, action: () => onSelectUsersFilter('GIGCOINS'), variant: 'warning' },
+      { label: 'Phone Codes to Send', count: data?.pendingPhoneChecks ?? 0, action: onOpenPhones, variant: 'warning' },
       { label: 'IDs to Review', count: data?.pendingIdChecks ?? 0, action: onOpenIds, variant: 'warning' },
       { label: 'Open Reports', count: data?.openReportsCount ?? 0, action: () => onSelectReportStatus('PENDING'), variant: 'destructive' },
       { label: 'Pending Appeals', count: data?.pendingAppealsCount ?? 0, action: () => onSelectReportStatus('APPEALED'), variant: 'warning' },
@@ -126,7 +129,7 @@ export function AdminOverviewTab({
       { label: 'Providers Pending Review', count: data?.pendingServiceProviders ?? 0, action: () => onSelectGigsFilter('TOTAL'), variant: 'warning' },
     ]
     return items.filter((item) => item.count > 0)
-  }, [data, onSelectUsersFilter, onSelectGigsFilter, onSelectReportStatus, onOpenIds])
+  }, [data, onSelectUsersFilter, onSelectGigsFilter, onSelectReportStatus, onOpenIds, onOpenPhones])
 
   if (isLoading && !data) return <Loading label="Loading overview" />
   if (error) return <EmptyState title="Could not load overview" body={error.message || 'Please try again in a moment.'} />

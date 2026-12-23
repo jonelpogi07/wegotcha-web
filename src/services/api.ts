@@ -43,7 +43,9 @@ import type {
   MerchantOrderDTO,
   OrderRouteDTO,
   AdminIdCheckDTO,
+  AdminPhoneCheckDTO,
   IdCheckDTO,
+  PhoneCheckDTO,
   PartnerRiderDTO,
   RiderJobDTO,
   RiderHistoryItem,
@@ -372,6 +374,11 @@ const springBootApi: WegotchaApi = {
     history: (params) => data(http.get<Page<RiderHistoryItem>>('/rider/jobs/history', { params })),
     summary: (params) => data(http.get<RiderSummaryDTO>('/rider/jobs/summary', { params })),
   },
+  phoneCheck: {
+    mine: () => data(http.get<PhoneCheckDTO>('/phone-check')),
+    request: () => data(http.post<PhoneCheckDTO>('/phone-check')),
+    confirm: (code) => data(http.post<PhoneCheckDTO>('/phone-check/confirm', { code })),
+  },
   idCheck: {
     mine: () => data(http.get<IdCheckDTO>('/id-check')),
     submit: (req) => {
@@ -491,6 +498,8 @@ const springBootApi: WegotchaApi = {
       data(http.post<GigcoinTopupRequestDTO>(`/admin/topups/${id}/approve`)),
     rejectTopup: (id: number, req: ReviewGigcoinTopupRequest) =>
       data(http.post<GigcoinTopupRequestDTO>(`/admin/topups/${id}/reject`, req)),
+    phoneChecks: () => data(http.get<AdminPhoneCheckDTO[]>('/admin/phone-checks')),
+    markPhoneCodeSent: (id) => data(http.post<AdminPhoneCheckDTO>(`/admin/phone-checks/${id}/sent`)),
     idChecks: (status, page = 0) => data(http.get<Page<AdminIdCheckDTO>>('/admin/id-checks', { params: { status, page } })),
     idCheckPhoto: (id, photo) => data(http.get<Blob>(`/admin/id-checks/${id}/${photo}`, { responseType: 'blob', timeout: 60_000 })),
     approveIdCheck: (id) => data(http.post<AdminIdCheckDTO>(`/admin/id-checks/${id}/approve`)),
