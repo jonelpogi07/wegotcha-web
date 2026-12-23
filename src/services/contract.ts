@@ -47,6 +47,10 @@ import type {
   MerchantOrderDTO,
   OrderRouteDTO,
   SubmitPaymentRequest,
+  AdminIdCheckDTO,
+  IdCheckDTO,
+  IdCheckRequest,
+  IdCheckStatus,
   PartnerRiderDTO,
   PartnerRiderRequest,
   PartnerRiderStatus,
@@ -343,6 +347,11 @@ export interface WegotchaApi {
     /** GET /rider/jobs/summary — earnings, delivered, km and cancelled for a period (ignores q and status). */
     summary(params: Pick<RiderHistoryParams, 'from' | 'to' | 'payment'>): Promise<RiderSummaryDTO>
   }
+  /** /api/v1/id-check */
+  idCheck: {
+    mine(): Promise<IdCheckDTO>
+    submit(req: IdCheckRequest): Promise<IdCheckDTO>
+  }
   /** /api/v1/partner-riders */
   partnerRiders: {
     apply(req: PartnerRiderRequest): Promise<PartnerRiderDTO>
@@ -476,6 +485,12 @@ export interface WegotchaApi {
     approveTopup(id: number): Promise<GigcoinTopupRequestDTO>
     /** POST /admin/topups/{id}/reject */
     rejectTopup(id: number, req: ReviewGigcoinTopupRequest): Promise<GigcoinTopupRequestDTO>
+    /** GET /admin/id-checks?status=&page= */
+    idChecks(status: IdCheckStatus, page?: number): Promise<Page<AdminIdCheckDTO>>
+    /** GET /admin/id-checks/{id}/{id|selfie}: the photo itself, only while the ID is pending. */
+    idCheckPhoto(id: number, photo: 'id' | 'selfie'): Promise<Blob>
+    approveIdCheck(id: number): Promise<AdminIdCheckDTO>
+    rejectIdCheck(id: number, reason: string): Promise<AdminIdCheckDTO>
     /** GET /admin/partner-riders?status=&page= */
     partnerRiders(status?: PartnerRiderStatus, page?: number): Promise<Page<PartnerRiderDTO>>
     /** POST /admin/partner-riders/{id}/moderate */

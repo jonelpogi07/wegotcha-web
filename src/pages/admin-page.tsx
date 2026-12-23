@@ -9,6 +9,7 @@ import { AdminReportsTab } from '@/components/admin/AdminReportsTab'
 import { AdminGigsTab, type AdminGigsFilterState } from '@/components/admin/AdminGigsTab'
 import { AdminUsersTab, type AdminUsersFilterState } from '@/components/admin/AdminUsersTab'
 import { AdminTopUpsTab } from '@/components/admin/AdminTopUpsTab'
+import { AdminIdChecksTab } from '@/components/admin/AdminIdChecksTab'
 import { AdminPartnerRidersTab } from '@/components/admin/AdminPartnerRidersTab'
 import type { AdminGigsShortcut, AdminUsersShortcut, ApplicationStatus, ReportStatus } from '@/types'
 import { useDocumentTitle } from '@/hooks/use-document-title'
@@ -19,7 +20,7 @@ const ADMIN_TAB_TRIGGER =
   'h-full shrink-0 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold text-muted-foreground transition-colors sm:text-xs data-active:bg-card data-active:text-foreground data-active:shadow-card dark:data-active:bg-card dark:data-active:text-foreground'
 
 export function AdminPage() {
-  const [activeTab, setActiveTab] = useState('overview')
+  const [activeTab, setActiveTab] = useState(() => (new URLSearchParams(window.location.search).get('tab') === 'ids' ? 'ids' : 'overview'))
   const [usersFilters, setUsersFilters] = useState<AdminUsersFilterState>({
     role: 'ALL',
     status: 'ALL',
@@ -101,6 +102,9 @@ export function AdminPage() {
               <TabsTrigger value="topups" className={ADMIN_TAB_TRIGGER}>
                 Top-Ups
               </TabsTrigger>
+              <TabsTrigger value="ids" className={ADMIN_TAB_TRIGGER}>
+                IDs
+              </TabsTrigger>
               <TabsTrigger value="riders" className={ADMIN_TAB_TRIGGER}>
                 Riders
               </TabsTrigger>
@@ -128,6 +132,7 @@ export function AdminPage() {
             onSelectGigsFilter={showGigs}
             onSelectApplicationStatus={showApplications}
             onSelectReportStatus={showDisputes}
+            onOpenIds={() => setActiveTab('ids')}
           />
         </TabsContent>
         <TabsContent value="disputes">
@@ -147,6 +152,9 @@ export function AdminPage() {
         </TabsContent>
         <TabsContent value="topups">
           <AdminTopUpsTab />
+        </TabsContent>
+        <TabsContent value="ids">
+          <AdminIdChecksTab />
         </TabsContent>
         <TabsContent value="riders">
           <AdminPartnerRidersTab />

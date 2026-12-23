@@ -11,6 +11,7 @@ import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
+import { IdCheckNote } from '@/components/id-check-note'
 import { PageHeader } from '@/components/layout/app-shell'
 import { useMyServiceProvider, useRefreshAll } from '@/hooks/use-api'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
@@ -192,6 +193,7 @@ export function ServiceDashboardPage() {
         }
       />
       <main className="flex-1 space-y-4 px-4 py-4">
+        {provider ? null : <IdCheckNote />}
         {error ? <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error.message}</p> : null}
         <div className="grid grid-cols-2 rounded-full bg-muted p-1" role="tablist" aria-label="Service dashboard">
           <button type="button" role="tab" aria-selected={tab === 'profile'} onClick={() => setTab('profile')} className={`rounded-full py-2 text-xs font-bold ${tab === 'profile' ? 'bg-background shadow' : 'text-muted-foreground'}`}>Profile</button>

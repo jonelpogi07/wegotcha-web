@@ -23,6 +23,14 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     ),
   },
   {
+    question: 'Why do I need to verify my ID?',
+    answer: (
+      <p>
+        You only need it to earn: to take gigs or deliveries, or to open a store, service or stay. Booking and ordering work without it. Open Profile, tap Verify your ID, then send your ID and a selfie holding it. An admin usually checks it within 24 hours, and the photos are deleted after. New accounts get their free GigCoins when the ID is approved, once per person.
+      </p>
+    ),
+  },
+  {
     question: 'How do I cancel a gig or an order?',
     answer: (
       <p>

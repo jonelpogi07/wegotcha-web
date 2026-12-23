@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Loader2, Truck } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
+import { IdCheckNote } from '@/components/id-check-note'
 import { PageHeader } from '@/components/layout/app-shell'
 import { RiderApplyForm } from '@/components/rider/rider-apply-form'
 import { useMyPartnerRider } from '@/hooks/use-api'
@@ -26,12 +27,13 @@ export function RiderDashboardPage() {
     <>
       <PageHeader title="Rider Dashboard" backTo="/profile" />
       <main className="flex-1 space-y-4 px-4 py-4">
+        <IdCheckNote />
         {!rider ? (
           <>
             <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-5 text-center">
               <Truck className="size-9 text-[var(--accent-ink)]" aria-hidden="true" />
               <p className="font-bold">Earn by delivering store orders</p>
-              <p className="text-sm text-muted-foreground">Apply with your ID, vehicle and GCash. Once admin approves you, open orders appear in Explore → Orders.</p>
+              <p className="text-sm text-muted-foreground">Verify your ID, then apply with your vehicle and GCash. Once admin approves you, open orders appear in Explore → Orders.</p>
             </div>
             <RiderApplyForm onSaved={async () => { await mutate() }} />
           </>

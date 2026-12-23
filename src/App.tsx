@@ -20,6 +20,7 @@ import { ServiceDetailPage } from '@/pages/service-detail-page'
 import { PropertyDetailPage } from '@/pages/property-detail-page'
 import { PropertyDashboardPage } from '@/pages/property-dashboard-page'
 import { RiderDashboardPage } from '@/pages/rider-dashboard-page'
+import { VerifyIdPage } from '@/pages/verify-id-page'
 import { ServiceDashboardPage } from '@/pages/service-dashboard-page'
 import { NotFound } from '@/pages/not-found-page'
 import { TermsPage } from '@/pages/terms-page'
@@ -88,6 +89,16 @@ const router = createBrowserRouter([
           <RequireAuth title="Log in to become a Partner Rider">
             <NonAdminOnly>
               <RiderDashboardPage />
+            </NonAdminOnly>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/verify-id',
+        element: (
+          <RequireAuth title="Log in to verify your ID">
+            <NonAdminOnly>
+              <VerifyIdPage />
             </NonAdminOnly>
           </RequireAuth>
         ),

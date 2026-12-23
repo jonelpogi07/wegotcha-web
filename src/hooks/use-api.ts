@@ -165,6 +165,13 @@ export function useCodStatus(total: number) {
 }
 
 /** 404 (no application yet) surfaces as an error. */
+/** The person's own ID check; status is NONE before they send anything. */
+export function useMyIdCheck() {
+  const { isAuthenticated, user } = useAuth()
+  const key = isAuthenticated && user?.role !== 'ADMIN' ? '/id-check' : null
+  return useSWR(key, () => api.idCheck.mine(), { revalidateOnFocus: true })
+}
+
 export function useMyPartnerRider() {
   const { isAuthenticated, user } = useAuth()
   const key = isAuthenticated && user?.role !== 'ADMIN' ? '/partner-riders/me' : null

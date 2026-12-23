@@ -75,7 +75,7 @@ export function uploadOrderProof(file: File): Promise<string> {
   return uploadImage(file, 'order-proof')
 }
 
-/** A Partner Rider's valid ID. */
+/** A Partner Rider's GCash QR. */
 export function uploadRiderDocument(file: File): Promise<string> {
   return uploadImage(file, 'rider-document')
 }

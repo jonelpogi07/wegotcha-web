@@ -1,0 +1,152 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { Camera, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { PageHeader } from '@/components/layout/app-shell'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useMyIdCheck } from '@/hooks/use-api'
+import { useDocumentTitle } from '@/hooks/use-document-title'
+import { ID_TYPE_LABELS, idCheckError } from '@/lib/id-check'
+import { assertImageSize, assertSourceImage, toUploadableImage } from '@/lib/image'
+import { api } from '@/services/api'
+import type { IdType } from '@/types'
+
+/** Profile → Verify your ID: send an ID and selfie once, then see the result. */
+export function VerifyIdPage() {
+  const { data, error, isLoading, mutate } = useMyIdCheck()
+  useDocumentTitle('Verify your ID')
+
+  return (
+    <>
+      <PageHeader title="Verify your ID" backTo="/profile" />
+      <main className="flex-1 space-y-4 px-4 py-4">
+        {isLoading ? <div role="status" className="flex justify-center py-12"><Loader2 className="size-6 animate-spin" aria-hidden="true" /><span className="sr-only">Loading</span></div> : null}
+        {error && !data ? (
+          <div className="flex flex-col items-center gap-3 py-8">
+            <p role="alert" className="text-sm text-destructive">Could not load your ID check.</p>
+            <Button onClick={() => void mutate()}>Try again</Button>
+          </div>
+        ) : null}
+        {data?.status === 'APPROVED' ? <Status title="Your ID is verified" body="You can take gigs and deliveries, and open a store, service or property." /> : null}
+        {data?.status === 'PENDING' ? <Status title="Waiting for review" body="Usually reviewed within 24 hours. You can still book and order while you wait." /> : null}
+        {data?.status === 'REJECTED' ? <Status title="Please send your ID again" body={data.reason ?? 'It was not approved.'} /> : null}
+        {data?.status === 'NONE' ? <Status title="Verify your ID to start earning" body="Needed once, for gigs, deliveries, stores, services and stays. You do not need this to book or order." /> : null}
+        {data?.status === 'NONE' || data?.status === 'REJECTED' ? <VerifyIdForm onSent={async () => { await mutate() }} /> : null}
+      </main>
+    </>
+  )
+}
+
+function Status({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4" role="status">
+      <p className="text-sm font-bold">{title}</p>
+      <p className="text-sm text-muted-foreground">{body}</p>
+    </div>
+  )
+}
+
+function VerifyIdForm({ onSent }: { onSent: () => Promise<void> }) {
+  const [idType, setIdType] = useState<IdType | ''>('')
+  const [idNumber, setIdNumber] = useState('')
+  const [birthDate, setBirthDate] = useState('')
+  const [idPhoto, setIdPhoto] = useState<File | null>(null)
+  const [selfie, setSelfie] = useState<File | null>(null)
+  const [consent, setConsent] = useState(false)
+  const [sending, setSending] = useState(false)
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const today = new Date().toLocaleDateString('en-CA')
+    const problem = idCheckError({ idType, idNumber, birthDate, hasIdPhoto: Boolean(idPhoto), hasSelfie: Boolean(selfie), consent }, today)
+    if (problem || !idType || !idPhoto || !selfie) {
+      toast.error(problem)
+      return
+    }
+    setSending(true)
+    try {
+      await api.idCheck.submit({ idType, idNumber: idNumber.trim(), birthDate, consent, idPhoto, selfie })
+      toast.success('Sent. We will tell you when it is reviewed.')
+      await onSent()
+    } catch (cause) {
+      toast.error('Could not send your ID', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="id-type">ID type</Label>
+        <select id="id-type" value={idType} onChange={(e) => setIdType(e.target.value as IdType)} className="h-11 rounded-xl border border-border bg-background px-3 text-sm">
+          <option value="" disabled>Choose your ID</option>
+          {(Object.keys(ID_TYPE_LABELS) as IdType[]).map((type) => <option key={type} value={type}>{ID_TYPE_LABELS[type]}</option>)}
+        </select>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="id-number">ID number</Label>
+        <Input id="id-number" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} maxLength={40} autoComplete="off" className="h-11" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="id-birth-date">Birth date</Label>
+        <Input id="id-birth-date" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="h-11" />
+      </div>
+      <PhotoField id="id-photo" label="Photo of your ID" hint="The whole card, with every word easy to read." capture="environment" file={idPhoto} onChange={setIdPhoto} />
+      <PhotoField id="id-selfie" label="Selfie holding your ID" hint="Take it now. Your face and the ID must both be clear. No filters or edits." capture="user" file={selfie} onChange={setSelfie} />
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
+        <span>
+          I agree that an admin checks my ID and selfie. The photos are deleted after the check. See the{' '}
+          <Link to="/privacy" className="font-semibold underline">Privacy Policy</Link>.
+        </span>
+      </label>
+      <Button type="submit" className="h-11 w-full font-bold" disabled={sending}>
+        {sending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+        {sending ? 'Sending…' : 'Send for review'}
+      </Button>
+    </form>
+  )
+}
+
+function PhotoField({ id, label, hint, capture, file, onChange }: {
+  id: string
+  label: string
+  hint: string
+  capture: 'user' | 'environment'
+  file: File | null
+  onChange: (file: File) => void
+}) {
+  const [busy, setBusy] = useState(false)
+
+  async function pick(picked: File | undefined) {
+    if (!picked) return
+    setBusy(true)
+    try {
+      assertSourceImage(picked)
+      const ready = await toUploadableImage(picked)
+      assertImageSize(ready)
+      onChange(ready)
+    } catch (cause) {
+      toast.error('Could not use that photo', { description: cause instanceof Error ? cause.message : 'Please try another one.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium">{label}</span>
+      <p className="text-xs text-muted-foreground">{hint}</p>
+      {/* capture opens the camera on phones; a computer still shows its file picker. */}
+      <label htmlFor={id} className="flex h-11 w-fit cursor-pointer items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold focus-within:ring-2 focus-within:ring-ring">
+        {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Camera className="size-4" aria-hidden="true" />}
+        {file ? 'Photo added. Take again' : 'Take photo'}
+        <span className="sr-only">: {label}</span>
+        <input id={id} type="file" accept="image/*" capture={capture} className="sr-only" onChange={(e) => void pick(e.target.files?.[0])} />
+      </label>
+    </div>
+  )
+}

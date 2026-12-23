@@ -29,6 +29,7 @@ import { SkillTag, VerifiedBadge } from '@/components/badges'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EditProfileDialog } from '@/components/edit-profile-dialog'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
+import { IdCheckNote } from '@/components/id-check-note'
 import { PageHeader } from '@/components/layout/app-shell'
 import { Stars } from '@/components/rating'
 import { RequireAuth } from '@/components/require-auth'
@@ -213,6 +214,7 @@ function ProfileContent() {
 
         <section aria-labelledby="catalog-profiles-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
           <h2 id="catalog-profiles-heading" className="text-sm font-bold">Merchant & service profiles</h2>
+          <IdCheckNote />
           <Link to="/merchant-dashboard" className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-secondary">
             <Store className="size-5 text-[var(--accent-ink)]" aria-hidden="true" />
             <span className="min-w-0 flex-1">

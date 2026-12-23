@@ -10,6 +10,7 @@ import { LocationSelect } from '@/components/ui/location-select'
 import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { StepperInput } from '@/components/ui/stepper-input'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
+import { IdCheckNote } from '@/components/id-check-note'
 import { PageHeader } from '@/components/layout/app-shell'
 import { useMyMerchant } from '@/hooks/use-api'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
@@ -260,6 +261,7 @@ export function MerchantDashboardPage() {
         }
       />
       <main className="flex-1 space-y-4 px-4 py-4">
+        {merchant ? null : <IdCheckNote />}
         {error ? <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error.message}</p> : null}
         {merchant && merchant.lat == null ? (
           <p role="status" className="rounded-xl border border-warning-border bg-warning-soft p-3 text-sm font-semibold text-warning-ink">

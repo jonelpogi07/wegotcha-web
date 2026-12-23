@@ -42,6 +42,8 @@ import type {
   CreateGigsterBookingRequest,
   MerchantOrderDTO,
   OrderRouteDTO,
+  AdminIdCheckDTO,
+  IdCheckDTO,
   PartnerRiderDTO,
   RiderJobDTO,
   RiderHistoryItem,
@@ -370,6 +372,19 @@ const springBootApi: WegotchaApi = {
     history: (params) => data(http.get<Page<RiderHistoryItem>>('/rider/jobs/history', { params })),
     summary: (params) => data(http.get<RiderSummaryDTO>('/rider/jobs/summary', { params })),
   },
+  idCheck: {
+    mine: () => data(http.get<IdCheckDTO>('/id-check')),
+    submit: (req) => {
+      const form = new FormData()
+      form.append('idType', req.idType)
+      form.append('idNumber', req.idNumber)
+      form.append('birthDate', req.birthDate)
+      form.append('consent', String(req.consent))
+      form.append('idPhoto', req.idPhoto)
+      form.append('selfie', req.selfie)
+      return data(http.post<IdCheckDTO>('/id-check', form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120_000 }))
+    },
+  },
   partnerRiders: {
     apply: (req) => data(http.post<PartnerRiderDTO>('/partner-riders', req)),
     resubmit: (req) => data(http.put<PartnerRiderDTO>('/partner-riders/me', req)),
@@ -476,6 +491,10 @@ const springBootApi: WegotchaApi = {
       data(http.post<GigcoinTopupRequestDTO>(`/admin/topups/${id}/approve`)),
     rejectTopup: (id: number, req: ReviewGigcoinTopupRequest) =>
       data(http.post<GigcoinTopupRequestDTO>(`/admin/topups/${id}/reject`, req)),
+    idChecks: (status, page = 0) => data(http.get<Page<AdminIdCheckDTO>>('/admin/id-checks', { params: { status, page } })),
+    idCheckPhoto: (id, photo) => data(http.get<Blob>(`/admin/id-checks/${id}/${photo}`, { responseType: 'blob', timeout: 60_000 })),
+    approveIdCheck: (id) => data(http.post<AdminIdCheckDTO>(`/admin/id-checks/${id}/approve`)),
+    rejectIdCheck: (id, reason) => data(http.post<AdminIdCheckDTO>(`/admin/id-checks/${id}/reject`, { reason })),
     partnerRiders: (status, page = 0) =>
       data(http.get<Page<PartnerRiderDTO>>('/admin/partner-riders', { params: { status, page } })),
     moderatePartnerRider: (id, req) =>

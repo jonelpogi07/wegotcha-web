@@ -156,11 +156,6 @@ export function AdminPartnerRidersTab() {
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {rider.validIdUrl ? (
-                  <a href={rider.validIdUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[var(--accent-ink)] underline">
-                    Valid ID
-                  </a>
-                ) : null}
                 {rider.gcashQrUrl ? (
                   <a href={rider.gcashQrUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[var(--accent-ink)] underline">
                     GCash QR

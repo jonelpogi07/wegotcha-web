@@ -246,7 +246,7 @@ export function AdminSettingsTab() {
         <h3 className="text-sm font-semibold">GigCoins Settings</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="signup-coins">Free GigCoins for New Accounts</Label>
+            <Label htmlFor="signup-coins">Free GigCoins After ID Approval</Label>
             <Input id="signup-coins" type="text" inputMode="numeric" min="0" max="1000"
               value={numberInputs.newAccountFreeGigCoins}
               onChange={(event) => setNumber('newAccountFreeGigCoins', event.target.value)}

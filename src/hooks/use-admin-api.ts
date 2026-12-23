@@ -8,6 +8,7 @@ import type {
   AdminReportSearchParams,
   AdminStaySearchParams,
   AdminUserSearchParams,
+  IdCheckStatus,
   PartnerRiderStatus,
 } from '@/types'
 
@@ -147,6 +148,14 @@ export function useAdminReports(params: AdminReportSearchParams) {
     revalidateOnFocus: true,
   })
 }
+export function useIdChecks(status: IdCheckStatus, page = 0) {
+  const enabled = useAdminEnabled()
+  return useSWR(enabled ? ['/admin/id-checks', status, page] : null, () => api.admin.idChecks(status, page), {
+    refreshInterval: adminRefreshInterval,
+    revalidateOnFocus: true,
+  })
+}
+
 export function usePartnerRiders(status?: PartnerRiderStatus, page = 0) {
   const enabled = useAdminEnabled()
   return useSWR(enabled ? ['/admin/partner-riders', status ?? 'ALL', page] : null, () => api.admin.partnerRiders(status, page), {

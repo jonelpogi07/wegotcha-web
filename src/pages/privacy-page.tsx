@@ -18,12 +18,13 @@ export function PrivacyPage() {
             'Profile details: name, email, phone number, barangay and city, photo and bio.',
             'Your home pin and the location of gigs, orders and bookings you post or accept.',
             'Voice input: when you use voice-to-gig, your speech is turned into text to fill the gig form.',
-            'Documents you upload, such as a driver licence or permit, when you apply as a partner.',
+            'Your vehicle and GCash details when you apply as a rider or open a store.',
             'Messages you send in gig chats and the reports and appeals you file.',
             'GigCoin activity and receipts: top-ups, proof of payment, post costs and service fees.',
             'Your birth date at sign-up: we use it once to check that you are 18 or older, and we do not keep it.',
             "A rider's live location while the app is open and the rider is available or delivering.",
-            'Photos you choose to upload. The camera is only used to scan a code, and no picture is saved.',
+            'Photos you choose to upload. When you scan a code, no picture is saved.',
+            'To earn on wegotcha, you send a photo of your ID, a selfie holding it, the ID type, the ID number and your birth date. We use them only to check who you are, that you are 18 or older, and that one person has one account. You do not need this to book or order.',
             "Your phone's notification address, so we can send you alerts.",
           ]}
         />
@@ -35,6 +36,7 @@ export function PrivacyPage() {
             'Other users see your public profile: name, photo, barangay, city, rating and services. They do not see your email, phone or home pin.',
             'Contact details are shared with the other party of a gig only after the client unlocks screening or the booking is accepted.',
             'Admins see account details, documents, reports and top-up proofs to moderate the platform.',
+            'Your ID photo and selfie are private. Only admins can open them, and only until they decide.',
             "The client and the store can see the rider's location during their delivery.",
             "Companies that help us run the app get only what they need: hosting and photo storage, maps and address search, phone notifications, and your phone's speech service when you use voice. If you ask us to polish a gig, its text goes to an AI service.",
             'We do not sell your data and we do not show it to advertisers.',
@@ -50,6 +52,16 @@ export function PrivacyPage() {
           gigs, orders, bookings and reports must be settled before you can delete the account. Your shop, service,
           property and driver listings are turned off.
         </p>
+      </LegalSection>
+
+      <LegalSection heading="Your ID check">
+        <LegalList
+          items={[
+            'ID photos and selfies are deleted soon after an admin decides, or after 7 days if nobody could review them. The ID number and birth date are cleared at the same time.',
+            'If your ID is approved, we keep the result, the ID type, and two scrambled codes made from your ID number and from your name and birth date. Nobody can read your details from the codes. They only tell us if the same person or ID is used again.',
+            'If you delete your account, the codes stay for 1 year, then they are deleted. This stops people from making new accounts to get around a rule or to get free GigCoins again. The codes of a suspended account stay while it is suspended.',
+          ]}
+        />
       </LegalSection>
 
       <LegalSection heading="Your choices">

@@ -12,6 +12,7 @@ import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
+import { IdCheckNote } from '@/components/id-check-note'
 import { PageHeader } from '@/components/layout/app-shell'
 import { useMyProperties, useMyStays, useRefreshAll } from '@/hooks/use-api'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
@@ -58,6 +59,7 @@ export function PropertyDashboardPage() {
         }
       />
       <main className="flex-1 space-y-4 px-4 py-4">
+        <IdCheckNote />
         {error ? <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error.message}</p> : null}
 
         {editing !== undefined ? (

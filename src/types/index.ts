@@ -1002,6 +1002,7 @@ export interface AdminOverviewDTO {
   totalCompletedGigValuePhp: number
   openReportsCount: number
   pendingAppealsCount: number
+  pendingIdChecks?: number
   topBarangays: BarangayStatsDTO[]
   totalProperties?: number
   activeProperties?: number
@@ -1532,13 +1533,56 @@ export interface RiderHistoryParams {
   size?: number
 }
 
+export type IdType = 'NATIONAL_ID' | 'DRIVERS_LICENSE' | 'PASSPORT' | 'UMID' | 'POSTAL_ID' | 'PRC_ID' | 'VOTERS_ID'
+export type IdCheckStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+export interface IdCheckDTO {
+  status: 'NONE' | IdCheckStatus
+  /** Why it was rejected. */
+  reason: string | null
+}
+
+export interface IdCheckRequest {
+  idType: IdType
+  idNumber: string
+  /** YYYY-MM-DD */
+  birthDate: string
+  consent: boolean
+  idPhoto: File
+  selfie: File
+}
+
+export interface AdminIdCheckDTO {
+  id: number
+  userId: number
+  userName: string
+  status: IdCheckStatus
+  idType: IdType
+  /** The number and birth date are only kept until the decision. */
+  idNumber: string | null
+  birthDate: string | null
+  reason: string | null
+  createdAt: string
+  reviewedAt: string | null
+  hasPhotos: boolean
+  matches: {
+    userId: number
+    userName: string
+    idType: IdType
+    sameId: boolean
+    samePerson: boolean
+    banned: boolean
+    accountDeletedAt: string | null
+    bonusGiven: boolean
+  }[]
+}
+
 export interface PartnerRiderDTO {
   id: number
   userId: number
   userName: string
   avatarUrl: string | null
   status: PartnerRiderStatus
-  validIdUrl: string | null
   vehicleType: RiderVehicleType
   plateNumber: string | null
   gcashAccountName: string | null
@@ -1553,7 +1597,6 @@ export interface PartnerRiderDTO {
 }
 
 export interface PartnerRiderRequest {
-  validIdUrl?: string | null
   vehicleType: RiderVehicleType
   plateNumber?: string | null
   gcashAccountName?: string | null

@@ -27,7 +27,8 @@ export function DeleteAccountPage() {
         <LegalList
           items={[
             'Deleted: your photo, phone, email, home pin, bio and notification addresses. Your name becomes "Deleted user". Any GigCoins left are given up.',
-            'Kept: payment and GigCoin records, orders, bookings, reports, chat messages and documents you sent to apply as a partner, because they are financial and safety records.',
+            'Kept: payment and GigCoin records, orders, bookings, reports, chat messages and the details you sent to apply as a partner, because they are financial and safety records.',
+            'Kept for 1 year if your ID was approved: the ID type and two scrambled codes that tell us if the same person or ID is used again. Your ID photos and ID number are not kept.',
           ]}
         />
       </LegalSection>
