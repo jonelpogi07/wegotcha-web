@@ -26,6 +26,7 @@ export function PrivacyPage() {
             'Photos you choose to upload. When you scan a code, no picture is saved.',
             'To earn on wegotcha, you send a photo of your ID, a selfie holding it, the ID type, the ID number and your birth date. We use them only to check who you are, that you are 18 or older, and that one person has one account. You do not need this to book or order.',
             "Your phone's notification address, so we can send you alerts.",
+            'If you turn on fingerprint login: your fingerprint or face stays on your phone and we never get it. We only keep a scrambled code of the login key saved on that phone.',
           ]}
         />
       </LegalSection>

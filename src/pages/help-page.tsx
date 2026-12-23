@@ -65,6 +65,14 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     ),
   },
   {
+    question: 'How does fingerprint login work?',
+    answer: (
+      <p>
+        In the app, open Profile, then Account, and turn on Log in with fingerprint. Next time, tap Use fingerprint on the login screen. Your password still works. It turns off if you change your password or do not use it for 30 days. Anyone with a fingerprint saved on your phone can use it, so keep it off on a shared phone.
+      </p>
+    ),
+  },
+  {
     question: 'How do I delete my account?',
     answer: (
       <p>
