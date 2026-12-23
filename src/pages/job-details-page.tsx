@@ -28,7 +28,8 @@ import { ReportListingButton } from '@/components/listing-report-button'
 import { RatingInline } from '@/components/rating'
 import { loginHref } from '@/components/require-auth'
 import { UserAvatar } from '@/components/user-avatar'
-import { useJob, useMyApplications, useRefreshAll, useServiceProvider, useMyJobReview } from '@/hooks/use-api'
+import { IdCheckNote } from '@/components/id-check-note'
+import { useJob, useMyApplications, useMyIdCheck, useRefreshAll, useServiceProvider, useMyJobReview } from '@/hooks/use-api'
 import { useAuth } from '@/lib/auth'
 import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatLocation, formatPay, formatSchedule, timeAgo } from '@/lib/format'
 import { RouteMap } from '@/components/location/route-map'
@@ -422,6 +423,7 @@ export function JobDetailsPage() {
             applied={Boolean(myApplication)}
             invited={myApplication?.status === 'INVITED'}
             jobId={job.id}
+            applicantCount={job.applicantCount}
             onApply={handleApply}
             hasRatedByMe={hasRatedByMe}
             onOpenRating={() => setRatingOpen(true)}
@@ -466,6 +468,7 @@ function GigAction({
   applied,
   invited,
   jobId,
+  applicantCount,
   onApply,
   hasRatedByMe,
   onOpenRating,
@@ -480,11 +483,13 @@ function GigAction({
   applied: boolean
   invited: boolean
   jobId: number
+  applicantCount: number
   onApply: () => void
   hasRatedByMe: boolean
   onOpenRating: () => void
 }) {
   const big = 'h-12 w-full text-base font-bold'
+  const { data: idCheck } = useMyIdCheck()
   if (isAdmin) {
     return (
       <Button className={big} onClick={onApply}>
@@ -494,9 +499,16 @@ function GigAction({
   }
   if (isOwner && jobStatus === 'OPEN') {
     return (
-      <Link to={`/jobs/${jobId}/edit`} className={cn(buttonVariants({ variant: 'outline' }), big)}>
-        {booking ? 'Edit booking' : 'Edit gig'}
-      </Link>
+      <>
+        {!booking && applicantCount > 0 ? (
+          <Link to={`/explore?tab=gigs&pill=mine&gig=${jobId}`} className={cn(buttonVariants(), big)}>
+            See applicants ({applicantCount})
+          </Link>
+        ) : null}
+        <Link to={`/jobs/${jobId}/edit`} className={cn(buttonVariants({ variant: 'outline' }), big)}>
+          {booking ? 'Edit booking' : 'Edit gig'}
+        </Link>
+      </>
     )
   }
   if (applied && jobOpen) {
@@ -530,6 +542,7 @@ function GigAction({
       </Link>
     )
   }
+  if (idCheck && idCheck.status !== 'APPROVED') return <IdCheckNote />
   return (
     <Button className={big} onClick={onApply}>
       <Send aria-hidden="true" />

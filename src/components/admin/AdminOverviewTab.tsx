@@ -26,8 +26,7 @@ type AdminOverviewTabProps = {
   onSelectGigsFilter: (shortcut: AdminGigsShortcut) => void
   onSelectApplicationStatus: (status: ApplicationStatus) => void
   onSelectReportStatus: (status: ReportStatus) => void
-  onOpenIds: () => void
-  onOpenPhones: () => void
+  onOpenTab: (tab: string) => void
 }
 
 export function AdminOverviewTab({
@@ -35,8 +34,7 @@ export function AdminOverviewTab({
   onSelectGigsFilter,
   onSelectApplicationStatus,
   onSelectReportStatus,
-  onOpenIds,
-  onOpenPhones,
+  onOpenTab,
 }: AdminOverviewTabProps) {
   const { data: allTimeData, isLoading: allTimeLoading, error: allTimeError } = useAdminOverview()
   const [dateRange, setDateRange] = useState(DEFAULT_ADMIN_DATE_RANGE)
@@ -120,16 +118,18 @@ export function AdminOverviewTab({
 
   const attentionItems = useMemo(() => {
     const items: Array<{ label: string; count: number; action: () => void; variant: 'destructive' | 'warning' | 'default' }> = [
-      { label: 'Pending Top-Ups', count: 0, action: () => onSelectUsersFilter('GIGCOINS'), variant: 'warning' },
-      { label: 'Phone Codes to Send', count: data?.pendingPhoneChecks ?? 0, action: onOpenPhones, variant: 'warning' },
-      { label: 'IDs to Review', count: data?.pendingIdChecks ?? 0, action: onOpenIds, variant: 'warning' },
+      { label: 'Pending Top-Ups', count: data?.pendingTopups ?? 0, action: () => onOpenTab('topups'), variant: 'warning' },
+      { label: 'Phone Codes to Send', count: data?.pendingPhoneChecks ?? 0, action: () => onOpenTab('phones'), variant: 'warning' },
+      { label: 'IDs to Review', count: data?.pendingIdChecks ?? 0, action: () => onOpenTab('ids'), variant: 'warning' },
       { label: 'Open Reports', count: data?.openReportsCount ?? 0, action: () => onSelectReportStatus('PENDING'), variant: 'destructive' },
       { label: 'Pending Appeals', count: data?.pendingAppealsCount ?? 0, action: () => onSelectReportStatus('APPEALED'), variant: 'warning' },
-      { label: 'Merchants Pending Review', count: data?.pendingMerchants ?? 0, action: () => onSelectGigsFilter('TOTAL'), variant: 'warning' },
-      { label: 'Providers Pending Review', count: data?.pendingServiceProviders ?? 0, action: () => onSelectGigsFilter('TOTAL'), variant: 'warning' },
+      { label: 'Merchants Pending Review', count: data?.pendingMerchants ?? 0, action: () => onOpenTab('merchants'), variant: 'warning' },
+      { label: 'Providers Pending Review', count: data?.pendingServiceProviders ?? 0, action: () => onOpenTab('services'), variant: 'warning' },
+      { label: 'Properties Pending Review', count: data?.pendingProperties ?? 0, action: () => onOpenTab('properties'), variant: 'warning' },
+      { label: 'Riders Pending Review', count: data?.pendingRiders ?? 0, action: () => onOpenTab('riders'), variant: 'warning' },
     ]
     return items.filter((item) => item.count > 0)
-  }, [data, onSelectUsersFilter, onSelectGigsFilter, onSelectReportStatus, onOpenIds, onOpenPhones])
+  }, [data, onSelectReportStatus, onOpenTab])
 
   if (isLoading && !data) return <Loading label="Loading overview" />
   if (error) return <EmptyState title="Could not load overview" body={error.message || 'Please try again in a moment.'} />

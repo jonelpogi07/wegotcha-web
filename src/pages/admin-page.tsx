@@ -142,8 +142,7 @@ export function AdminPage() {
             onSelectGigsFilter={showGigs}
             onSelectApplicationStatus={showApplications}
             onSelectReportStatus={showDisputes}
-            onOpenIds={() => setActiveTab('ids')}
-            onOpenPhones={() => setActiveTab('phones')}
+            onOpenTab={setActiveTab}
           />
         </TabsContent>
         <TabsContent value="disputes">

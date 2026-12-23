@@ -16,3 +16,11 @@ test('an admin alert opens the tab it is about', () => {
 test('the alert switch tells an admin what they get', () => {
   assert.match(read('src/pages/profile-page.tsx'), /new requests that wait for an admin/)
 })
+
+test('the overview counts everything that waits for an admin and opens its tab', () => {
+  const overview = read('src/components/admin/AdminOverviewTab.tsx')
+  assert.doesNotMatch(overview, /count: 0,/)
+  for (const [field, tab] of [['pendingTopups', 'topups'], ['pendingRiders', 'riders'], ['pendingProperties', 'properties'], ['pendingMerchants', 'merchants'], ['pendingServiceProviders', 'services'], ['pendingIdChecks', 'ids'], ['pendingPhoneChecks', 'phones']]) {
+    assert.match(overview, new RegExp(`data\\?\\.${field} \\?\\? 0, action: \\(\\) => onOpenTab\\('${tab}'\\)`), field)
+  }
+})

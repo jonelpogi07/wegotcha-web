@@ -93,7 +93,9 @@ export function useJobSearch(params: JobSearchParams | null, options: { keepPrev
 }
 
 export function useJob(id: number) {
-  return useSWR(Number.isFinite(id) ? ['/jobs/:id', id] : null, () => api.jobs.getById(id))
+  return useSWR(Number.isFinite(id) ? ['/jobs/:id', id] : null, () => api.jobs.getById(id), {
+    refreshInterval: (job) => (job?.status === 'COMPLETED' || job?.status === 'CANCELLED' ? 0 : liveRefreshInterval()),
+  })
 }
 
 const TERMINAL_ORDER_STATUSES = new Set(['DELIVERED', 'REJECTED_BY_MERCHANT', 'CANCELLED', 'EXPIRED'])

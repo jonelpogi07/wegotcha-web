@@ -1006,6 +1006,8 @@ export interface AdminOverviewDTO {
   pendingAppealsCount: number
   pendingIdChecks?: number
   pendingPhoneChecks?: number
+  pendingTopups?: number
+  pendingRiders?: number
   topBarangays: BarangayStatsDTO[]
   totalProperties?: number
   activeProperties?: number
