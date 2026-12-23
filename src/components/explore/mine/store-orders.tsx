@@ -187,7 +187,7 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
         </div>
       ) : null}
       {dispute ? <p role="alert" className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{dispute}</p> : null}
-      {order.status === 'PICKED_UP' ? <p className="text-sm text-muted-foreground">On the way to the client.</p> : null}
+      {order.status === 'PICKED_UP' ? <p className="text-sm text-muted-foreground">Pickup confirmed. The client now shows the rider a new code.</p> : null}
 
       {showMap && order.rider ? (
         <RiderLiveMap

@@ -21,7 +21,7 @@ export const SHOW_COPY: Record<ArrivalKind, { button: string; note: string }> = 
 export const ENTER_COPY: Record<ArrivalKind, { button: string; note: string }> = {
   GIG: { button: "Enter the client's code", note: 'Ask the client to open their arrival code when you are together.' },
   PICKUP: { button: "Enter the store's code", note: 'Ask the store to open the pickup code when you have the order.' },
-  DELIVERY: { button: "Enter the client's code", note: 'Hand over the order, then ask the client to open the delivery code.' },
+  DELIVERY: { button: "Enter the client's code", note: 'Hand over the order, then ask the client to tap Show delivery code. It is a new code, not the one from the store.' },
   STAY: { button: "Enter the guest's code", note: 'Ask the guest to open the check-in code when they arrive.' },
 }
 

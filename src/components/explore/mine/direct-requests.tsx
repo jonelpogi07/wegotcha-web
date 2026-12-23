@@ -4,11 +4,12 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { CheckCircle2, Loader2, MessageCircle, X } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { CodeButton } from '@/components/arrival-code'
 import { ApplicationStatusBadge } from '@/components/badges'
 import { useMyApplications, useRefreshAll } from '@/hooks/use-api'
 import { canChat } from '@/lib/application-access'
 import { formatPay, formatSchedule } from '@/lib/format'
-import { shownStatus } from '@/lib/service-booking'
+import { awaitingArrival, shownStatus } from '@/lib/service-booking'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { ApplicationDTO } from '@/types'
@@ -80,6 +81,7 @@ export function DirectRequests({ providerId }: { providerId: number }) {
                   </Button>
                 </div>
               ) : null}
+              {application.status === 'ACCEPTED' && awaitingArrival(job) ? <CodeButton side="enter" kind="GIG" id={job.id} /> : null}
               {canChat(application.status) ? (
                 <Link to={`/messages/${application.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
                   <MessageCircle aria-hidden="true" /> Message client
