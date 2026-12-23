@@ -155,7 +155,8 @@ function ProfileContent() {
                 <span className="truncate">{address}</span>
               </p>
             ) : null}
-            <div className="mt-0.5">
+            <div className="mt-0.5 flex flex-wrap gap-1.5">
+              {user.idVerified ? <VerifiedBadge kind="id" /> : null}
               {user.phoneVerified ? (
                 <VerifiedBadge />
               ) : (

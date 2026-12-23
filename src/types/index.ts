@@ -108,6 +108,7 @@ export interface UserSummaryDTO {
   barangay: string
   city: string
   phoneVerified: boolean
+  idVerified?: boolean
   ratingAverage: number
   ratingCount: number
   completedGigs?: number
@@ -942,6 +943,7 @@ export interface NearbyGigsterDTO {
   ratingCount: number
   completedGigs: number
   phoneVerified: boolean
+  idVerified?: boolean
   skills: string[]
   availableDays: string[]
   rateType: GigsterRateType | null
@@ -1404,6 +1406,7 @@ export interface RiderView {
   avatarUrl: string | null
   vehicleType: RiderVehicleType
   plateNumber: string | null
+  idVerified?: boolean
 }
 
 /** Fields shared by rider orders. */

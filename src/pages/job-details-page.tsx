@@ -320,9 +320,9 @@ export function JobDetailsPage() {
             </div>
           </div>
           {job.poster.phoneVerified ? (
-            <p className="flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-300">
+            <p className="flex flex-wrap items-center gap-1.5">
+              {job.poster.idVerified ? <VerifiedBadge kind="id" /> : null}
               <VerifiedBadge />
-              Mobile number confirmed via OTP
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">{isBooking ? 'This client' : 'This poster'} has not verified their phone yet.</p>

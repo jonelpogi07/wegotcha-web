@@ -6,7 +6,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { PackagePicker } from '@/components/service/package-picker'
 import { BookGigsterModal } from '@/components/gigster/book-gigster-modal'
 import { RatingInline } from '@/components/rating'
-import { VerifiedBadge } from '@/components/badges'
+import { UserBadge } from '@/components/badges'
 import { cn, initials } from '@/lib/utils'
 import type { JobCategory, NearbyGigsterDTO } from '@/types'
 import { CATEGORY_LABELS, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
@@ -58,7 +58,7 @@ export function GigsterDetailSheet({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <h2 className="truncate text-lg font-extrabold">{gigster.fullName}</h2>
-                {gigster.phoneVerified && <VerifiedBadge compact />}
+                <UserBadge user={gigster} />
               </div>
               <RatingInline average={gigster.ratingAverage} count={gigster.ratingCount} />
               <p className="mt-1 text-xs text-muted-foreground">

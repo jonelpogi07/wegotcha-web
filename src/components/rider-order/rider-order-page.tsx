@@ -328,6 +328,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
             <p className="mt-2 text-sm">
               Rider: <strong>{order.rider.name}</strong>
               {order.rider.plateNumber ? <span className="text-muted-foreground"> · Plate {order.rider.plateNumber}</span> : null}
+              {order.rider.idVerified ? <span className="font-semibold text-success-ink"> · ID verified</span> : null}
             </p>
           ) : null}
         </section>

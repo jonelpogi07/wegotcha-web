@@ -202,7 +202,7 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
 
       {order.rider ? (
         <p className="text-xs text-muted-foreground">
-          Rider: {order.rider.name}{order.rider.plateNumber ? ` · ${order.rider.plateNumber}` : ''}
+          Rider: {order.rider.name}{order.rider.plateNumber ? ` · ${order.rider.plateNumber}` : ''}{order.rider.idVerified ? ' · ID verified' : ''}
         </p>
       ) : null}
       {closed && order.declineReason ? <p className="text-xs text-muted-foreground">{order.declineReason}</p> : null}

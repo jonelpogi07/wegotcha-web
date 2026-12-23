@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/app-shell'
 import { ProductPicker, type ProductSelection } from '@/components/merchant/product-picker'
 import { GenerateGigModal } from '@/components/merchant/generate-gig-modal'
 import { ListingReviews } from '@/components/listing-reviews'
+import { VerifiedBadge } from '@/components/badges'
 import { RatingInline } from '@/components/rating'
 import { useAuth } from '@/lib/auth'
 import { useMerchant } from '@/hooks/use-api'
@@ -83,6 +84,7 @@ export function MerchantDetailPage() {
         </section>
         <div className="space-y-4 px-4 py-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+            {merchant.isVerified ? <VerifiedBadge kind="partner" /> : null}
             <RatingInline average={merchant.ratingAverage} count={merchant.ratingCount} className="text-sm" />
             <span>{merchant.barangay}, {merchant.city}</span>
             <span>{merchant.prepTimeMin}–{merchant.prepTimeMax} min prep</span>

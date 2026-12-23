@@ -5,7 +5,7 @@ import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
 import { Loader2, Lock, MapPin, MessageCircle, UserCheck, X } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { ApplicationStatusBadge, SkillTag, VerifiedBadge } from '@/components/badges'
+import { ApplicationStatusBadge, SkillTag, UserBadge } from '@/components/badges'
 import { ContactBar } from '@/components/contact-bar'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { OfferNegotiationPanel, isNegotiating } from '@/components/offer-negotiation'
@@ -130,7 +130,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <p className="truncate text-sm font-bold">{app.applicant.fullName}</p>
-            {app.applicant.phoneVerified ? <VerifiedBadge compact /> : null}
+            <UserBadge user={app.applicant} />
           </div>
 <div className="flex flex-col gap-0.5">
               <div className="inline-flex items-center gap-2">

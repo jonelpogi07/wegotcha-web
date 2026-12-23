@@ -5,7 +5,7 @@ import type { JobCategory, NearbyGigsterDTO } from '@/types'
 import { CATEGORY_LABELS, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
 import { plural } from '@/lib/plural'
 import { RatingInline } from '@/components/rating'
-import { VerifiedBadge } from '@/components/badges'
+import { UserBadge } from '@/components/badges'
 import { initials } from '@/lib/utils'
 
 export function GigsterCard({
@@ -42,7 +42,7 @@ export function GigsterCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <span className="truncate text-base font-bold">{gigster.fullName}</span>
-            {gigster.phoneVerified && <VerifiedBadge compact />}
+            <UserBadge user={gigster} />
           </div>
           {gigster.bio ? (
             <p className="mt-1 line-clamp-2 break-words text-xs text-foreground/80">{gigster.bio}</p>

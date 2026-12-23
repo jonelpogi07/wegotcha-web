@@ -24,7 +24,7 @@ export function ServiceCard({ provider }: { provider: ServiceProviderDTO }) {
           <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[9px] font-bold uppercase text-[var(--accent-ink)]">
             {SERVICE_CATEGORY_LABELS[provider.category]}
           </span>
-          {provider.isVerified ? <VerifiedBadge compact /> : null}
+          {provider.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
         </div>
         <h3 className="truncate font-extrabold">{provider.name}</h3>
         <p className="truncate text-xs text-muted-foreground">{provider.bio || 'Local home service professional'}</p>

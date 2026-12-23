@@ -70,7 +70,7 @@ export function ServiceDetailPage() {
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-bold uppercase text-[var(--accent-ink)]">{SERVICE_CATEGORY_LABELS[provider.category]}</span>
-              {provider.isVerified ? <VerifiedBadge compact /> : null}
+              {provider.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
             </div>
             <h1 className="mt-1 text-xl font-extrabold">{provider.name}</h1>
             <RatingInline average={provider.ratingAverage} count={provider.ratingCount} />

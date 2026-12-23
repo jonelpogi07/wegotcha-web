@@ -288,7 +288,7 @@ function ChatConversation() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">{thread.otherUser.fullName?.trim() || 'System Notification'}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {thread.otherUser.phoneVerified ? 'Phone verified' : 'wegotcha member'}
+                    {thread.otherUser.idVerified ? 'ID verified' : thread.otherUser.phoneVerified ? 'Phone verified' : 'wegotcha member'}
                   </p>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-soft px-2 py-1 text-[10px] font-bold text-success-ink">

@@ -35,7 +35,7 @@ export function PropertyCard({ property, dates }: { property: PropertyDTO; dates
         <div className="flex items-start justify-between gap-3">
           <h3 className="flex min-w-0 items-center gap-1.5 text-base leading-snug font-extrabold">
             <span className="truncate">{property.name}</span>
-            {property.isVerified ? <VerifiedBadge compact /> : null}
+            {property.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
           </h3>
           <div className="shrink-0 text-[11px]">
             <RatingInline average={property.ratingAverage} count={property.ratingCount} />

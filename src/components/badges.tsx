@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarClock, Clock, RefreshCw, Zap } from 'lucide-react'
+import { BadgeCheck, CalendarClock, Clock, RefreshCw, Zap, ShieldCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { APPLICATION_STATUS_LABELS, JOB_STATUS_LABELS, PAYMENT_LABELS } from '@/lib/format'
 import type { ApplicationStatus, JobStatus, JobTiming, PaymentMethod } from '@/types'
@@ -40,18 +40,30 @@ export function PaymentPill({ method }: { method: PaymentMethod }) {
   return <span className={cn(pill, 'border', PAYMENT_STYLES[method])}>{PAYMENT_LABELS[method]}</span>
 }
 
-export function VerifiedBadge({ compact = false }: { compact?: boolean }) {
+const VERIFIED_LABELS = { phone: 'Phone verified', id: 'ID verified', partner: 'Verified' }
+
+export function VerifiedBadge({ kind = 'phone', compact = false }: { kind?: keyof typeof VERIFIED_LABELS; compact?: boolean }) {
+  const Icon = kind === 'id' ? ShieldCheck : BadgeCheck
+  const label = VERIFIED_LABELS[kind]
   if (compact) {
     return (
-      <BadgeCheck className="size-4 shrink-0 fill-success text-background" aria-label="Phone verified" role="img" />
+      <span className="inline-flex shrink-0" role="img" aria-label={label} title={label}>
+        <Icon className="size-4 fill-success text-background" aria-hidden="true" />
+      </span>
     )
   }
   return (
     <span className={cn(pill, 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] dark:border-[var(--accent-border)] dark:bg-[var(--accent-soft)] dark:text-[var(--accent-ink)]')}>
-      <BadgeCheck className="size-3.5" aria-hidden="true" />
-      Phone Verified
+      <Icon className="size-3.5" aria-hidden="true" />
+      {label}
     </span>
   )
+}
+
+/** One icon next to a name. An approved ID also means a verified phone, so the ID badge replaces the phone one. */
+export function UserBadge({ user }: { user: { idVerified?: boolean; phoneVerified: boolean } }) {
+  if (!user.idVerified && !user.phoneVerified) return null
+  return <VerifiedBadge kind={user.idVerified ? 'id' : 'phone'} compact />
 }
 
 const JOB_STATUS_STYLES: Record<JobStatus, string> = {

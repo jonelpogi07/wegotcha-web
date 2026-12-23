@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { MapPin, Store } from 'lucide-react'
 import type { MerchantDTO } from '@/types'
 import { MERCHANT_CATEGORY_LABELS } from '@/lib/format'
+import { VerifiedBadge } from '@/components/badges'
 import { RatingInline } from '@/components/rating'
 import { DistanceLine } from '@/components/location/distance-line'
 import { cn } from '@/lib/utils'
@@ -26,7 +27,10 @@ export function MerchantCard({ merchant }: { merchant: MerchantDTO }) {
       <div className="flex flex-col gap-2 p-4">
         <div className="flex min-w-0 items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="truncate text-base font-extrabold">{merchant.name}</h3>
+            <h3 className="flex min-w-0 items-center gap-1.5 text-base font-extrabold">
+              <span className="truncate">{merchant.name}</span>
+              {merchant.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
+            </h3>
             <p className="truncate text-sm text-muted-foreground">{merchant.tagline || 'Local neighborhood store'}</p>
           </div>
           <RatingInline average={merchant.ratingAverage} count={merchant.ratingCount} />

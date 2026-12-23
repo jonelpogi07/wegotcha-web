@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router'
 import { MapPin, Users } from 'lucide-react'
-import { NegotiableBadge, PaymentPill, UrgencyBadge, VerifiedBadge } from '@/components/badges'
+import { NegotiableBadge, PaymentPill, UrgencyBadge, UserBadge } from '@/components/badges'
 import { RatingInline } from '@/components/rating'
 import { UserAvatar } from '@/components/user-avatar'
 import { useAuth } from '@/lib/auth'
@@ -70,7 +70,7 @@ export function JobCard({ job }: { job: JobPostDTO }) {
           <div className="flex min-w-0 items-center gap-2">
             <UserAvatar user={job.poster} className="size-7 text-xs" />
             <span className="truncate text-sm font-medium text-foreground">{job.poster.fullName}</span>
-            {job.poster.phoneVerified ? <VerifiedBadge compact /> : null}
+            <UserBadge user={job.poster} />
             <RatingInline average={job.poster.ratingAverage} count={job.poster.ratingCount} />
           </div>
           {isOwner ? (

@@ -115,7 +115,7 @@ export function PropertyDetailPage() {
           <section className="space-y-2">
             <div className="flex items-center gap-1.5">
               <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-bold uppercase text-[var(--accent-ink)]">{PROPERTY_TYPE_LABELS[property.type]}</span>
-              {property.isVerified ? <VerifiedBadge compact /> : null}
+              {property.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
             </div>
             <h1 className="text-2xl leading-tight font-extrabold text-balance">{property.name}</h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
