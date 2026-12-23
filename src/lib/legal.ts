@@ -6,7 +6,7 @@
 export const LEGAL_VERSION = '2026-12-23'
 
 /** Owner-supplied support address shown on the Help page and in legal pages. */
-export const SUPPORT_EMAIL = 'jonelmaniego153@gmail.com'
+export const SUPPORT_EMAIL = 'wegotchaadmin@gmail.com'
 
 export const LEGAL_LINKS = [
   { to: '/terms', label: 'Terms' },
