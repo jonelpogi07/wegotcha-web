@@ -176,6 +176,8 @@ export interface JobPostDTO {
   gigCoinRefunded?: boolean
   /** The booked provider or gigster declined this direct booking. */
   declinedAt?: string | null
+  /** When the client's arrival code was used; no-show reports stop here. */
+  arrivedAt?: string | null
   refundedAt?: string | null
   /** Whether the current viewer (poster) already submitted a no-show report for this gig. */
   reportedByMe?: boolean

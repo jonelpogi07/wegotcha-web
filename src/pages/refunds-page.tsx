@@ -34,6 +34,7 @@ export function RefundsPage() {
           items={[
             'A cancelled gig stays cancelled.',
             'A no-show or a cancelled booking can be reported. An admin reviews the report and the appeal.',
+            'Once the QR code or PIN is used, a no-show or a missing delivery can no longer be reported.',
             'For store orders paid through GCash, a refund is a separate manual GCash transfer made by an admin. Contact support with your order reference number.',
           ]}
         />

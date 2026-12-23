@@ -38,10 +38,11 @@ export function TermsPage() {
 
       <LegalSection heading="Gigs, cancellations and no-shows">
         <p>
-          A client can cancel an open gig. Do not mark a gig complete until the work is really finished. If the
-          other party does not show up, you can report a no-show from the gig or order screen. The reported party
-          can answer with an appeal within the window that the app shows.
+          A client can cancel an open gig. Do not mark a gig complete until the work is really finished. The reported
+          party can answer with an appeal within the window that the app shows.
         </p>
+        <p>When you meet, the client, store or guest shows a QR code or 4-digit PIN, and the person arriving scans it or types it. A gig cannot be completed, an order cannot be picked up or delivered, and a guest cannot be checked in without it.</p>
+        <p>Before the code is used, you can report that the other party is not there. After it is used, a no-show or a missing delivery can no longer be reported, but a cancellation still can. Only show your code when you are together, and for a delivery only when you have your order.</p>
       </LegalSection>
 
       <LegalSection heading="Reports, blocks and enforcement">

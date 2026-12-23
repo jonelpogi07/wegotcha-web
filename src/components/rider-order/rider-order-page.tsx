@@ -1,3 +1,5 @@
+import { CodeButton, NotThereButton } from '@/components/arrival-code'
+import { disputeLine } from '@/lib/arrival-code'
 import { useLayoutEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, Loader2, MessageCircle, Star } from 'lucide-react'
@@ -88,8 +90,6 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
-  const [answer, setAnswer] = useState<'got' | 'missing' | null>(null)
-  const [answering, setAnswering] = useState(false)
   const [reason, setReason] = useState<TargetReportReason | null>(null)
   const [note, setNote] = useState('')
   const [reporting, setReporting] = useState(false)
@@ -113,22 +113,6 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
       toast.error('Could not cancel', { description: cause instanceof Error ? cause.message : 'Please try again.' })
     } finally {
       setCancelling(false)
-    }
-  }
-
-  async function sendAnswer() {
-    if (!answer) return
-    setAnswering(true)
-    try {
-      await (answer === 'got' ? api.merchantOrders.confirmDelivered(orderId) : api.merchantOrders.notDelivered(orderId))
-      toast.success(answer === 'got' ? 'Thanks. Your order is complete.' : 'Admin was told')
-      setAnswer(null)
-      await mutate()
-      await refreshAll()
-    } catch (cause) {
-      toast.error('Could not send your answer', { description: cause instanceof Error ? cause.message : 'Please try again.' })
-    } finally {
-      setAnswering(false)
     }
   }
 
@@ -206,8 +190,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const steps = deliverySteps(viewer, cod)
   const closed = isClosedOrder(order.status)
   const showMap = isMoving(order)
-  const handedOver = order.status === 'PICKED_UP' && Boolean(order.riderDeliveredAt)
-  const disputed = order.flagReason === 'CLIENT_NOT_RECEIVED'
+  const dispute = disputeLine(order)
   const eta = etaLabel(isClient ? 'client' : 'store', order.status, route?.etaMinutes)
   const canCancel = order.status === 'SEARCHING_RIDER'
     || (order.status === 'PENDING_PAYMENT' && !order.paymentSubmittedAt)
@@ -224,7 +207,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {order.merchantName}
           </p>
-          <p className="mt-1 text-xl font-extrabold">{handedOver ? (isClient ? 'Did you get your order?' : 'Waiting for the client to confirm') : statusCopy[order.status] ?? order.status}</p>
+          <p className="mt-1 text-xl font-extrabold">{statusCopy[order.status] ?? order.status}</p>
           {order.status === 'PENDING_MERCHANT' && isClient ? <Countdown deadline={order.merchantDeadline} label="The store replies within" /> : null}
           {order.status === 'SEARCHING_RIDER' && isClient ? <p className="mt-1 text-sm text-muted-foreground">Nearby riders see your order now.</p> : null}
           {order.status === 'PENDING_PAYMENT' ? (
@@ -239,11 +222,12 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           {order.status === 'REJECTED_BY_MERCHANT' && order.declineReason ? <p className="mt-2 text-sm">{order.declineReason}</p> : null}
         </section>
 
-        {isClient && handedOver ? (
+        {dispute ? <p role="alert" className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{dispute}</p> : null}
+        {isClient && order.status === 'PICKED_UP' ? (
           <div className="flex flex-col gap-2">
-            <p className="text-sm">{disputed ? 'You said it did not arrive. Admin will check it. If it comes later, tap below.' : 'Your rider says it was delivered. If you do not answer, it counts as delivered after 24 hours.'}</p>
-            <Button className="h-12 font-bold" onClick={() => setAnswer('got')}>Yes, I got my order</Button>
-            {disputed ? null : <Button variant="destructive" className="h-11 font-semibold" onClick={() => setAnswer('missing')}>No, it did not arrive</Button>}
+            <p className="text-sm">When the rider hands you the order, show them your code.</p>
+            <CodeButton side="show" kind="DELIVERY" id={order.id} />
+            {order.flagReason === 'CLIENT_NOT_RECEIVED' ? null : <NotThereButton label="It did not arrive" who="rider" onReport={() => api.merchantOrders.notDelivered(orderId)} />}
           </div>
         ) : null}
 
@@ -382,18 +366,6 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
         intent="destructive"
         loading={cancelling}
         onConfirm={cancelOrder}
-      />
-
-      <ConfirmDialog
-        open={answer != null}
-        onOpenChange={(open) => !open && setAnswer(null)}
-        title={answer === 'got' ? 'Did you get your order?' : 'Your order did not arrive?'}
-        description={answer === 'got' ? 'This closes the order. Only confirm when you have it.' : 'Admin will be told and will check with the rider and the store. Try messaging your rider first.'}
-        cancelLabel={answer === 'got' ? 'Not yet' : 'Go back'}
-        confirmLabel={answer === 'got' ? 'Yes, I got it' : 'Tell admin'}
-        intent={answer === 'got' ? 'success' : 'destructive'}
-        loading={answering}
-        onConfirm={sendAnswer}
       />
 
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>

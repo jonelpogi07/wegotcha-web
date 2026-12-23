@@ -20,6 +20,12 @@ test('anOrderStopsMovingOnceTheRiderHandsItOver', () => {
   assert.equal(rider.isMoving({ ...o, status: 'DELIVERED' }), false)
 })
 
+test('aGigWaitsForTheCodeUntilArrival', () => {
+  assert.equal(gig.awaitingArrival({ status: 'IN_PROGRESS' }), true)
+  assert.equal(gig.awaitingArrival({ status: 'IN_PROGRESS', arrivedAt: '2026-12-23T10:00:00' }), false)
+  assert.equal(gig.awaitingArrival({ status: 'CANCELLED' }), false)
+})
+
 test('declinedBookingSaysSo', () => {
   assert.equal(gig.declinedLine(as({ ...service, status: 'CANCELLED', declinedAt: 'x' })), 'The provider declined.')
   assert.equal(gig.declinedLine(as({ targetGigsterId: 4, status: 'CANCELLED', declinedAt: 'x' })), 'The gigster declined.')

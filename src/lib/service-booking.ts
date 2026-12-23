@@ -63,3 +63,8 @@ export function storeClosedReason(store: Pick<MerchantDTO, 'acceptingOrders' | '
   if (!store.isOpen || store.open24Hours) return 'This store is paused by the owner right now.'
   return `This store is closed. It opens at ${store.openTime}.`
 }
+
+/** Hired, but the client's code was not used yet: nobody proved they met. */
+export function awaitingArrival(job: Pick<JobPostDTO, 'status' | 'arrivedAt'>): boolean {
+  return job.status === 'IN_PROGRESS' && !job.arrivedAt
+}

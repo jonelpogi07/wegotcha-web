@@ -1,3 +1,4 @@
+import { CodeButton } from '@/components/arrival-code'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
@@ -12,7 +13,7 @@ import { UserAvatar } from '@/components/user-avatar'
 import { useMyApplications, useRefreshAll, useCrossTabRevalidation } from '@/hooks/use-api'
 import { canChat, contactShared } from '@/lib/application-access'
 import { APPLICATION_STATUS_LABELS, formatPay, timeAgo } from '@/lib/format'
-import { isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
+import { awaitingArrival, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
@@ -239,6 +240,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                      Counter Offer
                    </Button>
                  ) : null}
+{app.job && app.status === 'ACCEPTED' && awaitingArrival(app.job) ? <CodeButton side="enter" kind="GIG" id={app.job.id} /> : null}
 {canChat(app.status) ? (
                     <>
                       <Link to={`/messages/${app.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full font-bold')}>
@@ -261,7 +263,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                   {!app.reportedByMe &&
                     app.status !== 'REJECTED' &&
                     app.job?.status !== 'COMPLETED' &&
-                    (app.status === 'ACCEPTED' || app.job?.status === 'CANCELLED') ? (
+                    (app.job?.status === 'CANCELLED' || (app.status === 'ACCEPTED' && (!app.job || awaitingArrival(app.job)))) ? (
                     <Button variant="destructive" className="h-10 w-full font-bold" onClick={() => setReportTarget(app)}>
                       {app.job?.status === 'CANCELLED' ? 'Report Client Cancelled / No-Show' : 'Report Cancelled / Client No-Show'}
                     </Button>

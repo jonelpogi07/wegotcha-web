@@ -1,4 +1,5 @@
-import { cancelGigNote, declinedLine, isDirectBooking, isServiceBooking, noShowRefundNote } from '@/lib/service-booking'
+import { CodeButton } from '@/components/arrival-code'
+import { awaitingArrival, cancelGigNote, declinedLine, isDirectBooking, isServiceBooking, noShowRefundNote } from '@/lib/service-booking'
 import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSWRConfig } from 'swr'
@@ -356,18 +357,24 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
               {visibleApps.map((app) => (
                 <ApplicantRow key={app.id} app={app} job={job} locked={!screeningUnlocked} />
               ))}
-               {canReport && job.status === 'IN_PROGRESS' ? (
+               {accepted && awaitingArrival(job) ? (
+                 <>
+                   <CodeButton side="show" kind="GIG" id={job.id} />
+                   <p className="text-xs text-muted-foreground">Show it when your {worker.toLowerCase()} arrives. You can complete the gig after that.</p>
+                 </>
+               ) : null}
+               {accepted && inProgress && job.arrivedAt ? (
                  <Button className="h-11 bg-success font-bold hover:bg-success/90" onClick={() => setReviewOpen(true)}>
                    <CheckCircle2 aria-hidden="true" />
                    Mark Completed &amp; Rate
                  </Button>
                ) : null}
-               {canReport && job.status === 'IN_PROGRESS' ? (
+               {canReport && awaitingArrival(job) ? (
                  <Button variant="destructive" className="h-10 font-semibold" onClick={() => setReportOpen(true)}>
                    Report Cancelled / {worker} No-Show
                  </Button>
                ) : null}
-               {canReport && job.status === 'IN_PROGRESS' ? (
+               {canReport && awaitingArrival(job) ? (
                  <p className="text-xs text-muted-foreground">
                    {noShowRefundNote(job)}
                  </p>

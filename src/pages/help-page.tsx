@@ -35,8 +35,15 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     question: 'What if the other person does not show up?',
     answer: (
       <p>
-        Use Report no-show on the gig or order. The other party can answer with an appeal inside the window the
-        app shows. An admin decides the result.
+        Report it on the gig, order or stay before the code is used. For gigs, the other party can answer with an appeal inside the window the app shows. An admin decides the result.
+      </p>
+    ),
+  },
+  {
+    question: 'What is the QR code or PIN for?',
+    answer: (
+      <p>
+        It proves that you met. The client, store or guest opens the code, and the person arriving scans it or types the 4-digit PIN. Only show yours when you are together, and for a delivery only when you have your order. After that, nobody can report a no-show or a missing delivery. If your phone is dead or lost, contact support and an admin can look up the PIN.
       </p>
     ),
   },

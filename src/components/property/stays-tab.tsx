@@ -1,4 +1,5 @@
-﻿import { useState } from 'react'
+﻿import { EnterCodeDialog, ShowCodeDialog } from '@/components/arrival-code'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { BedDouble, Loader2, MapPin, MessageCircle } from 'lucide-react'
@@ -20,7 +21,7 @@ import { cn } from '@/lib/utils'
 import type { StayBookingDTO, StayStatus } from '@/types'
 
 /** Owner or guest ask that needs one confirmation before it happens. */
-type AskKind = 'checkin' | 'noshow' | 'withdraw'
+type AskKind = 'hostnoshow' | 'noshow' | 'withdraw'
 interface Ask {
   stay: StayBookingDTO
   kind: AskKind
@@ -48,6 +49,7 @@ interface StayCardProps {
 }
 
 function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, onCounter }: StayCardProps) {
+  const [codeOpen, setCodeOpen] = useState(false)
   // Manila date, matching the backend's stay-state checks.
   const today = manilaDateKey(new Date()) ?? ''
   // The owner may withdraw a confirmed stay; the guest may also withdraw a pending request before check-in.
@@ -65,8 +67,8 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
     !awaitingMe ? null
       : counterTotal != null ? acceptCounter
         : { label: 'Confirm', run: () => onAct(stay, () => api.stays.confirm(stay.id), 'Stay confirmed') })
-    : !ownerView ? null
-      : stay.status === 'CONFIRMED' && today >= stay.checkIn ? { label: 'Check in', run: () => onAsk(stay, 'checkin') }
+    : !ownerView ? (stay.status === 'CONFIRMED' && today >= stay.checkIn ? { label: 'Show check-in code', run: () => setCodeOpen(true) } : null)
+      : stay.status === 'CONFIRMED' && today >= stay.checkIn ? { label: "Enter the guest's code", run: () => setCodeOpen(true) }
         : stay.status === 'CHECKED_IN' && today >= stay.checkOut ? { label: 'Complete', run: () => onAct(stay, () => api.stays.complete(stay.id), 'Stay completed') }
           : null
 
@@ -78,8 +80,10 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
     onClick: () => ownerView ? onOwnerCancel(stay) : onAsk(stay, 'withdraw'),
     destructive: ownerView,
   })
-  if (ownerView && stay.status === 'CONFIRMED' && today >= stay.checkIn) {
-    quiet.push({ label: 'No-show', onClick: () => onAsk(stay, 'noshow'), destructive: true })
+  if (stay.status === 'CONFIRMED' && today >= stay.checkIn) {
+    quiet.push(ownerView
+      ? { label: 'No-show', onClick: () => onAsk(stay, 'noshow'), destructive: true }
+      : { label: 'The host is not here', onClick: () => onAsk(stay, 'hostnoshow') })
   }
   if (stay.status === 'COMPLETED') quiet.push({ label: 'Rate', onClick: () => onRate(stay) })
 
@@ -125,10 +129,10 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
               <p className="truncate text-sm font-bold">{stay.guest.fullName}</p>
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <BedDouble className="size-3 shrink-0" aria-hidden="true" />
-                {stay.roomType.name} Â· {stay.quantity} room{stay.quantity === 1 ? '' : 's'}
+                {stay.roomType.name} · {stay.quantity} room{stay.quantity === 1 ? '' : 's'}
               </span>
               <span className="text-xs text-muted-foreground">
-                {stay.guests} guest{stay.guests === 1 ? '' : 's'} Â· {nights} Â· pay at the property
+                {stay.guests} guest{stay.guests === 1 ? '' : 's'} · {nights} · pay at the property
               </span>
             </div>
           </div>
@@ -136,7 +140,7 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
           <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
             <BedDouble className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
             <span>
-              {stay.roomType.name} Â· {stay.quantity} room{stay.quantity === 1 ? '' : 's'} Â· {stay.guests} guest{stay.guests === 1 ? '' : 's'} Â· {nights}
+              {stay.roomType.name} · {stay.quantity} room{stay.quantity === 1 ? '' : 's'} · {stay.guests} guest{stay.guests === 1 ? '' : 's'} · {nights}
             </span>
           </div>
         )}
@@ -196,6 +200,9 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
             {primary.label}
           </Button>
         ) : null}
+        {ownerView
+          ? <EnterCodeDialog kind="STAY" id={stay.id} open={codeOpen} onClose={() => setCodeOpen(false)} />
+          : <ShowCodeDialog kind="STAY" id={stay.id} open={codeOpen} onClose={() => setCodeOpen(false)} />}
       </div>
     </article>
   )
@@ -263,8 +270,8 @@ export function StaysTab({ side }: { side: 'guest' | 'owner' }) {
   async function submitAsk() {
     if (!ask) return
     const { stay, kind } = ask
-    const ok = kind === 'checkin'
-      ? await act(stay, () => api.stays.checkIn(stay.id), 'Guest checked in')
+    const ok = kind === 'hostnoshow'
+      ? await act(stay, () => api.stays.hostNoShow(stay.id), 'Booking ended and reported')
       : kind === 'noshow'
         ? await act(stay, () => api.stays.noShow(stay.id), 'Marked as no-show')
         : await act(stay, () => api.stays.cancel(stay.id), stay.status === 'PENDING' ? 'Request withdrawn' : 'Stay cancelled')
@@ -301,12 +308,12 @@ export function StaysTab({ side }: { side: 'guest' | 'owner' }) {
 
   const askFirst = ask ? ask.stay.guest.fullName.split(' ')[0] : ''
   const askCopy = !ask ? null
-    : ask.kind === 'checkin' ? {
-        title: `Check in ${askFirst}?`,
-        description: `${ask.stay.roomType.name} at ${ask.stay.property.name}, ${formatStayDates(ask.stay.checkIn, ask.stay.checkOut)}. The guest is told they are checked in.`,
-        confirmLabel: 'Check in',
-        cancelLabel: 'Not yet',
-        intent: 'success' as const,
+    : ask.kind === 'hostnoshow' ? {
+        title: 'The host is not here?',
+        description: `This ends your booking at ${ask.stay.property.name} and reports it to admin. Message the host first. This cannot be undone.`,
+        confirmLabel: 'End and report',
+        cancelLabel: 'Go back',
+        intent: 'destructive' as const,
       } : ask.kind === 'noshow' ? {
         title: `Mark ${askFirst} as a no-show?`,
         description: `This ends the booking for ${ask.stay.property.name}. The guest is told, and this cannot be undone.`,

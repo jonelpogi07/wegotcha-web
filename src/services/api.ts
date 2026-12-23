@@ -312,7 +312,7 @@ const springBootApi: WegotchaApi = {
       data(http.post<StayBookingDTO>(`/stays/${id}/counter`, req)),
     acceptCounter: (id: number, counterRound?: number) =>
       data(http.post<StayBookingDTO>(`/stays/${id}/accept-counter`, { counterRound })),
-    checkIn: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/check-in`)),
+    hostNoShow: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/host-no-show`)),
     complete: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/complete`)),
     noShow: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/no-show`)),
     review: (id: number, req: CreateReviewRequest) => data(http.post<ReviewDTO>(`/stays/${id}/reviews`, req)),
@@ -321,6 +321,10 @@ const springBootApi: WegotchaApi = {
     create: (req: CreateGigcoinTopupRequest) =>
       data(http.post<GigcoinTopupRequestDTO>('/topups', req)),
     mine: () => data(http.get<GigcoinTopupRequestDTO[]>('/topups/mine')),
+  },
+  arrivalCodes: {
+    show: (kind, id) => data(http.get<{ pin: string }>(`/arrival-codes/${kind}/${id}`)),
+    enter: (kind, id, pin) => data(http.post<void>(`/arrival-codes/${kind}/${id}`, { pin })),
   },
   merchantOrders: {
     place: (req) => data(http.post<MerchantOrderDTO>('/merchant-orders', req)),
@@ -331,7 +335,7 @@ const springBootApi: WegotchaApi = {
     confirm: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/confirm`)),
     reject: (id, reason) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/reject`, { reason })),
     ready: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/ready`)),
-    pickedUp: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/picked-up`)),
+    notThere: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/not-there`)),
     get: (id) => data(http.get<MerchantOrderDTO>(`/merchant-orders/${id}`)),
     route: (id) => data(http.get<OrderRouteDTO>(`/merchant-orders/${id}/route`)),
     cancel: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/cancel`)),
@@ -342,7 +346,6 @@ const springBootApi: WegotchaApi = {
     notReceived: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/not-received`)),
     riderFeePaid: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/rider-fee-paid`)),
     riderFeeReport: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/rider-fee-report`)),
-    delivered: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/delivered`)),
     confirmDelivered: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/confirm-delivered`)),
     notDelivered: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/not-delivered`)),
     closeUndelivered: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/close-undelivered`)),

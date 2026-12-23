@@ -1,3 +1,4 @@
+import type { ArrivalKind } from '@/lib/arrival-code'
 import type {
   ApplicationDTO,
   AppealDTO,
@@ -260,8 +261,8 @@ export interface WegotchaApi {
     counter(id: number, req: { totalPrice: number; note?: string; counterRound?: number }): Promise<StayBookingDTO>
     /** POST /stays/{id}/accept-counter — the receiver accepts; the stay becomes CONFIRMED at counterTotal. */
     acceptCounter(id: number, counterRound?: number): Promise<StayBookingDTO>
-    /** POST /stays/{id}/check-in */
-    checkIn(id: number): Promise<StayBookingDTO>
+    /** POST /stays/{id}/host-no-show — the guest came and nobody was there. */
+    hostNoShow(id: number): Promise<StayBookingDTO>
     /** POST /stays/{id}/complete */
     complete(id: number): Promise<StayBookingDTO>
     /** POST /stays/{id}/no-show */
@@ -277,6 +278,12 @@ export interface WegotchaApi {
     mine(): Promise<GigcoinTopupRequestDTO[]>
   }
   /** /api/v1/merchant-orders: Delivery orders a Partner Rider accepts directly (no gig, no admin escrow). */
+  arrivalCodes: {
+    /** GET /arrival-codes/{kind}/{id} — the PIN, for the side that shows it (or an admin). 409 once used. */
+    show(kind: ArrivalKind, id: number): Promise<{ pin: string }>
+    /** POST /arrival-codes/{kind}/{id} — the arriving side proves both met. */
+    enter(kind: ArrivalKind, id: number, pin: string): Promise<void>
+  }
   merchantOrders: {
     place(req: CreateMerchantOrderRequest): Promise<MerchantOrderDTO>
     mine(page?: number, size?: number): Promise<Page<MerchantOrderDTO>>
@@ -307,9 +314,10 @@ export interface WegotchaApi {
     /** Merchant: food is ready. */
     ready(id: number): Promise<MerchantOrderDTO>
     /** Rider. */
-    pickedUp(id: number): Promise<MerchantOrderDTO>
+    /** The rider or the store reports that the other side is not there; admin is told. */
+    notThere(id: number): Promise<MerchantOrderDTO>
     /** Rider. */
-    delivered(id: number): Promise<MerchantOrderDTO>
+    /** Admin only: settles a report as delivered. */
     confirmDelivered(id: number): Promise<MerchantOrderDTO>
     notDelivered(id: number): Promise<MerchantOrderDTO>
     /** Admin only: closes an order the client says never arrived. */

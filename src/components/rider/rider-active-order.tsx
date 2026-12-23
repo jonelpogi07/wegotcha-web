@@ -1,3 +1,5 @@
+import { CodeButton, NotThereButton } from '@/components/arrival-code'
+import { disputeLine } from '@/lib/arrival-code'
 import { useState } from 'react'
 import { Loader2, MessageCircle, Navigation } from 'lucide-react'
 import { Link } from 'react-router'
@@ -39,8 +41,8 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
   const status = order.status
   const cod = order.paymentMethod === 'COD'
   const riderSteps = deliverySteps('rider', cod)
-  const handedOver = status === 'PICKED_UP' && Boolean(order.riderDeliveredAt)
-  const statusLabel = handedOver ? 'Waiting for the client' : riderSteps[stepIndex(riderSteps, status)]?.label ?? status.replaceAll('_', ' ').toLowerCase()
+  const dispute = disputeLine(order)
+  const statusLabel = riderSteps[stepIndex(riderSteps, status)]?.label ?? status.replaceAll('_', ' ').toLowerCase()
   // Free deep links: open the installed Google Maps / Waze app (or their website), no API key.
   const toClient = status === 'PICKED_UP'
   const client = `${order.dropoffLat},${order.dropoffLng}`
@@ -62,13 +64,13 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">{statusLabel}</span>
       </div>
 
-      {handedOver ? null : <RiderLiveMap
+      <RiderLiveMap
         pickup={{ lat: order.merchantLat, lng: order.merchantLng, label: order.merchantName }}
         dropoff={{ lat: order.dropoffLat, lng: order.dropoffLng, label: order.dropoffLabel }}
         rider={order.riderLocation}
         route={route}
         height={160}
-      />}
+      />
 
       {status === 'PENDING_PAYMENT' ? (
         <div className="flex flex-col gap-2 rounded-xl bg-secondary p-3">
@@ -89,7 +91,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         <div className="flex flex-col gap-2">
           {cod ? (
             <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-semibold">
-              {`Pay the store ${formatPeso(storeReceives(order))} cash before you tap Picked up. You collect ${formatPeso(order.totalPayable)} from the client and keep the ${formatPeso(order.deliveryFee)} delivery fee.`}
+              {`Pay the store ${formatPeso(storeReceives(order))} cash before you enter the store's code. You collect ${formatPeso(order.totalPayable)} from the client and keep the ${formatPeso(order.deliveryFee)} delivery fee.`}
             </p>
           ) : (
             <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-semibold">
@@ -98,13 +100,13 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
                 : `Collect ${formatPeso(order.deliveryFee)} from the store`}
             </p>
           )}
-          <Button
-            className="h-10 w-full font-bold"
-            disabled={busy || (!cod && !order.riderFeePaidAt && !order.riderFeeReportedAt)}
-            onClick={() => void run(() => api.merchantOrders.pickedUp(job.id), 'Marked as picked up')}
-          >
-            {cod ? `Picked up · Paid ${formatPeso(storeReceives(order))}` : 'Picked up'}
-          </Button>
+          <CodeButton
+            side="enter"
+            kind="PICKUP"
+            id={job.id}
+            disabled={!cod && !order.riderFeePaidAt && !order.riderFeeReportedAt}
+            label={cod ? `Enter the store's code · Paid ${formatPeso(storeReceives(order))}` : undefined}
+          />
           {!cod && !order.riderFeePaidAt && !order.riderFeeReportedAt ? (
             <Button
               variant="outline"
@@ -118,21 +120,16 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         </div>
       ) : null}
 
-      {handedOver ? (
-        <p role="status" className="rounded-xl bg-secondary px-3 py-2 text-sm">
-          {order.flagReason === 'CLIENT_NOT_RECEIVED' ? 'The client says the order did not arrive. Admin will check it.' : 'We asked the client to confirm. If they do not answer, it counts as delivered after 24 hours. You can take other orders now.'}
-        </p>
-      ) : status === 'PICKED_UP' ? (
-        <Button
-          className="h-10 w-full font-bold"
-          disabled={busy}
-          onClick={() => void run(() => api.merchantOrders.delivered(job.id), 'We asked the client to confirm')}
-        >
-          {cod ? `Delivered · Collect ${formatPeso(order.totalPayable)}` : 'Delivered'}
-        </Button>
+      {status === 'PICKED_UP' ? <CodeButton side="enter" kind="DELIVERY" id={job.id} label={cod ? `Collect ${formatPeso(order.totalPayable)}, then enter the client's code` : undefined} /> : null}
+      {dispute ? <p role="status" className="rounded-xl bg-secondary px-3 py-2 text-sm">{dispute}</p> : status === 'READY_FOR_PICKUP' || status === 'PICKED_UP' ? (
+        <NotThereButton
+          label={toClient ? 'The client is not here' : 'The store is not here'}
+          who={toClient ? 'client' : 'store'}
+          onReport={() => api.merchantOrders.notThere(job.id)}
+        />
       ) : null}
 
-      {handedOver ? null : <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1">
         <p className="text-xs font-semibold text-muted-foreground">
           <Navigation className="mr-1 inline size-3" aria-hidden="true" />
           {toClient ? 'Navigate to the client' : 'Google Maps: you → store → client · Waze: you → store'}
@@ -145,7 +142,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
             Waze
           </a>
         </div>
-      </div>}
+      </div>
 
       {order.chatThreadId ? (
         <Link to={`/messages/${order.chatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-10 font-bold')}>

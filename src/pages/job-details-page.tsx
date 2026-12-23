@@ -1,3 +1,4 @@
+import { CodeButton } from '@/components/arrival-code'
 import { useCallback, useRef, useState } from 'react'
 import { canChat, contactShared } from '@/lib/application-access'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -31,7 +32,7 @@ import { useJob, useMyApplications, useRefreshAll, useServiceProvider, useMyJobR
 import { useAuth } from '@/lib/auth'
 import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatPay, formatSchedule, timeAgo } from '@/lib/format'
 import { RouteMap } from '@/components/location/route-map'
-import { bookingLine, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
+import { awaitingArrival, bookingLine, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
 import { OfferNegotiationPanel, isNegotiating } from '@/components/offer-negotiation'
 import { cn } from '@/lib/utils'
@@ -409,6 +410,7 @@ export function JobDetailsPage() {
         ) : null}
         <div className="flex flex-col gap-2 pt-1">
           {user && !isOwner && !isAdmin && !myApplication && job.status === 'OPEN' && needsHiringFee(job) ? <LowBalanceNote /> : null}
+          {awaitingArrival(job) && (isOwner || myApplication?.status === 'ACCEPTED') ? <CodeButton side={isOwner ? 'show' : 'enter'} kind="GIG" id={job.id} /> : null}
           <GigAction
             booking={isBooking}
             accepted={myApplication?.status === 'ACCEPTED'}

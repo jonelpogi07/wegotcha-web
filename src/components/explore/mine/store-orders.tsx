@@ -1,3 +1,5 @@
+import { CodeButton, NotThereButton } from '@/components/arrival-code'
+import { disputeLine } from '@/lib/arrival-code'
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -49,6 +51,7 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
   const cod = order.paymentMethod === 'COD'
   const steps = deliverySteps('store', cod)
   const closed = isClosedOrder(order.status)
+  const dispute = disputeLine(order)
   const showMap = isMoving(order)
   const { data: route } = useOrderRoute(order.id, showMap)
   const eta = etaLabel('store', order.status, route?.etaMinutes)
@@ -174,11 +177,16 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
               </Button>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">Waiting for the rider to pick up.</p>
+            <>
+              <p className="text-sm text-muted-foreground">{cod ? `When the rider has paid you ${formatPeso(storeReceives(order))} and has the order, show them your code.` : 'When the rider has the order, show them your code.'}</p>
+              <CodeButton side="show" kind="PICKUP" id={order.id} />
+            </>
           )}
+          {dispute ? null : <NotThereButton label="The rider did not come" who="rider" onReport={() => api.merchantOrders.notThere(order.id)} />}
         </div>
       ) : null}
-      {order.status === 'PICKED_UP' ? <p className="text-sm text-muted-foreground">{order.riderDeliveredAt ? 'The rider says it was delivered. Waiting for the client to confirm.' : 'On the way to the client.'}</p> : null}
+      {dispute ? <p role="alert" className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{dispute}</p> : null}
+      {order.status === 'PICKED_UP' ? <p className="text-sm text-muted-foreground">On the way to the client.</p> : null}
 
       {showMap && order.rider ? (
         <RiderLiveMap

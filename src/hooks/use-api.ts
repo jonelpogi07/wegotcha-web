@@ -1,3 +1,4 @@
+import type { ArrivalKind } from '@/lib/arrival-code'
 import useSWR, { unstable_serialize, useSWRConfig, type Key, type SWRConfiguration } from 'swr'
 import useSWRInfinite, { unstable_serialize as serializeInfinite } from 'swr/infinite'
 import { useCallback, useEffect, useState } from 'react'
@@ -519,6 +520,11 @@ export function useChatMessages(threadId: number | null) {
       revalidateOnFocus: true,
     },
   )
+}
+
+/** The code this side shows. Asks again while it is open, so a used code (409) closes the screen. */
+export function useArrivalCode(kind: ArrivalKind, id: number, open: boolean) {
+  return useSWR(open ? `/arrival-codes/${kind}/${id}` : null, () => api.arrivalCodes.show(kind, id), { refreshInterval: 4000, shouldRetryOnError: false })
 }
 
 /** Revalidates every cached query after a write. Small app, so a broad refresh keeps things simple. */

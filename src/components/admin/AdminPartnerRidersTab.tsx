@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -8,10 +8,12 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useFlaggedRiderOrders, usePartnerRiders, useUnpaidRiderFees } from '@/hooks/use-admin-api'
+import { Input } from '@/components/ui/input'
+import { disputeLine, type ArrivalKind } from '@/lib/arrival-code'
 import { formatPeso } from '@/lib/rider-order'
 import { api } from '@/services/api'
 import { cn } from '@/lib/utils'
-import type { PartnerRiderDTO, PartnerRiderStatus, RiderModerationRequest } from '@/types'
+import type { MerchantOrderDTO, PartnerRiderDTO, PartnerRiderStatus, RiderModerationRequest } from '@/types'
 import { EmptyState, Loading, Pagination, StatusPill } from './admin-shared'
 
 const STATUS_FILTERS: { value: 'ALL' | PartnerRiderStatus; label: string }[] = [
@@ -62,7 +64,7 @@ export function AdminPartnerRidersTab() {
   const [pending, setPending] = useState<PendingAction | null>(null)
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
-  const [closing, setClosing] = useState<number | null>(null)
+  const [closing, setClosing] = useState<MerchantOrderDTO | null>(null)
 
   const riders = data?.content ?? []
   const flaggedOrders = [
@@ -227,6 +229,8 @@ export function AdminPartnerRidersTab() {
         )}
       </section>
 
+      <CodeLookup />
+
       <section className="flex flex-col gap-3" aria-label="Flagged orders">
         <h2 className="text-sm font-bold">Flagged orders</h2>
         {flaggedOrders.length === 0 ? (
@@ -239,7 +243,7 @@ export function AdminPartnerRidersTab() {
               <li key={path} className="flex flex-col gap-2 rounded-2xl border border-destructive/30 bg-destructive/5 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">{`Order #${order.id} · ${order.flagReason === 'CLIENT_NOT_RECEIVED' ? 'Client says it did not arrive' : order.flagReason ?? 'Flagged'}`}</p>
+                    <p className="truncate font-semibold">{`Order #${order.id} · ${disputeLine(order)?.replace(' Admin will check it.', '') ?? order.flagReason ?? 'Flagged'}`}</p>
                     <p className="text-xs text-muted-foreground">
                       Client {order.clientName} · Rider {order.rider?.name ?? '—'} · {formatPeso(order.totalPayable)}
                     </p>
@@ -250,10 +254,10 @@ export function AdminPartnerRidersTab() {
                   <Link to={path} className="text-xs font-semibold text-[var(--accent-ink)] underline">
                     Open order
                   </Link>
-                  {order.flagReason === 'CLIENT_NOT_RECEIVED' && order.status === 'PICKED_UP' ? (
+                  {disputeLine(order) ? (
                     <>
-                      <Button size="sm" disabled={saving} onClick={() => void settleReport(order.id, true)}>It arrived</Button>
-                      <Button size="sm" variant="outline" disabled={saving} onClick={() => setClosing(order.id)}>Did not arrive</Button>
+                      {order.status === 'PICKED_UP' ? <Button size="sm" disabled={saving} onClick={() => void settleReport(order.id, true)}>It arrived</Button> : null}
+                      <Button size="sm" variant="outline" disabled={saving} onClick={() => setClosing(order)}>Close order</Button>
                     </>
                   ) : null}
                   {order.rider ? (
@@ -280,13 +284,15 @@ export function AdminPartnerRidersTab() {
       <ConfirmDialog
         open={closing !== null}
         onOpenChange={(open) => !open && setClosing(null)}
-        title={`Close order #${closing}?`}
-        description="The order is cancelled, the rider takes the loss, and the store pays no service fee. Everyone is told who pays whom. This cannot be undone."
+        title={`Close order #${closing?.id}?`}
+        description={closing?.flagReason === 'CLIENT_NOT_RECEIVED'
+          ? 'The order is cancelled, the rider takes the loss, and the store pays no service fee. Everyone is told who pays whom. This cannot be undone.'
+          : 'The order is cancelled and the store pays no service fee. Everyone is told it was closed, but not who pays whom: settle that with them. This cannot be undone.'}
         cancelLabel="Go back"
         confirmLabel="Close order"
         intent="destructive"
         loading={saving}
-        onConfirm={() => { if (closing !== null) void settleReport(closing, false) }}
+        onConfirm={() => { if (closing !== null) void settleReport(closing.id, false) }}
       />
 
       <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
@@ -313,5 +319,42 @@ export function AdminPartnerRidersTab() {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+const LOOKUP_KINDS: { value: ArrivalKind; label: string }[] = [
+  { value: 'GIG', label: 'Gig or booking' },
+  { value: 'PICKUP', label: 'Order pickup' },
+  { value: 'DELIVERY', label: 'Order delivery' },
+  { value: 'STAY', label: 'Stay check-in' },
+]
+
+/** For a dead or lost phone: check who is calling first, then read them the PIN. */
+function CodeLookup() {
+  const [kind, setKind] = useState<ArrivalKind>('DELIVERY')
+  const [id, setId] = useState('')
+  const [result, setResult] = useState('')
+
+  async function find(event: FormEvent) {
+    event.preventDefault()
+    try {
+      setResult(`PIN ${(await api.arrivalCodes.show(kind, Number(id))).pin}`)
+    } catch (e) {
+      setResult(e instanceof Error ? e.message : 'Please try again.')
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-3" aria-label="Find a PIN">
+      <h2 className="text-sm font-bold">Find a PIN (phone dead or lost)</h2>
+      <form onSubmit={(event) => void find(event)} className="flex flex-wrap items-center gap-2">
+        <select aria-label="Type" value={kind} onChange={(e) => { setKind(e.target.value as ArrivalKind); setResult('') }} className="h-10 rounded-xl border border-border bg-background px-3 text-sm">
+          {LOOKUP_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+        </select>
+        <Input aria-label="Number" inputMode="numeric" placeholder="Number" value={id} onChange={(e) => { setId(e.target.value.replace(/\D/g, '')); setResult('') }} className="h-10 w-28" />
+        <Button type="submit" className="h-10" disabled={!id}>Show PIN</Button>
+        <p role="status" className="text-sm font-bold">{result}</p>
+      </form>
+    </section>
   )
 }
