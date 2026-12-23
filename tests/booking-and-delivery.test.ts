@@ -20,8 +20,8 @@ test('anOrderStopsMovingOnceTheRiderHandsItOver', () => {
   assert.equal(rider.isMoving({ ...o, status: 'DELIVERED' }), false)
 })
 
-test('declinedBookingSaysSoAndMentionsTheRefundOnlyWhenPaid', () => {
-  assert.equal(gig.declinedLine(as({ ...service, status: 'CANCELLED', declinedAt: 'x' })), 'The provider declined. Any GigCoins you paid are back in your balance.')
+test('declinedBookingSaysSo', () => {
+  assert.equal(gig.declinedLine(as({ ...service, status: 'CANCELLED', declinedAt: 'x' })), 'The provider declined.')
   assert.equal(gig.declinedLine(as({ targetGigsterId: 4, status: 'CANCELLED', declinedAt: 'x' })), 'The gigster declined.')
 })
 
@@ -44,12 +44,10 @@ test('aCancelledGigNeverShowsAnOpenApplication', () => {
 
 test('noShowNotePromisesOnlyWhatTheServerPays', () => {
   const start = 'Reporting starts a 24-hour appeal window.'
-  assert.equal(gig.noShowRefundNote(as({ ...service, status: 'IN_PROGRESS' }), 'ACCEPTED'), `${start} If the no-show is confirmed, you get back the GigCoins you paid for this booking.`)
-  assert.equal(gig.noShowRefundNote(as({ ...service, status: 'CANCELLED' }), 'CANCELLED'), `${start} If the no-show is confirmed, you get back the GigCoins you paid for this booking.`)
-  assert.equal(gig.noShowRefundNote(as({ ...service, status: 'CANCELLED' }), 'ACCEPTED'), `${start} You cancelled this booking, so no GigCoins are returned.`)
-  assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS', screeningFeePaid: 25 }), 'ACCEPTED'), `${start} If the no-show is confirmed, 25 GigCoins will be refunded to your balance.`)
-  assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS', screeningFeePaid: 0 }), 'ACCEPTED'), `${start} Posting this gig was free, so there is nothing to refund.`)
-  assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS' }), 'ACCEPTED'), `${start} If the no-show is confirmed, 1 GigCoin will be refunded to your balance.`)
+  assert.equal(gig.noShowRefundNote(as({ ...service, status: 'IN_PROGRESS' })), `${start} Booking is free, so there is nothing to refund.`)
+  assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS', screeningFeePaid: 25 })), `${start} If the no-show is confirmed, 25 GigCoins will be refunded to your balance.`)
+  assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS', screeningFeePaid: 0 })), `${start} Posting this gig was free, so there is nothing to refund.`)
+  assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS' })), `${start} If the no-show is confirmed, 1 GigCoin will be refunded to your balance.`)
 })
 
 test('chatPollGoesBackToTheFirstOwnUnreadMessage', () => {

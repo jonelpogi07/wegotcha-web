@@ -3,11 +3,12 @@ import { SUPPORT_EMAIL } from '@/lib/legal'
 
 const FAQ: { question: string; answer: React.ReactNode }[] = [
   {
-    question: 'How do GigCoins work?',
+    question: 'What are GigCoins for?',
     answer: (
       <p>
-        GigCoins are prepaid credits. You top up with GCash and an admin approves the payment. Posting a regular gig and screening applicants are free. Stores, properties and service providers pay a service fee in GigCoins when a job or stay is completed, and a gigster pays a flat GigCoins fee when a gig they were hired for is completed. GigCoins cannot be
-        refunded or cashed out.
+        GigCoins are prepaid credits with one use: paying the wegotcha system fee for real-world jobs, services, store orders and stays completed through the app.
+        Clients are not charged: posting a gig, screening applicants, and booking a gigster or a service are free. When the work is completed, the gigster pays a flat fee (currently 25 GigCoins), and a store, property or service provider pays a service fee.
+        You top up with GCash, and an admin checks the payment. GigCoins cannot be refunded or cashed out.
       </p>
     ),
   },
@@ -25,7 +26,7 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     question: 'How do I cancel a gig or an order?',
     answer: (
       <p>
-        Open the gig or order and tap Cancel. A cancelled gig stays cancelled. GigCoins spent to book a service are returned only if the provider has not responded yet.
+        Open the gig or order and tap Cancel. A cancelled gig stays cancelled. Booking is free, so there are no GigCoins to return.
         Store orders that were already paid are refunded by an admin through GCash.
       </p>
     ),

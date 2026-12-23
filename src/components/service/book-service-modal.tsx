@@ -21,7 +21,6 @@ import { useAuth } from '@/lib/auth'
 import { loginHref } from '@/components/require-auth'
 import { api } from '@/services/api'
 import type { JobTiming, PaymentMethod, Pin, ServiceProviderDTO } from '@/types'
-import { useSystemSettings } from '@/hooks/use-system-settings'
 
 export function BookServiceModal({
   open,
@@ -35,8 +34,6 @@ export function BookServiceModal({
   packageIds: number[]
 }) {
   const { user } = useAuth()
-  const { data: systemSettings } = useSystemSettings()
-  const catalogPostCost = provider.gigPostCost ?? systemSettings?.standardGigPostCost ?? 1
   const navigate = useNavigate()
   const refreshAll = useRefreshAll()
   const profileLocation = LOCATIONS.find((item) => item.barangay === user?.barangay && item.city === user?.city) ?? LOCATIONS[0]
@@ -180,12 +177,12 @@ export function BookServiceModal({
               </div>
               {paymentMethods.length === 0 ? <p className="text-xs text-destructive">Choose at least one payment method.</p> : null}
             </fieldset>
-            <p className="text-xs text-muted-foreground">This direct request is visible only to you, your selected service provider, and admins. Booking uses {catalogPostCost} GigCoin{catalogPostCost !== 1 ? 's' : ''}. You get {catalogPostCost !== 1 ? 'them' : 'it'} back if the provider declines or you cancel before they accept.</p>
+            <p className="text-xs text-muted-foreground">This direct request is visible only to you, your selected service provider, and admins. Booking is free. The provider pays the system fee when the job is completed.</p>
           </div>
           <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || paymentMethods.length === 0 || selected.length === 0 || user.gigCoins < catalogPostCost}>
+            <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || paymentMethods.length === 0 || selected.length === 0}>
               {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-              {user.gigCoins < catalogPostCost ? 'Not enough GigCoins' : 'Send direct booking request'}
+              Send direct booking request
             </Button>
           </div>
         </form>

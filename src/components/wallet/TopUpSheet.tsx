@@ -175,7 +175,7 @@ export function TopUpSheet() {
               <p className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">GIG COIN WALLET</p>
               <h2 className="text-xl font-bold mt-1">Top up your GigCoins</h2>
               <p className="text-xs text-muted-foreground mt-1">
-                {formatPeso(1)} = {rate} GigCoin{rate === 1 ? '' : 's'}. GCash top-ups are credited at this rate.
+                {formatPeso(1)} = {rate} GigCoin{rate === 1 ? '' : 's'}. GCash top-ups are credited at this rate. GigCoins only pay wegotcha's system fee for real-world jobs, services, orders and stays completed through the app.
               </p>
               <GigCoinBadge disabled={true} ariaLabel={`Current balance: ${gigCoins} GigCoins`} className="mt-3" />
             </div>

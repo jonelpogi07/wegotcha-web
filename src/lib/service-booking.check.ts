@@ -5,8 +5,7 @@ import { cancelGigNote, isServiceBooking, serviceBookingTotal, storeClosedReason
 const booking = (status: string) => ({ status, sourceType: 'SERVICE', targetProviderId: 3 }) as never
 assert.equal(isServiceBooking(booking('OPEN')), true)
 assert.equal(isServiceBooking({ status: 'OPEN', sourceType: 'STANDARD' } as never), false)
-assert.match(cancelGigNote(booking('OPEN')), /get your GigCoins back/)
-assert.match(cancelGigNote(booking('IN_PROGRESS')), /not returned/)
+assert.match(cancelGigNote(booking('OPEN')), /Booking is free/)
 assert.match(cancelGigNote({ status: 'OPEN' } as never), /free/)
 assert.deepEqual(serviceBookingTotal(2505, null), { fee: 251, total: 2756 })
 

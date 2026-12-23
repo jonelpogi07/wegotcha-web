@@ -3,7 +3,7 @@
  * Guidelines and Refund pages; every user must accept the new version again.
  * Must match LegalConstants.CURRENT_LEGAL_VERSION in the backend.
  */
-export const LEGAL_VERSION = '2026-12-12'
+export const LEGAL_VERSION = '2026-12-23'
 
 /** Owner-supplied support address shown on the Help page and in legal pages. */
 export const SUPPORT_EMAIL = 'jonelmaniego153@gmail.com'

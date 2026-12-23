@@ -6,7 +6,7 @@ import { LEGAL_LINKS, SUPPORT_EMAIL } from '@/lib/legal'
 export function LegalPage({
   title,
   children,
-  updated = '12 December 2026',
+  updated = '23 December 2026',
 }: {
   title: string
   children: React.ReactNode

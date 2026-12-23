@@ -24,10 +24,8 @@ export function AdminCatalogPartnersTab({ kind }: { kind: 'merchants' | 'service
   const [busyId, setBusyId] = useState<number | null>(null)
   const [draftDeduction, setDraftDeduction] = useState('')
   const [draftFee, setDraftFee] = useState('')
-  const [draftPostCost, setDraftPostCost] = useState('')
-  const dirtyRef = useRef({ deduction: false, postCost: false })
+  const dirtyRef = useRef({ deduction: false })
   const deductionTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const postCostTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const debouncedQuery = useDebouncedValue(query)
   const params = useMemo(() => ({
     q: debouncedQuery.trim() || undefined,
@@ -96,35 +94,6 @@ export function AdminCatalogPartnersTab({ kind }: { kind: 'merchants' | 'service
     }
   }
 
-  async function persistGigPostCost(partner: AdminCatalogPartnerDTO, raw: string) {
-    const trimmed = raw.trim()
-    const parsed = trimmed === '' ? null : Number(trimmed)
-    if (parsed !== null && !Number.isFinite(parsed)) return
-    const cost = parsed === null
-      ? null
-      : Math.max(0, Math.min(kind === 'merchants' ? 1000 : 100, Math.floor(parsed)))
-    setBusyId(partner.id)
-    try {
-      if (kind === 'merchants') {
-        await api.admin.updateMerchantScreeningUnlockCost(partner.id, { screeningUnlockCost: cost })
-      } else if (kind === 'properties') {
-        return
-      } else {
-        await api.admin.updateServiceProviderGigPostCost(partner.id, { gigPostCost: cost })
-      }
-      toast.success(kind === 'merchants' ? 'Screening unlock cost updated' : 'Service posting cost updated')
-      dirtyRef.current.postCost = false
-      setDraftPostCost(cost == null ? '' : String(cost))
-      await Promise.all([mutatePartners(), mutateDetails()])
-    } catch (cause) {
-      toast.error('Could not update gig post cost', {
-        description: cause instanceof Error ? cause.message : 'Please try again.',
-      })
-    } finally {
-      setBusyId(null)
-    }
-  }
-
   function onDeductionChange(partner: AdminCatalogPartnerDTO, value: string) {
     dirtyRef.current.deduction = true
     setDraftDeduction(value)
@@ -138,21 +107,6 @@ export function AdminCatalogPartnersTab({ kind }: { kind: 'merchants' | 'service
       deductionTimer.current = null
     }
     void persistCompletionDeduction(partner, draftDeduction)
-  }
-
-  function onPostCostChange(partner: AdminCatalogPartnerDTO, value: string) {
-    dirtyRef.current.postCost = true
-    setDraftPostCost(value)
-    if (postCostTimer.current) clearTimeout(postCostTimer.current)
-    postCostTimer.current = setTimeout(() => { void persistGigPostCost(partner, value) }, 400)
-  }
-
-  function onPostCostBlur(partner: AdminCatalogPartnerDTO) {
-    if (postCostTimer.current) {
-      clearTimeout(postCostTimer.current)
-      postCostTimer.current = null
-    }
-    void persistGigPostCost(partner, draftPostCost)
   }
 
   async function updateModeration(partner: AdminCatalogPartnerDTO, update: Partial<UpdateAdminCatalogModerationRequest>) {
@@ -209,25 +163,16 @@ export function AdminCatalogPartnersTab({ kind }: { kind: 'merchants' | 'service
 
   const activePartner = rows.find((partner) => partner.id === expandedId) ?? null
   const serverDeduction = details?.completionGigCoinsDeduction ?? activePartner?.completionGigCoinsDeduction ?? 0
-  const serverPostCost = kind === 'merchants'
-    ? details?.screeningUnlockCost ?? activePartner?.screeningUnlockCost ?? null
-    : details?.gigPostCost ?? activePartner?.gigPostCost ?? null
 
   useEffect(() => {
-    dirtyRef.current = { deduction: false, postCost: false }
+    dirtyRef.current = { deduction: false }
     if (deductionTimer.current) clearTimeout(deductionTimer.current)
-    if (postCostTimer.current) clearTimeout(postCostTimer.current)
     deductionTimer.current = null
-    postCostTimer.current = null
   }, [expandedId])
 
   useEffect(() => {
     if (!dirtyRef.current.deduction) setDraftDeduction(String(serverDeduction))
   }, [serverDeduction, expandedId])
-
-  useEffect(() => {
-    if (!dirtyRef.current.postCost) setDraftPostCost(serverPostCost == null ? '' : String(serverPostCost))
-  }, [serverPostCost, expandedId])
 
   return (
     <div className="flex flex-col gap-3">
@@ -373,24 +318,6 @@ export function AdminCatalogPartnersTab({ kind }: { kind: 'merchants' | 'service
                           Balance: {(details?.gigCoinsBalance ?? partner.gigCoinsBalance ?? 0).toLocaleString()} GigCoins. Blank placeholder shows the current rate (default 10).
                         </p> : null}
                       </div>
-                      {kind === 'service-providers' ? <div className="space-y-1">
-                        <Label className="text-xs">
-                          Direct Service Posting Cost (GigCoins)
-                        </Label>
-                        <Input
-                          type="number"
-                          min="0"
-                          max={100}
-                          className="w-full"
-                          placeholder="Standard service cost"
-                          value={draftPostCost}
-                          onChange={(event) => onPostCostChange(partner, event.target.value)}
-                          onBlur={() => onPostCostBlur(partner)}
-                        />
-                        <p className="text-xs text-muted-foreground">
-                          Charged when a client books a direct service. Leave blank to use the standard service cost.
-                        </p>
-                      </div> : null}
                     </div>
                     <h3 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                       {catalogLabel} ({details?.catalogItemCount ?? partner.catalogItemCount})

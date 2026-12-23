@@ -15,7 +15,7 @@ export function RefundsPage() {
       <LegalSection heading="Post costs and completion fees">
         <LegalList
           items={[
-            'Posting a gig is free. Booking a service costs GigCoins. They are returned if you cancel before the provider responds, and are not returned after that.',
+            'Posting a gig and booking a gigster or a service are free for the client, so there are no GigCoins to return when you cancel.',
             'Service fees charged in GigCoins to a store, service provider or property host on completion are not returned. A fee on cancelled work that was never charged is not taken. The fee charged to a gigster when a gig is completed is not returned.',
             'If a partner or gigster has fewer GigCoins than the fee, the balance is reduced to zero. The shortfall is logged for admin review and is not collected as debt.',
           ]}

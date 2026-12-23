@@ -10,7 +10,6 @@ import type { SystemSettingsDTO, UpdateSystemSettingsRequest } from '@/types'
 
 type NumericSettingField =
   | 'newAccountFreeGigCoins'
-  | 'standardGigPostCost'
   | 'standardScreeningUnlockCost'
   | 'minGigRate'
   | 'gcashGigCoinsPerPhp'
@@ -62,7 +61,6 @@ export function AdminSettingsTab() {
   const [form, setForm] = useState<UpdateSystemSettingsRequest>({})
   const [numberInputs, setNumberInputs] = useState<Record<NumericSettingField, string>>({
     newAccountFreeGigCoins: '',
-    standardGigPostCost: '',
     standardScreeningUnlockCost: '',
     minGigRate: '',
     gcashGigCoinsPerPhp: '',
@@ -88,7 +86,6 @@ export function AdminSettingsTab() {
         setSettings(value)
         setForm({
           newAccountFreeGigCoins: value.newAccountFreeGigCoins,
-          standardGigPostCost: value.standardGigPostCost,
           standardScreeningUnlockCost: value.standardScreeningUnlockCost,
           minGigRate: value.minGigRate,
           gcashGigCoinsPerPhp: value.gcashGigCoinsPerPhp,
@@ -103,7 +100,6 @@ export function AdminSettingsTab() {
         })
         setNumberInputs({
           newAccountFreeGigCoins: String(value.newAccountFreeGigCoins),
-          standardGigPostCost: String(value.standardGigPostCost),
           standardScreeningUnlockCost: String(value.standardScreeningUnlockCost),
           minGigRate: String(value.minGigRate),
           gcashGigCoinsPerPhp: String(value.gcashGigCoinsPerPhp),
@@ -126,7 +122,6 @@ export function AdminSettingsTab() {
       const sanitizedForm: UpdateSystemSettingsRequest = {
         ...form,
         newAccountFreeGigCoins: sanitizeNumber(numberInputs.newAccountFreeGigCoins),
-        standardGigPostCost: sanitizeNumber(numberInputs.standardGigPostCost),
         standardScreeningUnlockCost: sanitizeNumber(numberInputs.standardScreeningUnlockCost),
         minGigRate: sanitizeNumber(numberInputs.minGigRate),
         gcashGigCoinsPerPhp: Math.max(1, sanitizeNumber(numberInputs.gcashGigCoinsPerPhp)),
@@ -147,7 +142,6 @@ export function AdminSettingsTab() {
       setSettings(updated)
       setForm({
         newAccountFreeGigCoins: updated.newAccountFreeGigCoins,
-        standardGigPostCost: updated.standardGigPostCost,
         standardScreeningUnlockCost: updated.standardScreeningUnlockCost,
         minGigRate: updated.minGigRate,
         gcashGigCoinsPerPhp: updated.gcashGigCoinsPerPhp,
@@ -161,7 +155,6 @@ export function AdminSettingsTab() {
       })
       setNumberInputs({
         newAccountFreeGigCoins: String(updated.newAccountFreeGigCoins),
-        standardGigPostCost: String(updated.standardGigPostCost),
         standardScreeningUnlockCost: String(updated.standardScreeningUnlockCost),
         minGigRate: String(updated.minGigRate),
         gcashGigCoinsPerPhp: String(updated.gcashGigCoinsPerPhp),
@@ -258,14 +251,6 @@ export function AdminSettingsTab() {
               value={numberInputs.newAccountFreeGigCoins}
               onChange={(event) => setNumber('newAccountFreeGigCoins', event.target.value)}
               onBlur={() => normalizeNumber('newAccountFreeGigCoins')} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="standard-cost">Standard Direct Service Posting Cost (GigCoins)</Label>
-            <Input id="standard-cost" type="text" inputMode="numeric" min="0" max="100"
-              value={numberInputs.standardGigPostCost}
-              onChange={(event) => setNumber('standardGigPostCost', event.target.value)}
-              onBlur={() => normalizeNumber('standardGigPostCost')} />
-            <p className="text-xs text-muted-foreground">Charged when a client books a direct service. Regular and merchant gigs are free to post.</p>
           </div>
         </div>
       </section>

@@ -369,7 +369,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                ) : null}
                {canReport && job.status === 'IN_PROGRESS' ? (
                  <p className="text-xs text-muted-foreground">
-                   {noShowRefundNote(job, targetApplication?.status)}
+                   {noShowRefundNote(job)}
                  </p>
                ) : null}
                {canReport && job.status === 'CANCELLED' && !job.reportId ? (
@@ -379,7 +379,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                ) : null}
                {canReport && job.status === 'CANCELLED' && !job.reportId ? (
                  <p className="text-xs text-muted-foreground">
-                   {noShowRefundNote(job, targetApplication?.status)}
+                   {noShowRefundNote(job)}
                  </p>
                ) : null}
                 {job.reportId && !job.reportedByMe ? (

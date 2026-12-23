@@ -8,7 +8,7 @@ export function isServiceBooking(job: Pick<JobPostDTO, 'sourceType' | 'targetPro
 /** Set only when the booked provider or gigster declined. */
 export function declinedLine(job: JobPostDTO): string | null {
   if (!job.declinedAt) return null
-  return isServiceBooking(job) ? 'The provider declined. Any GigCoins you paid are back in your balance.' : 'The gigster declined.'
+  return isServiceBooking(job) ? 'The provider declined.' : 'The gigster declined.'
 }
 
 /** A client booked one named provider or gigster, so nobody else can answer it. */
@@ -30,13 +30,9 @@ export function shownStatus(status: ApplicationStatus, jobStatus: string | undef
 }
 
 /** What the client gets back when a no-show is confirmed. Same rule as the server's refund. */
-export function noShowRefundNote(job: JobPostDTO, hired: ApplicationStatus | undefined): string {
+export function noShowRefundNote(job: JobPostDTO): string {
   const start = 'Reporting starts a 24-hour appeal window.'
-  if (isServiceBooking(job)) {
-    return job.status === 'CANCELLED' && hired !== 'CANCELLED'
-      ? `${start} You cancelled this booking, so no GigCoins are returned.`
-      : `${start} If the no-show is confirmed, you get back the GigCoins you paid for this booking.`
-  }
+  if (isServiceBooking(job)) return `${start} Booking is free, so there is nothing to refund.`
   const refund = job.screeningFeePaid ?? 1
   if (refund === 0) return `${start} Posting this gig was free, so there is nothing to refund.`
   return `${start} If the no-show is confirmed, ${refund} GigCoin${refund === 1 ? '' : 's'} will be refunded to your balance.`
@@ -49,10 +45,9 @@ export function needsHiringFee(job: Pick<JobPostDTO, 'sourceType'>): boolean {
 
 /** What cancelling costs, shown before the client confirms. Same rule as the server's refund. */
 export function cancelGigNote(job: JobPostDTO): string {
-  if (!isServiceBooking(job)) return 'Posting and screening are free, so there is nothing to refund.'
-  return job.status === 'OPEN'
-    ? 'You get your GigCoins back, because the provider has not accepted yet.'
-    : 'The provider already accepted, so your GigCoins are not returned.'
+  return isServiceBooking(job)
+    ? 'Booking is free, so there is nothing to refund.'
+    : 'Posting and screening are free, so there is nothing to refund.'
 }
 
 /** Service fee (rounded up to a whole peso) and what the client pays in all. */
