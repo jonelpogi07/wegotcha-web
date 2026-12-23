@@ -281,7 +281,7 @@ export function AdminPartnerRidersTab() {
         open={closing !== null}
         onOpenChange={(open) => !open && setClosing(null)}
         title={`Close order #${closing}?`}
-        description="The order is cancelled and the store pays no service fee. This cannot be undone."
+        description="The order is cancelled, the rider takes the loss, and the store pays no service fee. Everyone is told who pays whom. This cannot be undone."
         cancelLabel="Go back"
         confirmLabel="Close order"
         intent="destructive"
