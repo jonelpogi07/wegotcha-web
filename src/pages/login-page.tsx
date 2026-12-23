@@ -30,6 +30,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
+  const [birthDate, setBirthDate] = useState('')
   const [regLocationKey, setRegLocationKey] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -80,6 +81,11 @@ export function LoginPage() {
         setSubmitting(null)
         return
       }
+      if (!birthDate) {
+        setError('Enter your birth date.')
+        setSubmitting(null)
+        return
+      }
       if (!regLocationKey) {
         setError('Choose your barangay.')
         setSubmitting(null)
@@ -102,6 +108,7 @@ export function LoginPage() {
             firstName,
             lastName,
             phoneNumber,
+            birthDate,
             barangay: regBarangay,
             city: regCity,
             acceptedTermsVersion: LEGAL_VERSION,
@@ -196,6 +203,11 @@ export function LoginPage() {
                   placeholder="09XX XXX XXXX"
                 />
               </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="birthDate">Birth date</Label>
+              <Input id="birthDate" type="date" autoComplete="bday" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} required className="h-11 bg-card" />
+              <p className="text-xs text-muted-foreground">You must be 18 or older. We only check it and do not keep it.</p>
+            </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="reg-location">Barangay / City</Label>
               <LocationSelect

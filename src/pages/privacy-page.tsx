@@ -21,6 +21,10 @@ export function PrivacyPage() {
             'Documents you upload, such as a driver licence or permit, when you apply as a partner.',
             'Messages you send in gig chats and the reports and appeals you file.',
             'GigCoin activity and receipts: top-ups, proof of payment, post costs and service fees.',
+            'Your birth date at sign-up: we use it once to check that you are 18 or older, and we do not keep it.',
+            "A rider's live location while the app is open and the rider is available or delivering.",
+            'Photos you choose to upload. The camera is only used to scan a code, and no picture is saved.',
+            "Your phone's notification address, so we can send you alerts.",
           ]}
         />
       </LegalSection>
@@ -31,6 +35,8 @@ export function PrivacyPage() {
             'Other users see your public profile: name, photo, barangay, city, rating and services. They do not see your email, phone or home pin.',
             'Contact details are shared with the other party of a gig only after the client unlocks screening or the booking is accepted.',
             'Admins see account details, documents, reports and top-up proofs to moderate the platform.',
+            "The client and the store can see the rider's location during their delivery.",
+            "Companies that help us run the app get only what they need: hosting and photo storage, maps and address search, phone notifications, and your phone's speech service when you use voice. If you ask us to polish a gig, its text goes to an AI service.",
             'We do not sell your data and we do not show it to advertisers.',
           ]}
         />
@@ -40,7 +46,7 @@ export function PrivacyPage() {
         <p>
           Your data stays while your account exists. When you delete your account, we remove your photo, phone,
           email, home pin, bio and push subscriptions, and the account shows only the name "Deleted user".
-          Ledger entries, orders, bookings and reports stay, because they are financial and safety records. Open
+          Ledger entries, orders, bookings, reports, chat messages and documents you sent to apply as a partner stay, because they are financial and safety records. Open
           gigs, orders, bookings and reports must be settled before you can delete the account. Your shop, service,
           property and driver listings are turned off.
         </p>

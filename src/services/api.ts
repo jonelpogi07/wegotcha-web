@@ -162,11 +162,13 @@ function mapRegisterRequest(req: RegisterRequest): {
   barangay?: string
   city?: string
   phone?: string
+  birthDate: string
   acceptedTermsVersion?: string
 } {
   return {
     email: req.email,
     password: req.password,
+    birthDate: req.birthDate,
     firstName: req.firstName,
     lastName: req.lastName,
     barangay: req.barangay,
