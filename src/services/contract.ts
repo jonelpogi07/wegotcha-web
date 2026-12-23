@@ -117,6 +117,8 @@ export interface WegotchaApi {
   auth: {
     /** POST /auth/login */
     login(req: LoginRequest): Promise<AuthResponse>
+    /** POST /auth/email-code: emails a sign-up code. */
+    requestEmailCode(email: string): Promise<void>
     /** POST /auth/register */
     register(req: RegisterRequest): Promise<AuthResponse>
     /** POST /auth/forgot-password */

@@ -34,7 +34,9 @@ export function LoginPage() {
   const [regLocationKey, setRegLocationKey] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [submitting, setSubmitting] = useState<'form' | null>(null)
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null)
+  const [emailCode, setEmailCode] = useState('')
+  const [submitting, setSubmitting] = useState<'form' | 'code' | null>(null)
   const [acceptedLegal, setAcceptedLegal] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -60,6 +62,23 @@ export function LoginPage() {
         description: 'You are signed in and ready to find or post gigs.',
       })
       navigate(redirect, { replace: true })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong.')
+    } finally {
+      setSubmitting(null)
+    }
+  }
+
+  // The code belongs to one email, so changing the email asks for a new one.
+  const waitingForCode = mode === 'register' && codeSentTo !== null && codeSentTo === email.trim()
+
+  async function sendCode() {
+    setError(null)
+    setSubmitting('code')
+    try {
+      await api.auth.requestEmailCode(email.trim())
+      setCodeSentTo(email.trim())
+      setEmailCode('')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.')
     } finally {
@@ -96,6 +115,14 @@ export function LoginPage() {
         setSubmitting(null)
         return
       }
+      if (!waitingForCode) {
+        void sendCode()
+        return
+      }
+      if (!/^\d{6}$/.test(emailCode)) {
+        setError('Enter the 6-digit code from your email.')
+        return
+      }
     }
     setSubmitting('form')
     const [regBarangay, regCity] = regLocationKey.split('|')
@@ -103,12 +130,13 @@ export function LoginPage() {
       mode === 'login'
         ? api.auth.login({ email, password })
         : api.auth.register({
-            email,
+            email: email.trim(),
             password,
             firstName,
             lastName,
             phoneNumber,
             birthDate,
+            emailCode,
             barangay: regBarangay,
             city: regCity,
             acceptedTermsVersion: LEGAL_VERSION,
@@ -311,6 +339,32 @@ export function LoginPage() {
             </span>
           </label>
         ) : null}
+        {waitingForCode ? (
+          <div className="flex flex-col gap-1.5 rounded-xl border bg-card p-3">
+            <Label htmlFor="emailCode">Email code</Label>
+            <p role="status" className="text-sm break-words text-muted-foreground">
+              We sent a 6-digit code to {codeSentTo}. Check your spam folder too. It works for 15 minutes.
+            </p>
+            <Input
+              id="emailCode"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              value={emailCode}
+              onChange={(e) => setEmailCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="h-11 text-center text-lg font-bold tracking-[0.3em]"
+              placeholder="000000"
+            />
+            <button
+              type="button"
+              disabled={submitting !== null}
+              onClick={() => void sendCode()}
+              className="min-h-11 self-start text-sm font-semibold underline disabled:opacity-60"
+            >
+              {submitting === 'code' ? 'Sending...' : 'Send again'}
+            </button>
+          </div>
+        ) : null}
         {error ? (
           <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
             {error}
@@ -322,8 +376,8 @@ export function LoginPage() {
           className="h-12 text-base font-bold"
           disabled={submitting !== null || (mode === 'register' && !acceptedLegal)}
         >
-          {submitting === 'form' ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-          {mode === 'login' ? 'Log in' : 'Create account'}
+          {submitting !== null ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+          {mode === 'login' ? 'Log in' : waitingForCode ? 'Create account' : 'Send code to my email'}
         </Button>
       </form>
 

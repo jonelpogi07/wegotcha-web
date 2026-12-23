@@ -167,12 +167,14 @@ function mapRegisterRequest(req: RegisterRequest): {
   city?: string
   phone?: string
   birthDate: string
+  emailCode: string
   acceptedTermsVersion?: string
 } {
   return {
     email: req.email,
     password: req.password,
     birthDate: req.birthDate,
+    emailCode: req.emailCode,
     firstName: req.firstName,
     lastName: req.lastName,
     barangay: req.barangay,
@@ -188,6 +190,7 @@ const springBootApi: WegotchaApi = {
   },
   auth: {
     login: (req) => data(http.post<AuthResponse>('/auth/login', mapLoginRequest(req))).then(mapAuthResponse),
+    requestEmailCode: (email) => data(http.post<void>('/auth/email-code', { email })),
     register: (req) => data(http.post<AuthResponse>('/auth/register', mapRegisterRequest(req))).then(mapAuthResponse),
     forgotPassword: (req) => data(http.post<void>('/auth/forgot-password', req)),
   },

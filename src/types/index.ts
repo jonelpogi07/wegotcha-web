@@ -692,6 +692,8 @@ export interface RegisterRequest {
   phoneNumber?: string
   /** YYYY-MM-DD. The backend checks the user is 18 or older and does not save it. */
   birthDate: string
+  /** The 6-digit code from requestEmailCode. */
+  emailCode: string
   /** Must equal LEGAL_VERSION; the backend rejects a missing or stale value with 400. */
   acceptedTermsVersion?: string
 }
