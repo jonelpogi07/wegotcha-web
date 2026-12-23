@@ -46,7 +46,7 @@ export function VerifyPhonePage() {
         {error && !data ? <Button onClick={() => void mutate()}>Could not load. Try again</Button> : null}
         {showNumberForm ? (
           <PhoneForm
-            initial={data.phone ?? ''}
+            initial={data.phone ?? ''} note="We only share it with the other person in your order, booking or gig."
             onSaved={(check) => {
               setEditing(false)
               setCode('')

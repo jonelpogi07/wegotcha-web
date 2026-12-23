@@ -30,7 +30,7 @@ import { loginHref } from '@/components/require-auth'
 import { UserAvatar } from '@/components/user-avatar'
 import { useJob, useMyApplications, useRefreshAll, useServiceProvider, useMyJobReview } from '@/hooks/use-api'
 import { useAuth } from '@/lib/auth'
-import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatPay, formatSchedule, timeAgo } from '@/lib/format'
+import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatLocation, formatPay, formatSchedule, timeAgo } from '@/lib/format'
 import { RouteMap } from '@/components/location/route-map'
 import { awaitingArrival, bookingLine, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
@@ -315,7 +315,7 @@ export function JobDetailsPage() {
             <UserAvatar user={job.poster} className="size-12 text-base" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-bold">{job.poster.fullName}</p>
-              <p className="truncate text-xs text-muted-foreground">{`${job.poster.barangay}, ${job.poster.city}`}</p>
+              <p className="truncate text-xs text-muted-foreground">{formatLocation(job.poster.barangay, job.poster.city)}</p>
               <RatingInline average={job.poster.ratingAverage} count={job.poster.ratingCount} className="mt-0.5" />
             </div>
           </div>

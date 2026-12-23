@@ -400,7 +400,11 @@ export function PostJobModalContent() {
       const stepHasErrors = Object.values(stepErrors).some(Boolean)
       if (stepHasErrors) {
         setShowErrors(true)
-        if (stepErrors.amount && amountRef.current) {
+        const place = stepErrors.location ? document.getElementById('location') : null
+        if (place) {
+          place.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          place.focus()
+        } else if (stepErrors.amount && amountRef.current) {
           amountRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
           amountRef.current.focus()
         } else if (stepErrors.payment && paymentRef.current) {

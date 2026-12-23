@@ -12,7 +12,7 @@ import { tokenStorage } from '@/services/token'
 import type { PhoneCheckDTO, UserDTO } from '@/types'
 
 /** Saves the signed-in user's mobile number. */
-export function PhoneForm({ initial = '', onSaved }: { initial?: string; onSaved: (check: PhoneCheckDTO) => void }) {
+export function PhoneForm({ initial = '', note, onSaved }: { initial?: string; note: string; onSaved: (check: PhoneCheckDTO) => void }) {
   const { mutate } = useSWRConfig()
   const [phone, setPhone] = useState(initial)
   const [error, setError] = useState<string | null>(null)
@@ -52,7 +52,7 @@ export function PhoneForm({ initial = '', onSaved }: { initial?: string; onSaved
         className="h-12"
       />
       {error ? <p role="alert" className="text-sm font-medium text-destructive">{error}</p> : null}
-      <p id="my-phone-note" className="text-xs text-muted-foreground">We only share it with the person handling your order or booking.</p>
+      <p id="my-phone-note" className="text-xs text-muted-foreground">{note}</p>
       <Button type="submit" className="h-12 w-full font-bold" disabled={saving}>
         {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
         Save number
@@ -82,7 +82,7 @@ export function usePhoneGate(): { ensurePhone: () => Promise<boolean>; phoneGate
     phoneGate: (
       <BottomSheetModal isOpen={answer !== null} onClose={() => finish(false)} title="What's your mobile number?">
         <div className="overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <PhoneForm onSaved={() => finish(true)} />
+          <PhoneForm note="We only share it with the person handling your order or booking." onSaved={() => finish(true)} />
         </div>
       </BottomSheetModal>
     ),

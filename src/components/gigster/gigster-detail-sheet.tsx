@@ -9,7 +9,7 @@ import { RatingInline } from '@/components/rating'
 import { UserBadge } from '@/components/badges'
 import { cn, initials } from '@/lib/utils'
 import type { JobCategory, NearbyGigsterDTO } from '@/types'
-import { CATEGORY_LABELS, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
+import { CATEGORY_LABELS, formatLocation, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
 import { plural } from '@/lib/plural'
 import { toast } from 'sonner'
 import { api } from '@/services/api'
@@ -62,7 +62,7 @@ export function GigsterDetailSheet({
               </div>
               <RatingInline average={gigster.ratingAverage} count={gigster.ratingCount} />
               <p className="mt-1 text-xs text-muted-foreground">
-                {plural(gigster.completedGigs, 'gig', 'gigs')} completed · {gigster.barangay}, {gigster.city}
+                {plural(gigster.completedGigs, 'gig', 'gigs')} completed{gigster.barangay ? ` · ${formatLocation(gigster.barangay, gigster.city)}` : null}
               </p>
               {metaPills.length ? (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
