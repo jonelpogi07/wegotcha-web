@@ -13,3 +13,9 @@ test('a person with no saved barangay never shows as "null, null"', () => {
 test('the rider sees the number of the client', () => {
   assert.match(read('src/components/rider-order/rider-order-page.tsx'), /order\.clientPhone \?/)
 })
+
+test('the number and ID pages update by themselves while the user waits', () => {
+  const hooks = read('src/hooks/use-api.ts')
+  assert.match(hooks, /phoneCheck\.mine\(\), \{[^}]*data\?\.status === 'REQUESTED' && ![\w.()]+ \? 5_000 : 0/)
+  assert.match(hooks, /idCheck\.mine\(\), \{[^}]*data\?\.status === 'PENDING' \? liveRefreshInterval\(\) : 0/)
+})

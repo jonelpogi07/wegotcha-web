@@ -169,14 +169,21 @@ export function useCodStatus(total: number) {
 export function usePhoneCheck() {
   const { isAuthenticated, user } = useAuth()
   const key = isAuthenticated && user?.role !== 'ADMIN' ? '/phone-check' : null
-  return useSWR(key, () => api.phoneCheck.mine(), { revalidateOnFocus: true })
+  return useSWR(key, () => api.phoneCheck.mine(), {
+    // Waiting for an admin to text the code: show the code box as soon as it is sent.
+    refreshInterval: (data) => data?.status === 'REQUESTED' && !document.hidden ? 5_000 : 0,
+    revalidateOnFocus: true,
+  })
 }
 
 /** The person's own ID check; status is NONE before they send anything. */
 export function useMyIdCheck() {
   const { isAuthenticated, user } = useAuth()
   const key = isAuthenticated && user?.role !== 'ADMIN' ? '/id-check' : null
-  return useSWR(key, () => api.idCheck.mine(), { revalidateOnFocus: true })
+  return useSWR(key, () => api.idCheck.mine(), {
+    refreshInterval: (data) => data?.status === 'PENDING' ? liveRefreshInterval() : 0,
+    revalidateOnFocus: true,
+  })
 }
 
 export function useMyPartnerRider() {
