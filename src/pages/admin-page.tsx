@@ -20,10 +20,13 @@ import { AdminStaysTab } from '@/components/admin/AdminStaysTab'
 const ADMIN_TAB_TRIGGER =
   'h-full shrink-0 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold text-muted-foreground transition-colors sm:text-xs data-active:bg-card data-active:text-foreground data-active:shadow-card dark:data-active:bg-card dark:data-active:text-foreground'
 
+// The tabs a server alert can open (/admin?tab=...).
+const ALERT_TABS = ['ids', 'phones', 'topups', 'riders', 'merchants', 'services', 'properties', 'disputes']
+
 export function AdminPage() {
   const [activeTab, setActiveTab] = useState(() => {
     const tab = new URLSearchParams(window.location.search).get('tab')
-    return tab === 'ids' || tab === 'phones' ? tab : 'overview'
+    return tab && ALERT_TABS.includes(tab) ? tab : 'overview'
   })
   const [usersFilters, setUsersFilters] = useState<AdminUsersFilterState>({
     role: 'ALL',

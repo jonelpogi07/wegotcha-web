@@ -710,6 +710,7 @@ function AppAppearanceSection({
 }
 /** Phone (web push) notifications for this device: on subscribes, off removes this device's subscription. */
 function PushNotificationSetting() {
+  const { user } = useAuth()
   const supported = isPushSupported()
   const [on, setOn] = useState(false)
   const [busy, setBusy] = useState(supported)
@@ -747,7 +748,9 @@ function PushNotificationSetting() {
 
   const description = !supported
     ? 'Not available in this browser. On iPhone, add wegotcha to your Home Screen and open it from there.'
-    : 'Alerts for applications, offers, orders and messages, even when the app is closed. Applies to this device.'
+    : user?.role === 'ADMIN'
+      ? 'Alerts for new requests that wait for an admin, even when the app is closed. Applies to this device.'
+      : 'Alerts for applications, offers, orders and messages, even when the app is closed. Applies to this device.'
 
   return (
     <div className="flex flex-col gap-1">
