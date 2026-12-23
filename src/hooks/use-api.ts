@@ -29,7 +29,8 @@ const CHAT_POLL_WITH_PUSH_MS = 10_000
 
 /** Background polling cadence for live gig/application views. Never runs while hidden. */
 const LIVE_REFRESH_INTERVAL = 25_000
-const liveRefreshInterval = () => (document.hidden ? 0 : LIVE_REFRESH_INTERVAL)
+// Never 0 while hidden: SWR would end the polling for good. It skips the request itself.
+const liveRefreshInterval = () => LIVE_REFRESH_INTERVAL
 
 /**
  * Exponential backoff for live views, pausing entirely while the tab is hidden.
@@ -102,7 +103,7 @@ const TERMINAL_ORDER_STATUSES = new Set(['DELIVERED', 'REJECTED_BY_MERCHANT', 'C
 const ORDER_REFRESH_MS = 15_000
 /** Poll an order every 15 s until it reaches a terminal status; never while the tab is hidden. */
 const orderRefreshInterval = (order?: { status: string }) =>
-  document.hidden || (order && TERMINAL_ORDER_STATUSES.has(order.status)) ? 0 : ORDER_REFRESH_MS
+  order && TERMINAL_ORDER_STATUSES.has(order.status) ? 0 : ORDER_REFRESH_MS
 
 const liveOrderOptions = { refreshInterval: liveRefreshInterval, onErrorRetry: retryWhenVisible }
 
@@ -173,7 +174,7 @@ export function usePhoneCheck() {
   const key = isAuthenticated && user?.role !== 'ADMIN' ? '/phone-check' : null
   return useSWR(key, () => api.phoneCheck.mine(), {
     // Waiting for an admin to text the code: show the code box as soon as it is sent.
-    refreshInterval: (data) => data?.status === 'REQUESTED' && !document.hidden ? 5_000 : 0,
+    refreshInterval: (data) => data?.status === 'REQUESTED' ? 5_000 : 0,
     revalidateOnFocus: true,
   })
 }
@@ -397,7 +398,7 @@ export function useChatThreads(options?: { refreshInterval?: number }) {
 
   const { user } = useAuth()
   return useSWR(isAuthenticated && user?.role !== 'ADMIN' ? CHAT_THREADS_KEY : null, () => api.chat.threads(), {
-    refreshInterval: () => (document.hidden ? 0 : baseInterval),
+    refreshInterval: baseInterval,
     revalidateOnFocus: true,
   })
 }
@@ -468,7 +469,7 @@ export function useUnreadNotificationCount(options?: { refreshInterval?: number 
   const baseInterval = options?.refreshInterval ?? 15_000
   useVisibilityRevalidate(key)
   return useSWR(key, () => api.notifications.unreadCount(), {
-    refreshInterval: () => (document.hidden ? 0 : baseInterval),
+    refreshInterval: baseInterval,
     revalidateOnFocus: true,
   })
 }
@@ -539,7 +540,7 @@ export function useChatMessages(threadId: number | null) {
       return cached?.length ? mergeChat(cached, fresh) : fresh
     },
     {
-      refreshInterval: () => (document.hidden ? 0 : pushOn ? CHAT_POLL_WITH_PUSH_MS : CHAT_POLL_MS),
+      refreshInterval: pushOn ? CHAT_POLL_WITH_PUSH_MS : CHAT_POLL_MS,
       revalidateOnFocus: true,
     },
   )

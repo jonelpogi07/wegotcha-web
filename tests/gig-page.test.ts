@@ -14,3 +14,10 @@ test('the gig page asks for the ID before the pitch, and leads the owner to the 
   assert.match(page, /idCheck\.status !== 'APPROVED'\) return <IdCheckNote \/>/)
   assert.match(page, /explore\?tab=gigs&pill=mine&gig=/)
 })
+
+test('a hidden tab does not stop a page from refreshing for good', () => {
+  // SWR ends the polling when the interval is 0; it already skips hidden tabs by itself.
+  for (const file of ['src/hooks/use-api.ts', 'src/hooks/use-admin-api.ts']) {
+    assert.deepEqual(read(file).split('\n').filter((line) => /document\.hidden/.test(line) && /\? 0|: 0/.test(line)), [], file)
+  }
+})

@@ -14,7 +14,8 @@ import type {
 
 /** Background polling cadence for admin views (slower while the tab is hidden). */
 const ADMIN_REFRESH_INTERVAL = 10_000
-const adminRefreshInterval = () => (document.hidden ? 0 : ADMIN_REFRESH_INTERVAL)
+// Never 0 while hidden: SWR would end the polling for good. It skips the request itself.
+const adminRefreshInterval = () => ADMIN_REFRESH_INTERVAL
 
 /** Admin data is only fetched for authenticated ADMIN users; everyone else gets a null key. */
 function useAdminEnabled() {
