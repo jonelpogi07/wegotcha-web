@@ -5,7 +5,6 @@ import { ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { LocationSelect } from '@/components/ui/location-select'
 import { BrandLogo } from '@/components/brand-logo'
 import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
@@ -29,9 +28,6 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [phoneNumber, setPhoneNumber] = useState('')
-  const [birthDate, setBirthDate] = useState('')
-  const [regLocationKey, setRegLocationKey] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null)
@@ -39,19 +35,6 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState<'form' | 'code' | null>(null)
   const [acceptedLegal, setAcceptedLegal] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  function sanitizePhoneNumber(value: string): string {
-    const cleaned = value.replace(/[^\d+]/g, '')
-    if (cleaned.startsWith('+63')) {
-      return cleaned.slice(0, 13)
-    }
-    return cleaned.slice(0, 11)
-  }
-
-  function handlePhoneChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const sanitized = sanitizePhoneNumber(e.target.value)
-    setPhoneNumber(sanitized)
-  }
 
   async function finish(promise: Promise<Awaited<ReturnType<typeof api.auth.login>>>) {
     setError(null)
@@ -91,22 +74,7 @@ export function LoginPage() {
     setError(null)
     if (mode === 'register') {
       if (!acceptedLegal) {
-        setError('Please agree to the Terms and Privacy Policy to create an account.')
-        setSubmitting(null)
-        return
-      }
-      if (!/^(09\d{9}|\+639\d{9})$/.test(phoneNumber)) {
-        setError('Invalid phone number. Use 09XXXXXXXXX or +639XXXXXXXXX.')
-        setSubmitting(null)
-        return
-      }
-      if (!birthDate) {
-        setError('Enter your birth date.')
-        setSubmitting(null)
-        return
-      }
-      if (!regLocationKey) {
-        setError('Choose your barangay.')
+        setError('Please confirm that you are 18 or older and agree to the Terms and Privacy Policy.')
         setSubmitting(null)
         return
       }
@@ -125,7 +93,6 @@ export function LoginPage() {
       }
     }
     setSubmitting('form')
-    const [regBarangay, regCity] = regLocationKey.split('|')
     void finish(
       mode === 'login'
         ? api.auth.login({ email, password })
@@ -134,11 +101,8 @@ export function LoginPage() {
             password,
             firstName,
             lastName,
-            phoneNumber,
-            birthDate,
+            adult: acceptedLegal,
             emailCode,
-            barangay: regBarangay,
-            city: regCity,
             acceptedTermsVersion: LEGAL_VERSION,
           }),
     )
@@ -214,37 +178,6 @@ export function LoginPage() {
                 minLength={1}
                 className="h-11 bg-card"
                 placeholder="e.g. Dela Cruz"
-              />
-            </div>
-             <div className="flex flex-col gap-1.5">
-                <Label htmlFor="phoneNumber">Phone number</Label>
-                <Input
-                  id="phoneNumber"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  value={phoneNumber}
-                  onChange={handlePhoneChange}
-                  required
-                  maxLength={13}
-                  className="h-11 bg-card"
-                  placeholder="09XX XXX XXXX"
-                />
-              </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="birthDate">Birth date</Label>
-              <Input id="birthDate" type="date" autoComplete="bday" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} required className="h-11 bg-card" />
-              <p className="text-xs text-muted-foreground">You must be 18 or older. We only check it and do not keep it.</p>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="reg-location">Barangay / City</Label>
-              <LocationSelect
-                id="reg-location"
-                value={regLocationKey}
-                onValueChange={setRegLocationKey}
-                required
-                ariaLabel="Barangay / City"
-                className="h-11"
               />
             </div>
           </>
@@ -331,7 +264,7 @@ export function LoginPage() {
               required
             />
             <span>
-              I agree to the{' '}
+              I am 18 or older and I agree to the{' '}
               <Link to="/terms" className="font-semibold text-foreground underline">Terms</Link> and{' '}
               <Link to="/privacy" className="font-semibold text-foreground underline">Privacy Policy</Link>, and I
               have read the{' '}

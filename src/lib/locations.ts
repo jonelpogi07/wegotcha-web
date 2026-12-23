@@ -19,8 +19,8 @@ export const LOCATIONS: LocationOption[] = [
   { barangay: 'Virgen de los Remedios', municipality: 'Bamban', city: 'Bamban, Tarlac' },
 ]
 
-/** `barangay|city` a form starts with: the user's own barangay, else the first option. */
+/** `barangay|city` a form starts with: the user's own barangay, else empty so they choose. */
 export function defaultLocationKey(user: { barangay?: string | null; city?: string | null } | null | undefined): string {
-  const own = LOCATIONS.find((l) => l.barangay === user?.barangay && l.city === user?.city) ?? LOCATIONS[0]
-  return `${own.barangay}|${own.city}`
+  const own = LOCATIONS.find((l) => l.barangay === user?.barangay && l.city === user?.city)
+  return own ? `${own.barangay}|${own.city}` : ''
 }

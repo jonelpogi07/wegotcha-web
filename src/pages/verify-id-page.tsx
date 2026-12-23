@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { useSWRConfig } from 'swr'
 import { Camera, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/layout/app-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useAuth } from '@/lib/auth'
+import { LocationSelect } from '@/components/ui/location-select'
+import { ME_KEY, useAuth } from '@/lib/auth'
 import { useMyIdCheck } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { ID_TYPE_LABELS, idCheckError } from '@/lib/id-check'
@@ -41,7 +43,7 @@ export function VerifyIdPage() {
         {data?.status === 'PENDING' ? <Status title="Waiting for review" body="Usually reviewed within 24 hours. You can still book and order while you wait." /> : null}
         {data?.status === 'REJECTED' ? <Status title="Please send your ID again" body={data.reason ?? 'It was not approved.'} /> : null}
         {data?.status === 'NONE' ? <Status title="Verify your ID to start earning" body="Needed once, for gigs, deliveries, stores, services and stays. You do not need this to book or order." /> : null}
-        {data?.status === 'NONE' || data?.status === 'REJECTED' ? <VerifyIdForm onSent={async () => { await mutate() }} /> : null}
+        {user && (data?.status === 'NONE' || data?.status === 'REJECTED') ? <VerifyIdForm askPlace={!user.barangay} onSent={async () => { await mutate() }} /> : null}
       </main>
     </>
   )
@@ -56,7 +58,9 @@ function Status({ title, body }: { title: string; body: string }) {
   )
 }
 
-function VerifyIdForm({ onSent }: { onSent: () => Promise<void> }) {
+function VerifyIdForm({ askPlace, onSent }: { askPlace: boolean; onSent: () => Promise<void> }) {
+  const { mutate: mutateAll } = useSWRConfig()
+  const [place, setPlace] = useState('')
   const [idType, setIdType] = useState<IdType | ''>('')
   const [idNumber, setIdNumber] = useState('')
   const [birthDate, setBirthDate] = useState('')
@@ -73,10 +77,19 @@ function VerifyIdForm({ onSent }: { onSent: () => Promise<void> }) {
       toast.error(problem)
       return
     }
+    if (askPlace && !place) {
+      toast.error('Choose your barangay.')
+      return
+    }
     setSending(true)
     try {
+      if (askPlace) {
+        const [barangay, city] = place.split('|')
+        await api.users.updateMe({ barangay, city })
+      }
       await api.idCheck.submit({ idType, idNumber: idNumber.trim(), birthDate, consent, idPhoto, selfie })
       toast.success('Sent. We will tell you when it is reviewed.')
+      if (askPlace) void mutateAll((key) => Array.isArray(key) && key[0] === ME_KEY)
       await onSent()
     } catch (cause) {
       toast.error('Could not send your ID', { description: cause instanceof Error ? cause.message : 'Please try again.' })
@@ -102,6 +115,12 @@ function VerifyIdForm({ onSent }: { onSent: () => Promise<void> }) {
         <Label htmlFor="id-birth-date">Birth date</Label>
         <Input id="id-birth-date" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="h-11" />
       </div>
+      {askPlace ? (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="id-place">Barangay / City</Label>
+          <LocationSelect id="id-place" value={place} onValueChange={setPlace} required />
+        </div>
+      ) : null}
       <PhotoField id="id-photo" label="Photo of your ID" hint="The whole card, with every word easy to read." capture="environment" file={idPhoto} onChange={setIdPhoto} />
       <PhotoField id="id-selfie" label="Selfie holding your ID" hint="Take it now. Your face and the ID must both be clear. No filters or edits." capture="user" file={selfie} onChange={setSelfie} />
       <label className="flex items-start gap-3 text-sm">

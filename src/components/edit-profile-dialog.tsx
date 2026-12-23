@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
 import { Loader2, Calendar, Camera } from 'lucide-react'
@@ -50,7 +51,6 @@ export function EditProfileDialog({
   const [lastName, setLastName] = useState(user.lastName ?? '')
   const [barangay, setBarangay] = useState(user.barangay ?? '')
   const [city, setCity] = useState(user.city ?? '')
-  const [phone, setPhone] = useState(user.phone ?? '')
   const [bio, setBio] = useState(user.bio ?? '')
   const [profileImage, setProfileImage] = useState<string | null>(user.profileImage ?? user.avatarUrl ?? null)
   const [availableDays, setAvailableDays] = useState<string[]>(() => sortDays(user.availableDays ?? []))
@@ -75,7 +75,6 @@ export function EditProfileDialog({
     const locMatch = LOCATIONS.find((o) => o.barangay === user.barangay)
     setBarangay(locMatch ? locMatch.barangay : (user.barangay ?? ''))
     setCity(locMatch ? locMatch.city : (user.city ?? ''))
-    setPhone(user.phone ?? '')
     setBio(user.bio ?? '')
     setProfileImage(user.profileImage ?? user.avatarUrl ?? null)
     setAvailableDays(sortDays(user.availableDays ?? []))
@@ -210,13 +209,17 @@ export function EditProfileDialog({
             <Input
               id="ep-phone"
               type="tel"
-              value={phone}
+              value={user.phone ?? ''}
               disabled
               readOnly
               className="w-full bg-muted text-muted-foreground"
-              placeholder="09XX XXX XXXX"
+              placeholder="Not added yet"
             />
-            <p className="text-xs text-muted-foreground">Phone number is tied to your account and cannot be changed here.</p>
+            {user.phoneVerified ? (
+              <p className="text-xs text-muted-foreground">Your number is verified. Contact support to change it.</p>
+            ) : (
+              <Link to="/verify-phone" className="w-fit text-xs font-semibold underline">{user.phone ? 'Change or verify my number' : 'Add my number'}</Link>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5 min-w-0 w-full">

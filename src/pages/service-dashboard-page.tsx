@@ -61,6 +61,10 @@ export function ServiceDashboardPage() {
 
   async function saveProfile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!locationKey) {
+      toast.error('Choose a place first.')
+      return
+    }
     const [barangay, city] = locationKey.split('|')
     setSaving(true)
     try {

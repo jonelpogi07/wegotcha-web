@@ -32,7 +32,8 @@ import { useSaveHomePin } from '@/hooks/use-save-home-pin'
 import { useSystemSettings } from '@/hooks/use-system-settings'
 import { useAuth } from '@/lib/auth'
 import { RequireAuth } from '@/components/require-auth'
-import { LOCATIONS } from '@/lib/locations'
+import { usePhoneGate } from '@/components/phone-gate'
+import { defaultLocationKey } from '@/lib/locations'
 import {
   GIG_CATEGORIES,
   CATEGORY_LABELS,
@@ -76,7 +77,7 @@ const chip = 'h-10 rounded-xl border px-3 text-sm font-semibold transition-color
 const chipOn = 'border-primary bg-primary-soft text-[var(--accent-ink)]'
 const chipOff = 'border-border bg-card text-foreground hover:border-foreground/30'
 
-const errorKeys = ['title', 'category', 'description', 'amount', 'schedule', 'payment', 'pastDate'] as const
+const errorKeys = ['location', 'title', 'category', 'description', 'amount', 'schedule', 'payment', 'pastDate'] as const
 type ErrorKey = typeof errorKeys[number]
 
 type ConfirmationStep = 'idle' | 'searching' | 'confirm' | 'publishing'
@@ -99,9 +100,9 @@ export function PostJobModalContent() {
   const [compensationType, setCompensationType] = useState<CompensationType>('FIXED')
   const [amount, setAmount] = useState(draft?.amount ?? '')
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(['CASH'])
-  const [locationKey, setLocationKey] = useState(
-    `${user?.barangay ?? LOCATIONS[0].barangay}|${user?.city ?? LOCATIONS[0].city}`,
-  )
+  const { ensurePhone, phoneGate } = usePhoneGate()
+  const [pickedLocation, setLocationKey] = useState<string | null>(null)
+  const locationKey = pickedLocation ?? defaultLocationKey(user)
   const [landmark, setLandmark] = useState('')
   const [timing, setTiming] = useState<JobTiming>(draft?.timing ?? 'URGENT')
   const [scheduledAt, setScheduledAt] = useState(draft?.scheduledAt ?? '')
@@ -164,6 +165,7 @@ export function PostJobModalContent() {
   const minDateTimeLocal = `${manilaParts.year}-${pad(manilaParts.month)}-${pad(manilaParts.day)}T${pad(manilaParts.hour)}:${pad(manilaParts.minute)}`
 
   const errors = {
+    location: !locationKey ? 'Choose your barangay.' : null,
     venue: venue === undefined ? 'Choose where the work happens, or pick No fixed place.' : null,
     title: title.trim().length < 5 ? 'Give your gig a short, clear title.' : null,
     category: !category ? 'Pick a category.' : null,
@@ -288,7 +290,7 @@ export function PostJobModalContent() {
   }
 
   const handleSearchNearbyGigsters = useCallback(async (jobData: typeof pendingJobData) => {
-    if (!jobData) return
+    if (!jobData || !(await ensurePhone())) return
     setConfirmationStep('searching')
     setSearchError(null)
     try {
@@ -303,7 +305,7 @@ export function PostJobModalContent() {
       setSearchError(err instanceof Error ? err.message : 'Failed to search for nearby gigsters.')
       setConfirmationStep('confirm')
     }
-  }, [])
+  }, [ensurePhone])
 
   const handleConfirmPost = useCallback(async () => {
     if (!pendingJobData) return
@@ -344,7 +346,7 @@ export function PostJobModalContent() {
       setShowErrors(true)
       return
     }
-    const loc = LOCATIONS.find((o) => `${o.barangay}|${o.city}` === locationKey) ?? LOCATIONS[0]
+    const [barangay, city] = locationKey.split('|')
     const jobData = {
       title: title.trim(),
       category: category!,
@@ -352,8 +354,8 @@ export function PostJobModalContent() {
       compensationType,
       amount: amountNum,
       paymentMethods,
-      barangay: loc.barangay,
-      city: loc.city,
+      barangay,
+      city,
       landmark: landmark.trim(),
       ...(venue ? { locationLat: venue.lat, locationLng: venue.lng } : {}),
       timing,
@@ -388,6 +390,7 @@ export function PostJobModalContent() {
     }
     if (currentStep === 'pay-location') {
       const stepErrors = {
+        location: errors.location,
         venue: errors.venue,
         amount: Number.isNaN(amountNum) || amountNum < minGigAmount ? amountRequiredMessage : null,
         payment: paymentMethods.length === 0 ? 'Choose at least one payment method.' : null,
@@ -450,7 +453,7 @@ export function PostJobModalContent() {
       }
       return
     }
-    const loc = LOCATIONS.find((o) => `${o.barangay}|${o.city}` === locationKey) ?? LOCATIONS[0]
+    const [barangay, city] = locationKey.split('|')
     const jobData = {
       title: title.trim(),
       category: category!,
@@ -458,8 +461,8 @@ export function PostJobModalContent() {
       compensationType,
       amount: amountNum,
       paymentMethods,
-      barangay: loc.barangay,
-      city: loc.city,
+      barangay,
+      city,
       landmark: landmark.trim(),
       ...(venue ? { locationLat: venue.lat, locationLng: venue.lng } : {}),
       timing,
@@ -730,6 +733,7 @@ export function PostJobModalContent() {
           )}
         </DialogContent>
       </Dialog>
+      {phoneGate}
       </div>
     </RequireAuth>
   )
@@ -1171,6 +1175,7 @@ function StepPayLocation({
             disabled={isFormDisabled}
             ariaLabel="Barangay / City"
           />
+          {err('location')}
         </div>
         <LandmarkInput id="landmark" label="Landmark" value={landmark} onChange={setLandmark} disabled={isFormDisabled} />
         <VenuePinField
@@ -1256,7 +1261,7 @@ function StepReview({
   images: GigImage[]
   isNegotiable: boolean
 }) {
-  const loc = LOCATIONS.find((o) => `${o.barangay}|${o.city}` === locationKey) ?? LOCATIONS[0]
+  const [barangay, city] = locationKey.split('|')
   const compensationLabel = compensationType === 'HOURLY' ? `${formatPeso(amount)}/hr` : formatPeso(amount)
   const timingLabel = TIMING_LABELS[timing]
   const categoryLabel = CATEGORY_LABELS[category]
@@ -1280,7 +1285,7 @@ function StepReview({
               <span className="flex items-center gap-1 font-semibold text-foreground">{compensationLabel}</span>
               <span className="flex items-center gap-1">
                 <MapPin className="size-3.5" aria-hidden="true" />
-                {loc.barangay}, {loc.city}
+                {barangay}, {city}
               </span>
               <span className="flex items-center gap-1">
                 <Clock className="size-3.5" aria-hidden="true" />

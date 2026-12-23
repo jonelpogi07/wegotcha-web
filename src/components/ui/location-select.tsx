@@ -31,7 +31,7 @@ export function LocationSelect({
     ? allLabel
     : selectedLocation
       ? `${selectedLocation.barangay}, ${selectedLocation.city}`
-      : 'Select location'
+      : 'Choose a place'
 
   return (
     <Select

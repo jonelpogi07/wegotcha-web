@@ -1,3 +1,4 @@
+import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 ﻿import { EnterCodeDialog, ShowCodeDialog } from '@/components/arrival-code'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -145,6 +146,7 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
           </div>
         )}
 
+        {ownerView && stay.guest.phone ? <ContactBar contact={{ ...NO_CONTACT, phoneNumber: stay.guest.phone }} name={stay.guest.fullName} /> : null}
         {(stay.status === 'CONFIRMED' || stay.status === 'CHECKED_IN' || stay.status === 'COMPLETED') && stay.serviceFee > 0 ? (
           <div className="space-y-1 rounded-xl bg-secondary/60 px-3 py-2 text-sm">
             <p className="flex justify-between"><span>Stay total</span><span>{formatPeso(stay.totalPrice)}</span></p>

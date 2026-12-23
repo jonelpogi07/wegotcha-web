@@ -1,3 +1,4 @@
+import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { useLayoutEffect, useState } from 'react'
@@ -323,7 +324,10 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
             Deliver to {order.dropoffLabel ?? `${order.barangay}, ${order.city}`} · {order.distanceKm.toFixed(1)} km
           </p>
           {isRiderView ? (
-            <p className="mt-2 text-sm">Client: <strong>{order.clientName}</strong></p>
+            <div className="mt-2 space-y-2 text-sm">
+              <p>Client: <strong>{order.clientName}</strong></p>
+              {order.clientPhone ? <ContactBar contact={{ ...NO_CONTACT, phoneNumber: order.clientPhone }} name={order.clientName} /> : null}
+            </div>
           ) : order.rider ? (
             <p className="mt-2 text-sm">
               Rider: <strong>{order.rider.name}</strong>

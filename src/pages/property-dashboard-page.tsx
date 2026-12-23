@@ -301,6 +301,10 @@ function PropertyEditor({
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!locationKey) {
+      toast.error('Choose a place first.')
+      return
+    }
     const [barangay, city] = locationKey.split('|')
     setSaving(true)
     try {

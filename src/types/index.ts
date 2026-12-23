@@ -460,7 +460,8 @@ export interface StayBookingDTO {
     checkOutTime: string | null
   }
   roomType: { id: number; name: string }
-  guest: { id: number; fullName: string; avatarUrl: string | null }
+  /** phone: only for the host, while the stay is confirmed or checked in. */
+  guest: { id: number; fullName: string; avatarUrl: string | null; phone?: string | null }
   ownerId: number
   quantity: number
   guests: number
@@ -688,11 +689,8 @@ export interface RegisterRequest {
   password: string
   firstName: string
   lastName: string
-  barangay?: string
-  city?: string
-  phoneNumber?: string
-  /** YYYY-MM-DD. The backend checks the user is 18 or older and does not save it. */
-  birthDate: string
+  /** The user ticked that they are 18 or older. */
+  adult: boolean
   /** The 6-digit code from requestEmailCode. */
   emailCode: string
   /** Must equal LEGAL_VERSION; the backend rejects a missing or stale value with 400. */
@@ -1414,6 +1412,8 @@ interface RiderOrderBase {
   id: number
   clientId: number
   clientName: string
+  /** Only for the assigned rider, while the order is active. */
+  clientPhone?: string | null
   paymentMethod: RiderPaymentMethod
   distanceKm: number
   distanceEstimated: boolean

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,7 @@ interface BottomSheetModalProps {
 const openSheets: object[] = []
 
 export function BottomSheetModal({ isOpen, onClose, children, title, className }: BottomSheetModalProps) {
+  const titleId = useId()
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
   useEffect(() => {
@@ -36,7 +37,7 @@ export function BottomSheetModal({ isOpen, onClose, children, title, className }
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby={title ? 'bottom-sheet-title' : undefined}>
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined}>
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-200"
         onClick={onClose}
@@ -52,7 +53,7 @@ export function BottomSheetModal({ isOpen, onClose, children, title, className }
           <div className="grid h-14 shrink-0 grid-cols-[40px_minmax(0,1fr)_40px] items-center gap-2 border-b border-border px-3">
             <span className="size-10" aria-hidden="true" />
             {title && (
-              <h2 id="bottom-sheet-title" className="col-start-2 truncate text-center text-lg font-bold text-foreground">
+              <h2 id={titleId} className="col-start-2 truncate text-center text-lg font-bold text-foreground">
                 {title}
               </h2>
             )}

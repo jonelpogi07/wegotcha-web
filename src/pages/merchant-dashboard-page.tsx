@@ -94,6 +94,10 @@ export function MerchantDashboardPage() {
       toast.error('Please select at least one category')
       return
     }
+    if (!locationKey) {
+      toast.error('Choose a place first.')
+      return
+    }
     const [barangay, city] = locationKey.split('|')
     setSaving(true)
     try {

@@ -15,7 +15,7 @@ export function TermsPage() {
       <LegalSection heading="Your account">
         <LegalList
           items={[
-            'You need a real email address and a valid phone number to sign up.',
+            'You need a real email address to sign up, and a valid phone number to order, book or post a gig.',
             'You must be 18 years old or older to use the service.',
             'To earn (gigs, deliveries, a store, a service or a stay), you must verify your ID first. One person can have one account, and an ID can be used on one account only.',
             'Sending a fake, edited or borrowed ID is not allowed, and the account can be suspended.',

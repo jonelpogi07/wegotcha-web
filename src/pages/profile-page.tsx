@@ -162,7 +162,7 @@ function ProfileContent() {
               ) : (
                 <Link to="/verify-phone" className="inline-flex min-h-8 items-center gap-1 rounded-full bg-secondary px-3 py-0.5 text-xs font-semibold text-muted-foreground underline">
                   <ShieldAlert className="size-3.5" aria-hidden="true" />
-                  Phone not verified. Verify now
+                  {user.phone ? 'Phone not verified. Verify now' : 'Add your mobile number'}
                 </Link>
               )}
             </div>

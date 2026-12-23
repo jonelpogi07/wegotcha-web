@@ -15,13 +15,13 @@ export function PrivacyPage() {
       <LegalSection heading="What we collect">
         <LegalList
           items={[
-            'Profile details: name, email, phone number, barangay and city, photo and bio.',
+            'Profile details: name, email, photo and bio. We ask for your phone number at your first order, booking or gig post, and your barangay and city when you verify your ID or save them in your profile.',
             'Your home pin and the location of gigs, orders and bookings you post or accept.',
             'Voice input: when you use voice-to-gig, your speech is turned into text to fill the gig form.',
             'Your vehicle and GCash details when you apply as a rider or open a store.',
             'Messages you send in gig chats and the reports and appeals you file.',
             'GigCoin activity and receipts: top-ups, proof of payment, post costs and service fees.',
-            'Your birth date at sign-up: we use it once to check that you are 18 or older, and we do not keep it.',
+            'At sign-up you confirm that you are 18 or older. We ask for your birth date only when you verify your ID.',
             "A rider's live location while the app is open and the rider is available or delivering.",
             'Photos you choose to upload. When you scan a code, no picture is saved.',
             'To earn on wegotcha, you send a photo of your ID, a selfie holding it, the ID type, the ID number and your birth date. We use them only to check who you are, that you are 18 or older, and that one person has one account. You do not need this to book or order.',
@@ -36,6 +36,7 @@ export function PrivacyPage() {
           items={[
             'Other users see your public profile: name, photo, barangay, city, rating and services. They do not see your email, phone or home pin.',
             'Contact details are shared with the other party of a gig only after the client unlocks screening or the booking is accepted.',
+            'The rider delivering your order sees your phone number until the order is finished. The host of your stay sees it while the stay is confirmed or you are checked in.',
             'Admins see account details, documents, reports and top-up proofs to moderate the platform.',
             'Your ID photo and selfie are private. Only admins can open them, and only until they decide.',
             "The client and the store can see the rider's location during their delivery.",

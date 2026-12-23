@@ -354,6 +354,7 @@ export interface WegotchaApi {
   /** /api/v1/phone-check */
   phoneCheck: {
     mine(): Promise<PhoneCheckDTO>
+    save(phone: string): Promise<PhoneCheckDTO>
     request(): Promise<PhoneCheckDTO>
     confirm(code: string): Promise<PhoneCheckDTO>
   }

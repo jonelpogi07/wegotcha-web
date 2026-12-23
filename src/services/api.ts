@@ -163,23 +163,17 @@ function mapRegisterRequest(req: RegisterRequest): {
   password: string
   firstName: string
   lastName: string
-  barangay?: string
-  city?: string
-  phone?: string
-  birthDate: string
+  adult: boolean
   emailCode: string
   acceptedTermsVersion?: string
 } {
   return {
     email: req.email,
     password: req.password,
-    birthDate: req.birthDate,
+    adult: req.adult,
     emailCode: req.emailCode,
     firstName: req.firstName,
     lastName: req.lastName,
-    barangay: req.barangay,
-    city: req.city,
-    phone: req.phoneNumber,
     acceptedTermsVersion: req.acceptedTermsVersion,
   }
 }
@@ -379,6 +373,7 @@ const springBootApi: WegotchaApi = {
   },
   phoneCheck: {
     mine: () => data(http.get<PhoneCheckDTO>('/phone-check')),
+    save: (phone) => data(http.put<PhoneCheckDTO>('/phone-check', { phone })),
     request: () => data(http.post<PhoneCheckDTO>('/phone-check')),
     confirm: (code) => data(http.post<PhoneCheckDTO>('/phone-check/confirm', { code })),
   },
