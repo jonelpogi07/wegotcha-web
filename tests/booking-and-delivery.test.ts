@@ -12,6 +12,14 @@ test('codStoreGetsTheTotalWithoutTheDeliveryFee', () => {
   assert.equal(rider.storeReceives({ paymentMethod: 'ONLINE_PAYMENT', totalPayable: 94, deliveryFee: 39 }), 94)
 })
 
+test('pickupOpensWhenTheDeliveryFeeIsPaidOrReported', () => {
+  const o = { paymentMethod: 'ONLINE_PAYMENT', riderFeePaidAt: null, riderFeeReportedAt: null }
+  assert.equal(rider.pickupReady(o), false)
+  assert.equal(rider.pickupReady({ ...o, riderFeePaidAt: 'x' }), true)
+  assert.equal(rider.pickupReady({ ...o, riderFeeReportedAt: 'x' }), true)
+  assert.equal(rider.pickupReady({ ...o, paymentMethod: 'COD' }), true)
+})
+
 test('anOrderStopsMovingOnceTheRiderHandsItOver', () => {
   const o = { rider: { id: 1 }, status: 'PICKED_UP', riderDeliveredAt: null as string | null }
   assert.equal(rider.isMoving(o), true)

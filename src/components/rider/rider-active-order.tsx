@@ -8,7 +8,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useMerchantOrder, useOrderRoute } from '@/hooks/use-api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { deliverySteps, formatPeso, isMoving, stepIndex, storeReceives } from '@/lib/rider-order'
+import { deliverySteps, formatPeso, isMoving, pickupReady, stepIndex, storeReceives } from '@/lib/rider-order'
 import { api } from '@/services/api'
 import { cn } from '@/lib/utils'
 import type { MerchantOrderDTO, RiderJobDTO } from '@/types'
@@ -104,10 +104,10 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
             side="enter"
             kind="PICKUP"
             id={job.id}
-            disabled={!cod && !order.riderFeePaidAt && !order.riderFeeReportedAt}
+            disabled={!pickupReady(order)}
             label={cod ? `Enter the store's code · Paid ${formatPeso(storeReceives(order))}` : undefined}
           />
-          {!cod && !order.riderFeePaidAt && !order.riderFeeReportedAt ? (
+          {!pickupReady(order) ? (
             <Button
               variant="outline"
               className="h-10"

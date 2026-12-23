@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { OrderStepTracker } from '@/components/rider-order/order-step-tracker'
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useOrderRoute, useRefreshAll, useStoreOrders } from '@/hooks/use-api'
-import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, secondsLeft, storeReceives } from '@/lib/rider-order'
+import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, pickupReady, secondsLeft, storeReceives } from '@/lib/rider-order'
 import { api } from '@/services/api'
 import type { MerchantOrderDTO, MerchantOrderStatus } from '@/types'
 
@@ -176,12 +176,13 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
                 Handed to the rider
               </Button>
             </>
-          ) : (
+          ) : null}
+          {pickupReady(order) ? (
             <>
               <p className="text-sm text-muted-foreground">{cod ? `When the rider has paid you ${formatPeso(storeReceives(order))} and has the order, show them your code.` : 'When the rider has the order, show them your code.'}</p>
               <CodeButton side="show" kind="PICKUP" id={order.id} />
             </>
-          )}
+          ) : null}
           {dispute ? null : <NotThereButton label="The rider did not come" who="rider" onReport={() => api.merchantOrders.notThere(order.id)} />}
         </div>
       ) : null}

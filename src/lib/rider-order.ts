@@ -126,3 +126,8 @@ export function secondsLeft(deadline: string | null | undefined, now: Date): num
   if (!deadline) return 0
   return Math.max(0, Math.ceil(((parseManilaDateTime(deadline)?.getTime() ?? now.getTime()) - now.getTime()) / 1000))
 }
+
+/** Same rule as the server: a GCash order leaves the store once the rider got the delivery fee, or reported it missing. */
+export function pickupReady(order: { paymentMethod: string; riderFeePaidAt?: string | null; riderFeeReportedAt?: string | null }): boolean {
+  return order.paymentMethod === 'COD' || Boolean(order.riderFeePaidAt || order.riderFeeReportedAt)
+}
