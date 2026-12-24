@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MapPin, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { JobStatusBadge } from '@/components/badges'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -15,6 +15,7 @@ import { api } from '@/services/api'
 import { cn } from '@/lib/utils'
 import { formatManilaDateTime } from '@/lib/date-time'
 import type { AdminApplicationDTO, ApplicationStatus } from '@/types'
+import { AdminRow } from './admin-row'
 import { EmptyState, Loading, Pagination, useDebouncedValue } from './admin-shared'
 
 const PAGE_SIZE = 20
@@ -35,7 +36,7 @@ function AdminApplicationStatusBadge({ status }: { status: ApplicationStatus }) 
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4',
+        'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-semibold leading-4',
         APPLICATION_BADGE_STYLES[status],
       )}
     >
@@ -142,7 +143,7 @@ export function AdminApplicationsTab({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex h-28 shrink-0 flex-col justify-center gap-2 px-4">
+      <div className="flex flex-col gap-2 px-4 pt-4">
         <div className="relative min-w-0">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
@@ -208,69 +209,26 @@ export function AdminApplicationsTab({
         <EmptyState title="No applications found" body="Try adjusting your search or status filter." />
       ) : (
         <>
-        <ul className="flex flex-col gap-3 px-4 md:hidden">
-          {rows.map((application) => {
-            const location = formatLocation(application.barangay, application.city)
-            const rate =
-              application.gigAmount != null && application.compensationType != null
-                ? formatPay(application.gigAmount, application.compensationType)
-                : '—'
-            const appliedAt = formatApplicationTimestamp(application.createdAt)
-
-            return (
-              <li key={application.id} className="min-w-0 rounded-2xl border border-border bg-card p-4">
-                <article className="flex min-w-0 flex-col gap-3">
-                  <div className="flex min-w-0 items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h2 className="truncate text-sm font-bold">
-                        {application.gigTitle ?? `Gig #${application.gigId ?? '—'}`}
-                      </h2>
-                    </div>
-                    <AdminApplicationStatusBadge status={application.status} />
-                  </div>
-
-                  <div className="min-w-0 space-y-1.5 text-xs">
-                    <p className="min-w-0 break-words font-medium">
-                      <span>{application.applicantName ?? 'Unknown gigster'}</span>
-                      <span className="mx-1.5 text-muted-foreground" aria-label="applied to">→</span>
-                      <span>{application.posterName ?? 'Unknown client'}</span>
-                    </p>
-                    <p className="flex min-w-0 items-center gap-1 text-muted-foreground">
-                      <MapPin className="size-3 shrink-0" aria-hidden="true" />
-                      <span className="min-w-0 break-words">{location || 'Location not provided'}</span>
-                    </p>
-                    <p className="break-all text-muted-foreground">
-                      {application.applicantEmail ?? '—'} · {application.posterEmail ?? '—'}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-3">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Gig rate</p>
-                      <p className="text-sm font-bold text-success-ink">{rate}</p>
-                    </div>
-                    {application.gigStatus ? (
-                      <div>
-                        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Gig status</p>
-                        <JobStatusBadge status={application.gigStatus} />
-                      </div>
-                    ) : null}
-                    <time
-                      className="text-xs text-muted-foreground"
-                      dateTime={application.createdAt ?? undefined}
-                      title={appliedAt || undefined}
-                    >
-                      {appliedAt || 'Date unavailable'}
-                    </time>
-                  </div>
-                </article>
-              </li>
-            )
-          })}
+        <ul className="flex flex-col gap-3 px-4 lg:hidden">
+          {rows.map((application) => (
+            <AdminRow
+              key={application.id}
+              title={application.gigTitle ?? `Gig #${application.gigId ?? '—'}`}
+              status={<AdminApplicationStatusBadge status={application.status} />}
+              lines={[
+                <><span className="font-semibold text-foreground">{application.applicantName ?? 'Unknown gigster'}</span> applied to {application.posterName ?? 'Unknown client'}</>,
+                application.gigAmount != null && application.compensationType != null ? formatPay(application.gigAmount, application.compensationType) : null,
+                `${formatLocation(application.barangay, application.city) || 'No location'} · ${formatApplicationTimestamp(application.createdAt) || 'No date'}`,
+                `Gigster: ${application.applicantEmail ?? 'no email'}`,
+                `Client: ${application.posterEmail ?? 'no email'}`,
+                application.gigStatus ? <span className="flex items-center gap-2">Gig is <JobStatusBadge status={application.gigStatus} /></span> : null,
+              ]}
+            />
+          ))}
         </ul>
-        <div className="hidden overflow-x-auto px-4 md:block">
+        <div className="hidden overflow-x-auto px-4 lg:block">
           <table className="w-full min-w-[720px] text-sm">
-            <thead className="bg-secondary/60 text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-secondary/60 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-left font-semibold">Gig / Location</th>
                 <th className="px-3 py-2 text-left font-semibold">Gigster</th>

@@ -113,7 +113,7 @@ export function AdminReportsTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end gap-3 px-4 pt-3">
+      <div className="flex flex-wrap items-end gap-3 px-4 pt-4">
         <div className="flex min-w-[160px] flex-col gap-1.5">
           <Label htmlFor="report-status">Status</Label>
           <Select
@@ -124,7 +124,7 @@ export function AdminReportsTab() {
             }}
           >
             <SelectTrigger id="report-status" className="h-9">
-              <SelectValue />
+              <SelectValue>{status === 'ALL' ? 'All' : STATUS_LABEL[status]}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">All</SelectItem>
@@ -148,7 +148,7 @@ export function AdminReportsTab() {
           <li key={report.id} className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
             <div className="flex flex-wrap items-center gap-2">
               <StatusPill label={STATUS_LABEL[report.status]} tone={STATUS_TONE[report.status]} />
-              <span className="text-xs font-semibold uppercase text-muted-foreground">
+              <span className="text-xs font-semibold text-muted-foreground">
                 {report.type === 'USER_REPORT' ? 'User report' : 'Listing report'}
               </span>
               <span className="ml-auto text-xs text-muted-foreground">#{report.id}</span>
@@ -165,7 +165,7 @@ export function AdminReportsTab() {
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-muted-foreground">{formatManilaDateTime(report.reportedAt, { dateStyle: 'medium', timeStyle: 'short' })}</span>
               {report.status === 'PENDING' ? (
-                <Button type="button" className="h-8 px-3 text-xs" onClick={() => openDialog(report)}>
+                <Button type="button" className="h-11" onClick={() => openDialog(report)}>
                   Review
                 </Button>
               ) : null}

@@ -58,7 +58,7 @@ export function AdminPhonesTab() {
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => void copy(item.phone, 'Number')}><Copy aria-hidden="true" />Copy number</Button>
               <Button variant="outline" onClick={() => void copy(message(item.code), 'Message')}><Copy aria-hidden="true" />Copy message</Button>
-              <a href={`sms:${item.phone}?body=${encodeURIComponent(message(item.code))}`} className={buttonVariants({ variant: 'outline' })}>
+              <a href={`sms:${item.phone}?body=${encodeURIComponent(message(item.code))}`} data-slot="button" className={buttonVariants({ variant: 'outline' })}>
                 <MessageSquare aria-hidden="true" />Open text message
               </a>
               {item.sentAt ? null : <Button className="font-bold" disabled={saving === item.id} onClick={() => void markSent(item)}>Mark as sent</Button>}

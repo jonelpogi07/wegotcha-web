@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { formatManilaDateTime, parseManilaDateTime } from '@/lib/date-time'
 import type { AdminReportDTO, ReportStatus, AppealEvidence } from '@/types'
+import { AdminRow } from './admin-row'
 import { EmptyState, Loading, Pagination, StatusPill, useDebouncedValue } from './admin-shared'
 import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
 
@@ -94,7 +95,7 @@ function EvidenceList({ evidences, onPreview }: { evidences: AppealEvidence[]; o
         const hasPreview = Boolean(file.url)
         const content = (
           <>
-            <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-warning-border bg-warning-soft text-[10px] font-semibold text-warning-ink">
+            <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-warning-border bg-warning-soft text-xs font-semibold text-warning-ink">
               {isImg && hasPreview ? (
                 <img
                   src={file.url}
@@ -232,7 +233,7 @@ export function AdminDisputesTab({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex h-28 shrink-0 flex-col justify-center gap-2 px-4">
+      <div className="flex flex-col gap-2 px-4 pt-4">
         <div className="relative min-w-0">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
@@ -301,60 +302,31 @@ export function AdminDisputesTab({
         <EmptyState title="No reports" body="There are no disputes matching these filters." />
       ) : (
         <>
-        <ul className="flex flex-col gap-3 px-4 md:hidden">
+        <ul className="flex flex-col gap-3 px-4 lg:hidden">
           {rows.map((r) => {
             const appealDeadline = parseManilaDateTime(r.appealDeadline)
-            const appealOpen = (r.status === 'PENDING' || r.status === 'APPEALED') && appealDeadline ? appealDeadline.getTime() > Date.now() : false
             const canResolve = r.status === 'PENDING' || r.status === 'APPEALED'
+            const appealOpen = canResolve && appealDeadline ? appealDeadline.getTime() > Date.now() : false
             return (
-              <li key={r.id} className="min-w-0 rounded-2xl border border-border bg-card p-4">
-                <div className="flex flex-col gap-3">
-                  <div className="flex min-w-0 items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold">{r.jobTitle ?? 'Gig report'}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">Report #{r.id}</p>
-                      {r.type === 'CHAT_REPORT' ? <StatusPill label="Chat Report" tone="blue" /> : null}
-                    </div>
-                    <StatusPill label={REPORT_STATUS_LABELS[r.status]} tone={reportTone(r.status)} />
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {r.appealedAt ? <StatusPill label="Appeal filed" tone="amber" /> : null}
-                    {r.appealDeadline ? (
-                      <StatusPill label={appealOpen ? 'Appeal open' : 'Appeal closed'} tone={appealOpen ? 'amber' : 'gray'} />
-                    ) : null}
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 rounded-xl bg-secondary/50 p-3 text-sm">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Reporter</p>
-                      <p className="truncate font-medium">{r.reporterName ?? '—'}</p>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Target</p>
-                      <p className="truncate font-medium">{r.targetName ?? '—'}</p>
-                    </div>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Reason</p>
-                    <p className="break-words text-sm leading-relaxed">{r.reason}</p>
-                    {r.note ? <p className="mt-1 break-words text-xs text-muted-foreground">{r.note}</p> : null}
-                  </div>
-
-                  <div className="flex justify-end border-t border-border pt-3">
-                    <Button size="sm" disabled={!canResolve} onClick={() => setResolveId(r.id)}>
-                      Resolve
-                    </Button>
-                  </div>
-                </div>
-              </li>
+              <AdminRow
+                key={r.id}
+                title={r.jobTitle ?? (r.type === 'CHAT_REPORT' ? 'Chat report' : 'Gig report')}
+                status={<StatusPill label={REPORT_STATUS_LABELS[r.status]} tone={reportTone(r.status)} />}
+                lines={[
+                  <><span className="font-semibold text-foreground">{r.reporterName ?? 'Someone'}</span> reported <span className="font-semibold text-foreground">{r.targetName ?? 'someone'}</span></>,
+                  <span className="text-foreground">{r.reason}</span>,
+                  r.note,
+                  [r.appealedAt ? 'Appeal filed' : null, r.appealDeadline ? (appealOpen ? 'Appeal open' : 'Appeal closed') : null].filter(Boolean).join(' · '),
+                  `#${r.id}${r.type === 'CHAT_REPORT' ? ' · Chat report' : ''} · ${formatManilaDateTime(r.reportedAt, { dateStyle: 'medium', timeStyle: 'short' }) || 'No date'}`,
+                ]}
+                action={canResolve ? <Button className="h-11" onClick={() => setResolveId(r.id)}>Review</Button> : null}
+              />
             )
           })}
         </ul>
-        <div className="hidden overflow-x-auto px-4 md:block">
+        <div className="hidden overflow-x-auto px-4 lg:block">
           <table className="w-full min-w-[700px] text-sm">
-            <thead className="bg-secondary/60 text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-secondary/60 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-left font-semibold">Report / Gig</th>
                 <th className="px-3 py-2 text-left font-semibold">Reporter / Target</th>
@@ -396,9 +368,7 @@ export function AdminDisputesTab({
                       {formatManilaDateTime(r.reportedAt, { dateStyle: 'medium', timeStyle: 'short' }) || '—'}
                     </td>
                     <td className="px-3 py-2 text-right">
-                      <Button size="sm" disabled={!canResolve} onClick={() => setResolveId(r.id)}>
-                        Resolve
-                      </Button>
+                      {canResolve ? <Button size="sm" onClick={() => setResolveId(r.id)}>Review</Button> : <span className="text-xs text-muted-foreground">Done</span>}
                     </td>
                   </tr>
                 )
@@ -567,7 +537,7 @@ return (
                 </p>
                 {detail.note ? <p className="break-words">{detail.note}</p> : null}
                 <div>
-                  <p className="mb-1 text-[11px] font-bold uppercase tracking-wide">Captured chat excerpt</p>
+                  <p className="mb-1 text-xs font-bold uppercase tracking-wide">Captured chat excerpt</p>
                   <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-surface-sunken p-2 text-xs">
                     {detail.chatSnapshot || 'No text messages were available when this report was filed.'}
                   </pre>
@@ -585,7 +555,7 @@ return (
                     </span>
                   ) : null}
                 </div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-warning-ink">Details</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-warning-ink">Details</p>
                 <div className="min-w-0 space-y-1">
                   <span className="text-xs font-semibold text-warning-ink">Reason:</span>
                   <p className="min-w-0 break-words leading-relaxed">{detail.appealReason || 'None provided'}</p>

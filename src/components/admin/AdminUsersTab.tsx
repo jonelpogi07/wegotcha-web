@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
@@ -23,9 +23,11 @@ import {
 import { useAdminUserGigsterServices, useAdminUsers } from '@/hooks/use-admin-api'
 import { excelDate, exportAdminXlsx } from '@/lib/admin-xlsx'
 import { formatLocation, CATEGORY_LABELS } from '@/lib/format'
+import { formatManilaDateTime } from '@/lib/date-time'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { AdminGigCoinFilter, AdminUserActivity, AdminUserDTO, GigsterServiceDTO, Role } from '@/types'
+import { AdminRow } from './admin-row'
 import { EmptyState, Loading, Pagination, StatusPill, useDebouncedValue } from './admin-shared'
 
 const PAGE_SIZE = 20
@@ -63,7 +65,7 @@ export function AdminUsersTab({
   const [togglingId, setTogglingId] = useState<number | null>(null)
   const [adjustTarget, setAdjustTarget] = useState<AdminUserDTO | null>(null)
   const [resetTarget, setResetTarget] = useState<AdminUserDTO | null>(null)
-  const [expandedId, setExpandedId] = useState<number | null>(null)
+  const [openUser, setOpenUser] = useState<AdminUserDTO | null>(null)
   const { role, status, activity, gigCoinFilter } = filters
   const dateBounds = useMemo(() => getAdminDateRangeBounds(dateRange), [dateRange])
   const timeBounds = useMemo(() => getAdminTimeRangeBounds(timeRange), [timeRange])
@@ -180,7 +182,7 @@ export function AdminUsersTab({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex h-28 shrink-0 flex-col justify-center gap-2 px-4">
+      <div className="flex flex-col gap-2 px-4 pt-4">
         <div className="relative min-w-0">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
@@ -308,70 +310,26 @@ export function AdminUsersTab({
         <EmptyState title="No users found" body="Try adjusting your filters." />
       ) : (
         <>
-          <ul className="flex flex-col gap-3 px-4 md:hidden">
+          <ul className="flex flex-col gap-3 px-4 lg:hidden">
             {rows.map((u) => (
-              <li key={u.id} className="min-w-0 space-y-2.5 rounded-2xl border border-border bg-card p-4">
-                <div className="flex min-w-0 items-start justify-between gap-3">
-                  <h2 className="min-w-0 break-words text-sm font-bold">{u.fullName || `User #${u.id}`}</h2>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <StatusPill label={u.role} tone={u.role === 'ADMIN' ? 'amber' : 'gray'} />
-                    {u.isMerchant ? <StatusPill label="Merchant" tone="blue" /> : null}
-                    {u.isServiceProvider ? <StatusPill label="Service" tone="blue" /> : null}
-                    <StatusPill label={u.enabled ? 'Active' : 'Suspended'} tone={u.enabled ? 'green' : 'red'} />
-                  </div>
-                </div>
-
-                <div className="min-w-0 space-y-1.5 border-t border-border pt-2.5 text-xs">
-                  <p className="break-all text-muted-foreground">{u.email ?? 'Email not provided'}</p>
-                  <p className="flex min-w-0 items-center gap-1 text-muted-foreground">
-                    <MapPin className="size-3 shrink-0" aria-hidden="true" />
-                    <span className="min-w-0 break-words">
-                      {u.barangay ?? 'Location not provided'}{u.city ? `, ${u.city}` : ''}
-                    </span>
-                  </p>
-                </div>
-
-                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <StatusPill label={`${(u.gigCoins ?? 0).toLocaleString()} GigCoins`} tone="amber" />
-                    <span className="text-xs text-muted-foreground">
-                      {u.completedGigs} completed · {u.ratingAverage > 0 ? `${u.ratingAverage.toFixed(1)} rating` : 'no ratings yet'}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Button
-                      variant={u.enabled ? 'destructive' : 'default'}
-                      size="sm"
-                      disabled={togglingId === u.id}
-                      onClick={() => toggleStatus(u)}
-                    >
-                      {togglingId === u.id ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-                      {u.enabled ? 'Suspend' : 'Activate'}
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => setAdjustTarget(u)}>
-                      Adjust Coins
-                    </Button>
-                    {u.role !== 'ADMIN' && u.enabled ? (
-                      <Button variant="outline" size="sm" onClick={() => setResetTarget(u)}>Reset password</Button>
-                    ) : null}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      aria-expanded={expandedId === u.id}
-                      onClick={() => setExpandedId(expandedId === u.id ? null : u.id)}
-                    >
-                      {expandedId === u.id ? 'Hide catalog' : 'Inspect catalog'}
-                    </Button>
-                  </div>
-                </div>
-                {expandedId === u.id ? <UserGigsterCatalog userId={u.id} /> : null}
-              </li>
+              <AdminRow
+                key={u.id}
+                title={u.fullName || `User #${u.id}`}
+                status={<StatusPill label={u.enabled ? 'Active' : 'Suspended'} tone={u.enabled ? 'green' : 'red'} />}
+                onOpen={() => setOpenUser(u)}
+                lines={[
+                  userKinds(u),
+                  u.email,
+                  formatLocation(u.barangay, u.city) || 'No location',
+                  `${(u.gigCoins ?? 0).toLocaleString()} GigCoins · ${u.completedGigs} completed`,
+                ]}
+              />
             ))}
           </ul>
 
-        <div className="hidden overflow-x-auto md:block">
+        <div className="hidden overflow-x-auto px-4 lg:block">
           <table className="w-full min-w-[720px] text-sm">
-            <thead className="bg-secondary/60 text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-secondary/60 text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-left font-semibold">User</th>
                 <th className="px-3 py-2 text-left font-semibold">Role</th>
@@ -384,18 +342,13 @@ export function AdminUsersTab({
             </thead>
             <tbody className="divide-y divide-border">
               {rows.map((u) => (
-                <Fragment key={u.id}>
-                <tr>
+                <tr key={u.id}>
                   <td className="px-3 py-2">
                     <p className="font-semibold leading-snug">{u.fullName || `User #${u.id}`}</p>
                     <p className="text-xs text-muted-foreground">{u.email}</p>
                   </td>
                   <td className="px-3 py-2">
-                    <div className="flex flex-wrap items-center gap-1">
-                      <StatusPill label={u.role} tone={u.role === 'ADMIN' ? 'amber' : 'gray'} />
-                      {u.isMerchant ? <StatusPill label="Merchant" tone="blue" /> : null}
-                      {u.isServiceProvider ? <StatusPill label="Service" tone="blue" /> : null}
-                    </div>
+                    <span className="text-xs">{userKinds(u)}</span>
                   </td>
                   <td className="px-3 py-2">
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -412,41 +365,11 @@ export function AdminUsersTab({
                     <StatusPill label={u.enabled ? 'Active' : 'Suspended'} tone={u.enabled ? 'green' : 'red'} />
                   </td>
                   <td className="px-3 py-2">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <Button
-                        variant={u.enabled ? 'destructive' : 'default'}
-                        size="sm"
-                        disabled={togglingId === u.id}
-                        onClick={() => toggleStatus(u)}
-                      >
-                        {togglingId === u.id ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-                        {u.enabled ? 'Suspend' : 'Activate'}
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => setAdjustTarget(u)}>
-                        Coins
-                      </Button>
-                      {u.role !== 'ADMIN' && u.enabled ? (
-                        <Button variant="outline" size="sm" onClick={() => setResetTarget(u)}>Reset password</Button>
-                      ) : null}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        aria-expanded={expandedId === u.id}
-                        onClick={() => setExpandedId(expandedId === u.id ? null : u.id)}
-                      >
-                        {expandedId === u.id ? 'Hide catalog' : 'Inspect catalog'}
-                      </Button>
+                    <div className="flex justify-end">
+                      <Button variant="outline" size="sm" aria-haspopup="dialog" onClick={() => setOpenUser(u)}>Open</Button>
                     </div>
                   </td>
                 </tr>
-                {expandedId === u.id ? (
-                  <tr>
-                    <td colSpan={7} className="px-3 pb-3">
-                      <UserGigsterCatalog userId={u.id} />
-                    </td>
-                  </tr>
-                ) : null}
-                </Fragment>
               ))}
             </tbody>
           </table>
@@ -461,6 +384,17 @@ export function AdminUsersTab({
         onPageChange={setPage}
       />
 
+      {openUser ? (
+        <UserDialog
+          user={rows.find((u) => u.id === openUser.id) ?? openUser}
+          toggling={togglingId === openUser.id}
+          onClose={() => setOpenUser(null)}
+          onToggle={(u) => void toggleStatus(u)}
+          onAdjust={(u) => { setOpenUser(null); setAdjustTarget(u) }}
+          onReset={(u) => { setOpenUser(null); setResetTarget(u) }}
+        />
+      ) : null}
+
       {resetTarget ? <ResetPasswordDialog user={resetTarget} onClose={() => setResetTarget(null)} /> : null}
 
       <AdjustGigCoinsDialog
@@ -472,6 +406,63 @@ export function AdminUsersTab({
         }}
       />
     </div>
+  )
+}
+
+function userKinds(u: AdminUserDTO) {
+  return [u.role === 'ADMIN' ? 'Admin' : 'User', u.isMerchant && 'Store owner', u.isServiceProvider && 'Service provider'].filter(Boolean).join(' · ')
+}
+
+/** Everything an admin can see and do for one person. */
+function UserDialog({ user, toggling, onClose, onToggle, onAdjust, onReset }: {
+  user: AdminUserDTO
+  toggling: boolean
+  onClose: () => void
+  onToggle: (user: AdminUserDTO) => void
+  onAdjust: (user: AdminUserDTO) => void
+  onReset: (user: AdminUserDTO) => void
+}) {
+  const [showServices, setShowServices] = useState(false)
+  const facts: [string, string][] = [
+    ['Status', user.enabled ? 'Active' : 'Suspended'],
+    ['Email', user.email ?? 'Not provided'],
+    ['Location', formatLocation(user.barangay, user.city) || 'Not provided'],
+    ['GigCoins', (user.gigCoins ?? 0).toLocaleString()],
+    ['Completed gigs', String(user.completedGigs)],
+    ['Rating', user.ratingAverage > 0 ? `${user.ratingAverage.toFixed(1)} of 5` : 'No ratings yet'],
+    ['Joined', formatManilaDateTime(user.createdAt, { dateStyle: 'medium' }) || 'Unknown'],
+  ]
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{user.fullName || `User #${user.id}`}</DialogTitle>
+          <DialogDescription>#{user.id} · {userKinds(user)}</DialogDescription>
+        </DialogHeader>
+        <dl className="divide-y divide-border text-sm">
+          {facts.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-4 py-2">
+              <dt className="shrink-0 text-muted-foreground">{label}</dt>
+              <dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex flex-col gap-2">
+          <Button variant="outline" className="h-11" onClick={() => onAdjust(user)}>Adjust GigCoins</Button>
+          {user.role !== 'ADMIN' && user.enabled ? (
+            <Button variant="outline" className="h-11" onClick={() => onReset(user)}>Reset password</Button>
+          ) : null}
+          <Button variant="outline" className="h-11" aria-expanded={showServices} onClick={() => setShowServices((on) => !on)}>
+            {showServices ? 'Hide services' : 'See services they offer'}
+          </Button>
+          {showServices ? <UserGigsterCatalog userId={user.id} /> : null}
+          <Button variant={user.enabled ? 'destructive' : 'default'} className="h-11" disabled={toggling} onClick={() => onToggle(user)}>
+            {toggling ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {user.enabled ? 'Suspend account' : 'Activate account'}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }
 

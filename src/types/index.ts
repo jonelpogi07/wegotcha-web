@@ -1308,6 +1308,8 @@ export interface SystemSettingsDTO {
   gigsterBookingFee: number
   /** Manually cropped Display QR image URL configured by the admin (nullable). */
   displayQrUrl: string | null
+  /** Work before this Manila day is left out of Numbers. */
+  countFrom: string | null
   updatedAt: string
   updatedBy: string | null
 }
@@ -1341,6 +1343,8 @@ export interface UpdateSystemSettingsRequest {
   riderStaleHours?: number
   ridersEnabled?: boolean
   gigsterBookingFee?: number
+  /** YYYY-MM-DD; empty clears it. */
+  countFrom?: string
 }
 
 export interface UpdateCompletionDeductionRequest {

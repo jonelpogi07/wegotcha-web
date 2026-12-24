@@ -18,7 +18,6 @@ export function AdminFiltersSheet({
   onReset,
   onApply,
   children,
-  labeledTrigger = false,
   applyLabel = 'Apply',
 }: {
   activeCount: number
@@ -26,7 +25,6 @@ export function AdminFiltersSheet({
   onReset: () => void
   onApply: () => void
   children: ReactNode
-  labeledTrigger?: boolean
   applyLabel?: string
 }) {
   const [open, setOpen] = useState(false)
@@ -59,23 +57,14 @@ export function AdminFiltersSheet({
         aria-haspopup="dialog"
         aria-expanded={open}
         className={cn(
-          'relative flex h-11 shrink-0 items-center justify-center rounded-2xl border bg-card text-foreground outline-none transition-colors hover:bg-primary/5 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30',
+          'relative flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl border bg-card px-4 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-primary/5 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30',
           activeCount > 0 ? 'border-[var(--accent-ink)] text-[var(--accent-ink)]' : 'border-border',
-          labeledTrigger ? 'w-full justify-start gap-2 px-3' : 'w-11',
         )}
       >
         <SlidersHorizontal className="size-5 shrink-0" aria-hidden="true" />
-        {labeledTrigger ? <span className="text-sm font-semibold">Filters</span> : null}
+        Filters
         {activeCount > 0 ? (
-          labeledTrigger ? (
-            <span className="ml-auto rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-[var(--accent-ink)]">
-              {activeCount} active
-            </span>
-          ) : (
-            <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
-              {activeCount}
-            </span>
-          )
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1.5 text-xs font-bold text-background tabular-nums">{activeCount}</span>
         ) : null}
       </button>
 

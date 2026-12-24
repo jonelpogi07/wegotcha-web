@@ -416,6 +416,13 @@
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
 }
 
+/* Admin controls, also in its dialogs: thumb size on a phone. */
+@media (width < 48rem) {
+  body:has(.admin-page) :is([data-slot='button'], [data-slot='select-trigger'], [data-slot='input']) {
+    min-height: 2.75rem;
+  }
+}
+
 /* The investor PDF: the only thing on paper while it is on the page, and always light. */
 .admin-print {
   display: none;

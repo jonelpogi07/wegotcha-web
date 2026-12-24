@@ -1,26 +1,28 @@
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import { DatePicker } from '@/components/ui/date-picker'
+import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAdminProperties, useAdminStays } from '@/hooks/use-admin-api'
-import { formatPeso, STAY_STATUS_LABELS } from '@/lib/format'
+import { formatPeso, PAYMENT_LABELS, STAY_STATUS_LABELS } from '@/lib/format'
 import type { AdminStaySearchParams, StayStatus } from '@/types'
+import { AdminFiltersSheet } from './AdminFiltersSheet'
 import { EmptyState, Loading, Pagination, StatusPill, useDebouncedValue } from './admin-shared'
 
 const PAGE_SIZE = 20
 type StatusFilter = 'ALL' | StayStatus
+const NO_FILTERS = { status: 'ALL' as StatusFilter, propertyId: 'ALL', from: '', to: '' }
 
 /** Read-only list of stay bookings, filtered by search, status, property and check-in date range. */
 export function AdminStaysTab() {
   const [query, setQuery] = useState('')
-  const [status, setStatus] = useState<StatusFilter>('ALL')
-  const [propertyId, setPropertyId] = useState('ALL')
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [draft, setDraft] = useState(NO_FILTERS)
+  const { status, propertyId, from, to } = filters
   const [page, setPage] = useState(0)
-  // shortcut: first 100 properties only, switch to a searchable picker beyond that.
   const { data: propertyPage } = useAdminProperties({ size: 50 }) // shortcut: backend caps at 50, so the picker shows the first 50 properties; add search-as-you-type if there are more
+  const properties = propertyPage?.content ?? []
   const debouncedQuery = useDebouncedValue(query)
   const params = useMemo<AdminStaySearchParams>(() => ({
     q: debouncedQuery.trim() || undefined,
@@ -37,7 +39,7 @@ export function AdminStaysTab() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex shrink-0 flex-col justify-center gap-2 px-4">
+      <div className="flex flex-col gap-2 px-4 pt-4">
         <div className="relative min-w-0">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
@@ -48,34 +50,48 @@ export function AdminStaysTab() {
             className="h-11 pl-8"
           />
         </div>
-        <Select value={status} onValueChange={(value) => { setStatus((value as StatusFilter) ?? 'ALL'); setPage(0) }}>
-          <SelectTrigger aria-label="Filter stay status" className="h-10 w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">All stays</SelectItem>
-            {(Object.keys(STAY_STATUS_LABELS) as StayStatus[]).map((item) => (
-              <SelectItem key={item} value={item}>{STAY_STATUS_LABELS[item]}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={propertyId} onValueChange={(value) => { setPropertyId(value ?? 'ALL'); setPage(0) }}>
-          <SelectTrigger aria-label="Filter by property" className="h-10 w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">All properties</SelectItem>
-            {(propertyPage?.content ?? []).map((item) => (
-              <SelectItem key={item.id} value={String(item.id)}>{item.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <div className="grid grid-cols-2 gap-2">
-          <DatePicker value={from} max={to || undefined} aria-label="Check-in from" placeholder="Check-in from" className="h-10"
-            onChange={(next) => { setFrom(next); setPage(0) }} />
-          <DatePicker value={to} min={from || undefined} aria-label="Check-in to" placeholder="Check-in to" className="h-10"
-            onChange={(next) => { setTo(next); setPage(0) }} />
-        </div>
+        <AdminFiltersSheet
+          activeCount={Number(status !== 'ALL') + Number(propertyId !== 'ALL') + Number(Boolean(from || to))}
+          onOpen={() => setDraft({ status, propertyId, from, to })}
+          onReset={() => setDraft(NO_FILTERS)}
+          onApply={() => { setFilters(draft); setPage(0) }}
+        >
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Label>Status</Label>
+              <Select value={draft.status} onValueChange={(value) => setDraft({ ...draft, status: (value as StatusFilter) ?? 'ALL' })}>
+                <SelectTrigger aria-label="Stay status" className="h-11 w-full">
+                  <SelectValue>{draft.status === 'ALL' ? 'All stays' : STAY_STATUS_LABELS[draft.status]}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All stays</SelectItem>
+                  {(Object.keys(STAY_STATUS_LABELS) as StayStatus[]).map((item) => (
+                    <SelectItem key={item} value={item}>{STAY_STATUS_LABELS[item]}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>Property</Label>
+              <Select value={draft.propertyId} onValueChange={(value) => setDraft({ ...draft, propertyId: value ?? 'ALL' })}>
+                <SelectTrigger aria-label="Property" className="h-11 w-full">
+                  <SelectValue>{properties.find((item) => String(item.id) === draft.propertyId)?.name ?? 'All properties'}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All properties</SelectItem>
+                  {properties.map((item) => <SelectItem key={item.id} value={String(item.id)}>{item.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>Check-in dates</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <DatePicker value={draft.from} max={draft.to || undefined} aria-label="Check-in from" placeholder="From" className="h-11" onChange={(next) => setDraft({ ...draft, from: next })} />
+                <DatePicker value={draft.to} min={draft.from || undefined} aria-label="Check-in to" placeholder="To" className="h-11" onChange={(next) => setDraft({ ...draft, to: next })} />
+              </div>
+            </div>
+          </div>
+        </AdminFiltersSheet>
       </div>
 
       {isLoading && !data ? (
@@ -101,7 +117,7 @@ export function AdminStaysTab() {
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                {stay.checkIn} to {stay.checkOut} · {formatPeso(stay.totalPrice)} · {stay.paymentMethod}
+                {stay.checkIn} to {stay.checkOut} · {formatPeso(stay.totalPrice)} · {PAYMENT_LABELS[stay.paymentMethod] ?? stay.paymentMethod}
               </p>
               <p className="break-all text-xs text-muted-foreground">
                 Guest: {stay.guestName || `User #${stay.guestId}`} · Owner: {stay.ownerName || `User #${stay.ownerId}`}

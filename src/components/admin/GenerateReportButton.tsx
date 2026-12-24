@@ -36,7 +36,7 @@ export function GenerateReportButton({
       type="button"
       variant="outline"
       className={cn(
-        'h-9 w-full flex shrink justify-center items-center gap-2 whitespace-nowrap px-3',
+        'h-11 w-full rounded-2xl flex shrink justify-center items-center gap-2 whitespace-nowrap px-3',
         className,
       )}
       onClick={generate}
@@ -45,7 +45,7 @@ export function GenerateReportButton({
       {generating
         ? <Loader2 className="size-4 animate-spin" aria-hidden="true" />
         : <FileSpreadsheet className="size-4" aria-hidden="true" />}
-      {generating ? 'Generating…' : 'Generate Report'}
+      {generating ? 'Making the file…' : 'Download Excel'}
     </Button>
   )
 }

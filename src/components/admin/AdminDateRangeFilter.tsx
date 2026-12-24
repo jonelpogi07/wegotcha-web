@@ -162,7 +162,7 @@ export function AdminDateRangeFilter({
       {value.preset === 'CUSTOM_DATE' ? (
         <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-1">
-            <Label htmlFor={fromId} className="text-[11px] text-muted-foreground">From</Label>
+            <Label htmlFor={fromId} className="text-xs text-muted-foreground">From</Label>
             <DatePicker
               id={fromId}
               value={value.startDate}
@@ -179,7 +179,7 @@ export function AdminDateRangeFilter({
             />
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <Label htmlFor={toId} className="text-[11px] text-muted-foreground">To</Label>
+            <Label htmlFor={toId} className="text-xs text-muted-foreground">To</Label>
             <DatePicker
               id={toId}
               value={value.endDate}

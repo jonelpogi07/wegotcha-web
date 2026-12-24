@@ -78,7 +78,7 @@ export function Pagination({
         <Button
           variant="outline"
           size="icon"
-          className="size-9 rounded-full"
+          className="size-11 rounded-full"
           aria-label="Previous page"
           disabled={page <= 0}
           onClick={() => onPageChange(page - 1)}
@@ -91,7 +91,7 @@ export function Pagination({
         <Button
           variant="outline"
           size="icon"
-          className="size-9 rounded-full"
+          className="size-11 rounded-full"
           aria-label="Next page"
           disabled={page + 1 >= totalPages}
           onClick={() => onPageChange(page + 1)}

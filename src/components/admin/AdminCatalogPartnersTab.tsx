@@ -14,6 +14,7 @@ import { EmptyState, Loading, Pagination, StatusPill, useDebouncedValue } from '
 
 const PAGE_SIZE = 20
 type ReviewFilter = 'ALL' | 'PENDING' | 'VERIFIED' | 'SUSPENDED'
+const REVIEW_LABELS: Record<ReviewFilter, string> = { ALL: 'All', PENDING: 'Waiting for approval', VERIFIED: 'Approved', SUSPENDED: 'Suspended' }
 
 export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchants' | 'service-providers' | 'properties'; waitingOnly: boolean }) {
   const { mutate: globalMutate } = useSWRConfig()
@@ -153,7 +154,8 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
   }
 
   const rows = data?.content ?? []
-  const partnerLabel = kind === 'merchants' ? 'merchant' : kind === 'properties' ? 'property' : 'service provider'
+  const partnerLabel = kind === 'merchants' ? 'store' : kind === 'properties' ? 'property' : 'service provider'
+  const partnersLabel = kind === 'merchants' ? 'stores' : kind === 'properties' ? 'properties' : 'service providers'
   const catalogLabel = kind === 'merchants' ? 'products' : kind === 'properties' ? 'room types' : 'packages'
   const categoryLabels: Record<string, string> = kind === 'merchants'
     ? MERCHANT_CATEGORY_LABELS
@@ -176,39 +178,36 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex h-28 shrink-0 flex-col justify-center gap-2 px-4">
+      <div className="flex flex-col gap-2 px-4 pt-4">
         <div className="relative min-w-0">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={`Search ${partnerLabel} or owner`}
-            aria-label={`Search ${partnerLabel}s`}
+            aria-label={`Search ${partnersLabel}`}
             className="h-11 pl-8"
           />
         </div>
         <Select value={reviewFilter} onValueChange={(value) => setReviewFilter((value as ReviewFilter) ?? 'ALL')}>
           <SelectTrigger aria-label="Filter partner review status" className="h-10 w-full">
-            <SelectValue />
+            <SelectValue>{REVIEW_LABELS[reviewFilter]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All partners</SelectItem>
-            <SelectItem value="PENDING">Pending review</SelectItem>
-            <SelectItem value="VERIFIED">Verified</SelectItem>
-            <SelectItem value="SUSPENDED">Suspended</SelectItem>
+            {(Object.keys(REVIEW_LABELS) as ReviewFilter[]).map((item) => <SelectItem key={item} value={item}>{REVIEW_LABELS[item]}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
 
       {isLoading && !data ? (
-        <Loading label={`Loading ${partnerLabel}s`} />
+        <Loading label={`Loading ${partnersLabel}`} />
       ) : error ? (
         <EmptyState
-          title={`Could not load ${partnerLabel}s`}
+          title={`Could not load ${partnersLabel}`}
           body={error instanceof Error ? error.message : 'Please try again in a moment.'}
         />
       ) : rows.length === 0 ? (
-        <EmptyState title={`No ${partnerLabel}s found`} body="Try adjusting your search or review filter." />
+        <EmptyState title={`No ${partnersLabel} found`} body="Try adjusting your search or review filter." />
       ) : (
         <ul className="flex flex-col gap-3 px-4">
           {rows.map((partner) => {
@@ -228,7 +227,7 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
                   </div>
                   <div className="flex flex-wrap gap-1.5 sm:justify-end">
                     <StatusPill
-                      label={partner.isVerified ? 'Verified' : 'Pending review'}
+                      label={partner.isVerified ? 'Approved' : 'Waiting for approval'}
                       tone={partner.isVerified ? 'green' : 'amber'}
                     />
                     <StatusPill label={partner.isActive ? 'Active' : 'Suspended'} tone={partner.isActive ? 'green' : 'red'} />
@@ -252,31 +251,16 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
                   <div className="flex flex-wrap gap-2">
                     <Button
                       type="button"
-                      size="sm"
+                      className="h-11"
                       variant="outline"
                       aria-expanded={expanded}
                       onClick={() => setExpandedId(expanded ? null : partner.id)}
                     >
-                      {expanded ? 'Hide catalog' : 'Inspect catalog'}
+                      {expanded ? 'Close' : 'Details'}
                     </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={partner.isVerified ? 'outline' : 'default'}
-                      disabled={isBusy}
-                      onClick={() => void updateModeration(partner, { isVerified: !partner.isVerified })}
-                    >
-                      {partner.isVerified ? 'Revoke verification' : 'Approve'}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={partner.isActive ? 'destructive' : 'default'}
-                      disabled={isBusy}
-                      onClick={() => void updateModeration(partner, { isActive: !partner.isActive })}
-                    >
-                      {partner.isActive ? 'Suspend' : 'Reactivate'}
-                    </Button>
+                    {partner.isVerified ? null : (
+                      <Button type="button" className="h-11" disabled={isBusy} onClick={() => void updateModeration(partner, { isVerified: true })}>Approve</Button>
+                    )}
                   </div>
                 </div>
 
@@ -319,7 +303,7 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
                         </p> : null}
                       </div>
                     </div>
-                    <h3 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                    <h3 className="text-sm font-bold capitalize">
                       {catalogLabel} ({details?.catalogItemCount ?? partner.catalogItemCount})
                     </h3>
                     {isDetailLoading ? (
@@ -363,6 +347,14 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
                         ))}
                       </ul>
                     )}
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      {partner.isVerified ? (
+                        <Button type="button" variant="outline" className="h-11" disabled={isBusy} onClick={() => void updateModeration(partner, { isVerified: false })}>Remove approval</Button>
+                      ) : null}
+                      <Button type="button" className="h-11" variant={partner.isActive ? 'destructive' : 'default'} disabled={isBusy} onClick={() => void updateModeration(partner, { isActive: !partner.isActive })}>
+                        {partner.isActive ? 'Suspend' : 'Reactivate'}
+                      </Button>
+                    </div>
                   </section>
                 ) : null}
               </li>

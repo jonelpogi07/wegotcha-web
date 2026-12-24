@@ -38,6 +38,7 @@ import {
 import { api } from '@/services/api'
 import { formatManilaDateTime } from '@/lib/date-time'
 import type { AdminGigDTO, JobStatus } from '@/types'
+import { AdminRow } from './admin-row'
 import { EmptyState, Loading, Pagination, useDebouncedValue } from './admin-shared'
 
 const PAGE_SIZE = 20
@@ -74,6 +75,11 @@ export type AdminGigsFilterState = {
   barangay: string
   city: string
   schedule: 'ALL' | 'URGENT_TODAY' | 'SCHEDULED' | 'FLEXIBLE'
+}
+
+function gigKind(gig: AdminGigDTO) {
+  const kind = gig.sourceType === 'MERCHANT' ? 'Store order' : gig.sourceType === 'SERVICE' ? 'Service booking' : 'Gig'
+  return gig.visibility === 'DIRECT' ? `${kind} for provider #${gig.targetProviderId ?? '?'}` : kind
 }
 
 export function AdminGigsTab({
@@ -242,7 +248,7 @@ export function AdminGigsTab({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex h-28 shrink-0 flex-col justify-center gap-2 px-4">
+      <div className="flex flex-col gap-2 px-4 pt-4">
         <div className="relative min-w-0">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
@@ -350,71 +356,26 @@ export function AdminGigsTab({
         <EmptyState title="No gigs found" body="Try adjusting your filters." />
       ) : (
         <>
-          <ul className="flex flex-col gap-3 px-4 md:hidden">
-            {rows.map((gig) => {
-              const canCancel = gig.status === 'OPEN' || gig.status === 'IN_PROGRESS'
-              return (
-                <li
-                  key={gig.id}
-                  className="group relative isolate min-w-0 cursor-pointer space-y-2.5 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40 hover:bg-primary/5 active:scale-[.99]"
-                >
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    aria-label={`Open details for gig ${gig.id}: ${gig.title}`}
-                    onClick={() => setSelectedGig(gig)}
-                    className="absolute inset-0 z-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                  />
-                  <div className="pointer-events-none relative z-10 space-y-2.5">
-                    <div className="flex min-w-0 items-start justify-between gap-3">
-                      <div className="flex min-w-0 gap-2">
-                        <span className="shrink-0 pt-0.5 text-xs font-medium text-muted-foreground tabular-nums">#{gig.id}</span>
-                        <h2 className="min-w-0 break-words text-sm font-bold leading-snug">{gig.title}</h2>
-                      </div>
-                      <JobStatusBadge status={gig.status} />
-                    </div>
-                    <div className="space-y-1.5 text-xs">
-                      <p className="truncate font-medium">{gig.posterName ?? 'Unknown poster'}</p>
-                      <p className="text-[10px] font-semibold text-muted-foreground">
-                        {(gig.sourceType ?? 'STANDARD') === 'MERCHANT' ? 'Merchant order' : (gig.sourceType ?? 'STANDARD') === 'SERVICE' ? 'Service booking' : 'Standard gig'}
-                        {' · '}
-                        {(gig.visibility ?? 'PUBLIC') === 'DIRECT' ? `Direct · Provider #${gig.targetProviderId ?? '—'}` : 'Public'}
-                      </p>
-                      <p className="flex min-w-0 items-center gap-1 text-muted-foreground">
-                        <MapPin className="size-3 shrink-0" aria-hidden="true" />
-                        <span className="min-w-0 break-words">{gig.barangay}{gig.city ? `, ${gig.city}` : ''}</span>
-                      </p>
-                      <GigSchedule gig={gig} />
-                      <p className="font-bold text-success-ink">
-                        Budget: {formatPay(gig.amount, gig.compensationType)}
-                      </p>
-                    </div>
-                    <div className="pointer-events-auto flex items-center justify-between gap-2 border-t border-border pt-2.5">
-                      <span className="text-xs text-muted-foreground">
-                        {gig.applicantCount ?? 0} applicant{gig.applicantCount === 1 ? '' : 's'}
-                      </span>
-                      {canCancel ? (
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            setCancelTarget(gig)
-                          }}
-                        >
-                          Cancel Gig
-                        </Button>
-                      ) : null}
-                    </div>
-                  </div>
-                </li>
-              )
-            })}
+          <ul className="flex flex-col gap-3 px-4 lg:hidden">
+            {rows.map((gig) => (
+              <AdminRow
+                key={gig.id}
+                title={gig.title}
+                status={<JobStatusBadge status={gig.status} />}
+                onOpen={() => setSelectedGig(gig)}
+                lines={[
+                  <span className="font-semibold text-foreground">{formatPay(gig.amount, gig.compensationType)}</span>,
+                  `#${gig.id} · ${gigKind(gig)} · by ${gig.posterName ?? 'Unknown poster'}`,
+                  `${gig.barangay}${gig.city ? `, ${gig.city}` : ''} · ${gig.applicantCount ?? 0} applicant${gig.applicantCount === 1 ? '' : 's'}`,
+                  <GigSchedule gig={gig} />,
+                ]}
+              />
+            ))}
           </ul>
 
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto px-4 lg:block">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-secondary/60 text-[11px] uppercase tracking-wide text-muted-foreground">
+              <thead className="bg-secondary/60 text-xs text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 text-left font-semibold">ID</th>
                   <th className="px-3 py-2 text-left font-semibold">Title / Poster</th>
@@ -438,11 +399,7 @@ export function AdminGigsTab({
                       <td className="px-3 py-2">
                         <p className="font-semibold leading-snug">{gig.title}</p>
                         <p className="text-xs text-muted-foreground">{gig.posterName ?? 'Unknown'}</p>
-                        <p className="text-[10px] font-semibold text-muted-foreground">
-                          {(gig.sourceType ?? 'STANDARD') === 'MERCHANT' ? 'Merchant order' : (gig.sourceType ?? 'STANDARD') === 'SERVICE' ? 'Service booking' : 'Standard gig'}
-                          {' · '}
-                          {(gig.visibility ?? 'PUBLIC') === 'DIRECT' ? `Direct · Provider #${gig.targetProviderId ?? '—'}` : 'Public'}
-                        </p>
+                        <p className="text-xs text-muted-foreground">{gigKind(gig)}</p>
                         <GigSchedule gig={gig} />
                         <button
                           type="button"
@@ -679,7 +636,7 @@ export function AdminGigsTab({
                       </div>
                     </dl>
                     {detailGig.assignedApplicationStatus ? (
-                      <span className="inline-flex rounded-full bg-secondary px-2 py-1 text-[11px] font-semibold text-muted-foreground">
+                      <span className="inline-flex rounded-full bg-secondary px-2 py-1 text-xs font-semibold text-muted-foreground">
                         {APPLICATION_STATUS_LABELS[detailGig.assignedApplicationStatus]}
                       </span>
                     ) : null}

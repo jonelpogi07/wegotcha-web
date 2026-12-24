@@ -198,7 +198,7 @@ export function AdminTimeRangeFilter({
             const active = Boolean(value[field])
             return (
               <div key={field} className="flex min-w-0 flex-col gap-1">
-                <Label className="text-[11px] text-muted-foreground">{label}</Label>
+                <Label className="text-xs text-muted-foreground">{label}</Label>
                 <div className="grid min-w-0 grid-cols-2 gap-1">
                   <Select
                     value={hour}
@@ -206,7 +206,7 @@ export function AdminTimeRangeFilter({
                   >
                     <SelectTrigger
                       className={cn(
-                        'h-9 min-w-0 gap-1 rounded-2xl px-1 text-[11px]',
+                        'h-9 min-w-0 gap-1 rounded-2xl px-1 text-xs',
                         active && 'border-primary/40 bg-primary/5',
                       )}
                       aria-label={`${label} hour`}
@@ -231,7 +231,7 @@ export function AdminTimeRangeFilter({
                   >
                     <SelectTrigger
                       className={cn(
-                        'h-9 min-w-0 gap-1 rounded-2xl px-1 text-[11px]',
+                        'h-9 min-w-0 gap-1 rounded-2xl px-1 text-xs',
                         active && 'border-primary/40 bg-primary/5',
                       )}
                       aria-label={`${label} minute`}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Loader2, Copy, Check } from 'lucide-react'
+import { Loader2, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -7,15 +7,15 @@ import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { api } from '@/services/api'
 import { useRefreshAll } from '@/hooks/use-api'
-import { StatusPill } from '@/components/admin/admin-shared'
-import { Pagination } from '@/components/admin/admin-shared'
-import { cn } from '@/lib/utils'
+import { AdminRow } from './admin-row'
+import { Choices, EmptyState, Loading, Pagination, StatusPill } from './admin-shared'
+import { formatManilaDateTime } from '@/lib/date-time'
 import { formatPeso } from '@/lib/format'
 import type { AdminTopupRequestDTO, TopupStatus } from '@/types'
 
 const STATUSES: { value: TopupStatus | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'All' },
-  { value: 'PENDING', label: 'Pending' },
+  { value: 'PENDING', label: 'Waiting' },
   { value: 'APPROVED', label: 'Approved' },
   { value: 'REJECTED', label: 'Rejected' },
 ]
@@ -24,100 +24,16 @@ function statusTone(status: TopupStatus): 'green' | 'red' | 'amber' {
   return status === 'APPROVED' ? 'green' : status === 'REJECTED' ? 'red' : 'amber'
 }
 
-function TopUpCard({ t, approveId, rejectId, handleApprove, setRejectId, adminNote }: {
-  t: AdminTopupRequestDTO
-  approveId: number | null
-  rejectId: number | null
-  handleApprove: (id: number) => void
-  setRejectId: (id: number | null) => void
-  adminNote?: string
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="font-medium truncate">{t.userName ?? `User #${t.userId}`}</div>
-          <div className="text-xs text-muted-foreground truncate">{t.userEmail ?? ''}</div>
-          {t.userPhone && (
-            <div className="text-xs text-muted-foreground truncate">{t.userPhone}</div>
-          )}
-        </div>
-        <StatusPill label={t.status} tone={statusTone(t.status)} className="shrink-0" />
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div>
-          <span className="text-muted-foreground">Amount</span>
-          <div className="font-semibold">{t.gigcoinsAmount} GigCoin{t.gigcoinsAmount === 1 ? '' : 's'}</div>
-          <div className="text-muted-foreground">{formatPeso(t.amountPhp)}</div>
-        </div>
-        <div>
-          <span className="text-muted-foreground">Reference</span>
-          <div className="flex items-center gap-1.5 font-medium truncate">
-            <span title={t.referenceNumber}>{t.referenceNumber}</span>
-            <Button variant="ghost" size="icon-sm" className="h-5 w-5 p-0 text-muted-foreground hover:text-foreground" onClick={() => navigator.clipboard.writeText(t.referenceNumber)} aria-label="Copy reference number">
-              <Copy className="size-3" />
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {t.proofUrl && (
-        <div className="mt-2">
-          <a href={t.proofUrl} target="_blank" rel="noopener noreferrer" className="text-xs underline text-primary hover:text-primary-foreground">
-            View receipt
-          </a>
-        </div>
-      )}
-
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span className="whitespace-nowrap">
-          {t.createdAt ? new Date(t.createdAt).toLocaleString() : ''}
-        </span>
-        {t.reviewedAt && t.reviewedByName && (
-          <span className="whitespace-nowrap">
-            Reviewed {new Date(t.reviewedAt).toLocaleString()} by {t.reviewedByName}
-          </span>
-        )}
-      </div>
-
-      <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
-        {t.status === 'PENDING' ? (
-          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-            <Button size="sm" className="w-full sm:w-auto" onClick={() => handleApprove(t.id)} disabled={approveId === t.id}>
-              {approveId === t.id ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : 'Approve'}
-            </Button>
-            <Button size="sm" variant="destructive" className="w-full sm:w-auto" onClick={() => setRejectId(t.id)} disabled={rejectId === t.id}>
-              Reject
-            </Button>
-          </div>
-        ) : (
-          <span className="text-xs text-muted-foreground flex items-center gap-1">
-            {t.status === 'APPROVED' ? (
-              <>
-                <Check className="size-3 text-success" aria-hidden="true" />
-                Credited
-              </>
-            ) : (
-              'Balance untouched'
-            )}
-          </span>
-        )}
-      </div>
-
-      {adminNote && t.adminNote && (
-        <div className="mt-2 text-xs text-muted-foreground italic line-clamp-2">{t.adminNote}</div>
-      )}
-    </div>
-  )
-}
+const STATUS_LABELS: Record<TopupStatus, string> = { PENDING: 'Waiting', APPROVED: 'Approved', REJECTED: 'Rejected' }
+const when = (value: string | null) => formatManilaDateTime(value, { dateStyle: 'medium', timeStyle: 'short' })
 
 export function AdminTopUpsTab({ waitingOnly }: { waitingOnly: boolean }) {
   const [statusFilter, setStatusFilter] = useState<TopupStatus | 'ALL'>(waitingOnly ? 'PENDING' : 'ALL')
   const [page, setPage] = useState(0)
   const [size] = useState(20)
   const [data, setData] = useState<{ items: AdminTopupRequestDTO[]; total: number }>({ items: [], total: 0 })
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
   const [approveId, setApproveId] = useState<number | null>(null)
   const [rejectId, setRejectId] = useState<number | null>(null)
   const [rejectNote, setRejectNote] = useState('')
@@ -136,7 +52,9 @@ export function AdminTopUpsTab({ waitingOnly }: { waitingOnly: boolean }) {
         size,
       })
       setData({ items: response.content, total: response.totalElements })
+      setFailed(false)
     } catch (cause) {
+      setFailed(true)
       toast.error('Could not load top-up requests', {
         description: cause instanceof Error ? cause.message : 'Please try again.',
       })
@@ -180,36 +98,60 @@ export function AdminTopUpsTab({ waitingOnly }: { waitingOnly: boolean }) {
     }
   }
 
-  return (
-    <div className="flex flex-col gap-4 p-4 overflow-x-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:gap-4 gap-2">
-        <div className="flex flex-wrap gap-2">
-          {STATUSES.map((s) => (
-            <Button
-              key={s.value}
-              type="button"
-              variant={statusFilter === s.value ? 'default' : 'outline'}
-              className={cn(
-                'whitespace-nowrap',
-                statusFilter === s.value ? 'bg-primary text-primary-foreground' : '',
-              )}
-              onClick={() => { setStatusFilter(s.value); setPage(0) }}
-            >
-              {s.label}
-            </Button>
-          ))}
-        </div>
-      </div>
+  async function copyReference(text: string) {
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success('Reference copied')
+    } catch {
+      toast.error('Could not copy. Select the text and copy it by hand.')
+    }
+  }
 
-      <div className="rounded-xl border border-border bg-card overflow-hidden">
-        {loading && data.items.length === 0 ? (
-          <div className="flex justify-center py-10"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>
-        ) : (
-          <>
-            <div className="hidden md:block overflow-x-auto">
+  const decide = (t: AdminTopupRequestDTO) => (
+    <>
+      <Button className="h-11 min-w-24" onClick={() => handleApprove(t.id)} disabled={approveId === t.id}>
+        {approveId === t.id ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : 'Approve'}
+      </Button>
+      <Button variant="destructive" className="h-11 min-w-24" onClick={() => setRejectId(t.id)} disabled={rejectId === t.id}>Reject</Button>
+    </>
+  )
+
+  return (
+    <div className="flex flex-col gap-4 p-4">
+      <Choices label="Status" value={statusFilter} options={STATUSES} onChange={(value) => { setStatusFilter(value); setPage(0) }} />
+
+      {loading && data.items.length === 0 ? <Loading label="Loading top-ups" /> : failed ? (
+        <EmptyState title="Could not load top-ups" onRetry={() => void load()} />
+      ) : data.items.length === 0 ? (
+        <EmptyState title={statusFilter === 'PENDING' ? 'Nothing to check' : 'No top-ups here'} body="Requests show up here after someone pays and sends a reference number." />
+      ) : (
+        <>
+          <ul className="flex flex-col gap-3 lg:hidden">
+            {data.items.map((t) => (
+              <AdminRow
+                key={t.id}
+                title={t.userName ?? `User #${t.userId}`}
+                status={<StatusPill label={STATUS_LABELS[t.status]} tone={statusTone(t.status)} />}
+                lines={[
+                  <span className="font-semibold text-foreground">{formatPeso(t.amountPhp)} for {t.gigcoinsAmount} GigCoin{t.gigcoinsAmount === 1 ? '' : 's'}</span>,
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="min-w-0">Reference {t.referenceNumber}</span>
+                    <Button variant="outline" className="h-11" aria-label="Copy reference number" onClick={() => void copyReference(t.referenceNumber)}><Copy aria-hidden="true" />Copy</Button>
+                  </span>,
+                  t.proofUrl ? <a href={t.proofUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-ink)] underline underline-offset-2">View receipt</a> : 'No receipt sent',
+                  [t.userEmail, t.userPhone].filter(Boolean).join(' · '),
+                  when(t.createdAt),
+                  t.reviewedAt && t.reviewedByName ? `Reviewed ${when(t.reviewedAt)} by ${t.reviewedByName}` : null,
+                  t.adminNote ? `Note: ${t.adminNote}` : null,
+                ]}
+                action={t.status === 'PENDING' ? decide(t) : null}
+              />
+            ))}
+          </ul>
+            <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card lg:block">
               <table className="w-full text-sm divide-y divide-border">
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <tr className="text-xs text-muted-foreground">
                     <th className="text-left p-3">User</th>
                     <th className="text-right p-3 pr-4">Amount</th>
                     <th className="text-left p-3">Reference Number</th>
@@ -238,7 +180,7 @@ export function AdminTopUpsTab({ waitingOnly }: { waitingOnly: boolean }) {
                       </td>
                       <td className="p-3">
                         {t.proofUrl ? (
-                          <a href={t.proofUrl} target="_blank" rel="noopener noreferrer" className="text-xs underline text-primary hover:text-primary-foreground">
+                          <a href={t.proofUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold underline text-[var(--accent-ink)]">
                             View receipt
                           </a>
                         ) : (
@@ -246,34 +188,20 @@ export function AdminTopUpsTab({ waitingOnly }: { waitingOnly: boolean }) {
                         )}
                       </td>
                       <td className="text-center p-3">
-                        <StatusPill label={t.status} tone={statusTone(t.status)} />
+                        <StatusPill label={STATUS_LABELS[t.status]} tone={statusTone(t.status)} />
                       </td>
                       <td className="text-left p-3">
                         <div className="text-xs text-muted-foreground">
-                          {t.createdAt ? new Date(t.createdAt).toLocaleString() : ''}
+                          {when(t.createdAt)}
                         </div>
                         {t.reviewedAt && t.reviewedByName && (
                           <div className="text-xs text-muted-foreground">
-                            Reviewed {new Date(t.reviewedAt).toLocaleString()} by {t.reviewedByName}
+                            Reviewed {when(t.reviewedAt)} by {t.reviewedByName}
                           </div>
                         )}
                       </td>
                       <td className="text-right p-3 pr-4">
-                        {t.status === 'PENDING' ? (
-                          <div className="flex items-center gap-1">
-                            <Button size="sm" onClick={() => handleApprove(t.id)} disabled={approveId === t.id}>
-                              {approveId === t.id ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : 'Approve'}
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => setRejectId(t.id)}
-                              disabled={rejectId === t.id}
-                            >
-                              Reject
-                            </Button>
-                          </div>
-                        ) : (
+                        {t.status === 'PENDING' ? <div className="flex justify-end gap-2">{decide(t)}</div> : (
                           <span className="text-xs text-muted-foreground">{t.status === 'APPROVED' ? 'Credited' : 'Balance untouched'}</span>
                         )}
                         {t.adminNote && (
@@ -282,34 +210,8 @@ export function AdminTopUpsTab({ waitingOnly }: { waitingOnly: boolean }) {
                       </td>
                     </tr>
                   ))}
-                  {data.items.length === 0 && (
-                    <tr>
-                      <td colSpan={7} className="p-8 text-center text-xs text-muted-foreground">
-                        No top-up requests found.
-                      </td>
-                    </tr>
-                  )}
                 </tbody>
               </table>
-            </div>
-
-            <div className="md:hidden space-y-3 p-3">
-              {data.items.map((t) => (
-                <TopUpCard
-                  key={t.id}
-                  t={t}
-                  approveId={approveId}
-                  rejectId={rejectId}
-                  handleApprove={handleApprove}
-                  setRejectId={setRejectId}
-                  adminNote={t.adminNote ?? undefined}
-                />
-              ))}
-              {data.items.length === 0 && (
-                <div className="text-center text-xs text-muted-foreground py-8">
-                  No top-up requests found.
-                </div>
-              )}
             </div>
 
             <Pagination
@@ -318,9 +220,8 @@ export function AdminTopUpsTab({ waitingOnly }: { waitingOnly: boolean }) {
               totalElements={data.total}
               onPageChange={setPage}
             />
-          </>
-        )}
-      </div>
+        </>
+      )}
 
       <Dialog open={rejectId != null} onOpenChange={(open) => { if (!open) closeRejectDialog() } }>
         <DialogContent className="sm:max-w-sm">
