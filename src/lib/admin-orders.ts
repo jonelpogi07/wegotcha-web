@@ -1,4 +1,5 @@
 import type { MerchantOrderStatus } from '@/types'
+import { disputeLine } from './arrival-code.ts'
 
 export const ORDER_STATUS_LABELS: Record<MerchantOrderStatus, string> = {
   PENDING_MERCHANT: 'Waiting for the store',
@@ -13,9 +14,16 @@ export const ORDER_STATUS_LABELS: Record<MerchantOrderStatus, string> = {
   EXPIRED: 'Timed out',
 }
 
-/** The server lets an admin clear a flag only on these. */
 export const isFinished = (status: MerchantOrderStatus) =>
   status === 'DELIVERED' || status === 'CANCELLED' || status === 'EXPIRED' || status === 'REJECTED_BY_MERCHANT'
+
+/** An open order somebody reported must be settled, and an unconfirmed payment would be flagged again at once. */
+export const canMarkChecked = (order: { status: MerchantOrderStatus; flagReason?: string | null }) =>
+  isFinished(order.status) || (!disputeLine(order) && !(order.status === 'PENDING_PAYMENT' && order.flagReason === 'RIDER_NOT_CONFIRMING'))
+
+/** Flagged orders, without late fees that the fee list already shows with their Mark paid button. */
+export const problemOrders = <T extends { id: number; flagReason?: string | null }>(flagged: T[], fees: { id: number }[]) =>
+  flagged.filter((order) => order.flagReason !== 'RIDER_FEE_UNPAID' || !fees.some((fee) => fee.id === order.id))
 
 /** Why the server flagged an order, in plain words. The keys are the server's reasons. */
 export const FLAG_TEXT: Record<string, string> = {

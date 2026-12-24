@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { todoRows } from '../src/lib/admin-todo.ts'
 
@@ -16,7 +17,7 @@ test('rows keep their order and hide empty ones', () => {
     ['Stores to review', 2, 'merchants'],
     ['Properties to review', 1, 'properties'],
   ])
-  assert.deepEqual(clear, ['Phone codes to send', 'Riders to review', 'Services to review'])
+  assert.deepEqual(clear.map((r) => [r.name, r.tab]), [['Phone codes', 'phones'], ['Riders', 'riders'], ['Services', 'services']])
   assert.equal(total, 21)
 })
 
@@ -40,4 +41,15 @@ test('nothing waiting gives total zero, also when a count is missing', () => {
   assert.equal(total, 0)
   assert.equal(rows.length, 0)
   assert.equal(clear.length, 9)
+})
+
+test('every list can be opened from To do, also when nothing waits in it', () => {
+  const source = readFileSync(new URL('../src/components/admin/AdminTodoTab.tsx', import.meta.url), 'utf8')
+  assert.doesNotMatch(source, /waiting\.length === 0\) \{\s*return/)
+  assert.match(source, /clear\.map\(\(row\) => \([\s\S]*?onOpen\(row\.tab\)/)
+})
+
+test('only To do polls the heavy overview often', () => {
+  const source = readFileSync(new URL('../src/components/admin/AdminNav.tsx', import.meta.url), 'utf8')
+  assert.match(source, /useAdminOverview\(tab === 'todo'\)/)
 })

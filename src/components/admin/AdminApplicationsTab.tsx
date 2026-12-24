@@ -79,7 +79,7 @@ export function AdminApplicationsTab({
     [debouncedQ, status, dateBounds.startDate, dateBounds.endDate, timeBounds.timeStartSeconds, timeBounds.timeEndSeconds, timeBounds.timeEndInclusive, page],
   )
 
-  const { data, error, isLoading } = useAdminApplications(params)
+  const { data, error, isLoading, mutate } = useAdminApplications(params)
 
   useEffect(() => {
     setPage(0)
@@ -204,7 +204,7 @@ export function AdminApplicationsTab({
       {isLoading && !data ? (
         <Loading label="Loading applications" />
       ) : error ? (
-        <EmptyState title="Could not load applications" body={error.message} />
+        <EmptyState title="Could not load applications" body={error.message} onRetry={() => void mutate()} />
       ) : rows.length === 0 ? (
         <EmptyState title="No applications found" body="Try adjusting your search or status filter." />
       ) : (

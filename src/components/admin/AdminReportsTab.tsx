@@ -138,7 +138,7 @@ export function AdminReportsTab() {
       </div>
 
       {isLoading ? <Loading label="Loading reports" /> : null}
-      {error ? <EmptyState title="Could not load reports" body="Check your connection and try again." /> : null}
+      {error ? <EmptyState title="Could not load reports" body="Check your connection and try again." onRetry={() => void mutate()} /> : null}
       {!isLoading && !error && reports.length === 0 ? (
         <EmptyState title="No reports here" body="Nothing matches this status." />
       ) : null}

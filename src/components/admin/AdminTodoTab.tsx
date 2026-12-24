@@ -1,4 +1,5 @@
 import { CheckCircle2, ChevronRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useAdminOverview } from '@/hooks/use-admin-api'
 import type { AdminTab } from '@/lib/admin-nav'
 import { todoRows } from '@/lib/admin-todo'
@@ -6,7 +7,7 @@ import { EmptyState, Loading } from './admin-shared'
 
 /** The first admin screen: only what waits for an admin. */
 export function AdminTodoTab({ onOpen }: { onOpen: (tab: AdminTab, show?: string) => void }) {
-  const { data, error, mutate } = useAdminOverview()
+  const { data, error, mutate } = useAdminOverview(true)
   if (!data) {
     return error
       ? <EmptyState title="Could not load the to-do list" body={error.message} onRetry={() => void mutate()} />
@@ -14,17 +15,14 @@ export function AdminTodoTab({ onOpen }: { onOpen: (tab: AdminTab, show?: string
   }
 
   const { waiting, clear } = todoRows(data)
-  if (waiting.length === 0) {
-    return (
-      <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-        <CheckCircle2 className="size-10 text-success-ink" aria-hidden="true" />
-        <p className="text-base font-semibold">All done. Nothing is waiting for you.</p>
-      </div>
-    )
-  }
-
   return (
-    <div className="flex max-w-2xl flex-col gap-4 p-4">
+    <div className="flex max-w-2xl flex-col gap-6 p-4">
+      {waiting.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
+          <CheckCircle2 className="size-10 text-success-ink" aria-hidden="true" />
+          <p className="text-base font-semibold">All done. Nothing is waiting for you.</p>
+        </div>
+      ) : (
       <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
         {waiting.map((row) => (
           <li key={row.label}>
@@ -40,8 +38,16 @@ export function AdminTodoTab({ onOpen }: { onOpen: (tab: AdminTab, show?: string
           </li>
         ))}
       </ul>
+      )}
       {clear.length > 0 ? (
-        <p className="text-sm text-pretty text-muted-foreground">Nothing waiting: {clear.map((label) => label.toLowerCase().replace(/^ids/, 'IDs')).join(', ')}.</p>
+        <section className="flex flex-col gap-2" aria-labelledby="todo-clear">
+          <h2 id="todo-clear" className="text-sm text-muted-foreground">Nothing waiting here. Open to see past ones.</h2>
+          <div className="flex flex-wrap gap-2">
+            {clear.map((row) => (
+              <Button key={row.name} variant="outline" className="h-11" onClick={() => onOpen(row.tab)}>{row.name}</Button>
+            ))}
+          </div>
+        </section>
       ) : null}
     </div>
   )

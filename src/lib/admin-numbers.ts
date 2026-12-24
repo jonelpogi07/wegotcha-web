@@ -159,7 +159,7 @@ export function monthlyRows(days: Day[]) {
 /** One written meaning per figure, used on the screen and in the PDF. */
 export const MEANINGS = {
   'New users': 'Accounts created in the period. Admins are left out.',
-  'Total users': 'All accounts up to the end of the period. Admins are left out.',
+  'Total users': 'Accounts open today that were created up to the end of the period. Admins, closed accounts and accounts made before the Count from date are left out.',
   'People who used it': 'Different users who posted a gig, applied, ordered or booked a stay in the period.',
   Completed: 'Gigs and service bookings completed, orders delivered and stays completed in the period.',
   'Success rate': 'Completed work, out of everything that ended in the period. The rest was cancelled, declined or timed out. Open work is not counted.',

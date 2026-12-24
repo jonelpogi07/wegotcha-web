@@ -25,10 +25,11 @@ function useAdminEnabled() {
   return isAuthenticated && user?.role === 'ADMIN'
 }
 
-export function useAdminOverview() {
+/** Counting everything is heavy, so only To do keeps asking. Elsewhere it loads once, on focus and after an action. */
+export function useAdminOverview(live: boolean) {
   const enabled = useAdminEnabled()
   return useSWR(enabled ? '/admin/overview' : null, () => api.admin.overview(), {
-    refreshInterval: adminRefreshInterval,
+    refreshInterval: live ? adminRefreshInterval : 0,
     revalidateOnFocus: true,
   })
 }

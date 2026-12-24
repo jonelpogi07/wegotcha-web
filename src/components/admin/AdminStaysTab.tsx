@@ -33,7 +33,7 @@ export function AdminStaysTab() {
     page,
     size: PAGE_SIZE,
   }), [debouncedQuery, status, propertyId, from, to, page])
-  const { data, error, isLoading } = useAdminStays(params)
+  const { data, error, isLoading, mutate } = useAdminStays(params)
 
   const rows = data?.content ?? []
 
@@ -97,7 +97,7 @@ export function AdminStaysTab() {
       {isLoading && !data ? (
         <Loading label="Loading stays" />
       ) : error ? (
-        <EmptyState title="Could not load stays" body={error instanceof Error ? error.message : 'Please try again in a moment.'} />
+        <EmptyState title="Could not load stays" body={error instanceof Error ? error.message : 'Please try again in a moment.'} onRetry={() => void mutate()} />
       ) : rows.length === 0 ? (
         <EmptyState title="No stays found" body="Try adjusting your search or filters." />
       ) : (

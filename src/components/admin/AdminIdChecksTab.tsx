@@ -33,7 +33,7 @@ const OFFICIAL_CHECKS: Partial<Record<IdType, { url: string; label: string; how:
 export function AdminIdChecksTab() {
   const [status, setStatus] = useState<IdCheckStatus>('PENDING')
   const [page, setPage] = useState(0)
-  const { data, isLoading, mutate } = useIdChecks(status, page)
+  const { data, error, isLoading, mutate } = useIdChecks(status, page)
   const [approving, setApproving] = useState<AdminIdCheckDTO | null>(null)
   const [rejecting, setRejecting] = useState<AdminIdCheckDTO | null>(null)
   const [reason, setReason] = useState('')
@@ -74,7 +74,8 @@ export function AdminIdChecksTab() {
       ) : null}
 
       {isLoading ? <Loading label="Loading IDs" /> : null}
-      {!isLoading && items.length === 0 ? <EmptyState title="No IDs here" body="New IDs show up in Pending." /> : null}
+      {error && !data ? <EmptyState title="Could not load IDs" body="Check your connection and try again." onRetry={() => void mutate()} /> : null}
+      {!isLoading && !error && items.length === 0 ? <EmptyState title="No IDs here" body="New IDs show up in Pending." /> : null}
 
       <ul className="flex flex-col gap-4">
         {items.map((item) => (

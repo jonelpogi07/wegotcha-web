@@ -351,6 +351,7 @@ export function AdminGigsTab({
         <EmptyState
           title="Could not load gigs"
           body={error instanceof Error ? error.message : 'Please try again in a moment.'}
+          onRetry={() => void mutateGigs()}
         />
       ) : rows.length === 0 ? (
         <EmptyState title="No gigs found" body="Try adjusting your filters." />

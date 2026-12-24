@@ -373,7 +373,7 @@ export function AdminSettingsTab() {
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="count-from">Count from</Label>
           <DatePicker id="count-from" value={form.countFrom ?? ''} placeholder="Count everything" className="h-11" onChange={(countFrom) => setForm((current) => ({ ...current, countFrom }))} />
-          <p className="text-xs text-pretty text-muted-foreground">Work before this date is left out of Numbers.</p>
+          <p className="text-xs text-pretty text-muted-foreground">Accounts and work before this date are left out of Numbers.</p>
         </div>
       </Group>
       <div className="sticky -bottom-[15px] -mx-4 border-t border-border bg-card px-4 py-3 md:bottom-0">

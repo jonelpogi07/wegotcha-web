@@ -12,7 +12,7 @@ const SIDE_LINK = 'hidden min-h-11 items-center gap-3 rounded-xl px-3 text-sm fo
 
 /** The five sections: a bottom bar on a phone, a side menu from 768 px. */
 export function AdminNav({ tab }: { tab: AdminTab }) {
-  const { data } = useAdminOverview()
+  const { data } = useAdminOverview(tab === 'todo')
   const waiting = data ? todoRows(data).total : 0
   const current = sectionOf(tab)?.id
 

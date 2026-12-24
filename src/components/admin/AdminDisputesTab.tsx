@@ -297,6 +297,7 @@ export function AdminDisputesTab({
         <EmptyState
           title="Could not load reports"
           body={error instanceof Error ? error.message : 'Please try again in a moment.'}
+          onRetry={() => void mutateReports()}
         />
       ) : rows.length === 0 ? (
         <EmptyState title="No reports" body="There are no disputes matching these filters." />

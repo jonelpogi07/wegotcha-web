@@ -55,7 +55,7 @@ type PendingAction = { rider: PartnerRiderDTO; action: RiderModerationRequest['a
 export function AdminPartnerRidersTab() {
   const [status, setStatus] = useState<'ALL' | PartnerRiderStatus>('PENDING_ADMIN')
   const [page, setPage] = useState(0)
-  const { data, isLoading, mutate } = usePartnerRiders(status === 'ALL' ? undefined : status, page)
+  const { data, error, isLoading, mutate } = usePartnerRiders(status === 'ALL' ? undefined : status, page)
   const [pending, setPending] = useState<PendingAction | null>(null)
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
@@ -100,7 +100,8 @@ export function AdminPartnerRidersTab() {
         </div>
 
         {isLoading ? <Loading label="Loading riders" /> : null}
-        {!isLoading && riders.length === 0 ? <EmptyState title="No riders here" body="Applications show up in Pending." /> : null}
+        {error && !data ? <EmptyState title="Could not load riders" body="Check your connection and try again." onRetry={() => void mutate()} /> : null}
+        {!isLoading && !error && riders.length === 0 ? <EmptyState title="No riders here" body="Applications show up in Pending." /> : null}
 
         <ul className="flex flex-col gap-3">
           {riders.map((rider) => (

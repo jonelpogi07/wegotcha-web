@@ -42,3 +42,21 @@ test('the admin page grows with its content, so the bottom bar never covers the 
   const page = readFileSync(new URL('../src/pages/admin-page.tsx', import.meta.url), 'utf8')
   assert.match(page, /className="admin-page flex min-h-full shrink-0 grow flex-col/)
 })
+
+test('a list that could not load says so and offers Try again', () => {
+  for (const name of ['Applications', 'CatalogPartners', 'Disputes', 'Gigs', 'Stays', 'Users', 'Reports', 'IdChecks', 'PartnerRiders']) {
+    assert.match(read(`Admin${name}Tab.tsx`), /<EmptyState\s+title=(?:"|\{`)Could not load[^>]*onRetry=\{\(\) => /, name)
+  }
+  assert.match(read('AdminIdChecksTab.tsx'), /!isLoading && !error && items\.length === 0/)
+  assert.match(read('AdminPartnerRidersTab.tsx'), /!isLoading && !error && riders\.length === 0/)
+  assert.match(read('AdminCatalogPartnersTab.tsx'), /active: reviewFilter === 'SUSPENDED' \? false : reviewFilter === 'PENDING' \? true : undefined/)
+})
+
+test('Count from says it leaves out accounts as well as work', () => {
+  assert.match(read('AdminSettingsTab.tsx'), /Accounts and work before this date are left out of Numbers/)
+})
+
+test('the PDF sets every colour it uses, so dark mode does not print dark boxes', () => {
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
+  assert.match(css.split('.admin-print {')[2], /--muted: #/)
+})

@@ -8,7 +8,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAdminOrders, useFlaggedRiderOrders, useUnpaidRiderFees } from '@/hooks/use-admin-api'
-import { FLAG_TEXT, isFinished, ORDER_STATUS_LABELS } from '@/lib/admin-orders'
+import { canMarkChecked, FLAG_TEXT, ORDER_STATUS_LABELS, problemOrders } from '@/lib/admin-orders'
 import { disputeLine } from '@/lib/arrival-code'
 import { formatManilaDateTime } from '@/lib/date-time'
 import { formatPeso, isClosedOrder } from '@/lib/rider-order'
@@ -152,7 +152,7 @@ function OrdersToCheck() {
   }
   if (!flagged.data || !fees.data) return <Loading label="Loading orders to check" />
 
-  const orders = flagged.data.delivery
+  const orders = problemOrders(flagged.data.delivery, fees.data)
   if (orders.length === 0 && fees.data.length === 0) {
     return <EmptyState title="No orders to check" body="Orders with a problem and unpaid delivery fees show up here." />
   }
@@ -173,7 +173,7 @@ function OrdersToCheck() {
                     <Button className="h-11" variant="outline" disabled={saving} onClick={() => setClosing(order)}>Close order</Button>
                   </>
                 ) : null}
-                {isFinished(order.status) ? (
+                {canMarkChecked(order) ? (
                   <Button className="h-11" disabled={saving} onClick={() => void run(() => api.admin.markOrderChecked(order.id), 'Order marked as checked')}>Mark checked</Button>
                 ) : null}
                 {order.rider ? (

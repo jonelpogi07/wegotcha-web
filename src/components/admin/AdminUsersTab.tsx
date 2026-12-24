@@ -307,6 +307,7 @@ export function AdminUsersTab({
         <EmptyState
           title="Could not load users"
           body={error instanceof Error ? error.message : 'Please try again in a moment.'}
+          onRetry={() => void mutateUsers()}
         />
       ) : rows.length === 0 ? (
         <EmptyState title="No users found" body="Try adjusting your filters." />

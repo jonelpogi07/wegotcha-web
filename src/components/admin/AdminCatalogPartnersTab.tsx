@@ -33,7 +33,7 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
   const params = useMemo(() => ({
     q: debouncedQuery.trim() || undefined,
     verified: reviewFilter === 'PENDING' ? false : reviewFilter === 'VERIFIED' ? true : undefined,
-    active: reviewFilter === 'SUSPENDED' ? false : undefined,
+    active: reviewFilter === 'SUSPENDED' ? false : reviewFilter === 'PENDING' ? true : undefined,
     page,
     size: PAGE_SIZE,
   }), [debouncedQuery, reviewFilter, page])
@@ -203,6 +203,7 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
         <EmptyState
           title={`Could not load ${partnersLabel}`}
           body={error instanceof Error ? error.message : 'Please try again in a moment.'}
+          onRetry={() => void mutatePartners()}
         />
       ) : rows.length === 0 ? (
         <EmptyState title={`No ${partnersLabel} found`} body="Try adjusting your search or review filter." />
