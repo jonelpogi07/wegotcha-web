@@ -93,6 +93,12 @@
   --info-ink: #1d4ed8;
   --info-border: #c9dcff;
   --destructive: #dc2626;
+  /* Admin chart colours, checked for colour blindness in this order. Orange stays for buttons. */
+  --chart-gigs: #2a78d6;
+  --chart-services: #1baf7a;
+  --chart-orders: #eda100;
+  --chart-stays: #4a3aa7;
+  --chart-users: #64748b;
   --input: #dde3ec;
   --radius: 0.75rem;
 }
@@ -136,6 +142,11 @@
   --info-ink: #93c5fd;
   --info-border: rgba(96, 165, 250, 0.3);
   --destructive: #dc2626;
+  --chart-gigs: #338ced;
+  --chart-services: #00a888;
+  --chart-orders: #d28e05;
+  --chart-stays: #9887ef;
+  --chart-users: #94a3b8;
   --input: #2c3a53;
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.4);
   --shadow-raised: 0 2px 6px -1px rgb(0 0 0 / 0.45), 0 12px 24px -14px rgb(0 0 0 / 0.65);
@@ -403,4 +414,47 @@
 }
 .kanto-route-pin svg {
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+
+/* The investor PDF: the only thing on paper while it is on the page, and always light. */
+.admin-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body:has(> .admin-print) {
+    background: #fff;
+  }
+
+  body:has(> .admin-print) > *:not(.admin-print) {
+    display: none !important;
+  }
+
+  .admin-print {
+    display: block;
+    color-scheme: light;
+    color: #0d1424;
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    --foreground: #0d1424;
+    --muted-foreground: #5f6b7d;
+    --border: #d5dbe5;
+    --card: #ffffff;
+    --accent-ink: #9a3412;
+    --chart-gigs: #2a78d6;
+    --chart-services: #1baf7a;
+    --chart-orders: #eda100;
+    --chart-stays: #4a3aa7;
+    --chart-users: #64748b;
+  }
+
+  .admin-print section {
+    break-inside: avoid;
+  }
 }

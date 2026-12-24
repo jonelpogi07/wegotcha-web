@@ -219,3 +219,12 @@ export function useAdminProductCounts() {
     revalidateOnFocus: true,
   })
 }
+
+/** Loads once: these are heavy counts, so there is a Refresh button instead of polling. Null loads nothing. */
+export function useAdminNumbers(range: { from?: string; to?: string } | null) {
+  const enabled = useAdminEnabled()
+  return useSWR(enabled && range ? ['/admin/numbers', range.from, range.to] : null, () => api.admin.numbers(range!), {
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+  })
+}

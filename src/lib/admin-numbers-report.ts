@@ -2,19 +2,20 @@ import { api } from '@/services/api'
 import type {
   AdminApplicationDTO,
   AdminGigDTO,
-  AdminOverviewDTO,
+  AdminNumbersDTO,
+  AdminProductDTO,
   AdminReportDTO,
+  AdminStayDTO,
+  AdminTopupRequestDTO,
   AdminUserDTO,
-  ApplicationStatus,
-  BarangayStatsDTO,
+  MerchantOrderDTO,
   Page,
   ReportStatus,
 } from '@/types'
-import type { AdminDateRangeValue } from '@/components/admin/AdminDateRangeFilter'
-import { describeAdminDateRange, getAdminDateRangeBounds } from '@/components/admin/AdminDateRangeFilter'
-import type { AdminTimeRangeValue } from '@/components/admin/AdminTimeRangeFilter'
-import { describeAdminTimeRange, filterAdminRecordsByTime } from '@/components/admin/AdminTimeRangeFilter'
-import { manilaDateKey, parseManilaDateTime } from '@/lib/date-time'
+import { DEFAULT_ADMIN_DATE_RANGE, getAdminDateRangeBounds } from '@/components/admin/AdminDateRangeFilter'
+import { monthlyRows, totals } from '@/lib/admin-numbers'
+import { ORDER_STATUS_LABELS } from '@/lib/admin-orders'
+import { manilaDateKey } from '@/lib/date-time'
 import {
   APPLICATION_STATUS_LABELS,
   CATEGORY_LABELS,
@@ -23,6 +24,7 @@ import {
   formatSchedule,
   JOB_STATUS_LABELS,
   PAYMENT_LABELS,
+  STAY_STATUS_LABELS,
   TIMING_LABELS,
 } from '@/lib/format'
 import {
@@ -50,145 +52,6 @@ async function loadAllPages<T>(loadPage: (page: number, size: number) => Promise
     rows.push(...nextPage.content)
   }
   return rows
-}
-
-function overviewSummaryRows(
-  overview: AdminOverviewDTO,
-  generatedAt: Date,
-  dateFilter: string,
-  timeFilter: string,
-): AdminWorkbookSummaryRow[] {
-  const rows: AdminWorkbookSummaryRow[] = [
-    { label: 'Generated at', value: excelDate(generatedAt), numFmt: 'mmm d, yyyy h:mm AM/PM' },
-    { label: 'Date filter applied', value: dateFilter },
-    { label: 'Time filter applied', value: timeFilter },
-    { label: 'Users — Total', value: overview.totalUsers, numFmt: '#,##0' },
-    { label: 'Users — Active', value: overview.activeUsers, numFmt: '#,##0' },
-    { label: 'Users — Suspended', value: overview.suspendedUsers, numFmt: '#,##0' },
-    { label: 'Users — Clients', value: overview.totalClients, numFmt: '#,##0' },
-    { label: 'Users — Gigsters', value: overview.totalGigsters, numFmt: '#,##0' },
-    { label: 'Gigs — Total', value: overview.totalGigs, numFmt: '#,##0' },
-    { label: 'Gigs — Open', value: overview.openGigs, numFmt: '#,##0' },
-    { label: 'Gigs — In progress', value: overview.inProgressGigs, numFmt: '#,##0' },
-    { label: 'Gigs — Completed', value: overview.completedGigs, numFmt: '#,##0' },
-    { label: 'Gigs — Cancelled', value: overview.cancelledGigs, numFmt: '#,##0' },
-    { label: 'Gigs — Merchant orders', value: overview.merchantGigs, numFmt: '#,##0' },
-    { label: 'Gigs — Service bookings', value: overview.serviceGigs, numFmt: '#,##0' },
-    { label: 'Merchants — Total', value: overview.totalMerchants, numFmt: '#,##0' },
-    { label: 'Merchants — Active', value: overview.activeMerchants, numFmt: '#,##0' },
-    { label: 'Merchants — Open', value: overview.openMerchants, numFmt: '#,##0' },
-    { label: 'Merchants — Pending review', value: overview.pendingMerchants, numFmt: '#,##0' },
-    { label: 'Services — Total providers', value: overview.totalServiceProviders, numFmt: '#,##0' },
-    { label: 'Services — Active providers', value: overview.activeServiceProviders, numFmt: '#,##0' },
-    { label: 'Services — Verified providers', value: overview.verifiedServiceProviders, numFmt: '#,##0' },
-    { label: 'Services — Pending review', value: overview.pendingServiceProviders, numFmt: '#,##0' },
-    { label: 'Gigs — Urgent today', value: overview.urgentGigsToday, numFmt: '#,##0' },
-    { label: 'Applications — Total', value: overview.totalApplications, numFmt: '#,##0' },
-  ]
-
-  for (const status of Object.keys(APPLICATION_STATUS_LABELS) as ApplicationStatus[]) {
-    rows.push({
-      label: `Applications — ${APPLICATION_STATUS_LABELS[status]}`,
-      value: overview.applicationsByStatus?.[status] ?? 0,
-      numFmt: '#,##0',
-    })
-  }
-
-  rows.push(
-    { label: 'Financial — GigCoins in circulation', value: overview.totalGigCoinsInCirculation, numFmt: '#,##0' },
-    { label: 'Financial — Completed gig value (₱)', value: overview.totalCompletedGigValuePhp, numFmt: '₱#,##0.00' },
-    { label: 'Disputes — Open reports', value: overview.openReportsCount, numFmt: '#,##0' },
-    { label: 'Disputes — Pending appeals', value: overview.pendingAppealsCount, numFmt: '#,##0' },
-  )
-
-  return rows
-}
-
-function overviewFromRecords(
-  users: AdminUserDTO[],
-  gigs: AdminGigDTO[],
-  applications: AdminApplicationDTO[],
-  reports: AdminReportDTO[],
-  allTimeOverview: AdminOverviewDTO,
-): AdminOverviewDTO {
-  const applicationsByStatus: Partial<Record<ApplicationStatus, number>> = {}
-  for (const application of applications) {
-    applicationsByStatus[application.status] = (applicationsByStatus[application.status] ?? 0) + 1
-  }
-
-  const topBarangaysByKey = new Map<string, BarangayStatsDTO>()
-  const getBarangay = (barangay: string | null | undefined, city: string | null | undefined) => {
-    if (!barangay?.trim()) return null
-    const key = `${barangay.trim().toLowerCase()}|${city?.trim().toLowerCase() ?? ''}`
-    let row = topBarangaysByKey.get(key)
-    if (!row) {
-      row = { barangay: barangay.trim(), city: city?.trim() ?? '', userCount: 0, gigCount: 0, completedGigCount: 0 }
-      topBarangaysByKey.set(key, row)
-    }
-    return row
-  }
-
-  for (const user of users) {
-    const row = getBarangay(user.barangay, user.city)
-    if (row) row.userCount += 1
-  }
-  for (const gig of gigs) {
-    const row = getBarangay(gig.barangay, gig.city)
-    if (row) {
-      row.gigCount += 1
-      if (gig.status === 'COMPLETED') row.completedGigCount += 1
-    }
-  }
-
-  const todayKey = manilaDateKey(new Date())
-  const clientIds = new Set(gigs.map((gig) => gig.poster?.id).filter((id): id is number => typeof id === 'number'))
-  const gigsterIds = new Set(
-    applications
-      .map((application) => application.applicantId)
-      .filter((id): id is number => typeof id === 'number'),
-  )
-
-  return {
-    totalUsers: users.length,
-    activeUsers: users.filter((user) => user.enabled).length,
-    suspendedUsers: users.filter((user) => !user.enabled).length,
-    totalClients: clientIds.size,
-    totalGigsters: gigsterIds.size,
-    totalGigs: gigs.length,
-    openGigs: gigs.filter((gig) => gig.status === 'OPEN').length,
-    inProgressGigs: gigs.filter((gig) => gig.status === 'IN_PROGRESS').length,
-    completedGigs: gigs.filter((gig) => gig.status === 'COMPLETED').length,
-    cancelledGigs: gigs.filter((gig) => gig.status === 'CANCELLED').length,
-    merchantGigs: gigs.filter((gig) => gig.sourceType === 'MERCHANT').length,
-    serviceGigs: gigs.filter((gig) => gig.sourceType === 'SERVICE').length,
-    totalMerchants: allTimeOverview.totalMerchants,
-    activeMerchants: allTimeOverview.activeMerchants,
-    openMerchants: allTimeOverview.openMerchants,
-    pendingMerchants: allTimeOverview.pendingMerchants,
-    totalServiceProviders: allTimeOverview.totalServiceProviders,
-    activeServiceProviders: allTimeOverview.activeServiceProviders,
-    verifiedServiceProviders: allTimeOverview.verifiedServiceProviders,
-    pendingServiceProviders: allTimeOverview.pendingServiceProviders,
-    urgentGigsToday: gigs.filter((gig) => {
-      const createdAt = parseManilaDateTime(gig.createdAt)
-      return gig.status === 'OPEN'
-        && gig.timing === 'URGENT'
-        && createdAt !== null
-        && manilaDateKey(createdAt) === todayKey
-    }).length,
-    totalApplications: applications.length,
-    applicationsByStatus,
-    totalGigCoinsInCirculation: users.reduce((total, user) => total + (user.gigCoins ?? 0), 0),
-    totalCompletedGigValuePhp: gigs.reduce(
-      (total, gig) => total + (gig.status === 'COMPLETED' ? gig.amount ?? 0 : 0),
-      0,
-    ),
-    openReportsCount: reports.filter((report) => report.status === 'PENDING').length,
-    pendingAppealsCount: reports.filter((report) => report.status === 'APPEALED').length,
-    topBarangays: [...topBarangaysByKey.values()]
-      .sort((a, b) => b.userCount - a.userCount || b.gigCount - a.gigCount)
-      .slice(0, 10),
-  }
 }
 
 const userColumns: AdminReportColumn<AdminUserDTO>[] = [
@@ -293,80 +156,148 @@ const reportColumns: AdminReportColumn<AdminReportDTO>[] = [
   { header: 'Refunded at', key: 'refundedAt', width: 24, numFmt: 'mmm d, yyyy h:mm AM/PM', value: (report) => excelDate(report.refundedAt) },
 ]
 
-export async function loadAdminOverviewReportData(
-  dateRange: AdminDateRangeValue,
-  timeRange: AdminTimeRangeValue,
-) {
-  const dateBounds = getAdminDateRangeBounds(dateRange)
-  const allTime = dateRange.preset === 'ALL_TIME' && timeRange.preset === 'ALL_DAY'
-  const [allTimeOverview, users, gigs, applications, reports] = await Promise.all([
-    api.admin.overview(),
-    loadAllPages((page, size) => api.admin.users({ ...dateBounds, page, size })),
-    loadAllPages((page, size) => api.admin.gigs({ ...dateBounds, page, size })),
-    loadAllPages((page, size) => api.admin.applications({ ...dateBounds, page, size })),
-    loadAllPages((page, size) => api.admin.reports({ ...dateBounds, page, size })),
-  ])
-  const filteredUsers = filterAdminRecordsByTime(users, timeRange, (user) => user.createdAt)
-  const filteredGigs = filterAdminRecordsByTime(gigs, timeRange, (gig) => gig.createdAt)
-  const filteredApplications = filterAdminRecordsByTime(applications, timeRange, (application) => application.createdAt)
-  const filteredReports = filterAdminRecordsByTime(reports, timeRange, (report) => report.reportedAt)
-  const scopedOverview = allTime ? allTimeOverview : overviewFromRecords(
-    filteredUsers,
-    filteredGigs,
-    filteredApplications,
-    filteredReports,
-    allTimeOverview,
-  )
-  return {
-    overview: scopedOverview,
-    users: filteredUsers,
-    gigs: filteredGigs,
-    applications: filteredApplications,
-    reports: filteredReports,
-  }
-}
+const DATE_TIME = 'mmm d, yyyy h:mm AM/PM'
 
-export async function exportAdminOverviewReport(
-  dateRange: AdminDateRangeValue,
-  timeRange: AdminTimeRangeValue,
-  data?: Awaited<ReturnType<typeof loadAdminOverviewReportData>>,
-) {
-  const reportData = data ?? await loadAdminOverviewReportData(dateRange, timeRange)
-  const { overview, users, gigs, applications, reports } = reportData
-  const summaryRows = overviewSummaryRows(
-    overview,
-    new Date(),
-    describeAdminDateRange(dateRange),
-    describeAdminTimeRange(timeRange),
-  )
-  summaryRows.push(
-    { label: 'Records exported — Users', value: users.length, numFmt: '#,##0' },
-    { label: 'Records exported — Gigs', value: gigs.length, numFmt: '#,##0' },
-    { label: 'Records exported — Applications', value: applications.length, numFmt: '#,##0' },
-    { label: 'Records exported — Disputes', value: reports.length, numFmt: '#,##0' },
-  )
+const monthColumns: AdminReportColumn<ReturnType<typeof monthlyRows>[number]>[] = [
+  { header: 'Month', key: 'month', width: 14, value: (row) => row.month },
+  { header: 'New users', key: 'newUsers', width: 14, numFmt: '#,##0', value: (row) => row.newUsers },
+  { header: 'Completed', key: 'completed', width: 14, numFmt: '#,##0', value: (row) => row.completed },
+  { header: 'Gigs', key: 'gigs', width: 12, numFmt: '#,##0', value: (row) => row.gigs },
+  { header: 'Services', key: 'services', width: 12, numFmt: '#,##0', value: (row) => row.services },
+  { header: 'Orders', key: 'orders', width: 12, numFmt: '#,##0', value: (row) => row.orders },
+  { header: 'Stays', key: 'stays', width: 12, numFmt: '#,##0', value: (row) => row.stays },
+  { header: 'Value done (₱)', key: 'value', width: 18, numFmt: '₱#,##0.00', value: (row) => row.value },
+  { header: 'Delivery fees (₱)', key: 'deliveryFees', width: 18, numFmt: '₱#,##0.00', value: (row) => row.deliveryFees },
+  { header: 'Fees earned (GC)', key: 'feesGc', width: 18, numFmt: '#,##0', value: (row) => row.feesGc },
+  { header: 'Money received (₱)', key: 'moneyPhp', width: 20, numFmt: '₱#,##0.00', value: (row) => row.moneyPhp },
+]
+
+const orderColumns: AdminReportColumn<MerchantOrderDTO>[] = [
+  { header: 'Order', key: 'id', width: 12, value: (order) => order.id },
+  { header: 'Store', key: 'store', width: 28, value: (order) => order.merchantName },
+  { header: 'Customer', key: 'customer', width: 28, value: (order) => order.clientName },
+  { header: 'Rider', key: 'rider', width: 28, value: (order) => order.rider?.name ?? '' },
+  { header: 'Items', key: 'items', width: 48, value: (order) => order.items.map((item) => `${item.quantity} x ${item.productName}`).join(', ') },
+  { header: 'Items total (₱)', key: 'itemSubtotal', width: 18, numFmt: '₱#,##0.00', value: (order) => order.itemSubtotal },
+  { header: 'Delivery fee (₱)', key: 'deliveryFee', width: 18, numFmt: '₱#,##0.00', value: (order) => order.deliveryFee },
+  { header: 'Total (₱)', key: 'total', width: 16, numFmt: '₱#,##0.00', value: (order) => order.totalPayable },
+  { header: 'Payment', key: 'payment', width: 18, value: (order) => order.paymentMethod === 'COD' ? 'Cash on delivery' : 'GCash' },
+  { header: 'Status', key: 'status', width: 22, value: (order) => ORDER_STATUS_LABELS[order.status] },
+  { header: 'Area', key: 'area', width: 28, value: (order) => formatLocation(order.barangay, order.city) },
+  { header: 'Ordered at', key: 'createdAt', width: 24, numFmt: DATE_TIME, value: (order) => excelDate(order.createdAt) },
+  { header: 'Delivered at', key: 'deliveredAt', width: 24, numFmt: DATE_TIME, value: (order) => excelDate(order.deliveredAt) },
+]
+
+const stayColumns: AdminReportColumn<AdminStayDTO>[] = [
+  { header: 'Stay', key: 'id', width: 12, value: (stay) => stay.id },
+  { header: 'Property', key: 'property', width: 30, value: (stay) => stay.propertyName },
+  { header: 'Room', key: 'room', width: 24, value: (stay) => stay.roomTypeName },
+  { header: 'Rooms booked', key: 'quantity', width: 14, value: (stay) => stay.quantity },
+  { header: 'Guest', key: 'guest', width: 28, value: (stay) => stay.guestName },
+  { header: 'Owner', key: 'owner', width: 28, value: (stay) => stay.ownerName },
+  { header: 'Check-in', key: 'checkIn', width: 14, value: (stay) => stay.checkIn },
+  { header: 'Check-out', key: 'checkOut', width: 14, value: (stay) => stay.checkOut },
+  { header: 'Price (₱)', key: 'price', width: 16, numFmt: '₱#,##0.00', value: (stay) => stay.totalPrice },
+  { header: 'Payment', key: 'payment', width: 18, value: (stay) => PAYMENT_LABELS[stay.paymentMethod] ?? stay.paymentMethod },
+  { header: 'Status', key: 'status', width: 18, value: (stay) => STAY_STATUS_LABELS[stay.status] },
+  { header: 'Booked at', key: 'createdAt', width: 24, numFmt: DATE_TIME, value: (stay) => excelDate(stay.createdAt) },
+]
+
+const topupColumns: AdminReportColumn<AdminTopupRequestDTO>[] = [
+  { header: 'Top-up', key: 'id', width: 12, value: (topup) => topup.id },
+  { header: 'User', key: 'user', width: 28, value: (topup) => topup.userName ?? '' },
+  { header: 'Amount (₱)', key: 'amountPhp', width: 16, numFmt: '₱#,##0.00', value: (topup) => topup.amountPhp },
+  { header: 'GigCoins', key: 'gigcoins', width: 14, numFmt: '#,##0', value: (topup) => topup.gigcoinsAmount },
+  { header: 'Reference', key: 'reference', width: 24, value: (topup) => topup.referenceNumber },
+  { header: 'Status', key: 'status', width: 16, value: (topup) => topup.status },
+  { header: 'Asked at', key: 'createdAt', width: 24, numFmt: DATE_TIME, value: (topup) => excelDate(topup.createdAt) },
+  { header: 'Reviewed at', key: 'reviewedAt', width: 24, numFmt: DATE_TIME, value: (topup) => excelDate(topup.reviewedAt) },
+  { header: 'Reviewed by', key: 'reviewedBy', width: 24, value: (topup) => topup.reviewedByName ?? '' },
+]
+
+const productColumns: AdminReportColumn<AdminProductDTO>[] = [
+  { header: 'Product', key: 'name', width: 34, value: (product) => product.name },
+  { header: 'Store', key: 'store', width: 28, value: (product) => product.merchantName },
+  { header: 'Price (₱)', key: 'price', width: 16, numFmt: '₱#,##0.00', value: (product) => product.price },
+  { header: 'Stock', key: 'stock', width: 16, value: (product) => product.inStock ? 'In stock' : 'Out of stock' },
+  { header: 'Last changed', key: 'updatedAt', width: 24, numFmt: DATE_TIME, value: (product) => excelDate(product.updatedAt) },
+]
+
+const areaColumns: AdminReportColumn<AdminNumbersDTO['areas'][number]>[] = [
+  { header: 'Barangay', key: 'barangay', width: 28, value: (row) => row.barangay },
+  { header: 'City', key: 'city', width: 28, value: (row) => row.city },
+  { header: 'Users', key: 'users', width: 14, numFmt: '#,##0', value: (row) => row.users },
+  { header: 'Completed', key: 'completed', width: 16, numFmt: '#,##0', value: (row) => row.completed },
+]
+
+/** For internal use: the same figures as the Numbers screen, plus the records behind them with customer details. */
+export async function exportAdminNumbersReport(numbers: AdminNumbersDTO, period: string) {
+  // Lists hold what was made in the period. All time with no Count from date is the only open one.
+  const bounds = getAdminDateRangeBounds(period === 'All time' && !numbers.countFrom
+    ? DEFAULT_ADMIN_DATE_RANGE
+    : { preset: 'CUSTOM_DATE', startDate: numbers.from, endDate: numbers.to })
+  const inPeriod = (createdAt: string | null) => {
+    const day = manilaDateKey(createdAt) ?? ''
+    return !bounds.startDate || (day >= numbers.from && day <= numbers.to)
+  }
+  const [overview, users, gigs, applications, reports, orders, stays, topups, products] = await Promise.all([
+    api.admin.overview(),
+    loadAllPages((page, size) => api.admin.users({ ...bounds, page, size })),
+    loadAllPages((page, size) => api.admin.gigs({ ...bounds, page, size })),
+    loadAllPages((page, size) => api.admin.applications({ ...bounds, page, size })),
+    loadAllPages((page, size) => api.admin.reports({ ...bounds, page, size })),
+    loadAllPages((page, size) => api.admin.orders({ ...bounds, page, size })),
+    loadAllPages((page, size) => api.admin.stays({ page, size })).then((rows) => rows.filter((row) => inPeriod(row.createdAt))),
+    loadAllPages((page, size) => api.admin.topups({ page, size })).then((rows) => rows.filter((row) => inPeriod(row.createdAt))),
+    loadAllPages((page, size) => api.admin.products({ page, size })),
+  ])
+  const t = totals(numbers)
+  const count = (label: string, value: number): AdminWorkbookSummaryRow => ({ label, value, numFmt: '#,##0' })
+  const pesos = (label: string, value: number): AdminWorkbookSummaryRow => ({ label, value, numFmt: '₱#,##0.00' })
 
   return exportAdminWorkbook({
-    reportName: 'wegotcha Admin Overview Report',
-    fileName: 'wegotcha-overview-report',
-    summarySheetName: 'Overview',
-    summaryRows,
+    reportName: 'wegotcha in numbers (internal)',
+    fileName: 'wegotcha-numbers',
+    summarySheetName: 'Summary',
+    summaryRows: [
+      { label: 'Made at', value: excelDate(new Date()), numFmt: DATE_TIME },
+      { label: 'Period', value: `${period}: ${numbers.from} to ${numbers.to}` },
+      { label: 'Counted from', value: numbers.countFrom ?? 'Everything. Test data may be included.' },
+      count('New users', t.newUsers),
+      count('Total users', numbers.totalUsers),
+      count('People who used it', numbers.peopleWhoUsedIt),
+      count('Completed', t.completed),
+      count('Completed: gigs', t.gigs),
+      count('Completed: services', t.services),
+      count('Completed: orders', t.orders),
+      count('Completed: stays', t.stays),
+      { label: 'Success rate', value: t.successRate === null ? 'No finished work yet' : `${t.successRate}%` },
+      pesos('Value done (₱)', t.value),
+      pesos('Delivery fees (₱)', t.deliveryFees),
+      count('Fees earned (GigCoins)', t.feesGc),
+      pesos('Money received (₱)', t.moneyPhp),
+      { label: 'Average rating', value: numbers.averageRating ?? 'No reviews yet', numFmt: '0.0' },
+      count('Reviews', numbers.ratingCount),
+      count('Today: stores', numbers.partners.stores),
+      count('Today: services', numbers.partners.services),
+      count('Today: properties', numbers.partners.properties),
+      count('Today: riders', numbers.partners.riders),
+      count('Today: suspended users', overview.suspendedUsers),
+      count('Today: open gigs', overview.openGigs),
+      count('Today: gigs in progress', overview.inProgressGigs),
+      count('Today: GigCoins held by users', overview.totalGigCoinsInCirculation),
+    ],
     sheets: [
+      createAdminWorkbookSheet('Numbers by month', monthColumns, monthlyRows(numbers.days)),
+      createAdminWorkbookSheet('Barangays', areaColumns, numbers.areas),
       createAdminWorkbookSheet('Users', userColumns, users),
       createAdminWorkbookSheet('Gigs', gigColumns, gigs),
       createAdminWorkbookSheet('Applications', applicationColumns, applications),
+      createAdminWorkbookSheet('Store orders', orderColumns, orders),
+      createAdminWorkbookSheet('Stays', stayColumns, stays),
+      createAdminWorkbookSheet('Top-ups', topupColumns, topups),
+      createAdminWorkbookSheet('Products', productColumns, products),
       createAdminWorkbookSheet('Disputes', reportColumns, reports),
-      createAdminWorkbookSheet(
-        'Top Barangays',
-        [
-          { header: 'Barangay', key: 'barangay', width: 28, value: (row: AdminOverviewDTO['topBarangays'][number]) => row.barangay },
-          { header: 'City', key: 'city', width: 28, value: (row: AdminOverviewDTO['topBarangays'][number]) => row.city },
-          { header: 'Users', key: 'users', width: 14, numFmt: '#,##0', value: (row: AdminOverviewDTO['topBarangays'][number]) => row.userCount },
-          { header: 'Gigs', key: 'gigs', width: 14, numFmt: '#,##0', value: (row: AdminOverviewDTO['topBarangays'][number]) => row.gigCount },
-          { header: 'Completed gigs', key: 'completedGigs', width: 20, numFmt: '#,##0', value: (row: AdminOverviewDTO['topBarangays'][number]) => row.completedGigCount },
-        ],
-        overview.topBarangays,
-      ),
     ],
   })
 }

@@ -1,193 +1,103 @@
-import { useState } from 'react'
-import { PageHeader } from '@/components/layout/app-shell'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { AdminOverviewTab } from '@/components/admin/AdminOverviewTab'
-import { AdminCatalogPartnersTab } from '@/components/admin/AdminCatalogPartnersTab'
+import { useEffect, useState } from 'react'
+import { Settings, UserRound } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { AdminApplicationsTab } from '@/components/admin/AdminApplicationsTab'
+import { AdminCatalogPartnersTab } from '@/components/admin/AdminCatalogPartnersTab'
 import { AdminDisputesTab } from '@/components/admin/AdminDisputesTab'
-import { AdminReportsTab } from '@/components/admin/AdminReportsTab'
 import { AdminGigsTab, type AdminGigsFilterState } from '@/components/admin/AdminGigsTab'
-import { AdminUsersTab, type AdminUsersFilterState } from '@/components/admin/AdminUsersTab'
-import { AdminTopUpsTab } from '@/components/admin/AdminTopUpsTab'
 import { AdminIdChecksTab } from '@/components/admin/AdminIdChecksTab'
-import { AdminPhonesTab } from '@/components/admin/AdminPhonesTab'
+import { AdminNav } from '@/components/admin/AdminNav'
+import { AdminNumbersTab } from '@/components/admin/AdminNumbersTab'
+import { AdminOrdersTab } from '@/components/admin/AdminOrdersTab'
 import { AdminPartnerRidersTab } from '@/components/admin/AdminPartnerRidersTab'
-import type { AdminGigsShortcut, AdminUsersShortcut, ApplicationStatus, ReportStatus } from '@/types'
-import { useDocumentTitle } from '@/hooks/use-document-title'
+import { AdminPhonesTab } from '@/components/admin/AdminPhonesTab'
+import { AdminProductsTab } from '@/components/admin/AdminProductsTab'
+import { AdminReportsTab } from '@/components/admin/AdminReportsTab'
 import { AdminSettingsTab } from '@/components/admin/AdminSettingsTab'
 import { AdminStaysTab } from '@/components/admin/AdminStaysTab'
+import { AdminTodoTab } from '@/components/admin/AdminTodoTab'
+import { AdminTopUpsTab } from '@/components/admin/AdminTopUpsTab'
+import { AdminUsersTab, type AdminUsersFilterState } from '@/components/admin/AdminUsersTab'
+import { Choices } from '@/components/admin/admin-shared'
+import { PageHeader } from '@/components/layout/app-shell'
+import { useDocumentTitle } from '@/hooks/use-document-title'
+import { adminHref, readAdminUrl, sectionOf, type AdminTab } from '@/lib/admin-nav'
+import type { ApplicationStatus, ReportStatus } from '@/types'
 
-const ADMIN_TAB_TRIGGER =
-  'h-full shrink-0 whitespace-nowrap rounded-full px-3 text-[11px] font-semibold text-muted-foreground transition-colors sm:text-xs data-active:bg-card data-active:text-foreground data-active:shadow-card dark:data-active:bg-card dark:data-active:text-foreground'
-
-// The tabs a server alert can open (/admin?tab=...).
-const ALERT_TABS = ['ids', 'phones', 'topups', 'riders', 'merchants', 'services', 'properties', 'disputes']
+const REPORT_STATUSES: ReportStatus[] = ['PENDING', 'APPEALED', 'REFUNDED', 'RESOLVED', 'REJECTED']
+const PROBLEMS: { value: AdminTab; label: string }[] = [{ value: 'disputes', label: 'Disputes' }, { value: 'reports', label: 'Complaints' }]
+const HEADER_LINK = 'flex size-11 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:hidden'
 
 export function AdminPage() {
-  const [activeTab, setActiveTab] = useState(() => {
-    const tab = new URLSearchParams(window.location.search).get('tab')
-    return tab && ALERT_TABS.includes(tab) ? tab : 'overview'
-  })
-  const [usersFilters, setUsersFilters] = useState<AdminUsersFilterState>({
-    role: 'ALL',
-    status: 'ALL',
-    activity: 'ALL',
-    gigCoinFilter: 'ALL',
-  })
-  const [gigsFilters, setGigsFilters] = useState<AdminGigsFilterState>({
-    q: '',
-    status: 'ALL',
-    barangay: '',
-    city: '',
-    schedule: 'ALL',
-  })
+  // The address is the only memory of where the admin is, so refresh, Back and alert links all work.
+  const { search } = useLocation()
+  const navigate = useNavigate()
+  const { tab, show } = readAdminUrl(search)
+  const open = (next: AdminTab, nextShow?: string) => void navigate(adminHref(next, nextShow))
+  const narrow = (nextShow?: string) => void navigate(adminHref(tab, nextShow), { replace: true })
+
+  const [usersFilters, setUsersFilters] = useState<AdminUsersFilterState>({ role: 'ALL', status: 'ALL', activity: 'ALL', gigCoinFilter: 'ALL' })
+  const [gigsFilters, setGigsFilters] = useState<AdminGigsFilterState>({ q: '', status: 'ALL', barangay: '', city: '', schedule: 'ALL' })
   const [applicationsStatus, setApplicationsStatus] = useState<'ALL' | ApplicationStatus>('ALL')
-  const [disputesStatus, setDisputesStatus] = useState<'ALL' | ReportStatus>('ALL')
-  useDocumentTitle('Admin')
 
-  function showUsers(shortcut: AdminUsersShortcut) {
-    setUsersFilters({
-      role: 'ALL',
-      status: shortcut === 'ACTIVE' ? 'ACTIVE' : shortcut === 'SUSPENDED' ? 'SUSPENDED' : 'ALL',
-      activity: shortcut === 'CLIENTS' ? 'CLIENTS' : shortcut === 'GIGSTERS' ? 'GIGSTERS' : 'ALL',
-      gigCoinFilter: shortcut === 'GIGCOINS' ? 'POSITIVE' : 'ALL',
-    })
-    setActiveTab('users')
-  }
+  const section = sectionOf(tab)
+  const list = section?.tabs.find((item) => item.id === tab)
+  const problems = tab === 'disputes' || tab === 'reports'
+  const title = tab === 'settings' ? 'Settings' : problems ? 'Problems' : list?.queue ? list.label : section?.label ?? 'Admin'
+  const choices = problems
+    ? PROBLEMS
+    : list?.queue || !section || section.tabs.length === 1 ? [] : section.tabs.filter((item) => !item.queue).map((item) => ({ value: item.id, label: item.label }))
+  useDocumentTitle(`${title} · Admin`)
 
-  function showGigs(shortcut: AdminGigsShortcut) {
-    setGigsFilters({
-      q: '',
-      status: shortcut === 'TOTAL' || shortcut === 'URGENT_TODAY' ? 'ALL' : shortcut,
-      barangay: '',
-      city: '',
-      schedule: shortcut === 'URGENT_TODAY' ? 'URGENT_TODAY' : 'ALL',
-    })
-    setActiveTab('gigs')
-  }
+  useEffect(() => {
+    document.querySelector('main')?.scrollTo(0, 0)
+  }, [tab])
 
-  function showApplications(status: ApplicationStatus) {
-    setApplicationsStatus(status)
-    setActiveTab('applications')
-  }
-
-  function showDisputes(status: ReportStatus) {
-    setDisputesStatus(status)
-    setActiveTab('disputes')
+  function screen() {
+    switch (tab) {
+      case 'todo': return <AdminTodoTab onOpen={open} />
+      case 'disputes': {
+        const status = REPORT_STATUSES.find((item) => item === show) ?? 'ALL'
+        return <AdminDisputesTab status={status} onStatusChange={(next) => narrow(next === 'ALL' ? undefined : next)} />
+      }
+      case 'reports': return <AdminReportsTab />
+      case 'ids': return <AdminIdChecksTab />
+      case 'phones': return <AdminPhonesTab />
+      case 'topups': return <AdminTopUpsTab key={show} waitingOnly={show === 'waiting'} />
+      case 'numbers': return <AdminNumbersTab onOpenSettings={() => open('settings')} />
+      case 'gigs': return <AdminGigsTab filters={gigsFilters} onFiltersChange={setGigsFilters} />
+      case 'applications': return <AdminApplicationsTab status={applicationsStatus} onStatusChange={setApplicationsStatus} />
+      case 'orders': return <AdminOrdersTab needsChecking={show === 'check'} onNeedsCheckingChange={(check) => narrow(check ? 'check' : undefined)} />
+      case 'stays': return <AdminStaysTab />
+      case 'users': return <AdminUsersTab filters={usersFilters} onFiltersChange={setUsersFilters} />
+      case 'riders': return <AdminPartnerRidersTab />
+      case 'merchants': return <AdminCatalogPartnersTab key={`${tab}-${show}`} kind="merchants" waitingOnly={show === 'waiting'} />
+      case 'products': return <AdminProductsTab />
+      case 'services': return <AdminCatalogPartnersTab key={`${tab}-${show}`} kind="service-providers" waitingOnly={show === 'waiting'} />
+      case 'properties': return <AdminCatalogPartnersTab key={`${tab}-${show}`} kind="properties" waitingOnly={show === 'waiting'} />
+      case 'settings': return <AdminSettingsTab />
+    }
   }
 
   return (
-    <>
-      <PageHeader
-        title="Admin"
-        action={
-          <span className="text-xs text-muted-foreground hidden sm:inline">Manage users, gigs, partners & disputes</span>
-        }
-      />
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-0">
-        <div className="border-b border-border/70 pb-2">
-          <div className="no-scrollbar overflow-x-auto px-4 pt-2">
-            <TabsList className="flex h-9 w-max min-w-full justify-start gap-0.5 rounded-full bg-muted/80 p-1">
-              <TabsTrigger value="overview" className={ADMIN_TAB_TRIGGER}>
-                Overview
-              </TabsTrigger>
-              <TabsTrigger value="disputes" className={ADMIN_TAB_TRIGGER}>
-                Disputes
-              </TabsTrigger>
-              <TabsTrigger value="reports" className={ADMIN_TAB_TRIGGER}>
-                Reports
-              </TabsTrigger>
-              <TabsTrigger value="gigs" className={ADMIN_TAB_TRIGGER}>
-                Gigs
-              </TabsTrigger>
-              <TabsTrigger value="applications" className={ADMIN_TAB_TRIGGER}>
-                Applications
-              </TabsTrigger>
-              <TabsTrigger value="users" className={ADMIN_TAB_TRIGGER}>
-                Users
-              </TabsTrigger>
-              <TabsTrigger value="topups" className={ADMIN_TAB_TRIGGER}>
-                Top-Ups
-              </TabsTrigger>
-              <TabsTrigger value="phones" className={ADMIN_TAB_TRIGGER}>
-                Phones
-              </TabsTrigger>
-              <TabsTrigger value="ids" className={ADMIN_TAB_TRIGGER}>
-                IDs
-              </TabsTrigger>
-              <TabsTrigger value="riders" className={ADMIN_TAB_TRIGGER}>
-                Riders
-              </TabsTrigger>
-              <TabsTrigger value="merchants" className={ADMIN_TAB_TRIGGER}>
-                Merchants
-              </TabsTrigger>
-              <TabsTrigger value="services" className={ADMIN_TAB_TRIGGER}>
-                Services
-              </TabsTrigger>
-              <TabsTrigger value="properties" className={ADMIN_TAB_TRIGGER}>
-                Properties
-              </TabsTrigger>
-              <TabsTrigger value="stays" className={ADMIN_TAB_TRIGGER}>
-                Stays
-              </TabsTrigger>
-              <TabsTrigger value="settings" className={ADMIN_TAB_TRIGGER}>
-                Settings
-              </TabsTrigger>
-            </TabsList>
-          </div>
-        </div>
-        <TabsContent value="overview">
-          <AdminOverviewTab
-            onSelectUsersFilter={showUsers}
-            onSelectGigsFilter={showGigs}
-            onSelectApplicationStatus={showApplications}
-            onSelectReportStatus={showDisputes}
-            onOpenTab={setActiveTab}
-          />
-        </TabsContent>
-        <TabsContent value="disputes">
-          <AdminDisputesTab status={disputesStatus} onStatusChange={setDisputesStatus} />
-        </TabsContent>
-        <TabsContent value="reports">
-          <AdminReportsTab />
-        </TabsContent>
-        <TabsContent value="gigs">
-          <AdminGigsTab filters={gigsFilters} onFiltersChange={setGigsFilters} />
-        </TabsContent>
-        <TabsContent value="applications">
-          <AdminApplicationsTab status={applicationsStatus} onStatusChange={setApplicationsStatus} />
-        </TabsContent>
-        <TabsContent value="users">
-          <AdminUsersTab filters={usersFilters} onFiltersChange={setUsersFilters} />
-        </TabsContent>
-        <TabsContent value="topups">
-          <AdminTopUpsTab />
-        </TabsContent>
-        <TabsContent value="phones">
-          <AdminPhonesTab />
-        </TabsContent>
-        <TabsContent value="ids">
-          <AdminIdChecksTab />
-        </TabsContent>
-        <TabsContent value="riders">
-          <AdminPartnerRidersTab />
-        </TabsContent>
-        <TabsContent value="merchants">
-          <AdminCatalogPartnersTab kind="merchants" />
-        </TabsContent>
-        <TabsContent value="services">
-          <AdminCatalogPartnersTab kind="service-providers" />
-        </TabsContent>
-        <TabsContent value="properties">
-          <AdminCatalogPartnersTab kind="properties" />
-        </TabsContent>
-        <TabsContent value="stays">
-          <AdminStaysTab />
-        </TabsContent>
-        <TabsContent value="settings">
-          <AdminSettingsTab />
-        </TabsContent>
-      </Tabs>
-    </>
+    <div className="flex min-h-full flex-1 flex-col md:flex-row">
+      <AdminNav tab={tab} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <PageHeader
+          title={title}
+          backTo={list?.queue || tab === 'settings' ? adminHref('todo') : undefined}
+          action={
+            <>
+              {tab === 'settings' ? null : <Link to={adminHref('settings')} aria-label="Settings" className={HEADER_LINK}><Settings className="size-5" aria-hidden="true" /></Link>}
+              <Link to="/profile" aria-label="Profile" className={HEADER_LINK}><UserRound className="size-5" aria-hidden="true" /></Link>
+            </>
+          }
+        />
+        {choices.length > 1 ? (
+          <Choices className="px-4 pt-4" label={title} value={tab} options={choices} onChange={(next) => (problems ? void navigate(adminHref(next), { replace: true }) : open(next))} />
+        ) : null}
+        {screen()}
+      </div>
+    </div>
   )
 }

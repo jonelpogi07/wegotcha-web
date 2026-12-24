@@ -60,12 +60,12 @@ function AppShellInner() {
           isAdminRoute && 'md:max-w-7xl',
         )}
       >
-        <main className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))]">
+        <main className={cn('no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))]', isAdminRoute && 'md:pb-0')}>
           <Outlet />
         </main>
         <InstallPwaPrompt />
         <TermsGate />
-        {!isSubPage && <BottomNav />}
+        {!isSubPage && !isAdminRoute && <BottomNav />}
         <PostJobModal />
         <VoiceToGigModal />
         <HomeLocationSheet />

@@ -57,31 +57,6 @@ export function Choices<T extends string>({ label, value, options, onChange, cla
   )
 }
 
-/** Small KPI tile used across the overview grid. */
-export function StatCard({
-  label,
-  value,
-  tone = 'default',
-}: {
-  label: string
-  value: string | number
-  tone?: 'default' | 'primary' | 'success' | 'warning' | 'danger'
-}) {
-  const toneClass = {
-    default: 'bg-card border-border text-foreground',
-    primary: 'bg-primary-soft border-[var(--accent-border)] text-foreground',
-    success: 'bg-success-soft border-success/20 text-foreground',
-    warning: 'bg-warning-soft border-warning-border text-foreground',
-    danger: 'bg-destructive/10 border-destructive/20 text-foreground',
-  }[tone]
-  return (
-    <div className={cn('flex flex-col gap-1 rounded-2xl border p-3 shadow-card', toneClass)}>
-      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</span>
-      <span className="text-xl leading-none font-extrabold tracking-tight tabular-nums">{value}</span>
-    </div>
-  )
-}
-
 export function Pagination({
   page,
   totalPages,

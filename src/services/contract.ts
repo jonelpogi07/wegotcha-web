@@ -12,6 +12,7 @@ import type {
   AdminGigSearchParams,
   AdminOverviewDTO,
   AdminStayDTO,
+  AdminNumbersDTO,
   AdminOrderSearchParams,
   AdminProductDTO,
   AdminProductSearchParams,
@@ -518,6 +519,8 @@ export interface WegotchaApi {
     unpaidRiderFees(): Promise<MerchantOrderDTO[]>
     /** POST /admin/rider-orders/{id}/rider-fee-paid */
     markRiderFeePaid(id: number): Promise<MerchantOrderDTO>
+    /** GET /admin/numbers: inclusive Manila days, either side may be left out. */
+    numbers(range: { from?: string; to?: string }): Promise<AdminNumbersDTO>
     /** GET /admin/orders */
     orders(params: AdminOrderSearchParams): Promise<Page<MerchantOrderDTO>>
     /** POST /admin/orders/{id}/checked: takes a finished order off the checking list. */

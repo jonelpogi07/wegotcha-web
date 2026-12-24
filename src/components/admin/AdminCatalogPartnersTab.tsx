@@ -15,10 +15,10 @@ import { EmptyState, Loading, Pagination, StatusPill, useDebouncedValue } from '
 const PAGE_SIZE = 20
 type ReviewFilter = 'ALL' | 'PENDING' | 'VERIFIED' | 'SUSPENDED'
 
-export function AdminCatalogPartnersTab({ kind }: { kind: 'merchants' | 'service-providers' | 'properties' }) {
+export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchants' | 'service-providers' | 'properties'; waitingOnly: boolean }) {
   const { mutate: globalMutate } = useSWRConfig()
   const [query, setQuery] = useState('')
-  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('ALL')
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>(waitingOnly ? 'PENDING' : 'ALL')
   const [page, setPage] = useState(0)
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)

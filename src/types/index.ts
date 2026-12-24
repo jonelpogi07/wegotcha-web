@@ -1050,6 +1050,32 @@ export interface AdminOverviewDTO {
   stayGigCoinsEarned?: number
 }
 
+/** `GET /admin/numbers`: totals only. `days` holds just the days with something in them. */
+export interface AdminNumbersDTO {
+  from: string
+  to: string
+  countFrom: string | null
+  days: {
+    day: string
+    newUsers: number
+    gigs: number
+    services: number
+    orders: number
+    stays: number
+    value: number
+    deliveryFees: number
+    feesGc: number
+    moneyPhp: number
+  }[]
+  totalUsers: number
+  peopleWhoUsedIt: number
+  endedWithoutCompleting: number
+  partners: { stores: number; services: number; properties: number; riders: number }
+  averageRating: number | null
+  ratingCount: number
+  areas: { barangay: string; city: string; users: number; completed: number }[]
+}
+
 /** Admin gigs list item: a gig plus the poster's name/email. */
 export interface AdminGigDTO extends JobPostDTO {
   posterName: string | null
@@ -1103,10 +1129,6 @@ export interface AdminUserDTO {
 
 export type AdminUserActivity = 'CLIENTS' | 'GIGSTERS'
 export type AdminGigCoinFilter = 'ALL' | 'POSITIVE' | 'ZERO'
-
-export type AdminUsersShortcut = 'TOTAL' | 'ACTIVE' | 'SUSPENDED' | 'CLIENTS' | 'GIGSTERS' | 'GIGCOINS'
-
-export type AdminGigsShortcut = 'TOTAL' | 'OPEN' | 'URGENT_TODAY' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
 
 /** Admin reports/disputes list item (with reporter/target/job names). */
 export interface AdminReportDTO {

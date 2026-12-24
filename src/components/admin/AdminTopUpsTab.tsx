@@ -112,8 +112,8 @@ function TopUpCard({ t, approveId, rejectId, handleApprove, setRejectId, adminNo
   )
 }
 
-export function AdminTopUpsTab() {
-  const [statusFilter, setStatusFilter] = useState<TopupStatus | 'ALL'>('ALL')
+export function AdminTopUpsTab({ waitingOnly }: { waitingOnly: boolean }) {
+  const [statusFilter, setStatusFilter] = useState<TopupStatus | 'ALL'>(waitingOnly ? 'PENDING' : 'ALL')
   const [page, setPage] = useState(0)
   const [size] = useState(20)
   const [data, setData] = useState<{ items: AdminTopupRequestDTO[]; total: number }>({ items: [], total: 0 })
