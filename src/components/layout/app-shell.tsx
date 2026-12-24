@@ -319,7 +319,7 @@ function BottomNav() {
 function BackButton({ fallback }: { fallback: string }) {
   const goBack = useGoBack(fallback)
   return (
-    <button type="button" onClick={goBack} aria-label="Back" className="-ml-2 flex size-10 shrink-0 items-center justify-center rounded-full text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+    <button type="button" onClick={goBack} aria-label="Back" className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
       <ArrowLeft className="size-5" aria-hidden="true" />
     </button>
   )

@@ -8,10 +8,9 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useIdChecks } from '@/hooks/use-admin-api'
 import { ID_TYPE_LABELS, ageOn } from '@/lib/id-check'
-import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { AdminIdCheckDTO, IdCheckStatus, IdType } from '@/types'
-import { EmptyState, Loading, Pagination, StatusPill } from './admin-shared'
+import { Choices, EmptyState, Loading, Pagination, StatusPill } from './admin-shared'
 
 const FILTERS: { value: IdCheckStatus; label: string; tone: 'amber' | 'green' | 'red' }[] = [
   { value: 'PENDING', label: 'Pending', tone: 'amber' },
@@ -58,26 +57,11 @@ export function AdminIdChecksTab() {
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <div className="flex gap-2">
-        {FILTERS.map((filter) => (
-          <button
-            key={filter.value}
-            type="button"
-            aria-pressed={status === filter.value}
-            onClick={() => { setStatus(filter.value); setPage(0) }}
-            className={cn(
-              'h-8 rounded-full border px-3 text-xs font-semibold',
-              status === filter.value ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-muted-foreground',
-            )}
-          >
-            {filter.label}
-          </button>
-        ))}
-      </div>
+      <Choices label="Status" value={status} options={FILTERS} onChange={(value) => { setStatus(value); setPage(0) }} />
 
       {status === 'PENDING' ? (
         <details className="rounded-2xl border border-border bg-card px-4 py-3 text-sm">
-          <summary className="cursor-pointer font-semibold">How to spot a fake or edited ID</summary>
+          <summary className="-my-3 cursor-pointer py-3 font-semibold">How to spot a fake or edited ID</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
             <li>The face on the ID and in the selfie must be the same person, and the ID in both photos must be the same card.</li>
             <li>The name, number and birth date must match what they typed.</li>
@@ -171,7 +155,7 @@ function PendingDetails({ item }: { item: AdminIdCheckDTO }) {
       </dl>
       {OFFICIAL_CHECKS[item.idType]?.map((check) => (
         <p key={check.url} className="text-sm">
-          <a href={check.url} target="_blank" rel="noreferrer" className="font-semibold text-[var(--accent-ink)] underline">{check.label}</a>{' '}
+          <a href={check.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[var(--accent-ink)] underline">{check.label}</a>{' '}
           <span className="text-muted-foreground">{check.how}</span>
         </p>
       ))}

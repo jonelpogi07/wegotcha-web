@@ -376,7 +376,7 @@ export function AdminSettingsTab() {
           <p className="text-xs text-pretty text-muted-foreground">Work before this date is left out of Numbers.</p>
         </div>
       </Group>
-      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] -mx-4 border-t border-border bg-card px-4 py-3 md:bottom-0">
+      <div className="sticky -bottom-[15px] -mx-4 border-t border-border bg-card px-4 py-3 md:bottom-0">
         <Button onClick={() => void handleSave()} disabled={saving} className="h-12 w-full font-bold sm:w-56">
           {saving ? 'Saving…' : 'Save settings'}
         </Button>

@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 import { APPLICATION_STATUS_LABELS, JOB_STATUS_LABELS, PAYMENT_LABELS } from '@/lib/format'
 import type { ApplicationStatus, JobStatus, JobTiming, PaymentMethod } from '@/types'
 
-const pill = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4'
+const pill = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold leading-4'
 
 export function UrgencyBadge({ timing, className }: { timing: JobTiming; className?: string }) {
   if (timing === 'URGENT') {

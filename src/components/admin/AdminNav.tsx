@@ -39,7 +39,7 @@ export function AdminNav({ tab }: { tab: AdminTab }) {
               >
                 <span className={cn('relative flex h-7 w-12 items-center justify-center rounded-full md:w-5', active && 'bg-primary-soft md:bg-transparent')}>
                   <Icon className="size-5" strokeWidth={active ? 2.4 : 2} aria-hidden="true" />
-                  {section.id === 'todo' && waiting > 0 ? <Badge count={waiting} className="absolute -top-1 -right-1 md:hidden" /> : null}
+                  {section.id === 'todo' && waiting > 0 ? <Badge count={waiting} className="absolute -top-1 -right-2.5 md:hidden" /> : null}
                 </span>
                 {section.label}
                 {section.id === 'todo' && waiting > 0 ? (

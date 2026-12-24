@@ -79,7 +79,7 @@ export function AdminPartnerRidersTab() {
   return (
     <div className="flex flex-col gap-4 p-4">
       <section className="flex flex-col gap-3" aria-label="Partner Rider applications">
-        <div className="no-scrollbar flex gap-2 overflow-x-auto">
+        <div className="flex flex-wrap gap-2">
           {STATUS_FILTERS.map((filter) => (
             <button
               key={filter.value}
@@ -90,7 +90,7 @@ export function AdminPartnerRidersTab() {
                 setPage(0)
               }}
               className={cn(
-                'h-8 shrink-0 rounded-full border px-3 text-xs font-semibold',
+                'h-11 shrink-0 rounded-full border px-4 text-[13px] font-semibold',
                 status === filter.value ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-muted-foreground',
               )}
             >
@@ -119,7 +119,7 @@ export function AdminPartnerRidersTab() {
 
               <div className="flex flex-wrap gap-2">
                 {rider.gcashQrUrl ? (
-                  <a href={rider.gcashQrUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[var(--accent-ink)] underline">
+                  <a href={rider.gcashQrUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--accent-ink)] underline">
                     GCash QR
                   </a>
                 ) : null}

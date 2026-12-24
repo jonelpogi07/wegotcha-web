@@ -576,7 +576,7 @@ return (
                 <Label>Action</Label>
                 <Select value={action} onValueChange={(v) => setAction(v as 'REFUND' | 'REJECT' | 'RESOLVE')}>
                   <SelectTrigger className="h-9 w-full">
-                    <SelectValue />
+                    <SelectValue>{action === 'REFUND' ? 'Refund GigCoin to reporter' : action === 'REJECT' ? 'Reject report' : 'Resolve report'}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {detail?.type === 'CHAT_REPORT'

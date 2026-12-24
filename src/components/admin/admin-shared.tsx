@@ -45,7 +45,7 @@ export function Choices<T extends string>({ label, value, options, onChange, cla
             aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
             className={cn(
-              'min-h-11 min-w-0 flex-1 rounded-lg px-1.5 text-[13px] font-semibold text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+              'min-h-11 min-w-0 flex-auto rounded-lg px-1.5 text-[13px] font-semibold text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
               value === option.value && 'bg-card text-foreground shadow-card',
             )}
           >
@@ -121,7 +121,7 @@ export function StatusPill({ label, tone, className }: { label: string; tone: 'g
     green: 'bg-success-soft text-success-ink',
     blue: 'bg-info-soft text-info-ink',
     amber: 'bg-warning-soft text-warning-ink',
-    red: 'bg-destructive/10 text-destructive',
+    red: 'bg-destructive/10 text-destructive dark:text-red-400',
   }[tone]
   return <span className={cn(PILL, toneClass, className)}>{label}</span>
 }

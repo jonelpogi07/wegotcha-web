@@ -26,3 +26,19 @@ test('settings load every switch, and a missing Count from date is sent as an em
   assert.equal(settingsForm(saved).ridersEnabled, true)
   assert.match(read('AdminSettingsTab.tsx'), /onChange=\{\(countFrom\) => setForm\(\(current\) => \(\{ \.\.\.current, countFrom \}\)\)\}/)
 })
+
+test('suspending a person or a listing asks first', () => {
+  const users = read('AdminUsersTab.tsx')
+  assert.match(users, /onToggle=\{\(u\) => u\.enabled \? setSuspendTarget\(u\) : void toggleStatus\(u\)\}/)
+  assert.match(users, /<ConfirmDialog\s+open=\{suspendTarget !== null\}/)
+  const listings = read('AdminCatalogPartnersTab.tsx')
+  assert.match(listings, /setTurnOff\(\{ partner, update: \{ isActive: false \} \}\)/)
+  assert.match(listings, /setTurnOff\(\{ partner, update: \{ isVerified: false \} \}\)/)
+  assert.match(listings, /<ConfirmDialog\s+open=\{turnOff !== null\}/)
+  assert.doesNotMatch(listings, /window\.confirm/)
+})
+
+test('the admin page grows with its content, so the bottom bar never covers the last button', () => {
+  const page = readFileSync(new URL('../src/pages/admin-page.tsx', import.meta.url), 'utf8')
+  assert.match(page, /className="admin-page flex min-h-full shrink-0 grow flex-col/)
+})

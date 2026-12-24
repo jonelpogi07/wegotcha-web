@@ -85,7 +85,7 @@ export function AdminNumbersTab({ onOpenSettings }: { onOpenSettings: () => void
   const before = compare && earlier ? totals(compare) : null
   const bars = toBuckets(numbers.days, numbers)
   const versus = (value: number, earlierValue: number | undefined) =>
-    earlierValue === undefined || !earlier ? undefined : `${change(value, earlierValue)} vs ${formatDay(earlier.from)} to ${formatDay(earlier.to)}`
+    earlierValue === undefined || !earlier ? undefined : change(value, earlierValue)
 
   return (
     <div className="flex flex-col gap-6 p-4">
@@ -93,12 +93,15 @@ export function AdminNumbersTab({ onOpenSettings }: { onOpenSettings: () => void
       {numbers.countFrom ? null : (
         <p className="-mt-2 text-sm text-muted-foreground">
           Test data may be included.{' '}
-          <button type="button" onClick={onOpenSettings} className="py-2 font-semibold text-[var(--accent-ink)] underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <button type="button" onClick={onOpenSettings} className="py-3 font-semibold text-[var(--accent-ink)] underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Set a Count from date in Settings
           </button>
         </p>
       )}
-      <p className="-mb-3 text-sm text-muted-foreground">{formatDay(numbers.from)} to {formatDay(numbers.to)}</p>
+      <p className="-mb-3 text-sm text-muted-foreground">
+        {formatDay(numbers.from)} to {formatDay(numbers.to)}
+        {before && earlier ? <span className="block text-xs">+ and - compare with {formatDay(earlier.from)} to {formatDay(earlier.to)}</span> : null}
+      </p>
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
         <Headline label="New users" value={formatCount(now.newUsers)} note={versus(now.newUsers, before?.newUsers)} />

@@ -18,7 +18,7 @@ export function AdminNumbersPrint({ period, numbers, compare, buckets }: PrintPr
   const now = totals(numbers)
   const before = compare && totals(compare)
   const versus = (key: 'newUsers' | 'completed' | 'value' | 'feesGc') =>
-    before && compare ? `${change(now[key], before[key])} vs ${formatDay(compare.from)} to ${formatDay(compare.to)}` : null
+    before ? change(now[key], before[key]) : null
   const areas = publicAreas(numbers.areas)
   const { partners } = numbers
 
@@ -29,6 +29,7 @@ export function AdminNumbersPrint({ period, numbers, compare, buckets }: PrintPr
           <BrandLogo />
           <h1 className="mt-3 text-2xl font-bold">wegotcha in numbers</h1>
           <p className="mt-1">{period}: {formatDay(numbers.from)} to {formatDay(numbers.to)}</p>
+          {compare ? <p className="text-xs text-muted-foreground">+ and - compare with {formatDay(compare.from)} to {formatDay(compare.to)}</p> : null}
         </div>
         <p className="text-right text-xs text-muted-foreground">
           Prepared on {formatDay(manilaDateKey(new Date())!)}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import type { Dispatch, SetStateAction } from 'react'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
@@ -65,6 +66,7 @@ export function AdminUsersTab({
   const [togglingId, setTogglingId] = useState<number | null>(null)
   const [adjustTarget, setAdjustTarget] = useState<AdminUserDTO | null>(null)
   const [resetTarget, setResetTarget] = useState<AdminUserDTO | null>(null)
+  const [suspendTarget, setSuspendTarget] = useState<AdminUserDTO | null>(null)
   const [openUser, setOpenUser] = useState<AdminUserDTO | null>(null)
   const { role, status, activity, gigCoinFilter } = filters
   const dateBounds = useMemo(() => getAdminDateRangeBounds(dateRange), [dateRange])
@@ -318,7 +320,7 @@ export function AdminUsersTab({
                 status={<StatusPill label={u.enabled ? 'Active' : 'Suspended'} tone={u.enabled ? 'green' : 'red'} />}
                 onOpen={() => setOpenUser(u)}
                 lines={[
-                  userKinds(u),
+                  userKinds(u) === 'User' ? null : userKinds(u),
                   u.email,
                   formatLocation(u.barangay, u.city) || 'No location',
                   `${(u.gigCoins ?? 0).toLocaleString()} GigCoins · ${u.completedGigs} completed`,
@@ -389,11 +391,22 @@ export function AdminUsersTab({
           user={rows.find((u) => u.id === openUser.id) ?? openUser}
           toggling={togglingId === openUser.id}
           onClose={() => setOpenUser(null)}
-          onToggle={(u) => void toggleStatus(u)}
+          onToggle={(u) => u.enabled ? setSuspendTarget(u) : void toggleStatus(u)}
           onAdjust={(u) => { setOpenUser(null); setAdjustTarget(u) }}
           onReset={(u) => { setOpenUser(null); setResetTarget(u) }}
         />
       ) : null}
+
+      <ConfirmDialog
+        open={suspendTarget !== null}
+        onOpenChange={(open) => !open && setSuspendTarget(null)}
+        title={`Suspend ${suspendTarget?.fullName || 'this account'}?`}
+        description="They cannot log in until an admin activates the account again."
+        cancelLabel="Go back"
+        confirmLabel="Suspend"
+        intent="destructive"
+        onConfirm={() => { if (suspendTarget) void toggleStatus(suspendTarget); setSuspendTarget(null) }}
+      />
 
       {resetTarget ? <ResetPasswordDialog user={resetTarget} onClose={() => setResetTarget(null)} /> : null}
 

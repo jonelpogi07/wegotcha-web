@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { toast } from 'sonner'
 import { useSWRConfig } from 'swr'
 import { Search } from 'lucide-react'
@@ -22,6 +23,7 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>(waitingOnly ? 'PENDING' : 'ALL')
   const [page, setPage] = useState(0)
   const [expandedId, setExpandedId] = useState<number | null>(null)
+  const [turnOff, setTurnOff] = useState<{ partner: AdminCatalogPartnerDTO; update: Partial<UpdateAdminCatalogModerationRequest> } | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
   const [draftDeduction, setDraftDeduction] = useState('')
   const [draftFee, setDraftFee] = useState('')
@@ -120,10 +122,6 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
       if (kind === 'merchants') {
         await api.admin.moderateMerchant(partner.id, request)
       } else if (kind === 'properties') {
-        if (!request.isVerified || !request.isActive) {
-          const ok = window.confirm('Turning this property off cancels its upcoming confirmed stays and tells each guest. Continue?')
-          if (!ok) return
-        }
         await api.admin.moderateProperty(partner.id, request)
       } else {
         await api.admin.moderateServiceProvider(partner.id, request)
@@ -349,9 +347,9 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
                     )}
                     <div className="flex flex-wrap gap-2 pt-2">
                       {partner.isVerified ? (
-                        <Button type="button" variant="outline" className="h-11" disabled={isBusy} onClick={() => void updateModeration(partner, { isVerified: false })}>Remove approval</Button>
+                        <Button type="button" variant="outline" className="h-11" disabled={isBusy} onClick={() => setTurnOff({ partner, update: { isVerified: false } })}>Remove approval</Button>
                       ) : null}
-                      <Button type="button" className="h-11" variant={partner.isActive ? 'destructive' : 'default'} disabled={isBusy} onClick={() => void updateModeration(partner, { isActive: !partner.isActive })}>
+                      <Button type="button" className="h-11" variant={partner.isActive ? 'destructive' : 'default'} disabled={isBusy} onClick={() => partner.isActive ? setTurnOff({ partner, update: { isActive: false } }) : void updateModeration(partner, { isActive: true })}>
                         {partner.isActive ? 'Suspend' : 'Reactivate'}
                       </Button>
                     </div>
@@ -368,6 +366,19 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
         totalPages={data?.totalPages ?? 1}
         totalElements={data?.totalElements ?? 0}
         onPageChange={setPage}
+      />
+
+      <ConfirmDialog
+        open={turnOff !== null}
+        onOpenChange={(open) => !open && setTurnOff(null)}
+        title={turnOff?.update.isActive === false ? `Suspend ${turnOff.partner.name}?` : `Remove approval of ${turnOff?.partner.name}?`}
+        description={kind === 'properties'
+          ? 'This cancels its upcoming confirmed stays and tells each guest.'
+          : 'Customers will not see it until an admin turns it back on.'}
+        cancelLabel="Go back"
+        confirmLabel={turnOff?.update.isActive === false ? 'Suspend' : 'Remove approval'}
+        intent="destructive"
+        onConfirm={() => { if (turnOff) void updateModeration(turnOff.partner, turnOff.update); setTurnOff(null) }}
       />
     </div>
   )

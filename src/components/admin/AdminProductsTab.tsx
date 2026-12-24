@@ -103,7 +103,7 @@ export function AdminProductsTab() {
                 <button
                   type="button"
                   onClick={() => { setStore({ id: product.merchantId, name: product.merchantName }); setPage(0) }}
-                  className="-my-1 max-w-full truncate py-2 text-left text-xs font-medium text-[var(--accent-ink)] underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="-my-2.5 min-h-11 max-w-full truncate text-left text-xs font-medium text-[var(--accent-ink)] underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {product.merchantName}
                 </button>

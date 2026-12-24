@@ -80,7 +80,7 @@ export function AdminPage() {
   }
 
   return (
-    <div className="admin-page flex min-h-full flex-1 flex-col md:flex-row">
+    <div className="admin-page flex min-h-full shrink-0 grow flex-col md:flex-row">
       <AdminNav tab={tab} />
       <div className="flex min-w-0 flex-1 flex-col">
         <PageHeader
