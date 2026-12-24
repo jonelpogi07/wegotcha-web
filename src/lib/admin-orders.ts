@@ -1,0 +1,30 @@
+import type { MerchantOrderStatus } from '@/types'
+
+export const ORDER_STATUS_LABELS: Record<MerchantOrderStatus, string> = {
+  PENDING_MERCHANT: 'Waiting for the store',
+  SEARCHING_RIDER: 'Finding a rider',
+  PENDING_PAYMENT: 'Waiting for payment',
+  PREPARING: 'Being prepared',
+  READY_FOR_PICKUP: 'Ready for pickup',
+  PICKED_UP: 'On the way',
+  DELIVERED: 'Delivered',
+  REJECTED_BY_MERCHANT: 'Declined by the store',
+  CANCELLED: 'Cancelled',
+  EXPIRED: 'Timed out',
+}
+
+/** The server lets an admin clear a flag only on these. */
+export const isFinished = (status: MerchantOrderStatus) =>
+  status === 'DELIVERED' || status === 'CANCELLED' || status === 'EXPIRED' || status === 'REJECTED_BY_MERCHANT'
+
+/** Why the server flagged an order, in plain words. The keys are the server's reasons. */
+export const FLAG_TEXT: Record<string, string> = {
+  CLIENT_NOT_RECEIVED: 'The customer says the order did not arrive.',
+  CLIENT_NOT_THERE: 'The rider says the customer was not there.',
+  STORE_NOT_THERE: 'The rider says the store was not there.',
+  RIDER_NOT_THERE: 'The store says the rider did not come.',
+  PAYMENT_DISPUTE: 'The customer says they paid, but the store did not receive it.',
+  RIDER_NOT_CONFIRMING: 'The customer says they paid, but nobody has confirmed it.',
+  RIDER_STALE: 'Nothing has happened on this order for a long time.',
+  RIDER_FEE_UNPAID: 'The store has not paid the rider the delivery fee.',
+}

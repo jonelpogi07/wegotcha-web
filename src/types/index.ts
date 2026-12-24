@@ -531,6 +531,35 @@ export interface AdminStayDTO {
   createdAt: string
 }
 
+export interface AdminOrderSearchParams {
+  /** Order number, store or customer name. */
+  q?: string
+  status?: MerchantOrderStatus
+  startDate?: string
+  endDate?: string
+  page?: number
+  size?: number
+}
+
+export interface AdminProductSearchParams {
+  q?: string
+  inStock?: boolean
+  merchantId?: number
+  page?: number
+  size?: number
+}
+
+export interface AdminProductDTO {
+  id: number
+  name: string
+  image: string | null
+  price: number
+  inStock: boolean
+  updatedAt: string | null
+  merchantId: number
+  merchantName: string
+}
+
 export interface AdminStaySearchParams {
   status?: StayStatus
   propertyId?: number
@@ -1008,6 +1037,10 @@ export interface AdminOverviewDTO {
   pendingPhoneChecks?: number
   pendingTopups?: number
   pendingRiders?: number
+  /** Waiting items only, each counted once. */
+  pendingDisputes?: number
+  pendingComplaints?: number
+  ordersToCheck?: number
   topBarangays: BarangayStatsDTO[]
   totalProperties?: number
   activeProperties?: number

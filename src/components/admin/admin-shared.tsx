@@ -12,7 +12,7 @@ export function Loading({ label = 'Loading' }: { label?: string }) {
   )
 }
 
-export function EmptyState({ title, body }: { title: string; body?: string }) {
+export function EmptyState({ title, body, onRetry }: { title: string; body?: string; onRetry?: () => void }) {
   return (
     <div className="mx-4 mt-4 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/60 px-6 py-12 text-center">
       <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-muted-foreground">
@@ -21,6 +21,37 @@ export function EmptyState({ title, body }: { title: string; body?: string }) {
       <div className="flex flex-col gap-1">
         <p className="text-[15px] font-semibold">{title}</p>
         {body ? <p className="text-sm text-pretty text-muted-foreground">{body}</p> : null}
+      </div>
+      {onRetry ? <Button variant="outline" className="h-11" onClick={onRetry}>Try again</Button> : null}
+    </div>
+  )
+}
+
+/** A short row of choices, at most four, that always fits a phone. */
+export function Choices<T extends string>({ label, value, options, onChange, className }: {
+  label: string
+  value: T
+  options: { value: T; label: string }[]
+  onChange: (value: T) => void
+  className?: string
+}) {
+  return (
+    <div className={className}>
+      <div role="group" aria-label={label} className="flex max-w-xl gap-1 rounded-xl bg-muted p-1">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={value === option.value}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              'min-h-11 min-w-0 flex-1 rounded-lg px-1.5 text-[13px] font-semibold text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+              value === option.value && 'bg-card text-foreground shadow-card',
+            )}
+          >
+            {option.label}
+          </button>
+        ))}
       </div>
     </div>
   )
@@ -107,7 +138,7 @@ export function useDebouncedValue<T>(value: T, delayMs = 350): T {
   return debounced
 }
 
-const PILL = 'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 whitespace-nowrap'
+const PILL = 'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold leading-4 whitespace-nowrap'
 
 export function StatusPill({ label, tone, className }: { label: string; tone: 'gray' | 'green' | 'blue' | 'amber' | 'red'; className?: string }) {
   const toneClass = {

@@ -6,6 +6,7 @@ import type {
   AdminCatalogPartnerDTO,
   AdminCatalogPartnerSearchParams,
   AdminStayDTO,
+  AdminProductDTO,
   AdminStaySearchParams,
   CancelStayRequest,
   CreatePropertyRequest,
@@ -509,6 +510,11 @@ const springBootApi: WegotchaApi = {
     flaggedRiderOrders: () => data(http.get<FlaggedRiderOrdersDTO>('/admin/rider-orders/flagged')),
     unpaidRiderFees: () => data(http.get<MerchantOrderDTO[]>('/admin/rider-orders/unpaid-fees')),
     markRiderFeePaid: (id) => data(http.post<MerchantOrderDTO>(`/admin/rider-orders/${id}/rider-fee-paid`)),
+    orders: (params) => data(http.get<Page<MerchantOrderDTO>>('/admin/orders', { params })),
+    markOrderChecked: (id) => data(http.post<MerchantOrderDTO>(`/admin/orders/${id}/checked`)),
+    products: (params) => data(http.get<Page<AdminProductDTO>>('/admin/products', { params })),
+    productCounts: () => data(http.get<{ inStock: number; outOfStock: number }>('/admin/products/counts')),
+    setProductStock: (id, inStock) => data(http.put<AdminProductDTO>(`/admin/products/${id}/stock`, { inStock })),
   },
 }
 

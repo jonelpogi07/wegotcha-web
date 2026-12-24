@@ -1,19 +1,16 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { useFlaggedRiderOrders, usePartnerRiders, useUnpaidRiderFees } from '@/hooks/use-admin-api'
+import { usePartnerRiders } from '@/hooks/use-admin-api'
 import { Input } from '@/components/ui/input'
-import { disputeLine, type ArrivalKind } from '@/lib/arrival-code'
-import { formatPeso } from '@/lib/rider-order'
+import { type ArrivalKind } from '@/lib/arrival-code'
 import { api } from '@/services/api'
 import { cn } from '@/lib/utils'
-import type { MerchantOrderDTO, PartnerRiderDTO, PartnerRiderStatus, RiderModerationRequest } from '@/types'
+import type { PartnerRiderDTO, PartnerRiderStatus, RiderModerationRequest } from '@/types'
 import { EmptyState, Loading, Pagination, StatusPill } from './admin-shared'
 
 const STATUS_FILTERS: { value: 'ALL' | PartnerRiderStatus; label: string }[] = [
@@ -54,50 +51,16 @@ const ACTION_DONE: Record<RiderModerationRequest['action'], string> = {
 
 type PendingAction = { rider: PartnerRiderDTO; action: RiderModerationRequest['action'] }
 
-/** Partner Rider applications, moderation, and the flagged-order queue. */
+/** Partner Rider applications and moderation, plus the PIN lookup. */
 export function AdminPartnerRidersTab() {
   const [status, setStatus] = useState<'ALL' | PartnerRiderStatus>('PENDING_ADMIN')
   const [page, setPage] = useState(0)
   const { data, isLoading, mutate } = usePartnerRiders(status === 'ALL' ? undefined : status, page)
-  const { data: flagged, mutate: mutateFlagged } = useFlaggedRiderOrders()
-  const { data: unpaidFees, mutate: mutateUnpaidFees } = useUnpaidRiderFees()
   const [pending, setPending] = useState<PendingAction | null>(null)
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
-  const [closing, setClosing] = useState<MerchantOrderDTO | null>(null)
 
   const riders = data?.content ?? []
-  const flaggedOrders = [
-    ...(flagged?.delivery ?? []).map((order) => ({ order, path: `/orders/${order.id}` })),
-  ]
-
-  async function markFeePaid(id: number) {
-    setSaving(true)
-    try {
-      await api.admin.markRiderFeePaid(id)
-      toast.success('Delivery fee marked as paid')
-      await mutateUnpaidFees()
-    } catch (cause) {
-      toast.error('Could not mark the fee as paid', { description: cause instanceof Error ? cause.message : 'Please try again.' })
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function settleReport(id: number, arrived: boolean) {
-    setSaving(true)
-    try {
-      await (arrived ? api.merchantOrders.confirmDelivered(id) : api.merchantOrders.closeUndelivered(id))
-      toast.success(arrived ? 'Order marked as delivered' : 'Order closed')
-      setClosing(null)
-      await mutateFlagged()
-    } catch (cause) {
-      toast.error('Could not update the order', { description: cause instanceof Error ? cause.message : 'Please try again.' })
-    } finally {
-      setSaving(false)
-    }
-  }
-
   async function moderate(rider: PartnerRiderDTO, action: RiderModerationRequest['action'], reason?: string) {
     setSaving(true)
     try {
@@ -106,7 +69,6 @@ export function AdminPartnerRidersTab() {
       setPending(null)
       setNote('')
       await mutate()
-      await mutateFlagged()
     } catch (cause) {
       toast.error('Could not update the rider', { description: cause instanceof Error ? cause.message : 'Please try again.' })
     } finally {
@@ -190,105 +152,7 @@ export function AdminPartnerRidersTab() {
         ) : null}
       </section>
 
-      <section className="flex flex-col gap-3" aria-label="Unpaid delivery fees">
-        <h2 className="text-sm font-bold">Store has not paid the rider</h2>
-        {!unpaidFees || unpaidFees.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-            Every store has handed the delivery fee over. Unpaid fees show up here.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {unpaidFees.map((order) => (
-              <li key={`fee-${order.id}`} className="flex flex-col gap-2 rounded-2xl border border-warning-border bg-warning-soft p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">Order #{order.id} · {order.merchantName}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Rider {order.rider?.name ?? '—'} · Fee {formatPeso(order.deliveryFee)} · {order.status.replaceAll('_', ' ')}
-                      {order.riderFeeReportedAt ? ' · Rider reported it' : ''}
-                    </p>
-                  </div>
-                  <StatusPill label="Unpaid" tone="amber" />
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <Link to={`/orders/${order.id}`} className="text-xs font-semibold text-[var(--accent-ink)] underline">
-                    Open order
-                  </Link>
-                  <Button size="sm" variant="outline" disabled={saving} onClick={() => void markFeePaid(order.id)}>
-                    Mark paid
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
       <CodeLookup />
-
-      <section className="flex flex-col gap-3" aria-label="Flagged orders">
-        <h2 className="text-sm font-bold">Flagged orders</h2>
-        {flaggedOrders.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-            No flagged orders. Quiet riders and stale orders show up here.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {flaggedOrders.map(({ order, path }) => (
-              <li key={path} className="flex flex-col gap-2 rounded-2xl border border-destructive/30 bg-destructive/5 p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{`Order #${order.id} · ${disputeLine(order)?.replace(' Admin will check it.', '') ?? order.flagReason ?? 'Flagged'}`}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Client {order.clientName} · Rider {order.rider?.name ?? '—'} · {formatPeso(order.totalPayable)}
-                    </p>
-                  </div>
-                  <StatusPill label={order.status.replaceAll('_', ' ')} tone="red" />
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <Link to={path} className="text-xs font-semibold text-[var(--accent-ink)] underline">
-                    Open order
-                  </Link>
-                  {disputeLine(order) ? (
-                    <>
-                      {order.status === 'PICKED_UP' ? <Button size="sm" disabled={saving} onClick={() => void settleReport(order.id, true)}>It arrived</Button> : null}
-                      <Button size="sm" variant="outline" disabled={saving} onClick={() => setClosing(order)}>Close order</Button>
-                    </>
-                  ) : null}
-                  {order.rider ? (
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      disabled={saving}
-                      onClick={() => void moderate(
-                        { id: order.rider!.id } as PartnerRiderDTO,
-                        'SUSPEND',
-                        order.flagReason ?? 'Suspended from a flagged order',
-                      )}
-                    >
-                      Suspend rider
-                    </Button>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <ConfirmDialog
-        open={closing !== null}
-        onOpenChange={(open) => !open && setClosing(null)}
-        title={`Close order #${closing?.id}?`}
-        description={closing?.flagReason === 'CLIENT_NOT_RECEIVED'
-          ? 'The order is cancelled, the rider takes the loss, and the store pays no service fee. Everyone is told who pays whom. This cannot be undone.'
-          : 'The order is cancelled and the store pays no service fee. Everyone is told it was closed, but not who pays whom: settle that with them. This cannot be undone.'}
-        cancelLabel="Go back"
-        confirmLabel="Close order"
-        intent="destructive"
-        loading={saving}
-        onConfirm={() => { if (closing !== null) void settleReport(closing.id, false) }}
-      />
 
       <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         <DialogContent className="sm:max-w-sm">

@@ -6,6 +6,8 @@ import type {
   AdminCatalogPartnerSearchParams,
   AdminGigSearchParams,
   AdminReportSearchParams,
+  AdminOrderSearchParams,
+  AdminProductSearchParams,
   AdminStaySearchParams,
   AdminUserSearchParams,
   IdCheckStatus,
@@ -186,6 +188,33 @@ export function useFlaggedRiderOrders() {
 export function useUnpaidRiderFees() {
   const enabled = useAdminEnabled()
   return useSWR(enabled ? '/admin/rider-orders/unpaid-fees' : null, () => api.admin.unpaidRiderFees(), {
+    refreshInterval: adminRefreshInterval,
+    revalidateOnFocus: true,
+  })
+}
+
+export function useAdminOrders(params: AdminOrderSearchParams) {
+  const enabled = useAdminEnabled()
+  return useSWR(enabled ? ['/admin/orders', params] : null, () => api.admin.orders(params), {
+    keepPreviousData: true,
+    refreshInterval: adminRefreshInterval,
+    revalidateOnFocus: true,
+  })
+}
+
+export function useAdminProducts(params: AdminProductSearchParams) {
+  const enabled = useAdminEnabled()
+  return useSWR(enabled ? ['/admin/products', params] : null, () => api.admin.products(params), {
+    keepPreviousData: true,
+    refreshInterval: adminRefreshInterval,
+    revalidateOnFocus: true,
+  })
+}
+
+export function useAdminProductCounts() {
+  const enabled = useAdminEnabled()
+  return useSWR(enabled ? '/admin/products/counts' : null, () => api.admin.productCounts(), {
+    keepPreviousData: true,
     refreshInterval: adminRefreshInterval,
     revalidateOnFocus: true,
   })

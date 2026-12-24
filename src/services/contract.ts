@@ -12,6 +12,9 @@ import type {
   AdminGigSearchParams,
   AdminOverviewDTO,
   AdminStayDTO,
+  AdminOrderSearchParams,
+  AdminProductDTO,
+  AdminProductSearchParams,
   AdminStaySearchParams,
   CancelStayRequest,
   CreatePropertyRequest,
@@ -515,5 +518,15 @@ export interface WegotchaApi {
     unpaidRiderFees(): Promise<MerchantOrderDTO[]>
     /** POST /admin/rider-orders/{id}/rider-fee-paid */
     markRiderFeePaid(id: number): Promise<MerchantOrderDTO>
+    /** GET /admin/orders */
+    orders(params: AdminOrderSearchParams): Promise<Page<MerchantOrderDTO>>
+    /** POST /admin/orders/{id}/checked: takes a finished order off the checking list. */
+    markOrderChecked(id: number): Promise<MerchantOrderDTO>
+    /** GET /admin/products */
+    products(params: AdminProductSearchParams): Promise<Page<AdminProductDTO>>
+    /** GET /admin/products/counts */
+    productCounts(): Promise<{ inStock: number; outOfStock: number }>
+    /** PUT /admin/products/{id}/stock */
+    setProductStock(id: number, inStock: boolean): Promise<AdminProductDTO>
   }
 }
