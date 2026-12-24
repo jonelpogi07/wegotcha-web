@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useSWRConfig } from 'swr'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -33,6 +34,7 @@ const OFFICIAL_CHECKS: Partial<Record<IdType, { url: string; label: string; how:
 export function AdminIdChecksTab() {
   const [status, setStatus] = useState<IdCheckStatus>('PENDING')
   const [page, setPage] = useState(0)
+  const { mutate: refreshCount } = useSWRConfig()
   const { data, error, isLoading, mutate } = useIdChecks(status, page)
   const [approving, setApproving] = useState<AdminIdCheckDTO | null>(null)
   const [rejecting, setRejecting] = useState<AdminIdCheckDTO | null>(null)
@@ -48,6 +50,7 @@ export function AdminIdChecksTab() {
       setApproving(null)
       setRejecting(null)
       await mutate()
+      void refreshCount('/admin/overview')
     } catch (cause) {
       toast.error('Could not save your decision', { description: cause instanceof Error ? cause.message : 'Please try again.' })
     } finally {

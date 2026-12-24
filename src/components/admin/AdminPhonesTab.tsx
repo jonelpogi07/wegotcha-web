@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Copy, MessageSquare } from 'lucide-react'
 import { toast } from 'sonner'
+import { useSWRConfig } from 'swr'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { usePhoneChecks } from '@/hooks/use-admin-api'
 import { timeAgo } from '@/lib/format'
@@ -12,6 +13,7 @@ const message = (code: string) => `${code} is your wegotcha code. Do not share i
 
 /** The admin texts each code from their own phone, then marks it as sent. */
 export function AdminPhonesTab() {
+  const { mutate: refreshCount } = useSWRConfig()
   const { data, error, isLoading, mutate } = usePhoneChecks()
   const [saving, setSaving] = useState<number | null>(null)
 
@@ -34,6 +36,7 @@ export function AdminPhonesTab() {
     } finally {
       setSaving(null)
       await mutate()
+      void refreshCount('/admin/overview')
     }
   }
 

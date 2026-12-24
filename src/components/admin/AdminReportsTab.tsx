@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { useSWRConfig } from 'swr'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -65,6 +66,7 @@ export function AdminReportsTab() {
     size: PAGE_SIZE,
     ...(status === 'ALL' ? {} : { status }),
   }
+  const { mutate: refreshCount } = useSWRConfig()
   const { data, error, isLoading, mutate } = useAdminReports(params)
   const reports = data?.content ?? []
 
@@ -85,6 +87,7 @@ export function AdminReportsTab() {
       toast.success('Rider suspended')
       setActive(null)
       await mutate()
+      void refreshCount('/admin/overview')
     } catch (e) {
       toast.error('Could not suspend the rider', { description: e instanceof Error ? e.message : undefined })
     } finally {
@@ -104,6 +107,7 @@ export function AdminReportsTab() {
       toast.success(action === 'DISMISS' ? 'Report dismissed' : 'Report resolved')
       setActive(null)
       await mutate()
+      void refreshCount('/admin/overview')
     } catch (e) {
       toast.error('Could not save the decision', { description: e instanceof Error ? e.message : undefined })
     } finally {

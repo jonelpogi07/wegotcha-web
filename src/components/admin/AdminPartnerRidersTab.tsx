@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { useSWRConfig } from 'swr'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -55,6 +56,7 @@ type PendingAction = { rider: PartnerRiderDTO; action: RiderModerationRequest['a
 export function AdminPartnerRidersTab() {
   const [status, setStatus] = useState<'ALL' | PartnerRiderStatus>('PENDING_ADMIN')
   const [page, setPage] = useState(0)
+  const { mutate: refreshCount } = useSWRConfig()
   const { data, error, isLoading, mutate } = usePartnerRiders(status === 'ALL' ? undefined : status, page)
   const [pending, setPending] = useState<PendingAction | null>(null)
   const [note, setNote] = useState('')
@@ -69,6 +71,7 @@ export function AdminPartnerRidersTab() {
       setPending(null)
       setNote('')
       await mutate()
+      void refreshCount('/admin/overview')
     } catch (cause) {
       toast.error('Could not update the rider', { description: cause instanceof Error ? cause.message : 'Please try again.' })
     } finally {

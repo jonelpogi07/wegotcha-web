@@ -60,3 +60,10 @@ test('the PDF sets every colour it uses, so dark mode does not print dark boxes'
   const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
   assert.match(css.split('.admin-print {')[2], /--muted: #/)
 })
+
+test('every page that settles something refreshes the To do count', () => {
+  for (const name of ['CatalogPartners', 'Disputes', 'Orders', 'IdChecks', 'Phones', 'PartnerRiders', 'Reports']) {
+    assert.match(read(`Admin${name}Tab.tsx`), /(?:mutate|globalMutate|refreshCount)\('\/admin\/overview'\)/, name)
+  }
+  assert.match(read('AdminTopUpsTab.tsx'), /await refreshAll\(\)/)
+})
