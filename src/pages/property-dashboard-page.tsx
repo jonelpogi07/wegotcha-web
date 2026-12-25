@@ -480,6 +480,7 @@ function RoomBlocksSheet({ property, room, onClose }: { property: PropertyDTO; r
         <h4 className="text-sm font-bold">Blocked dates · {room.name}</h4>
         <Button size="sm" variant="ghost" onClick={onClose}>Close</Button>
       </div>
+      <p className="text-xs text-muted-foreground">Guests see these dates as booked. Add walk-in and Facebook bookings here too.</p>
       <div className="grid grid-cols-2 gap-2">
         <div className="flex flex-col gap-1"><Label htmlFor="block-start">From</Label><DatePicker id="block-start" aria-label="Block from date" value={startDate} onChange={setStartDate} /></div>
         <div className="flex flex-col gap-1"><Label htmlFor="block-end">Free again on</Label><DatePicker id="block-end" aria-label="Free again on date" value={endDate} min={startDate || undefined} onChange={setEndDate} /></div>

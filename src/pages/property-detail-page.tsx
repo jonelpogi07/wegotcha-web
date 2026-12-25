@@ -2,18 +2,18 @@ import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, BedDouble, Loader2, MapPin, Minus, Plus, Users } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Label } from '@/components/ui/label'
 import { PageHeader } from '@/components/layout/app-shell'
 import { RatingInline } from '@/components/rating'
 import { VerifiedBadge } from '@/components/badges'
 import { DistanceLine } from '@/components/location/distance-line'
 import { BookStaySheet } from '@/components/property/book-stay-sheet'
+import { StayCalendar } from '@/components/property/stay-calendar'
 import { useProperty } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useGoBack } from '@/hooks/use-go-back'
 import { manilaDateKey } from '@/lib/date-time'
 import { formatPeso, formatTimeOfDay, PROPERTY_TYPE_LABELS } from '@/lib/format'
+import { cleanPick, rangeIsFree } from '@/lib/stay-calendar'
 import { cn } from '@/lib/utils'
 import type { RoomTypeDTO } from '@/types'
 import { ReportListingButton } from '@/components/listing-report-button'
@@ -54,14 +54,14 @@ export function PropertyDetailPage() {
   const { id } = useParams()
   const propertyId = Number(id)
   const [searchParams] = useSearchParams()
-  const [checkIn, setCheckIn] = useState(searchParams.get('checkIn') ?? '')
-  const [checkOut, setCheckOut] = useState(searchParams.get('checkOut') ?? '')
+  const today = manilaDateKey(new Date()) ?? ''
+  const [{ checkIn, checkOut }, setDates] = useState(() => cleanPick(searchParams.get('checkIn'), searchParams.get('checkOut'), today))
+  const [roomId, setRoomId] = useState<number | null>(null)
   const [guests, setGuests] = useState(1)
   const [guestsDraft, setGuestsDraft] = useState<string | null>(null) // what's typed while editing; null = show `guests`
   const [booking, setBooking] = useState<RoomTypeDTO | null>(null)
   const [lightbox, setLightbox] = useState<{ name: string; photos: string[]; index: number } | null>(null)
-  const dated = Boolean(checkIn && checkOut && checkOut > checkIn && checkIn >= (manilaDateKey(new Date()) ?? ''))
-  const today = manilaDateKey(new Date()) ?? ''
+  const dated = Boolean(checkIn && checkOut)
   const { data: property, error, isLoading, mutate } = useProperty(
     propertyId,
     dated ? { checkIn, checkOut } : undefined,
@@ -87,6 +87,9 @@ export function PropertyDetailPage() {
   }
 
   const rooms = property.rooms.filter((room) => room.isActive)
+  // Until the guest picks a room, show one that is free on the dates they came with.
+  const calendarRoom = rooms.find((room) => room.id === roomId)
+    ?? rooms.find((room) => !dated || rangeIsFree(checkIn, checkOut, new Set(room.bookedNights ?? []))) ?? rooms[0]
   const gallery = uniquePhotos([property.thumbnailImage], property.photos)
   const checkInTime = formatTimeOfDay(property.checkInTime)
   const checkOutTime = formatTimeOfDay(property.checkOutTime)
@@ -142,20 +145,9 @@ export function PropertyDetailPage() {
 
           <section aria-labelledby="your-stay" className="space-y-3">
             <h2 id="your-stay" className="text-lg font-extrabold">Your stay</h2>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label htmlFor="stay-check-in" className="text-xs font-semibold">Check-in</Label>
-                <DatePicker id="stay-check-in" aria-label="Check-in date" placeholder="Add date" value={checkIn} min={today}
-                  onChange={setCheckIn} className="mt-1 h-11 rounded-xl border-border font-normal" />
-              </div>
-              <div>
-                <Label htmlFor="stay-check-out" className="text-xs font-semibold">Check-out</Label>
-                <DatePicker id="stay-check-out" aria-label="Check-out date" placeholder="Add date" value={checkOut}
-                  min={checkIn > today ? checkIn : today} onChange={setCheckOut} className="mt-1 h-11 rounded-xl border-border font-normal" />
-              </div>
-            </div>
-            {checkIn && checkOut && !dated ? (
-              <p role="alert" className="text-xs text-destructive">Check-out must be after check-in.</p>
+            {calendarRoom ? (
+              <StayCalendar rooms={rooms} room={calendarRoom} onRoom={setRoomId} checkIn={checkIn} checkOut={checkOut} today={today}
+                onChange={(pick) => { setRoomId(calendarRoom.id); setDates(pick) }} />
             ) : null}
             <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2">
               <span className="text-sm font-semibold">Guests</span>

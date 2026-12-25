@@ -365,6 +365,8 @@ export interface RoomTypeDTO {
   isActive: boolean
   /** Free rooms for the requested dates; null when no dates were sent. */
   freeUnits: number | null
+  /** Nights ("YYYY-MM-DD") with no room left; only on the stay's own page. */
+  bookedNights?: string[] | null
 }
 
 export interface PropertyDTO {
