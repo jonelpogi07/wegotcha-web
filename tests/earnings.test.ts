@@ -27,6 +27,7 @@ test('the change is told in words, and only when there is something to compare',
   assert.equal(compareText(200, 200, { from: '2026-12-24', to: '2026-12-25' }), 'Same as the 2 days before')
   assert.equal(compareText(0, 0, { from: '2026-12-24', to: '2026-12-25' }), null)
   assert.equal(compareText(200, 0, {}), null)
+  assert.equal(compareText(500, 200, { from: '2026-12-24', to: '2026-12-31' }, '2026-12-25'), '₱300 more than the 2 days before')
 })
 
 test('the schedule puts answers first, then late, now, and each day', () => {
@@ -42,14 +43,15 @@ test('an event says what happens, when, and what is left to pay', () => {
   assert.deepEqual(eventText(event({ prepaid: 660 })), { label: 'Check-in', when: '2:00 PM', money: '₱1,540 left to pay' })
   assert.equal(eventText(event({ event: 'CHECK_OUT' })).money, null)
   assert.equal(eventText(event({ needsAnswer: true, event: 'STAY_REQUEST', time: null })).when, 'Fri, Dec 25')
-  assert.equal(eventText(event({ kind: 'GIG', event: 'JOB_BOOKED', day: null, time: null })).when, 'As soon as possible')
+  assert.equal(eventText(event({ kind: 'GIG', event: 'JOB_BOOKED', day: null, time: null })).when, 'No set date')
   assert.equal(eventText(event({ kind: 'STORE', event: 'ORDER_PREPARING', day: null, time: null })).when, null)
+  assert.equal(eventText(event({ event: 'DOWNPAYMENT_CHECK', amount: 660 })).money, '₱660 downpayment')
   assert.equal(eventText(event({ event: 'SOMETHING_NEW' })).label, 'Something new')
 })
 
 test('a ledger row says what was kept, and marks work that did not finish', () => {
-  assert.deepEqual(entryText(entry()), { kept: '₱2,000', how: '₱2,200 paid · 200 GigCoin fee', note: null })
-  assert.equal(entryText(entry({ fee: 0 })).how, '₱2,200 paid · no fee')
+  assert.deepEqual(entryText(entry()), { kept: '₱2,000', how: '₱2,200 earned · 200 GigCoin fee', note: null })
+  assert.equal(entryText(entry({ fee: 0 })).how, '₱2,200 earned · no fee')
   assert.match(entryText(entry({ hourly: true })).how!, /hourly rate/)
   assert.deepEqual(entryText(entry({ state: 'CANCELLED', paid: 0, fee: 0 })), { kept: '₱0', how: null, note: 'Cancelled' })
   assert.equal(entryText(entry({ state: 'REFUND_DUE', paid: 0, fee: 0, refund: 660 })).note, 'Return ₱660 to the guest')

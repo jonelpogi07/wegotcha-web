@@ -43,10 +43,10 @@ export function shownKinds(kinds: EarningsKind[], events: ScheduleEvent[]): Work
 const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / 86_400_000
 const dayText = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })
 
-/** Null when there is nothing to compare: no money in either period, or a period without a start and end. */
-export function compareText(kept: number, previous: number, { from, to }: EarningsPeriod): string | null {
+/** Null when there is nothing to compare: no money in either period, or a period without a start and end. Days after today do not count. */
+export function compareText(kept: number, previous: number, { from, to }: EarningsPeriod, today = '9999-12-31'): string | null {
   if (!from || !to || (kept === 0 && previous === 0)) return null
-  const days = dayNumber(to) - dayNumber(from) + 1
+  const days = dayNumber(to < today ? to : today) - dayNumber(from) + 1
   const before = days === 1 ? 'the day before' : `the ${days} days before`
   if (kept === previous) return `Same as ${before}`
   return `${formatPeso(Math.abs(kept - previous))} ${kept > previous ? 'more' : 'less'} than ${before}`
@@ -74,8 +74,8 @@ export function eventText(e: ScheduleEvent): { label: string; when: string | nul
   const day = e.day && e.needsAnswer ? dayText(e.day) : null
   return {
     label: EVENT_LABELS[e.event] ?? plain[0].toUpperCase() + plain.slice(1),
-    when: [day, clock].filter(Boolean).join(', ') || (job && !e.day ? 'As soon as possible' : null),
-    money: e.event === 'CHECK_OUT' ? null : e.prepaid > 0 ? `${formatPeso(Math.max(e.amount - e.prepaid, 0))} left to pay` : formatPeso(e.amount),
+    when: [day, clock].filter(Boolean).join(', ') || (job && !e.day ? 'No set date' : null),
+    money: e.event === 'CHECK_OUT' ? null : e.event.startsWith('DOWNPAYMENT_') ? `${formatPeso(e.amount)} downpayment` : e.prepaid > 0 ? `${formatPeso(Math.max(e.amount - e.prepaid, 0))} left to pay` : formatPeso(e.amount),
   }
 }
 
@@ -84,7 +84,7 @@ export function entryText(e: EarningsEntry): { kept: string; how: string | null;
     DONE: null, DOWNPAYMENT_KEPT: 'Downpayment kept', REFUND_DUE: `Return ${formatPeso(e.refund)} to the guest`,
     DISPUTED: 'Payment not confirmed, admin is checking', CANCELLED: 'Cancelled', NO_SHOW: 'Guest did not come',
   }[e.state]
-  const how = [`${formatPeso(e.paid)} paid`, e.fee > 0 ? `${e.fee} GigCoin fee` : 'no fee', e.hourly ? 'hourly rate counted once' : null]
+  const how = [`${formatPeso(e.paid)} earned`, e.fee > 0 ? `${e.fee} GigCoin fee` : 'no fee', e.hourly ? 'hourly rate counted once' : null]
   return { kept: formatPeso(e.paid - e.fee), how: e.paid > 0 ? how.filter(Boolean).join(' · ') : null, note }
 }
 

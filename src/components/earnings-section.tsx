@@ -26,7 +26,7 @@ export function EarningsSection() {
   // The chosen kind can be missing from another period; it stays chosen, so it stays visible.
   if (kind && !chips.includes(kind)) chips.push(kind)
   const total = totalsOf(kinds, kind)
-  const change = earnings.data?.compared ? compareText(total.kept, total.previousKept, period) : null
+  const change = earnings.data?.compared ? compareText(total.kept, total.previousKept, period, manilaDateKey(new Date()) ?? undefined) : null
 
   return (
     <>
@@ -43,9 +43,9 @@ export function EarningsSection() {
               {change ? <p className="mt-1 text-sm">{change}</p> : null}
             </div>
             <dl className="grid grid-cols-3 gap-3 border-t border-border pt-3">
-              <Stat label="Customers paid" value={formatPeso(total.paid)} />
-              <Stat label="System fees" value={`${total.fees.toLocaleString('en-US')} GigCoins`} />
-              <Stat label="Finished" value={String(total.jobs)} />
+              <Stat label="Earned" value={earnings.data ? formatPeso(total.paid) : '…'} />
+              <Stat label="System fees" value={earnings.data ? `${total.fees.toLocaleString('en-US')} GigCoins` : '…'} />
+              <Stat label="Finished" value={earnings.data ? String(total.jobs) : '…'} />
             </dl>
             {total.toReturn > 0 ? (
               <p className="rounded-xl bg-secondary p-3 text-sm">Downpayments to return, if you have not yet: <strong>{formatPeso(total.toReturn)}</strong></p>
@@ -67,7 +67,7 @@ export function EarningsSection() {
                 kind === k ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]' : 'border-border bg-card',
               )}
             >
-              {k ? `${WORK_KIND_LABELS[k]} ${formatPeso(totalsOf(kinds, k).kept)}` : 'All work'}
+              {k ? `${WORK_KIND_LABELS[k]}${earnings.data ? ` ${formatPeso(totalsOf(kinds, k).kept)}` : ''}` : 'All work'}
             </button>
           ))}
         </div>
@@ -218,7 +218,7 @@ function ExcelButton({ range, period, kind, earnings, events }: { range: AdminDa
           { label: 'Period', value: describeAdminDateRange(range) },
           { label: 'Work', value: kind ? WORK_KIND_LABELS[kind] : 'All work' },
           { label: 'You keep', value: total.kept, numFmt: pesos },
-          { label: 'Customers paid', value: total.paid, numFmt: pesos },
+          { label: 'Earned', value: total.paid, numFmt: pesos },
           { label: 'System fees (GigCoins)', value: total.fees, numFmt: '#,##0' },
           { label: 'Finished', value: total.jobs, numFmt: '#,##0' },
           { label: 'Downpayments to return', value: total.toReturn, numFmt: pesos },
@@ -231,7 +231,7 @@ function ExcelButton({ range, period, kind, earnings, events }: { range: AdminDa
             { header: 'Number', key: 'id', width: 10, value: (e) => e.id },
             { header: 'Title', key: 'title', width: 32, value: (e) => e.title },
             { header: 'Customer', key: 'person', width: 24, value: (e) => e.person },
-            { header: 'Paid', key: 'paid', width: 14, numFmt: pesos, value: (e) => e.paid },
+            { header: 'Earned', key: 'paid', width: 14, numFmt: pesos, value: (e) => e.paid },
             { header: 'Fee (GigCoins)', key: 'fee', width: 16, value: (e) => e.fee },
             { header: 'You keep', key: 'kept', width: 14, numFmt: pesos, value: (e) => e.paid - e.fee },
             { header: 'To return', key: 'refund', width: 14, numFmt: pesos, value: (e) => e.refund },
@@ -245,7 +245,7 @@ function ExcelButton({ range, period, kind, earnings, events }: { range: AdminDa
             { header: 'Title', key: 'title', width: 32, value: (e) => e.title },
             { header: 'Customer', key: 'person', width: 24, value: (e) => e.person },
             { header: 'Details', key: 'detail', width: 28, value: (e) => e.detail },
-            { header: 'Amount', key: 'amount', width: 14, numFmt: pesos, value: (e) => e.amount },
+            { header: 'Amount', key: 'amount', width: 14, numFmt: pesos, value: (e) => (e.event === 'CHECK_OUT' ? null : e.amount) },
           ], kind ? events.filter((e) => e.kind === kind) : events),
         ],
       })

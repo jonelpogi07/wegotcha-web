@@ -223,7 +223,7 @@ const LEDGER_PAGE_SIZE = 20
 
 export function useEarnings(period: EarningsPeriod) {
   const { isAuthenticated } = useAuth()
-  return useSWR(isAuthenticated ? ['/earnings', period] : null, () => api.earnings.summary(period), { keepPreviousData: true })
+  return useSWR(isAuthenticated ? ['/earnings', period] : null, () => api.earnings.summary(period))
 }
 
 export function useSchedule() {
