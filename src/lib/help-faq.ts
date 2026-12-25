@@ -30,9 +30,9 @@ export const HELP_FAQ: HelpTopic[] = [
   },
   {
     id: 'payment',
-    question: 'What is the difference between COD and Payment First?',
+    question: 'How do I pay for a store order?',
     answer:
-      'COD means cash on delivery: you pay the rider in cash when your order arrives. Payment First means you pay the store by GCash first, then the store sends your order and you pay the rider nothing.',
+      'Choose at checkout. Cash on delivery (COD): you pay the rider in cash when your order arrives. GCash to the store: the store confirms first, then you pay it by GCash and add the reference number and proof. You pay the rider nothing, because the store hands them the delivery fee. Riders see these orders as Payment First. If Cash on delivery cannot be used yet, the checkout tells you why.',
   },
   {
     id: 'track-order',

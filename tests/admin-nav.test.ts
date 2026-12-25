@@ -6,7 +6,7 @@ import { SECTIONS, adminHref, readAdminUrl, sectionOf } from '../src/lib/admin-n
 const every = SECTIONS.flatMap((s) => s.tabs.map((t) => t.id))
 
 test('every alert opens its own list', () => {
-  for (const tab of ['ids', 'phones', 'topups', 'riders', 'merchants', 'services', 'properties', 'disputes']) {
+  for (const tab of ['ids', 'phones', 'topups', 'help', 'riders', 'merchants', 'services', 'properties', 'disputes']) {
     assert.equal(readAdminUrl(`?tab=${tab}`).tab, tab)
   }
 })

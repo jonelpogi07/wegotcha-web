@@ -1,6 +1,6 @@
 // The admin menu. Server alerts link to /admin?tab=<id>, so these ids must stay. No `@/` imports: node --test cannot resolve the alias.
 export type AdminTab =
-  | 'todo' | 'disputes' | 'reports' | 'ids' | 'phones' | 'topups'
+  | 'todo' | 'disputes' | 'reports' | 'ids' | 'phones' | 'topups' | 'help'
   | 'numbers'
   | 'gigs' | 'applications' | 'orders' | 'stays'
   | 'users' | 'riders'
@@ -22,6 +22,7 @@ export const SECTIONS: AdminSection[] = [
       { id: 'ids', label: 'IDs', queue: true },
       { id: 'phones', label: 'Phone codes', queue: true },
       { id: 'topups', label: 'Top-ups', queue: true },
+      { id: 'help', label: 'Help messages', queue: true },
     ],
   },
   { id: 'numbers', label: 'Numbers', tabs: [{ id: 'numbers', label: 'Numbers' }] },

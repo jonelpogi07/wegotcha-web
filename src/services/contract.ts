@@ -509,6 +509,9 @@ export interface WegotchaApi {
     approveTopup(id: number): Promise<GigcoinTopupRequestDTO>
     /** POST /admin/topups/{id}/reject */
     rejectTopup(id: number, req: ReviewGigcoinTopupRequest): Promise<GigcoinTopupRequestDTO>
+    /** GET /admin/help-requests: messages sent from Ask wegotcha, unanswered first. */
+    helpRequests(page: number): Promise<Page<NotificationDTO>>
+    markHelpAnswered(id: number): Promise<void>
     /** GET /admin/phone-checks: codes to text by hand, then the ones sent in the last 24 hours. */
     phoneChecks(): Promise<AdminPhoneCheckDTO[]>
     markPhoneCodeSent(id: number): Promise<AdminPhoneCheckDTO>

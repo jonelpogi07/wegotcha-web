@@ -20,6 +20,7 @@ export function todoRows(o: Partial<AdminOverviewDTO>): { waiting: TodoRow[]; cl
     { label: 'IDs to check', name: 'IDs', count: o.pendingIdChecks ?? 0, tab: 'ids' },
     { label: 'Phone codes to send', name: 'Phone codes', count: o.pendingPhoneChecks ?? 0, tab: 'phones' },
     { label: 'Top-ups to approve', name: 'Top-ups', count: o.pendingTopups ?? 0, tab: 'topups', show: 'waiting' },
+    { label: 'Help messages to answer', name: 'Help messages', count: o.openHelpRequests ?? 0, tab: 'help' },
     { label: 'Riders to review', name: 'Riders', count: o.pendingRiders ?? 0, tab: 'riders' },
     { label: 'Stores to review', name: 'Stores', count: o.pendingMerchants ?? 0, tab: 'merchants', show: 'waiting' },
     { label: 'Services to review', name: 'Services', count: o.pendingServiceProviders ?? 0, tab: 'services', show: 'waiting' },

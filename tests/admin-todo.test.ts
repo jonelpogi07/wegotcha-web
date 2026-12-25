@@ -17,7 +17,7 @@ test('rows keep their order and hide empty ones', () => {
     ['Stores to review', 2, 'merchants'],
     ['Properties to review', 1, 'properties'],
   ])
-  assert.deepEqual(clear.map((r) => [r.name, r.tab]), [['Phone codes', 'phones'], ['Riders', 'riders'], ['Services', 'services']])
+  assert.deepEqual(clear.map((r) => [r.name, r.tab]), [['Phone codes', 'phones'], ['Help messages', 'help'], ['Riders', 'riders'], ['Services', 'services']])
   assert.equal(total, 21)
 })
 
@@ -40,7 +40,7 @@ test('nothing waiting gives total zero, also when a count is missing', () => {
   const { waiting: rows, clear, total } = waiting({})
   assert.equal(total, 0)
   assert.equal(rows.length, 0)
-  assert.equal(clear.length, 9)
+  assert.equal(clear.length, 10)
 })
 
 test('every list can be opened from To do, also when nothing waits in it', () => {

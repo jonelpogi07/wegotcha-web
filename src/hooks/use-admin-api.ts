@@ -152,6 +152,15 @@ export function useAdminReports(params: AdminReportSearchParams) {
     revalidateOnFocus: true,
   })
 }
+export function useHelpRequests(page: number) {
+  const enabled = useAdminEnabled()
+  return useSWR(enabled ? ['/admin/help-requests', page] : null, () => api.admin.helpRequests(page), {
+    refreshInterval: adminRefreshInterval,
+    revalidateOnFocus: true,
+    keepPreviousData: true,
+  })
+}
+
 export function usePhoneChecks() {
   const enabled = useAdminEnabled()
   return useSWR(enabled ? '/admin/phone-checks' : null, () => api.admin.phoneChecks(), {

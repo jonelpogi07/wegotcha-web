@@ -12,7 +12,8 @@ const SURE: [string, string][] = [
   ['nasaan na order ko', 'track-order'],
   ['What is COD ONLINE?', 'payment'],
   ['paano mag-cancel ng order', 'cancel'],
-  ['nagcancel ako, may refund ba?', 'cancel'],
+  ['cancel my stay', 'downpayment'],
+  ['stay refund', 'downpayment'],
   ['i forgot my password', 'password'],
   ['nakalimutan ko password ko', 'password'],
   ['paano maging rider', 'start-earning'],
@@ -43,6 +44,15 @@ test('a vague question is not answered as if we were sure', () => {
   const found = matchHelp('hindi dumating ang code')
   assert.equal(found.sure, false)
   assert.ok(found.topics.includes('verify-phone') && found.topics.includes('email-code'))
+})
+
+test('refund and cancel alone are not answered with the order rules: stays and GigCoins differ', () => {
+  for (const question of ['refund', 'nagcancel ako, may refund ba?', 'refund my GigCoins', 'i want to cancel the hotel booking']) {
+    const found = matchHelp(question)
+    assert.equal(found.sure, false, question)
+    assert.ok(found.topics.includes('cancel'), question)
+  }
+  assert.ok(matchHelp('refund my GigCoins').topics.includes('gigcoins'))
 })
 
 test('every topic has one Help answer, and every Help answer can be found by its own question', () => {

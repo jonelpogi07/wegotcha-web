@@ -1066,6 +1066,7 @@ export interface AdminOverviewDTO {
   pendingIdChecks?: number
   pendingPhoneChecks?: number
   pendingTopups?: number
+  openHelpRequests?: number
   pendingRiders?: number
   /** Waiting items only, each counted once. */
   pendingDisputes?: number

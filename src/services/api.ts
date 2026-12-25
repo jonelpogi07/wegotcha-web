@@ -517,6 +517,8 @@ const springBootApi: WegotchaApi = {
       data(http.post<GigcoinTopupRequestDTO>(`/admin/topups/${id}/approve`)),
     rejectTopup: (id: number, req: ReviewGigcoinTopupRequest) =>
       data(http.post<GigcoinTopupRequestDTO>(`/admin/topups/${id}/reject`, req)),
+    helpRequests: (page) => data(http.get<Page<NotificationDTO>>('/admin/help-requests', { params: { page } })),
+    markHelpAnswered: (id) => data(http.post<void>(`/admin/help-requests/${id}/answered`)),
     phoneChecks: () => data(http.get<AdminPhoneCheckDTO[]>('/admin/phone-checks')),
     markPhoneCodeSent: (id) => data(http.post<AdminPhoneCheckDTO>(`/admin/phone-checks/${id}/sent`)),
     idChecks: (status, page = 0) => data(http.get<Page<AdminIdCheckDTO>>('/admin/id-checks', { params: { status, page } })),
