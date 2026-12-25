@@ -129,6 +129,17 @@ export function polishGigText(text: PolishGigText): Promise<PolishGigText> {
   return data(http.post<PolishGigText>('/ai/polish-gig', text))
 }
 
+/** Help topic ids that fit a question; empty when the AI is off or unsure. */
+export async function matchHelpTopics(question: string): Promise<string[]> {
+  const found = await data(http.post<{ topics: string[] }>('/help/match', { question }, { timeout: 10_000 }))
+  return found.topics
+}
+
+/** An admin gets an alert with the question and answers by email. */
+export async function messageSupport(question: string): Promise<void> {
+  await http.post('/help/support', { question })
+}
+
 function mapUserDTO(backendUser: UserDTO): UserDTO {
   const avatarUrl = backendUser.avatarUrl ?? backendUser.profileImage ?? null
   return {

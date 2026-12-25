@@ -29,6 +29,7 @@ import { TermsPage } from '@/pages/terms-page'
 import { PrivacyPage } from '@/pages/privacy-page'
 import { GuidelinesPage } from '@/pages/guidelines-page'
 import { RefundsPage } from '@/pages/refunds-page'
+import { AskPage } from '@/pages/ask-page'
 import { HelpPage } from '@/pages/help-page'
 import { DeleteAccountPage } from '@/pages/delete-account-page'
 import { usePreventZoom } from '@/hooks/use-prevent-zoom'
@@ -139,6 +140,7 @@ const router = createBrowserRouter([
       { path: '/guidelines', element: <GuidelinesPage /> },
       { path: '/refunds', element: <RefundsPage /> },
       { path: '/help', element: <HelpPage /> },
+      { path: '/help/ask', element: <AskPage /> },
       { path: '/delete-account', element: <DeleteAccountPage /> },
       { path: '/jobs/:id', element: <JobDetailsPage /> },
       { path: '/jobs/:id/edit', element: <NonAdminOnly><EditJobPage /></NonAdminOnly> },

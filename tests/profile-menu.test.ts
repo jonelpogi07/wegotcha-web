@@ -6,9 +6,9 @@ import { profileMenu } from '../src/lib/profile-menu.ts'
 const at = (path: string) => new URL('../' + path, import.meta.url)
 const read = (path: string) => readFileSync(at(path), 'utf8')
 
-test('a user sees eight rows, businesses first and account last', () => {
+test('a user sees nine rows, businesses first and help last', () => {
   assert.deepEqual(profileMenu({ admin: false }).map((r) => r.title), [
-    'My businesses', 'Earnings and schedule', 'My gigster work', 'GCash account', 'Reviews', 'Contact and home location', 'Settings', 'Account and security',
+    'My businesses', 'Earnings and schedule', 'My gigster work', 'GCash account', 'Reviews', 'Contact and home location', 'Settings', 'Account and security', 'Ask wegotcha',
   ])
 })
 
@@ -23,8 +23,9 @@ test('My businesses names what the person already has', () => {
 
 test('every row opens a page that exists', () => {
   const page = read('src/pages/profile-section-page.tsx')
-  for (const { id } of profileMenu({ admin: false })) assert.match(page, new RegExp(`case '${id}':`), id)
+  for (const { id } of profileMenu({ admin: false }).filter((r) => !r.to)) assert.match(page, new RegExp(`case '${id}':`), id)
   assert.match(read('src/App.tsx'), /path: '\/profile\/:section'/)
+  assert.match(read('src/App.tsx'), /path: '\/help\/ask'/)
 })
 
 test('the menu page no longer holds the long sections', () => {

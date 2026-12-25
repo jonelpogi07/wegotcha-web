@@ -1,9 +1,11 @@
-export type ProfilePageId = 'businesses' | 'earnings' | 'work' | 'gcash' | 'reviews' | 'contact' | 'settings' | 'account'
+export type ProfilePageId = 'businesses' | 'earnings' | 'work' | 'gcash' | 'reviews' | 'contact' | 'settings' | 'account' | 'help'
 
 export interface ProfileMenuRow {
   id: ProfilePageId
   title: string
   detail: string
+  /** Where the row goes when it is not a Profile page. */
+  to?: string
 }
 
 /** The Profile menu. A page missing here is one this person cannot open. */
@@ -24,5 +26,6 @@ export function profileMenu({ admin, businesses = [] }: { admin: boolean; busine
     { id: 'contact', title: 'Contact and home location', detail: '' },
     { id: 'settings', title: 'Settings', detail: 'Theme, alerts' },
     { id: 'account', title: 'Account and security', detail: 'Password, data' },
+    { id: 'help', title: 'Ask wegotcha', detail: 'Help with any question', to: '/help/ask' },
   ]
 }
