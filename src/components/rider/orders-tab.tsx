@@ -33,9 +33,10 @@ function fold(value: string) {
 }
 
 function matchesQuery(job: RiderJobDTO, query: string) {
-  if (!query) return true
+  const q = fold(query)
+  if (!q) return !query.trim() // a symbol alone matches no address
   const haystack = fold(`${job.pickupLabel ?? ''} ${job.dropoffLabel ?? ''}`)
-  return query.split(' ').every((word) => haystack.includes(word))
+  return q.split(' ').every((word) => haystack.includes(word))
 }
 
 const PILLS: readonly { id: OrdersPill; label: string }[] = [

@@ -30,6 +30,7 @@ import { PropertyCardSkeleton } from '@/components/property/property-card-skelet
 import { useSystemSettings } from '@/hooks/use-system-settings'
 import { FeatureTutorialModal, VOICE_SEARCH_TUTORIAL_STEPS } from '@/components/feature-tutorial-modal'
 import { MicPermissionDialog } from '@/components/mic-permission-dialog'
+import { filterAndRankSearchResults, getSearchMatchScore, getSearchNotice, mergeSearchResults } from '@/lib/catalog-search'
 import {
   findExploreTabIntent,
   hasIncompleteTabKeywordPhrase,
@@ -156,162 +157,9 @@ const GIGSTER_SORT_OPTIONS: { value: 'recommended' | 'rating' | 'completed'; lab
   { value: 'completed', label: 'Most Gigs Completed' },
 ]
 
-function normalizeSearchText(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .replace(/\s+/g, ' ')
-}
-
-function compactSearchText(value: string) {
-  return normalizeSearchText(value).replace(/\s/g, '')
-}
-
-function normalizePhoneticSearchText(value: string) {
-  return compactSearchText(value)
-    .replace(/ck/g, 'k')
-    .replace(/y/g, 'i')
-    .replace(/(.)\1+/g, '$1')
-}
-
-function getEditDistance(left: string, right: string, maxDistance: number) {
-  const tooFar = maxDistance + 1
-  if (Math.abs(left.length - right.length) > maxDistance) return tooFar
-  let previous = Array.from({ length: right.length + 1 }, (_value, index) => index <= maxDistance ? index : tooFar)
-  for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
-    const current = Array.from({ length: right.length + 1 }, () => tooFar)
-    if (leftIndex <= maxDistance) current[0] = leftIndex
-    const start = Math.max(1, leftIndex - maxDistance)
-    const end = Math.min(right.length, leftIndex + maxDistance)
-    for (let rightIndex = start; rightIndex <= end; rightIndex += 1) {
-      current[rightIndex] = Math.min(
-        current[rightIndex - 1] + 1,
-        previous[rightIndex] + 1,
-        previous[rightIndex - 1] + (left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1),
-      )
-    }
-    previous = current
-  }
-  return previous[right.length]
-}
-
-interface SearchMatch {
-  score: number
-  isFuzzy: boolean
-}
-
-function getSearchMatchScore(query: string, fields: readonly (string | null | undefined)[]) {
-  if (!query) return { score: 0, isFuzzy: false } satisfies SearchMatch
-  const words = query.split(' ').filter(Boolean)
-  const normalizedFields = fields
-    .filter((field): field is string => Boolean(field))
-    .map(normalizeSearchText)
-    .filter(Boolean)
-  const tokens = normalizedFields.flatMap((field) => field.split(' '))
-  const compactQuery = compactSearchText(query)
-  const compactFields = normalizedFields.map((field) => field.replace(/\s/g, ''))
-  if (compactFields.some((field) => field.includes(compactQuery))) {
-    return { score: 2000 + compactQuery.length, isFuzzy: false }
-  }
-
-  const phoneticQuery = normalizePhoneticSearchText(query)
-  const phoneticFields = normalizedFields.map(normalizePhoneticSearchText)
-  if (phoneticFields.some((field) => field.includes(phoneticQuery))) {
-    return { score: 1500 + phoneticQuery.length, isFuzzy: true }
-  }
-
-  let score = 0
-  let isFuzzy = false
-
-  for (const word of words) {
-    if (normalizedFields.some((field) => field.includes(word))) {
-      score += 1000
-      continue
-    }
-    if (word.length < 4) return undefined
-
-    const phoneticWord = normalizePhoneticSearchText(word)
-    if (tokens.some((token) => normalizePhoneticSearchText(token).includes(phoneticWord))) {
-      score += 500
-      isFuzzy = true
-      continue
-    }
-
-    const maxDistance = word.length <= 5 ? 1 : 2
-    const bestDistance = tokens.reduce((best, token) => {
-      const phoneticToken = normalizePhoneticSearchText(token)
-      if (Math.abs(phoneticToken.length - phoneticWord.length) > maxDistance) return best
-      return Math.min(best, getEditDistance(phoneticWord, phoneticToken, maxDistance))
-    }, maxDistance + 1)
-    if (bestDistance > maxDistance) return undefined
-    score += 100 - bestDistance * 10
-    isFuzzy = true
-  }
-  return { score, isFuzzy }
-}
-
 function getTodayDateKey() {
   const { year, month, day } = getManilaDateTimeParts(new Date())
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-}
-
-function mergeSearchResults<T extends { id: number }>(...groups: readonly (readonly T[])[]) {
-  const results = new Map<number, T>()
-  for (const group of groups) {
-    for (const item of group) {
-      if (!results.has(item.id)) results.set(item.id, item)
-    }
-  }
-  return [...results.values()]
-}
-
-function filterAndRankSearchResults<T>(
-  items: readonly T[],
-  query: string,
-  getFields: (item: T) => readonly (string | null | undefined)[],
-  fallbackItems: readonly T[] = [],
-) {
-  if (!query) return { items: [...items], mode: 'none' as const }
-  const collectMatches = (source: readonly T[]) => {
-    const exact: { item: T; index: number; score: number }[] = []
-    const fuzzy: { item: T; index: number; score: number }[] = []
-    source.forEach((item, index) => {
-      const match = getSearchMatchScore(query, getFields(item))
-      if (!match) return
-      const result = { item, index, score: match.score }
-      if (match.isFuzzy) fuzzy.push(result)
-      else exact.push(result)
-    })
-    return { exact, fuzzy }
-  }
-  const sortMatches = (matches: { item: T; index: number; score: number }[]) => matches
-    .sort((a, b) => b.score - a.score || a.index - b.index)
-    .map(({ item }) => item)
-  const scopedMatches = collectMatches(items)
-  if (scopedMatches.exact.length > 0) {
-    return { items: sortMatches(scopedMatches.exact), mode: 'exact' as const }
-  }
-  if (scopedMatches.fuzzy.length > 0) {
-    return { items: sortMatches(scopedMatches.fuzzy), mode: 'closest' as const }
-  }
-  const broaderMatches = collectMatches(fallbackItems)
-  const broadMatches = [...broaderMatches.exact, ...broaderMatches.fuzzy]
-  if (broadMatches.length > 0) {
-    return { items: sortMatches(broadMatches), mode: 'closest' as const }
-  }
-  return {
-    items: [...fallbackItems],
-    mode: fallbackItems.length > 0 ? 'fallback' as const : 'none' as const,
-  }
-}
-
-function getSearchNotice(mode: 'none' | 'exact' | 'closest' | 'fallback', query: string, availableLabel: string) {
-  if (mode === 'closest') return `Showing closest matches for "${query.trim()}"`
-  if (mode === 'fallback') return `No exact matches for "${query.trim()}" — showing available ${availableLabel}`
-  return null
 }
 
 function CatalogCategoryPills<Category extends string>({
@@ -479,7 +327,7 @@ export function ExplorePage() {
   })
   const query = searchInputs[tab]
   const deferredQuery = useDeferredValue(queries[tab])
-  const searchQuery = normalizeSearchText(deferredQuery)
+  const searchQuery = deferredQuery.trim()
 
   // A submitted search that names another tab; resolved once the current tab's results are in.
   const [pendingTabIntent, setPendingTabIntent] = useState<{ sourceTab: ExploreTab; query: string; intent: ExploreTabIntent } | null>(null)
@@ -496,7 +344,7 @@ export function ExplorePage() {
     setQueries((current) => ({ ...current, [sourceTab]: cleanedQuery }))
     setSearchInputs((current) => ({
       ...current,
-      [sourceTab]: !isFinal && !cleanedQuery ? nextQuery : cleanedQuery,
+      [sourceTab]: isFinal ? cleanedQuery : nextQuery, // never rewrite the box while someone is typing
     }))
     setPendingTabIntent(isFinal && intent && intent.tab !== sourceTab ? { sourceTab, query: nextQuery, intent } : null)
   }
