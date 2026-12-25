@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Camera, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -19,9 +19,18 @@ const hasGcash = (user: UserDTO | null | undefined) => Boolean(user?.gcashAccoun
 export function GcashStatus({ need }: { need: string }) {
   const { user } = useAuth()
   const ready = hasGcash(user)
+  const { mutate } = useSWRConfig()
+  // The account is added in another tab; look again when the person comes back.
+  useEffect(() => {
+    if (ready) return
+    const look = () => void mutate([ME_KEY, tokenStorage.get()])
+    window.addEventListener('focus', look)
+    return () => window.removeEventListener('focus', look)
+  }, [ready, mutate])
   return (
     <Link
       to="/profile/gcash"
+      target="_blank" // the form around it is not saved yet
       className={`flex min-h-12 items-center gap-3 rounded-xl border p-3 ${ready ? 'border-border bg-card' : 'border-warning-border bg-warning-soft text-warning-ink'}`}
     >
       {ready ? <CheckCircle2 className="size-5 shrink-0 text-success-ink" aria-hidden="true" /> : null}
@@ -36,7 +45,7 @@ export function GcashStatus({ need }: { need: string }) {
   )
 }
 
-/** The one GCash account used for the store, deliveries, stays, services and gigs. */
+/** The one GCash account used for the store, rider application, stays, services and gigs. */
 export function GcashAccountForm({ user }: { user: UserDTO }) {
   const { mutate } = useSWRConfig()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -81,7 +90,7 @@ export function GcashAccountForm({ user }: { user: UserDTO }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4">
       <p className="text-sm text-muted-foreground">
-        People pay you here for your store, deliveries, stays, services and gigs. Only someone who needs to pay you can see it. Use an
+        People pay you here for your store, stays, services and gigs. Riders need one to apply. Only someone who needs to pay you can see it. Use an
         account in the same name as your ID.
       </p>
       <div className="flex flex-col gap-1.5">

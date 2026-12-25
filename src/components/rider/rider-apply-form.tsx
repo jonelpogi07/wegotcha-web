@@ -68,7 +68,7 @@ export function RiderApplyForm({ rider, onSaved }: { rider?: PartnerRiderDTO | n
         </div>
       ) : null}
 
-      <GcashStatus need="Stores send your delivery fee to it. Add it before you apply." />
+      <GcashStatus need="An admin checks it with your application. Add it before you apply." />
 
       <Button type="submit" className="h-11 w-full font-bold" disabled={saving}>
         {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}

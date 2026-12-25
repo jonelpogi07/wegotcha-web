@@ -52,3 +52,10 @@ test('a GCash account needs a name, a mobile number and a QR', () => {
   assert.match(gcashError({ accountName: 'Ana', number: '12345', qrUrl: 'x' })!, /11-digit/)
   assert.match(gcashError({ accountName: 'Ana', number: '09171234567', qrUrl: '' })!, /QR/)
 })
+
+test('a payment the host denied is not called unpaid', () => {
+  const denied = stay({ status: 'CANCELLED', paymentReference: '9012345' })
+  assert.match(downpaymentNote(denied, 'guest') ?? '', /Admin was told/)
+  assert.match(downpaymentNote(denied, 'owner') ?? '', /9012345/)
+  assert.equal(downpaymentNote(stay({ status: 'CANCELLED' }), 'guest'), null)
+})

@@ -61,7 +61,7 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
   },
   {
     question: 'Where do I add my GCash account?',
-    answer: <p>Open Profile, then GCash account. Add it once and it is used for your store, deliveries, stays, services and gigs. Use an account in the same name as your ID.</p>,
+    answer: <p>Open Profile, then GCash account. Add it once and it is used for your store, stays, services and gigs. Riders need one to apply, but stores still hand over the delivery fee in cash. Use an account in the same name as your ID.</p>,
   },
   {
     question: 'What if the other person does not show up?',

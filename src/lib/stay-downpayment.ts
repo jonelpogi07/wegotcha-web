@@ -41,7 +41,12 @@ export function downpaymentNote(stay: DownpaymentStay, side: 'guest' | 'owner'):
       ? `The host did not find your payment. Check your GCash receipt and send it again before ${by}.`
       : `Send ${amount} to the host before ${by} to keep your dates.`
   }
-  if (stay.downpaymentRefund == null) return null
+  if (stay.downpaymentRefund == null) {
+    if (stay.status !== 'CANCELLED' || !stay.paymentReference) return null
+    return guest
+      ? `The host said your ${amount} did not arrive. Admin was told. Keep your GCash receipt.`
+      : `You said the ${amount} with reference ${stay.paymentReference} did not arrive. Admin was told.`
+  }
   const refund = formatPeso(stay.downpaymentRefund)
   if (stay.downpaymentRefund > 0) {
     return guest
