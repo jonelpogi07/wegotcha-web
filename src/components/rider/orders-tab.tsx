@@ -25,7 +25,6 @@ const SORT_OPTIONS: readonly { value: OrderSort; label: string }[] = [
   { value: 'server', label: 'Default' },
   { value: 'new', label: 'Newest' },
   { value: 'fee', label: 'Highest fee' },
-  { value: 'payment', label: 'Payment first' },
 ]
 
 /** Same folding the Explore search uses: no accents, lowercase, words only. */

@@ -48,8 +48,6 @@ const openOrders = [
 assert.deepEqual(sortOpenOrders(openOrders, 'server').map((o) => o.id), [1, 2, 3]) // default: as sent
 assert.deepEqual(sortOpenOrders(openOrders, 'new').map((o) => o.id), [3, 1, 2])
 assert.deepEqual(sortOpenOrders(openOrders, 'fee').map((o) => o.id), [3, 1, 2])
-// Paid orders first, then the highest fee.
-assert.deepEqual(sortOpenOrders(openOrders, 'payment').map((o) => o.id), [2, 3, 1])
 assert.deepEqual(openOrders.map((o) => o.id), [1, 2, 3]) // input is not changed
 
 assert.equal(formatPeso(39), '₱39')
