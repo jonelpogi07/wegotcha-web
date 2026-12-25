@@ -41,7 +41,8 @@ export function pickDay(day: string, { checkIn, checkOut, booked, today }: StayC
 }
 
 export function dayState(day: string, state: StayCalendarState): 'free' | 'booked' | 'off' {
-  if (pickDay(day, state)) return 'free'
+  // The check-out day is not a night of this stay, so the next guest's booking must not cross it out.
+  if (day === state.checkOut || pickDay(day, state)) return 'free'
   return day >= state.today && state.booked.has(day) ? 'booked' : 'off'
 }
 

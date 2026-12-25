@@ -41,6 +41,11 @@ test('a guest may leave on the first booked night, and arrive the day the last g
   assert.deepEqual(pickDay('2027-01-15', at()), { checkIn: '2027-01-15', checkOut: '' })
 })
 
+test('the chosen check-out day keeps its highlight even when the next guest arrives that day', () => {
+  assert.equal(dayState('2027-01-12', at('2027-01-10', '2027-01-12')), 'free')
+  assert.equal(dayState('2027-01-13', at('2027-01-10', '2027-01-12')), 'booked')
+})
+
 test('a stay never crosses a booked night: a free day after it starts a new stay', () => {
   assert.equal(dayState('2027-01-13', at('2027-01-10')), 'booked')
   assert.deepEqual(pickDay('2027-01-16', at('2027-01-10')), { checkIn: '2027-01-16', checkOut: '' })
