@@ -18,8 +18,6 @@ import type {
   PropertySearchParams,
   StayStatus,
   SearchNearbyGigstersRequest,
-  RiderHistoryItem,
-  RiderHistoryParams,
 } from '@/types'
 
 const CHAT_UPDATE_EVENT = 'wegotcha:chat-update'
@@ -211,14 +209,6 @@ export function useActiveRiderJobs(enabled = true) {
   return useSWR(key, () => api.riderJobs.active(), { ...liveOrderOptions, revalidateOnFocus: true })
 }
 
-const RIDER_HISTORY_PAGE_SIZE = 20
-
-/** Rider delivery summary for a period; unaffected by search, status or paging. */
-export function useRiderSummary(params: Pick<RiderHistoryParams, 'from' | 'to' | 'payment'>, enabled = true) {
-  const { isAuthenticated } = useAuth()
-  return useSWR(isAuthenticated && enabled ? ['/rider/jobs/summary', params] : null, () => api.riderJobs.summary(params), { keepPreviousData: true })
-}
-
 const LEDGER_PAGE_SIZE = 20
 
 export function useEarnings(period: EarningsPeriod) {
@@ -246,27 +236,6 @@ export function useLedger(period: EarningsPeriod, kind: WorkKind | null) {
     hasMore: data?.at(-1)?.content.length === LEDGER_PAGE_SIZE,
     loadMore: () => void setSize((data?.length ?? 0) + 1),
     isLoadingMore: data != null && size > data.length && swr.isValidating,
-  }
-}
-
-/** Rider delivery history, one page per "Load more". */
-export function useRiderHistory(params: Omit<RiderHistoryParams, 'page' | 'size'>, enabled = true) {
-  const { isAuthenticated } = useAuth()
-  const on = isAuthenticated && enabled
-  const swr = useSWRInfinite<Page<RiderHistoryItem>>(
-    (page, prev) => // Page is serialised VIA_DTO (no top-level `last`), so a short page marks the end.
-    (!on || (prev && prev.content.length < RIDER_HISTORY_PAGE_SIZE) ? null : ['/rider/jobs/history', params, page]),
-    ([, p, page]) => api.riderJobs.history({ ...(p as typeof params), page: page as number, size: RIDER_HISTORY_PAGE_SIZE }),
-    { revalidateFirstPage: true },
-  )
-  const { data, size, setSize } = swr
-  const last = data?.[data.length - 1]
-  return {
-    ...swr,
-    items: data?.flatMap((p) => p.content) ?? [],
-    hasMore: last != null && last.content.length === RIDER_HISTORY_PAGE_SIZE,
-    loadMore: () => void setSize((n) => n + 1),
-    isLoadingMore: data != null && size > data.length,
   }
 }
 
@@ -451,7 +420,7 @@ const ORDER_KEY_ROOTS = new Set([
   '/rider-orders/mine',
   '/rider/jobs/active',
   '/rider/jobs/available',
-  '/rider/jobs/summary',
+  '/earnings',
 ])
 
 /** SWR serialises array keys as `@"/merchant-orders/:id",#id:31`. */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compareText, earningsLink, entryText, eventText, scheduleGroups, shownKinds, totalsOf, type EarningsEntry, type EarningsKind, type ScheduleEvent } from '../src/lib/earnings.ts'
+import { compareText, earningsLink, entryText, eventText, scheduleGroups, shownKinds, totalsOf, workKindParam, type EarningsEntry, type EarningsKind, type ScheduleEvent } from '../src/lib/earnings.ts'
 
 const kind = (k: EarningsKind['kind'], over: Partial<EarningsKind> = {}): EarningsKind =>
   ({ kind: k, jobs: 1, paid: 100, fees: 10, kept: 90, notDone: 0, toReturn: 0, previousKept: 0, ...over })
@@ -14,6 +14,11 @@ test('totals cover all work or one kind', () => {
   assert.deepEqual(totalsOf(kinds, null), { jobs: 2, paid: 150, fees: 35, kept: 115, notDone: 0, toReturn: 5, previousKept: 7 })
   assert.equal(totalsOf(kinds, 'GIG').kept, 25)
   assert.equal(totalsOf(kinds, 'STORE').kept, 0)
+})
+
+test('a link can open one kind of work; anything else opens all work', () => {
+  assert.equal(workKindParam('DELIVERY'), 'DELIVERY')
+  for (const bad of [null, undefined, '', 'delivery', 'toString', ['DELIVERY']]) assert.equal(workKindParam(bad), null)
 })
 
 test('the kinds shown come from money and from open work, in one fixed order', () => {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import {
   BedDouble,
   Check,
@@ -56,6 +56,7 @@ import type { Pin, UserDTO } from '@/types'
 /** One page of the Profile menu, at /profile/:section. */
 export function ProfileSectionPage() {
   const { section } = useParams()
+  const [params] = useSearchParams()
   const { user } = useAuth()
   const row = profileMenu({ admin: user?.role === 'ADMIN' }).find((r) => r.id === section)
   useDocumentTitle(row?.title ?? 'Profile')
@@ -67,7 +68,7 @@ export function ProfileSectionPage() {
 
   return (
     <>
-      <PageHeader title={row?.title ?? 'Profile'} backTo="/profile" />
+      <PageHeader title={row?.title ?? 'Profile'} backTo={params.get('kind') === 'DELIVERY' ? '/explore?tab=orders&pill=mine' : '/profile'} />
       <RequireAuth title="Log in to view your profile">
         {!user ? null : row ? (
           <div className="flex flex-col gap-4 px-4 pt-4 pb-6">

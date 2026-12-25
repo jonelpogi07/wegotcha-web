@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { ChevronRight, Download, Loader2 } from 'lucide-react'
 import { AdminDateRangeFilter, describeAdminDateRange, type AdminDateRangeValue } from '@/components/admin/AdminDateRangeFilter'
 import { Button } from '@/components/ui/button'
@@ -7,7 +7,7 @@ import { useEarnings, useLedger, useSchedule } from '@/hooks/use-api'
 import { createAdminWorkbookSheet, excelDate, exportAdminWorkbook } from '@/lib/admin-xlsx'
 import { presetToDayRange } from '@/lib/date-range-presets'
 import { formatManilaDateTime, manilaDateKey } from '@/lib/date-time'
-import { compareText, earningsLink, entryText, eventText, scheduleGroups, shownKinds, totalsOf, WORK_KIND_LABELS, type EarningsDTO, type EarningsEntry, type EarningsPeriod, type ScheduleEvent, type WorkKind } from '@/lib/earnings'
+import { compareText, earningsLink, entryText, eventText, scheduleGroups, shownKinds, totalsOf, workKindParam, WORK_KIND_LABELS, type EarningsDTO, type EarningsEntry, type EarningsPeriod, type ScheduleEvent, type WorkKind } from '@/lib/earnings'
 import { formatPeso } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
@@ -15,8 +15,10 @@ import { api } from '@/services/api'
 /** Profile > Earnings and schedule: what this person earned and what is coming, over all their work. */
 export function EarningsSection() {
   const [range, setRange] = useState<AdminDateRangeValue>({ preset: 'THIS_MONTH', startDate: '', endDate: '' })
-  const [kind, setKind] = useState<WorkKind | null>(null)
-  const [view, setView] = useState<'schedule' | 'ledger'>('schedule')
+  const [params] = useSearchParams()
+  const linked = workKindParam(params.get('kind'))
+  const [kind, setKind] = useState<WorkKind | null>(linked)
+  const [view, setView] = useState<'schedule' | 'ledger'>(linked ? 'ledger' : 'schedule')
   const period = useMemo(() => presetToDayRange(range.preset, range), [range])
   const earnings = useEarnings(period)
   const schedule = useSchedule()

@@ -17,6 +17,11 @@ export interface EarningsPeriod { from?: string; to?: string }
 export const WORK_KINDS: readonly WorkKind[] = ['STAY', 'STORE', 'DELIVERY', 'SERVICE', 'GIG']
 export const WORK_KIND_LABELS: Record<WorkKind, string> = { STAY: 'Stays', STORE: 'Store', DELIVERY: 'Deliveries', SERVICE: 'Services', GIG: 'Gigs' }
 
+/** The kind of work a link asks for, such as /profile/earnings?kind=DELIVERY. */
+export function workKindParam(value: unknown): WorkKind | null {
+  return typeof value === 'string' && Object.hasOwn(WORK_KIND_LABELS, value) ? value as WorkKind : null
+}
+
 const EVENT_LABELS: Record<string, string> = {
   STAY_REQUEST: 'Stay request', STAY_WAIT: 'Waiting for the guest to answer', DOWNPAYMENT_CHECK: 'Check the downpayment',
   DOWNPAYMENT_WAIT: 'Waiting for the downpayment', CHECK_IN: 'Check-in', CHECK_OUT: 'Check-out',

@@ -2,8 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, use
 import { Link, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { Search, SearchX, X, Briefcase, Users, Store, Wrench, Mic, HelpCircle, Package, BedDouble, Home } from 'lucide-react'
-import { OrdersPaymentChips, OrdersTab } from '@/components/rider/orders-tab'
-import { DEFAULT_HISTORY_FILTERS, RiderHistoryFilterButton, type HistoryFilters } from '@/components/rider/rider-history'
+import { OrdersTab } from '@/components/rider/orders-tab'
 import { CategoryPills, FilterButton, type FeedFilters } from '@/components/explore/explore-controls'
 import { BrandLogo } from '@/components/brand-logo'
 import { JobCard, JobCardSkeleton } from '@/components/job-card'
@@ -17,7 +16,7 @@ import { formatPay, formatSchedule, CATEGORY_LABELS, MERCHANT_CATEGORIES, MERCHA
 import { cn, initials } from '@/lib/utils'
 import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
-import type { JobCategory, ApplicationDTO, JobPostDTO, NearbyGigsterDTO, LocationOption, MerchantCategory, RiderPaymentMethod, ServiceCategory } from '@/types'
+import type { JobCategory, ApplicationDTO, JobPostDTO, NearbyGigsterDTO, LocationOption, MerchantCategory, ServiceCategory } from '@/types'
 import { UrgencyBadge } from '@/components/badges'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { MerchantCard } from '@/components/merchant/merchant-card'
@@ -514,9 +513,6 @@ export function ExplorePage() {
   const [merchantLocation, setMerchantLocation] = useState<LocationOption | null>(null)
   const [serviceLocation, setServiceLocation] = useState<LocationOption | null>(null)
   const [gigsterSort, setGigsterSort] = useState<'recommended' | 'rating' | 'completed'>('recommended')
-  // Orders keeps its payment filter in the header row, like every other tab's chips.
-  const [orderPayment, setOrderPayment] = useState<RiderPaymentMethod | null>(null)
-  const [historyFilters, setHistoryFilters] = useState<HistoryFilters>(DEFAULT_HISTORY_FILTERS)
   const [inviteTargetGigster, setInviteTargetGigster] = useState<NearbyGigsterDTO | null>(null)
   const [detailGigster, setDetailGigster] = useState<NearbyGigsterDTO | null>(null)
   const [invitingGigId, setInvitingGigId] = useState<number | null>(null)
@@ -1387,11 +1383,7 @@ setAppsByGig(map)
               <MicPermissionDialog open={micBlocked} onOpenChange={setMicBlocked} onRetry={() => void toggleVoiceSearch()} />
             </form>
           </div>
-          {tab === 'orders' ? (
-            <div className="shrink-0">
-              <RiderHistoryFilterButton filters={historyFilters} onChange={setHistoryFilters} />
-            </div>
-          ) : tab === 'properties' ? (
+          {tab === 'orders' ? null : tab === 'properties' ? (
             <div className="shrink-0">
               <PropertyFilterButton filters={propertyFilters} onChange={setPropertyFilters} todayKey={todayKey} />
             </div>
@@ -1480,7 +1472,8 @@ setAppsByGig(map)
         <div
           className={cn(
             'grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
-            headerHidden ? '-mt-2 pointer-events-none grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
+            // Orders has no chips here, so its row stays closed.
+            headerHidden || tab === 'orders' ? '-mt-2 pointer-events-none grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
           )}
         >
         <div className="min-h-0 min-w-0">
@@ -1508,8 +1501,6 @@ setAppsByGig(map)
             categories={PROPERTY_TYPES}
             onChange={(value) => setPropertyFilters((f) => ({ ...f, type: Array.isArray(value) ? value[0] : value }))}
           />
-        ) : tab === 'orders' ? (
-          <OrdersPaymentChips value={orderPayment} onChange={setOrderPayment} />
         ) : null}
         </div>
         </div>
@@ -1703,7 +1694,7 @@ setAppsByGig(map)
           )}
         </section>
       ) : tab === 'orders' ? (
-        <OrdersTab query={searchQuery} payment={orderPayment} history={historyFilters} />
+        <OrdersTab query={searchQuery} />
       ) : tab === 'merchant' ? (
         <section aria-labelledby="merchant-heading" className="flex flex-col gap-3 px-4 pt-4">
           <h2 id="merchant-heading" className="text-base font-extrabold">

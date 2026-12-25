@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Loader2, SearchX, Truck } from 'lucide-react'
+import { ChevronRight, Loader2, SearchX, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import { buttonVariants } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -8,12 +8,13 @@ import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { loginHref } from '@/components/require-auth'
 import { RiderActiveOrder } from '@/components/rider/rider-active-order'
 import { RiderJobCard } from '@/components/rider/rider-job-card'
-import { RiderHistoryList, RiderSummaryCard, type HistoryFilters } from '@/components/rider/rider-history'
-import { useActiveRiderJobs, useAvailableRiderJobs, useMyPartnerRider } from '@/hooks/use-api'
+import { useActiveRiderJobs, useAvailableRiderJobs, useEarnings, useMyPartnerRider } from '@/hooks/use-api'
 import { useRiderLocation } from '@/hooks/use-rider-location'
 import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
-import { sortOpenOrders, type OrderSort } from '@/lib/rider-order'
+import { presetToDayRange } from '@/lib/date-range-presets'
+import { totalsOf } from '@/lib/earnings'
+import { formatPeso, sortOpenOrders, type OrderSort } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import type { RiderJobDTO, RiderPaymentMethod } from '@/types'
 
@@ -43,11 +44,8 @@ const PILLS: readonly { id: OrdersPill; label: string }[] = [
   { id: 'mine', label: 'My deliveries' },
 ]
 
-/**
- * The payment filter, drawn in the Explore header where every other tab keeps its chips,
- * so the Orders tab needs no top spacing of its own.
- */
-export function OrdersPaymentChips({ value, onChange }: {
+/** Payment filter for the available orders. */
+function OrdersPaymentChips({ value, onChange }: {
   value: RiderPaymentMethod | null
   onChange: (value: RiderPaymentMethod | null) => void
 }) {
@@ -55,13 +53,14 @@ export function OrdersPaymentChips({ value, onChange }: {
     <div role="group" aria-label="Payment filter" className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
       <FilterChip active={value === null} onClick={() => onChange(null)}>All</FilterChip>
       <FilterChip active={value === 'COD'} onClick={() => onChange(value === 'COD' ? null : 'COD')}>COD</FilterChip>
-      <FilterChip active={value === 'ONLINE_PAYMENT'} onClick={() => onChange(value === 'ONLINE_PAYMENT' ? null : 'ONLINE_PAYMENT')}>Online</FilterChip>
+      <FilterChip active={value === 'ONLINE_PAYMENT'} onClick={() => onChange(value === 'ONLINE_PAYMENT' ? null : 'ONLINE_PAYMENT')}>Payment First</FilterChip>
     </div>
   )
 }
 
 /** Explore → Orders: the rider's side of merchant deliveries (apply, go available, accept, run active orders). */
-export function OrdersTab({ query = '', payment, history }: { query?: string; payment: RiderPaymentMethod | null; history: HistoryFilters }) {
+export function OrdersTab({ query = '' }: { query?: string }) {
+  const [payment, setPayment] = useState<RiderPaymentMethod | null>(null)
   const { isAuthenticated, user } = useAuth()
   const { data: rider, isLoading, error, mutate } = useMyPartnerRider()
   const approved = rider?.status === 'APPROVED'
@@ -217,7 +216,7 @@ export function OrdersTab({ query = '', payment, history }: { query?: string; pa
         </p>
       ) : null}
 
-      {pill === 'mine' ? <RiderSummaryCard filters={history} payment={payment} /> : null}
+      {pill === 'mine' ? <EarningsLink /> : rider.isAvailable ? <OrdersPaymentChips value={payment} onChange={setPayment} /> : null}
 
       <div className="flex min-w-0 items-center justify-between gap-3">
         <h2 id="orders-heading" className="min-w-0 flex-1 truncate text-base font-extrabold">
@@ -276,9 +275,18 @@ export function OrdersTab({ query = '', payment, history }: { query?: string; pa
           Turn on Available for orders to see open orders.
         </p>
       )}
-
-      {pill === 'mine' ? <RiderHistoryList filters={history} payment={payment} query={query} /> : null}
     </section>
+  )
+}
+
+/** This month's delivery fees; the finished deliveries themselves are in the ledger. */
+function EarningsLink() {
+  const { data } = useEarnings(presetToDayRange('THIS_MONTH'))
+  return (
+    <Link to="/profile/earnings?kind=DELIVERY" className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <span className="min-w-0 truncate">{data ? <><strong className="tabular-nums text-success-ink">{formatPeso(totalsOf(data.kinds, 'DELIVERY').kept)}</strong> this month</> : 'Your deliveries'}</span>
+      <span className="flex shrink-0 items-center gap-1 font-semibold">See earnings <ChevronRight className="size-4" aria-hidden="true" /></span>
+    </Link>
   )
 }
 
