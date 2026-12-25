@@ -43,8 +43,8 @@ const PILLS: readonly { id: OrdersPill; label: string }[] = [
   { id: 'mine', label: 'My deliveries' },
 ]
 
-/** Payment filter for the available orders. */
-function OrdersPaymentChips({ value, onChange }: {
+/** Payment filter for both lists, drawn in the Explore header where every other tab keeps its chips. */
+export function OrdersPaymentChips({ value, onChange }: {
   value: RiderPaymentMethod | null
   onChange: (value: RiderPaymentMethod | null) => void
 }) {
@@ -58,8 +58,7 @@ function OrdersPaymentChips({ value, onChange }: {
 }
 
 /** Explore → Orders: the rider's side of merchant deliveries (apply, go available, accept, run active orders). */
-export function OrdersTab({ query = '' }: { query?: string }) {
-  const [payment, setPayment] = useState<RiderPaymentMethod | null>(null)
+export function OrdersTab({ query = '', payment }: { query?: string; payment: RiderPaymentMethod | null }) {
   const { isAuthenticated, user } = useAuth()
   const { data: rider, isLoading, error, mutate } = useMyPartnerRider()
   const approved = rider?.status === 'APPROVED'
@@ -159,6 +158,7 @@ export function OrdersTab({ query = '' }: { query?: string }) {
   }
 
   const activeJobs = (active ?? []).filter((job) => matchesQuery(job, query))
+  const shownJobs = activeJobs.filter((job) => payment === null || job.paymentMethod === payment)
   const openJobs = jobs ?? []
   const availableJobs = sortOpenOrders(
     openJobs.filter((job) => matchesQuery(job, query) && (payment === null || job.paymentMethod === payment)),
@@ -166,7 +166,7 @@ export function OrdersTab({ query = '' }: { query?: string }) {
   )
   const filtering = Boolean(query) || payment !== null
   const pill = picked ?? (activeJobs.length > 0 ? 'mine' : 'available')
-  const orderCount = pill === 'mine' ? activeJobs.length : availableJobs.length
+  const orderCount = pill === 'mine' ? shownJobs.length : availableJobs.length
 
   return (
     <section aria-labelledby="orders-heading" className="flex flex-col gap-3 px-4 pt-4 pb-10">
@@ -215,7 +215,7 @@ export function OrdersTab({ query = '' }: { query?: string }) {
         </p>
       ) : null}
 
-      {pill === 'mine' ? <EarningsLink /> : rider.isAvailable ? <OrdersPaymentChips value={payment} onChange={setPayment} /> : null}
+      {pill === 'mine' ? <EarningsLink /> : null}
 
       <div className="flex min-w-0 items-center justify-between gap-3">
         <h2 id="orders-heading" className="min-w-0 flex-1 truncate text-base font-extrabold">
@@ -242,14 +242,14 @@ export function OrdersTab({ query = '' }: { query?: string }) {
       </div>
 
       {pill === 'mine' ? (
-        activeJobs.length === 0 ? (
+        shownJobs.length === 0 ? (
           <EmptyState
-            title={query ? 'No ongoing delivery matches your search' : 'No ongoing delivery'}
-            hint="Take one from Available."
+            title={activeJobs.length > 0 ? 'No ongoing delivery matches your filter' : query ? 'No ongoing delivery matches your search' : 'No ongoing delivery'}
+            hint={activeJobs.length > 0 ? 'Choose All to see every delivery.' : 'Take one from Available.'}
           />
         ) : (
           <div className="flex flex-col gap-3 pb-4" aria-label="Your active orders">
-            {activeJobs.map((job) => (
+            {shownJobs.map((job) => (
               <RiderActiveOrder key={`${job.kind}-${job.id}`} job={job} onChanged={async () => { await mutateActive(); await mutateJobs() }} />
             ))}
           </div>
