@@ -60,6 +60,10 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     answer: <p>Some hosts ask for part of the total to hold your dates. You see it before you book. When the host accepts, you have 24 hours to send it to the host's GCash, then add the reference number and a screenshot. The stay is confirmed when the host finds the payment. You pay the rest at the property. You get all of it back if the host cancels or if you cancel 3 or more days before check-in. If you cancel later or do not arrive, the host keeps it. The host sends refunds, not wegotcha.</p>,
   },
   {
+    question: 'How do I see what I earned?',
+    answer: <p>Open Profile, then Earnings and schedule. It shows what you keep after system fees, your coming bookings, orders and deliveries, and every finished job. The amounts are the agreed prices, so check your cash and GCash for what you really received. You can download it as an Excel file.</p>,
+  },
+  {
     question: 'Where do I add my GCash account?',
     answer: <p>Open Profile, then GCash account. Add it once and it is used for your store, stays, services and gigs. Riders need one to apply, but stores still hand over the delivery fee in cash. Use an account in the same name as your ID.</p>,
   },

@@ -1,0 +1,95 @@
+// Rules and words of the Earnings & schedule page. Same file in the website and the app.
+import { formatPeso } from './rider-order.ts'
+
+export type WorkKind = 'STAY' | 'STORE' | 'DELIVERY' | 'SERVICE' | 'GIG'
+export interface EarningsKind { kind: WorkKind; jobs: number; paid: number; fees: number; kept: number; notDone: number; toReturn: number; previousKept: number }
+export interface EarningsDTO { from: string | null; to: string | null; compared: boolean; kinds: EarningsKind[] }
+export interface EarningsEntry {
+  kind: WorkKind; id: number; title: string; person: string; at: string; paid: number; fee: number; refund: number
+  state: 'DONE' | 'DOWNPAYMENT_KEPT' | 'REFUND_DUE' | 'DISPUTED' | 'CANCELLED' | 'NO_SHOW'; hourly: boolean
+}
+export interface ScheduleEvent {
+  kind: WorkKind; id: number; event: string; needsAnswer: boolean; day: string | null; time: string | null
+  title: string; person: string; detail: string | null; amount: number; prepaid: number
+}
+export interface EarningsPeriod { from?: string; to?: string }
+
+export const WORK_KINDS: readonly WorkKind[] = ['STAY', 'STORE', 'DELIVERY', 'SERVICE', 'GIG']
+export const WORK_KIND_LABELS: Record<WorkKind, string> = { STAY: 'Stays', STORE: 'Store', DELIVERY: 'Deliveries', SERVICE: 'Services', GIG: 'Gigs' }
+
+const EVENT_LABELS: Record<string, string> = {
+  STAY_REQUEST: 'Stay request', STAY_WAIT: 'Waiting for the guest to answer', DOWNPAYMENT_CHECK: 'Check the downpayment',
+  DOWNPAYMENT_WAIT: 'Waiting for the downpayment', CHECK_IN: 'Check-in', CHECK_OUT: 'Check-out',
+  ORDER_PENDING_MERCHANT: 'New order', ORDER_PAYMENT_CHECK: 'Check the payment', ORDER_SEARCHING_RIDER: 'Finding a rider',
+  ORDER_PENDING_PAYMENT: 'Waiting for payment', ORDER_PREPARING: 'Prepare the order', ORDER_READY_FOR_PICKUP: 'Waiting for the rider', ORDER_PICKED_UP: 'On the way to the customer',
+  DELIVERY_PENDING_PAYMENT: 'Waiting for payment', DELIVERY_PREPARING: 'Store is preparing', DELIVERY_READY_FOR_PICKUP: 'Pick up the order', DELIVERY_PICKED_UP: 'Deliver the order',
+  JOB_REQUEST: 'Work request', JOB_WAIT: 'Waiting for the client to answer', JOB_BOOKED: 'Booked',
+}
+
+export function totalsOf(kinds: EarningsKind[], only: WorkKind | null) {
+  const sum = { jobs: 0, paid: 0, fees: 0, kept: 0, notDone: 0, toReturn: 0, previousKept: 0 }
+  for (const k of kinds) {
+    if (only && k.kind !== only) continue
+    for (const key of Object.keys(sum) as (keyof typeof sum)[]) sum[key] += k[key]
+  }
+  return sum
+}
+
+/** Only the kinds of work this person does, always in the same order. */
+export function shownKinds(kinds: EarningsKind[], events: ScheduleEvent[]): WorkKind[] {
+  return WORK_KINDS.filter((k) => kinds.some((x) => x.kind === k) || events.some((e) => e.kind === k))
+}
+
+const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / 86_400_000
+const dayText = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })
+
+/** Null when there is nothing to compare: no money in either period, or a period without a start and end. */
+export function compareText(kept: number, previous: number, { from, to }: EarningsPeriod): string | null {
+  if (!from || !to || (kept === 0 && previous === 0)) return null
+  const days = dayNumber(to) - dayNumber(from) + 1
+  const before = days === 1 ? 'the day before' : `the ${days} days before`
+  if (kept === previous) return `Same as ${before}`
+  return `${formatPeso(Math.abs(kept - previous))} ${kept > previous ? 'more' : 'less'} than ${before}`
+}
+
+/** The server already sorts by day; this only adds the headings. `today` is a Manila YYYY-MM-DD. */
+export function scheduleGroups(events: ScheduleEvent[], today: string): { title: string; events: ScheduleEvent[] }[] {
+  const groups = new Map<string, ScheduleEvent[]>([['Needs your answer', []], ['Past its date', []], ['Now', []]])
+  for (const e of events) {
+    const title = e.needsAnswer ? 'Needs your answer'
+      : !e.day ? 'Now'
+      : e.day < today ? 'Past its date'
+      : e.day === today ? 'Today'
+      : dayNumber(e.day) - dayNumber(today) === 1 ? 'Tomorrow' : dayText(e.day)
+    groups.set(title, [...(groups.get(title) ?? []), e])
+  }
+  return [...groups].filter(([, list]) => list.length > 0).map(([title, list]) => ({ title, events: list }))
+}
+
+export function eventText(e: ScheduleEvent): { label: string; when: string | null; money: string | null } {
+  const plain = e.event.replaceAll('_', ' ').toLowerCase()
+  const clock = e.time ? new Date(`2000-01-01T${e.time.slice(0, 5)}:00Z`).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }) : null
+  const job = e.kind === 'SERVICE' || e.kind === 'GIG'
+  // Things to answer are not under a day heading, so they carry their own date.
+  const day = e.day && e.needsAnswer ? dayText(e.day) : null
+  return {
+    label: EVENT_LABELS[e.event] ?? plain[0].toUpperCase() + plain.slice(1),
+    when: [day, clock].filter(Boolean).join(', ') || (job && !e.day ? 'As soon as possible' : null),
+    money: e.event === 'CHECK_OUT' ? null : e.prepaid > 0 ? `${formatPeso(Math.max(e.amount - e.prepaid, 0))} left to pay` : formatPeso(e.amount),
+  }
+}
+
+export function entryText(e: EarningsEntry): { kept: string; how: string | null; note: string | null } {
+  const note = {
+    DONE: null, DOWNPAYMENT_KEPT: 'Downpayment kept', REFUND_DUE: `Return ${formatPeso(e.refund)} to the guest`,
+    DISPUTED: 'Payment not confirmed, admin is checking', CANCELLED: 'Cancelled', NO_SHOW: 'Guest did not come',
+  }[e.state]
+  const how = [`${formatPeso(e.paid)} paid`, e.fee > 0 ? `${e.fee} GigCoin fee` : 'no fee', e.hourly ? 'hourly rate counted once' : null]
+  return { kept: formatPeso(e.paid - e.fee), how: e.paid > 0 ? how.filter(Boolean).join(' · ') : null, note }
+}
+
+/** Stays have no page of their own, so they open the host's list of bookings. */
+export function earningsLink(kind: WorkKind, id: number): string {
+  if (kind === 'STAY') return '/explore?tab=properties&pill=incoming'
+  return kind === 'STORE' || kind === 'DELIVERY' ? `/orders/${id}` : `/jobs/${id}`
+}

@@ -71,18 +71,20 @@ export async function exportAdminWorkbook({
   reportName,
   fileName,
   summarySheetName = 'Report Summary',
+  creator = 'wegotcha Admin',
   summaryRows,
   sheets,
 }: {
   reportName: string
   fileName: string
   summarySheetName?: string
+  creator?: string
   summaryRows: AdminWorkbookSummaryRow[]
   sheets: AdminWorkbookSheet[]
 }) {
   const { default: ExcelJS } = await import('exceljs')
   const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'wegotcha Admin'
+  workbook.creator = creator
   workbook.created = new Date()
 
   const summary = workbook.addWorksheet(summarySheetName)

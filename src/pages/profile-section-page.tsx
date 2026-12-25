@@ -26,6 +26,7 @@ import { ChangePasswordDialog } from '@/components/change-password-dialog'
 import { DeleteAccountDialog } from '@/components/delete-account-dialog'
 import { EditProfileDialog } from '@/components/edit-profile-dialog'
 import { useHideTutorialButtons } from '@/components/feature-tutorial-modal'
+import { EarningsSection } from '@/components/earnings-section'
 import { MyGigsterServices } from '@/components/gigster/my-gigster-services'
 import { GcashAccountForm } from '@/components/gcash-account'
 import { IdCheckNote } from '@/components/id-check-note'
@@ -84,6 +85,8 @@ function SectionBody({ id, user }: { id: ProfilePageId; user: UserDTO }) {
   switch (id) {
     case 'businesses':
       return <Businesses />
+    case 'earnings':
+      return <EarningsSection />
     case 'work':
       return <GigsterWork user={user} />
     case 'gcash':

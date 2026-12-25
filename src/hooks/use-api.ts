@@ -1,3 +1,4 @@
+import type { EarningsEntry, EarningsPeriod, WorkKind } from '@/lib/earnings'
 import type { ArrivalKind } from '@/lib/arrival-code'
 import useSWR, { unstable_serialize, useSWRConfig, type Key, type SWRConfiguration } from 'swr'
 import useSWRInfinite, { unstable_serialize as serializeInfinite } from 'swr/infinite'
@@ -216,6 +217,36 @@ const RIDER_HISTORY_PAGE_SIZE = 20
 export function useRiderSummary(params: Pick<RiderHistoryParams, 'from' | 'to' | 'payment'>, enabled = true) {
   const { isAuthenticated } = useAuth()
   return useSWR(isAuthenticated && enabled ? ['/rider/jobs/summary', params] : null, () => api.riderJobs.summary(params), { keepPreviousData: true })
+}
+
+const LEDGER_PAGE_SIZE = 20
+
+export function useEarnings(period: EarningsPeriod) {
+  const { isAuthenticated } = useAuth()
+  return useSWR(isAuthenticated ? ['/earnings', period] : null, () => api.earnings.summary(period), { keepPreviousData: true })
+}
+
+export function useSchedule() {
+  const { isAuthenticated } = useAuth()
+  return useSWR(isAuthenticated ? '/earnings/schedule' : null, () => api.earnings.schedule(), { revalidateOnFocus: true })
+}
+
+/** Finished and cancelled work, one page per "Load more". */
+export function useLedger(period: EarningsPeriod, kind: WorkKind | null) {
+  const { isAuthenticated } = useAuth()
+  const { data, size, setSize, ...swr } = useSWRInfinite<Page<EarningsEntry>>(
+    (page, prev) => (!isAuthenticated || (prev && prev.content.length < LEDGER_PAGE_SIZE) ? null : ['/earnings/ledger', period, kind, page]),
+    ([, , , page]) => api.earnings.ledger({ ...period, kind: kind ?? undefined, page: page as number, size: LEDGER_PAGE_SIZE }),
+    { revalidateFirstPage: true },
+  )
+  return {
+    ...swr,
+    // Paging by offset can repeat a row when new work ends between pages.
+    entries: [...new Map((data?.flatMap((p) => p.content) ?? []).map((e) => [e.kind + e.id, e])).values()],
+    hasMore: data?.at(-1)?.content.length === LEDGER_PAGE_SIZE,
+    loadMore: () => void setSize((data?.length ?? 0) + 1),
+    isLoadingMore: data != null && size > data.length && swr.isValidating,
+  }
 }
 
 /** Rider delivery history, one page per "Load more". */

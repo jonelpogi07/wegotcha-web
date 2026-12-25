@@ -1,3 +1,4 @@
+import type { EarningsDTO, EarningsEntry, ScheduleEvent } from '@/lib/earnings'
 import type { GcashFields } from '@/lib/stay-downpayment'
 import axios, { AxiosError } from 'axios'
 import type {
@@ -372,6 +373,11 @@ const springBootApi: WegotchaApi = {
         }),
       ),
     codStatus: (total) => data(http.get<CodStatusDTO>('/rider-orders/cod-status', { params: { total } })),
+  },
+  earnings: {
+    summary: (params) => data(http.get<EarningsDTO>('/earnings', { params })),
+    ledger: (params) => data(http.get<Page<EarningsEntry>>('/earnings/ledger', { params })),
+    schedule: () => data(http.get<ScheduleEvent[]>('/earnings/schedule')),
   },
   riderJobs: {
     available: (lat, lng) => data(http.get<RiderJobDTO[]>('/rider/jobs/available', { params: { lat, lng } })),

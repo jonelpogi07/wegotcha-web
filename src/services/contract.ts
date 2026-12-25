@@ -1,3 +1,4 @@
+import type { EarningsDTO, EarningsEntry, EarningsPeriod, ScheduleEvent, WorkKind } from '@/lib/earnings'
 import type { GcashFields } from '@/lib/stay-downpayment'
 import type { ArrivalKind } from '@/lib/arrival-code'
 import type {
@@ -353,6 +354,12 @@ export interface WegotchaApi {
     quote(from: { lat: number; lng: number }, to: { lat: number; lng: number }): Promise<DeliveryQuoteDTO>
     /** GET /rider-orders/cod-status?total= */
     codStatus(total: number): Promise<CodStatusDTO>
+  }
+  /** /api/v1/earnings: the signed-in earner's own money and schedule. */
+  earnings: {
+    summary(period: EarningsPeriod): Promise<EarningsDTO>
+    ledger(params: EarningsPeriod & { kind?: WorkKind; page: number; size: number }): Promise<Page<EarningsEntry>>
+    schedule(): Promise<ScheduleEvent[]>
   }
   /** /api/v1/rider/jobs */
   riderJobs: {

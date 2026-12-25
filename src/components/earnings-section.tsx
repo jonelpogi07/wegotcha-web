@@ -1,0 +1,267 @@
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import { ChevronRight, Download, Loader2 } from 'lucide-react'
+import { AdminDateRangeFilter, describeAdminDateRange, type AdminDateRangeValue } from '@/components/admin/AdminDateRangeFilter'
+import { Button } from '@/components/ui/button'
+import { useEarnings, useLedger, useSchedule } from '@/hooks/use-api'
+import { createAdminWorkbookSheet, excelDate, exportAdminWorkbook } from '@/lib/admin-xlsx'
+import { presetToDayRange } from '@/lib/date-range-presets'
+import { formatManilaDateTime, manilaDateKey } from '@/lib/date-time'
+import { compareText, earningsLink, entryText, eventText, scheduleGroups, shownKinds, totalsOf, WORK_KIND_LABELS, type EarningsDTO, type EarningsEntry, type EarningsPeriod, type ScheduleEvent, type WorkKind } from '@/lib/earnings'
+import { formatPeso } from '@/lib/rider-order'
+import { cn } from '@/lib/utils'
+import { api } from '@/services/api'
+
+/** Profile > Earnings and schedule: what this person earned and what is coming, over all their work. */
+export function EarningsSection() {
+  const [range, setRange] = useState<AdminDateRangeValue>({ preset: 'THIS_MONTH', startDate: '', endDate: '' })
+  const [kind, setKind] = useState<WorkKind | null>(null)
+  const [view, setView] = useState<'schedule' | 'ledger'>('schedule')
+  const period = useMemo(() => presetToDayRange(range.preset, range), [range])
+  const earnings = useEarnings(period)
+  const schedule = useSchedule()
+  const kinds = earnings.data?.kinds ?? []
+  const events = schedule.data ?? []
+  const chips = shownKinds(kinds, events)
+  // The chosen kind can be missing from another period; it stays chosen, so it stays visible.
+  if (kind && !chips.includes(kind)) chips.push(kind)
+  const total = totalsOf(kinds, kind)
+  const change = earnings.data?.compared ? compareText(total.kept, total.previousKept, period) : null
+
+  return (
+    <>
+      <AdminDateRangeFilter value={range} onChange={setRange} />
+
+      <section aria-label="Earnings" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+        {earnings.error && !earnings.data ? (
+          <Problem text="Could not load your earnings." retry={() => void earnings.mutate()} />
+        ) : (
+          <>
+            <div>
+              <p className="text-3xl font-extrabold tabular-nums text-success-ink">{earnings.data ? formatPeso(total.kept) : '…'}</p>
+              <p className="text-sm text-muted-foreground">You keep{kind ? ` from ${WORK_KIND_LABELS[kind].toLowerCase()}` : ''}</p>
+              {change ? <p className="mt-1 text-sm">{change}</p> : null}
+            </div>
+            <dl className="grid grid-cols-3 gap-3 border-t border-border pt-3">
+              <Stat label="Customers paid" value={formatPeso(total.paid)} />
+              <Stat label="System fees" value={`${total.fees.toLocaleString('en-US')} GigCoins`} />
+              <Stat label="Finished" value={String(total.jobs)} />
+            </dl>
+            {total.toReturn > 0 ? (
+              <p className="rounded-xl bg-secondary p-3 text-sm">Downpayments to return, if you have not yet: <strong>{formatPeso(total.toReturn)}</strong></p>
+            ) : null}
+          </>
+        )}
+      </section>
+
+      {chips.length > 1 ? (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Kind of work">
+          {[null, ...chips].map((k) => (
+            <button
+              key={k ?? 'ALL'}
+              type="button"
+              aria-pressed={kind === k}
+              onClick={() => setKind(k)}
+              className={cn(
+                'min-h-11 rounded-full border px-4 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                kind === k ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]' : 'border-border bg-card',
+              )}
+            >
+              {k ? `${WORK_KIND_LABELS[k]} ${formatPeso(totalsOf(kinds, k).kept)}` : 'All work'}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1" role="group" aria-label="View">
+        {(['schedule', 'ledger'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={view === v}
+            onClick={() => setView(v)}
+            className={cn('min-h-11 rounded-lg text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50', view === v ? 'bg-card shadow-sm' : 'text-muted-foreground')}
+          >
+            {v === 'schedule' ? 'Schedule' : 'Ledger'}
+          </button>
+        ))}
+      </div>
+
+      {view === 'schedule' ? (
+        schedule.isLoading ? <Loading />
+        : schedule.error && !schedule.data ? <Problem text="Could not load your schedule." retry={() => void schedule.mutate()} />
+        : <Schedule events={kind ? events.filter((e) => e.kind === kind) : events} />
+      ) : (
+        <Ledger key={`${period.from}${period.to}${kind}`} period={period} kind={kind} />
+      )}
+
+      <ExcelButton range={range} period={period} kind={kind} earnings={earnings.data} events={schedule.data} />
+      <p className="text-xs text-muted-foreground">Amounts are the agreed prices of finished work. Check your cash and GCash for what you really received.</p>
+    </>
+  )
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex min-w-0 flex-col-reverse justify-end">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="text-sm font-bold tabular-nums">{value}</dd>
+    </div>
+  )
+}
+
+function Loading() {
+  return <div className="flex justify-center py-8" role="status" aria-label="Loading"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div>
+}
+
+function Problem({ text, retry }: { text: string; retry: () => void }) {
+  return (
+    <div role="alert" className="flex flex-col items-start gap-2 text-sm">
+      <p>{text}</p>
+      <Button variant="outline" className="h-11" onClick={retry}>Try again</Button>
+    </div>
+  )
+}
+
+function Empty({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="flex flex-col items-center gap-1 rounded-2xl border border-dashed border-border px-6 py-8 text-center">
+      <p className="font-semibold">{title}</p>
+      <p className="text-sm text-muted-foreground">{body}</p>
+    </div>
+  )
+}
+
+const rowClass = 'flex items-start gap-3 p-3 outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
+const listClass = 'divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card'
+
+function Schedule({ events }: { events: ScheduleEvent[] }) {
+  const groups = scheduleGroups(events, manilaDateKey(new Date()) ?? '')
+  if (groups.length === 0) return <Empty title="Nothing scheduled" body="New bookings, orders and deliveries will show here." />
+  return groups.map((g) => (
+    <section key={g.title} className="flex flex-col gap-2">
+      <h2 className="text-sm font-bold">{g.title}</h2>
+      <ul className={listClass}>
+        {g.events.map((e) => {
+          const t = eventText(e)
+          return (
+            <li key={e.kind + e.id + e.event}>
+              <Link to={earningsLink(e.kind, e.id)} className={rowClass}>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{t.label}</span>
+                  <span className="block text-sm break-words">{[e.person, e.title].filter(Boolean).join(' · ')}</span>
+                  <span className="block text-xs text-muted-foreground">{[t.when, e.detail, t.money].filter(Boolean).join(' · ')}</span>
+                </span>
+                <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  ))
+}
+
+function Ledger({ period, kind }: { period: EarningsPeriod; kind: WorkKind | null }) {
+  const { entries, error, isLoading, hasMore, loadMore, isLoadingMore, mutate } = useLedger(period, kind)
+  if (isLoading) return <Loading />
+  if (error && entries.length === 0) return <Problem text="Could not load your ledger." retry={() => void mutate()} />
+  if (entries.length === 0) return <Empty title="No finished work in this period" body="Choose a longer period to see more." />
+  return (
+    <div className="flex flex-col gap-3">
+      <ul className={listClass} aria-label="Ledger">
+        {entries.map((e) => {
+          const t = entryText(e)
+          return (
+            <li key={e.kind + e.id}>
+              <Link to={earningsLink(e.kind, e.id)} className={rowClass}>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold break-words">{e.title}</span>
+                  <span className="block text-xs text-muted-foreground">{[formatManilaDateTime(e.at, { month: 'short', day: 'numeric', year: 'numeric' }), e.person].filter(Boolean).join(' · ')}</span>
+                  {t.how ? <span className="block text-xs text-muted-foreground">{t.how}</span> : null}
+                  {t.note ? <span className="block text-xs font-semibold">{t.note}</span> : null}
+                </span>
+                <span className={cn('shrink-0 text-sm font-bold tabular-nums', e.paid === 0 && 'text-muted-foreground')}>{t.kept}</span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+      {error ? <p role="alert" className="text-sm">Could not load more. Please try again.</p> : null}
+      {hasMore ? (
+        <Button variant="outline" className="h-11" onClick={loadMore} disabled={isLoadingMore}>{isLoadingMore ? 'Loading...' : 'Load more'}</Button>
+      ) : null}
+    </div>
+  )
+}
+
+function ExcelButton({ range, period, kind, earnings, events }: { range: AdminDateRangeValue; period: EarningsPeriod; kind: WorkKind | null; earnings?: EarningsDTO; events?: ScheduleEvent[] }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+
+  async function download() {
+    if (!earnings || !events) return
+    setBusy(true)
+    setError(false)
+    try {
+      const rows: EarningsEntry[] = []
+      for (let page = 0, pages = 1; page < pages; page++) {
+        const next = await api.earnings.ledger({ ...period, kind: kind ?? undefined, page, size: 100 })
+        rows.push(...next.content)
+        pages = next.totalPages
+      }
+      const total = totalsOf(earnings.kinds, kind)
+      const pesos = '"₱"#,##0.00'
+      await exportAdminWorkbook({
+        reportName: 'My earnings', fileName: 'wegotcha-earnings', summarySheetName: 'Summary', creator: 'wegotcha',
+        summaryRows: [
+          { label: 'Period', value: describeAdminDateRange(range) },
+          { label: 'Work', value: kind ? WORK_KIND_LABELS[kind] : 'All work' },
+          { label: 'You keep', value: total.kept, numFmt: pesos },
+          { label: 'Customers paid', value: total.paid, numFmt: pesos },
+          { label: 'System fees (GigCoins)', value: total.fees, numFmt: '#,##0' },
+          { label: 'Finished', value: total.jobs, numFmt: '#,##0' },
+          { label: 'Downpayments to return', value: total.toReturn, numFmt: pesos },
+          { label: 'Note', value: 'Agreed prices of finished work, not proof that the money arrived.' },
+        ],
+        sheets: [
+          createAdminWorkbookSheet('Ledger', [
+            { header: 'Date', key: 'at', width: 22, numFmt: 'mmm d, yyyy h:mm AM/PM', value: (e) => excelDate(e.at) },
+            { header: 'Work', key: 'kind', width: 12, value: (e) => WORK_KIND_LABELS[e.kind] },
+            { header: 'Number', key: 'id', width: 10, value: (e) => e.id },
+            { header: 'Title', key: 'title', width: 32, value: (e) => e.title },
+            { header: 'Customer', key: 'person', width: 24, value: (e) => e.person },
+            { header: 'Paid', key: 'paid', width: 14, numFmt: pesos, value: (e) => e.paid },
+            { header: 'Fee (GigCoins)', key: 'fee', width: 16, value: (e) => e.fee },
+            { header: 'You keep', key: 'kept', width: 14, numFmt: pesos, value: (e) => e.paid - e.fee },
+            { header: 'To return', key: 'refund', width: 14, numFmt: pesos, value: (e) => e.refund },
+            { header: 'Note', key: 'note', width: 36, value: (e) => entryText(e).note ?? (e.hourly ? 'Hourly rate counted once' : '') },
+          ], rows),
+          createAdminWorkbookSheet('Schedule', [
+            { header: 'Date', key: 'day', width: 14, value: (e) => e.day },
+            { header: 'Time', key: 'time', width: 12, value: (e) => e.time?.slice(0, 5) ?? null },
+            { header: 'Work', key: 'kind', width: 12, value: (e) => WORK_KIND_LABELS[e.kind] },
+            { header: 'What', key: 'event', width: 30, value: (e) => eventText(e).label },
+            { header: 'Title', key: 'title', width: 32, value: (e) => e.title },
+            { header: 'Customer', key: 'person', width: 24, value: (e) => e.person },
+            { header: 'Details', key: 'detail', width: 28, value: (e) => e.detail },
+            { header: 'Amount', key: 'amount', width: 14, numFmt: pesos, value: (e) => e.amount },
+          ], kind ? events.filter((e) => e.kind === kind) : events),
+        ],
+      })
+    } catch {
+      setError(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Button variant="outline" className="h-11" onClick={() => void download()} disabled={busy || !earnings || !events}>
+        <Download className="size-4" aria-hidden="true" />{busy ? 'Preparing...' : 'Download Excel'}
+      </Button>
+      {error ? <p role="alert" className="text-sm">Could not make the file. Please try again.</p> : null}
+    </div>
+  )
+}
