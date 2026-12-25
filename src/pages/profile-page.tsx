@@ -127,7 +127,7 @@ function ProfileContent() {
                 to={`/profile/${row.id}`}
                 className="flex min-h-12 items-center gap-3 px-4 py-2 outline-none transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-secondary"
               >
-                <span className="shrink-0 text-[15px] font-semibold">{row.title}</span>
+                <span className="text-[15px] font-semibold">{row.title}</span>
                 <span className="min-w-0 flex-1 truncate text-right text-[13px] text-muted-foreground">{row.detail}</span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               </Link>
@@ -138,7 +138,7 @@ function ProfileContent() {
 
       <Button
         variant="ghost"
-        className="h-11 w-full bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive"
+        className="h-11 self-start bg-transparent px-4 text-destructive hover:bg-destructive/10 hover:text-destructive"
         onClick={() => setConfirmLogout(true)}
       >
         <LogOut aria-hidden="true" />
