@@ -658,11 +658,21 @@ export function ExplorePage() {
     } : null
   const {
     data: propertyData,
-    isLoading: propertiesLoading,
+    isLoading: propertySearchLoading,
     error: propertiesError,
   } = useProperties(propertySearchParams, { keepPreviousData: false })
-  const propertyResults = propertyData?.content ?? []
+  // The same filters without the text, so a near miss (a typo, "upaya_" for "Upaya") still finds the place.
+  const { data: propertyCandidateData, isLoading: propertyCandidatesLoading } = useProperties(
+    propertySearchParams && searchQuery ? { ...propertySearchParams, q: '' } : null, { keepPreviousData: false })
+  const propertiesLoading = propertySearchLoading || propertyCandidatesLoading
+  const propertySearchResults = useMemo(() => filterAndRankSearchResults(
+    mergeSearchResults(propertyData?.content ?? [], propertyCandidateData?.content ?? []),
+    searchQuery,
+    (p) => [p.name, p.description, p.barangay, p.city],
+  ), [propertyData?.content, propertyCandidateData?.content, searchQuery])
+  const propertyResults = propertySearchResults.items
   const visibleProperties = applyPropertyFilters(propertyResults, propertyFilters)
+  const propertiesNotice = visibleProperties.length > 0 ? getSearchNotice(propertySearchResults.mode, deferredQuery, 'stays') : null
 
   const gigsters = nearbyData?.gigsters ?? []
   const merchantSearchResults = useMemo(() => filterAndRankSearchResults(
@@ -1591,6 +1601,11 @@ setAppsByGig(map)
             ) : null}
           </div>
           <PropertyActiveFilters filters={propertyFilters} onChange={setPropertyFilters} />
+          {propertiesNotice && (
+            <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+              {propertiesNotice}
+            </p>
+          )}
           {propertiesError && (
             <p role="alert" className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
               {propertiesError.message}

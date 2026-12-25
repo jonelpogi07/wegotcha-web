@@ -75,3 +75,7 @@ test('capitalLettersAndHyphensNeverMatter', () => {
   assert.equal(getSearchMatchScore('Jo cleaning', ['Cleaning by Jo'])?.isFuzzy, false)
   assert.equal(getSearchMatchScore('pa-ayos', ['Pa ayos ni Juan'])?.isFuzzy, false)
 })
+
+test('aRepeatedLetterIsNotCloseToAShortWord', () => {
+  assert.equal(getSearchMatchScore('zzzz', ['Stay in a quiet house']), null)
+})

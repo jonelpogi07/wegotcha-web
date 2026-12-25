@@ -92,6 +92,7 @@ export function getSearchMatchScore(query: string, fields: readonly (string | nu
       continue
     }
 
+    if (phoneticWord.length < 4) return null // "zzzz" shortens to "z", one letter away from any "a"
     const maxDistance = word.length <= 5 ? 1 : 2
     const bestDistance = tokens.reduce((best, token) => {
       const phoneticToken = normalizePhoneticSearchText(token)
