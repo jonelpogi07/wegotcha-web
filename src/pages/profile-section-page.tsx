@@ -114,28 +114,28 @@ function Businesses() {
     <>
       <IdCheckNote />
       <div className="flex flex-col gap-3">
-        <Link to="/merchant-dashboard" className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-secondary">
+        <Link to="/merchant-dashboard" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-colors hover:bg-secondary">
           <Store className="size-5 text-[var(--accent-ink)]" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">{merchant ? 'Manage merchant storefront' : 'Become a merchant'}</span>
             <span className="block truncate text-xs text-muted-foreground">{merchant?.name ?? 'Set up a store and add products to the catalog.'}</span>
           </span>
         </Link>
-        <Link to="/service-dashboard" className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-secondary">
+        <Link to="/service-dashboard" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-colors hover:bg-secondary">
           <Wrench className="size-5 text-[var(--accent-ink)]" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">{serviceProvider ? 'Manage service profile' : 'Offer home services'}</span>
             <span className="block truncate text-xs text-muted-foreground">{serviceProvider?.name ?? 'Create a professional profile and service packages.'}</span>
           </span>
         </Link>
-        <Link to="/property-dashboard" className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-secondary">
+        <Link to="/property-dashboard" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-colors hover:bg-secondary">
           <BedDouble className="size-5 text-[var(--accent-ink)]" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">List your property</span>
             <span className="block truncate text-xs text-muted-foreground">Apartments, hotels and resorts guests can book.</span>
           </span>
         </Link>
-        <Link to="/rider-dashboard" className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-secondary">
+        <Link to="/rider-dashboard" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-colors hover:bg-secondary">
           <Truck className="size-5 text-[var(--accent-ink)]" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold">

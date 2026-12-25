@@ -74,7 +74,7 @@ function ProfileContent() {
   return (
     <div className="flex flex-col gap-3 px-4 pt-3 pb-4">
       <section aria-label="Your profile" className="rounded-2xl border border-border bg-card">
-        <div className="flex items-start gap-3 p-4">
+        <div className="flex items-start gap-3 p-4 pb-3">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
@@ -97,22 +97,22 @@ function ProfileContent() {
                 <span className="truncate">{address}</span>
               </p>
             ) : null}
-            <div className="mt-0.5 flex flex-wrap gap-1.5">
-              {user.idVerified ? <VerifiedBadge kind="id" /> : null}
-              {user.phoneVerified ? (
-                <VerifiedBadge />
-              ) : admin ? null : (
-                <Link to="/verify-phone" className="relative inline-flex min-h-8 items-center gap-1 rounded-full bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground underline after:absolute after:-inset-1.5 after:content-['']">
-                  <ShieldAlert className="size-3.5 shrink-0" aria-hidden="true" />
-                  {user.phone ? 'Phone not verified. Verify now' : 'Add your mobile number'}
-                </Link>
-              )}
-            </div>
           </div>
 
           <Button variant="outline" className="h-11 shrink-0 px-4" onClick={() => setEditing(true)} aria-label="Edit profile">
             Edit
           </Button>
+        </div>
+        <div className="flex flex-wrap gap-1.5 px-4 pb-3 empty:hidden">
+          {user.idVerified ? <VerifiedBadge kind="id" /> : null}
+          {user.phoneVerified ? (
+            <VerifiedBadge />
+          ) : admin ? null : (
+            <Link to="/verify-phone" className="relative inline-flex min-h-8 items-center gap-1 rounded-full bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground underline after:absolute after:-inset-1.5 after:content-['']">
+              <ShieldAlert className="size-3.5 shrink-0" aria-hidden="true" />
+              {user.phone ? 'Phone not verified. Verify now' : 'Add your mobile number'}
+            </Link>
+          )}
         </div>
         {admin ? null : <Stats user={user} />}
       </section>
