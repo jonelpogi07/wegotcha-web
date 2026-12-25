@@ -13,7 +13,7 @@ test('every admin list has its own screen', () => {
 })
 
 test('the alert switch tells an admin what they get', () => {
-  assert.match(read('src/pages/profile-page.tsx'), /new requests that wait for an admin/)
+  assert.match(read('src/pages/profile-section-page.tsx'), /new requests that wait for an admin/)
 })
 
 test('admin pages have one menu, not two', () => {

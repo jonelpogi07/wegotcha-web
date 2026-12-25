@@ -13,6 +13,7 @@ import { NotificationsPage } from '@/pages/notifications-page'
 import { MyGigsRedirect } from '@/pages/my-gigs-redirect'
 import { EditJobPage } from '@/pages/edit-job-page'
 import { ProfilePage } from '@/pages/profile-page'
+import { ProfileSectionPage } from '@/pages/profile-section-page'
 import { MerchantOrderPage } from '@/pages/merchant-order-page'
 import { MerchantOrdersPage } from '@/pages/merchant-orders-page'
 import { TopUpPage } from '@/pages/top-up-page'
@@ -146,6 +147,7 @@ const router = createBrowserRouter([
       { path: '/notifications', element: <NonAdminOnly><NotificationsPage /></NonAdminOnly> },
       { path: '/messages/:threadId', element: <NonAdminOnly><ChatPage /></NonAdminOnly> },
       { path: '/profile', element: <ProfilePage /> },
+      { path: '/profile/:section', element: <ProfileSectionPage /> },
       { path: '/top-up', element: <RequireAuth title="Log in to top up"><NonAdminOnly><TopUpPage /></NonAdminOnly></RequireAuth> },
       {
         path: '/admin',

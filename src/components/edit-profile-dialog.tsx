@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { LocationSelect } from '@/components/ui/location-select'
 import { ME_KEY } from '@/lib/auth'
-import { RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
+import { formatMemberSince, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
 import { LOCATIONS } from '@/lib/locations'
 import { api } from '@/services/api'
 import { tokenStorage } from '@/services/token'
@@ -59,6 +59,7 @@ export function EditProfileDialog({
   const [saving, setSaving] = useState(false)
   const [firstNameError, setFirstNameError] = useState<string | null>(null)
 
+  const memberSince = formatMemberSince(user.createdAt)
   const anytimeActive = availableDays.length >= WEEKDAYS.length
 
   function toggleAnytime() {
@@ -268,7 +269,7 @@ export function EditProfileDialog({
           </fieldset>
 
           <p className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
-            Skills come from your gigster services. Add or edit them in "My gigster services" on your profile.
+            Skills come from your gigster services. Add or edit them in Profile, then My gigster work.
           </p>
 
           <fieldset className="flex flex-col gap-2">
@@ -356,6 +357,8 @@ export function EditProfileDialog({
               })}
             </div>
           </fieldset>
+
+          {memberSince ? <p className="text-xs text-muted-foreground">Member since {memberSince}</p> : null}
 
           <DialogFooter>
             <Button type="submit" className="h-11 w-full min-h-[44px]" disabled={saving}>

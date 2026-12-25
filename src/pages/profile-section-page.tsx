@@ -1,0 +1,728 @@
+import { useEffect, useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router'
+import {
+  BedDouble,
+  Check,
+  CheckCircle2,
+  Clock,
+  Download,
+  KeyRound,
+  Mail,
+  MessageCircle,
+  Pencil,
+  Phone,
+  RefreshCw,
+  Send,
+  ShieldAlert,
+  Store,
+  Truck,
+  Wrench,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { useSWRConfig } from 'swr'
+import { SkillTag } from '@/components/badges'
+import { BlockedUsersList } from '@/components/blocked-users-list'
+import { ChangePasswordDialog } from '@/components/change-password-dialog'
+import { DeleteAccountDialog } from '@/components/delete-account-dialog'
+import { EditProfileDialog } from '@/components/edit-profile-dialog'
+import { useHideTutorialButtons } from '@/components/feature-tutorial-modal'
+import { MyGigsterServices } from '@/components/gigster/my-gigster-services'
+import { IdCheckNote } from '@/components/id-check-note'
+import { PageHeader } from '@/components/layout/app-shell'
+import { LegalLinks } from '@/components/legal/legal-page'
+import { LocationPinPicker } from '@/components/location/location-pin-picker'
+import { PinPlaceCard } from '@/components/location/pin-place'
+import { RouteMap } from '@/components/location/route-map'
+import { Stars } from '@/components/rating'
+import { RequireAuth } from '@/components/require-auth'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { Button } from '@/components/ui/button'
+import { ToggleSwitch } from '@/components/ui/toggle-switch'
+import { UserAvatar } from '@/components/user-avatar'
+import { useAccent } from '@/context/AccentContext'
+import { useMyMerchant, useMyPartnerRider, useMyServiceProvider, useUserReviews } from '@/hooks/use-api'
+import { useDocumentTitle } from '@/hooks/use-document-title'
+import { ME_KEY, useAuth } from '@/lib/auth'
+import { CATEGORY_LABELS, RATE_TYPE_VIEW_LABELS, timeAgo, WEEKDAYS } from '@/lib/format'
+import { profileMenu, type ProfilePageId } from '@/lib/profile-menu'
+import { hasPushSubscription, isPushSupported, lastPushError, resyncPushSubscription, setPushOptOut, subscribeToPush, unsubscribeFromPush } from '@/lib/push'
+import { cn } from '@/lib/utils'
+import { api } from '@/services/api'
+import { tokenStorage } from '@/services/token'
+import type { Pin, UserDTO } from '@/types'
+
+/** One page of the Profile menu, at /profile/:section. */
+export function ProfileSectionPage() {
+  const { section } = useParams()
+  const { user } = useAuth()
+  const row = profileMenu({ admin: user?.role === 'ADMIN' }).find((r) => r.id === section)
+  useDocumentTitle(row?.title ?? 'Profile')
+
+  // The page scroller stays mounted between pages, so a new page would open partway down.
+  useEffect(() => {
+    document.querySelector('main')?.scrollTo({ top: 0 })
+  }, [section])
+
+  return (
+    <>
+      <PageHeader title={row?.title ?? 'Profile'} backTo="/profile" />
+      <RequireAuth title="Log in to view your profile">
+        {!user ? null : row ? (
+          <div className="flex flex-col gap-4 px-4 pt-4 pb-6">
+            <SectionBody id={row.id} user={user} />
+          </div>
+        ) : (
+          <Navigate to="/profile" replace />
+        )}
+      </RequireAuth>
+    </>
+  )
+}
+
+function SectionBody({ id, user }: { id: ProfilePageId; user: UserDTO }) {
+  switch (id) {
+    case 'businesses':
+      return <Businesses />
+    case 'work':
+      return <GigsterWork user={user} />
+    case 'reviews':
+      return <Reviews user={user} />
+    case 'contact':
+      return (
+        <>
+          <ContactCard user={user} />
+          {user.role !== 'ADMIN' ? <HomeLocationSection /> : null}
+        </>
+      )
+    case 'settings':
+      return (
+        <>
+          <AppAppearanceSection />
+          <AppPwaUtilitiesSection />
+        </>
+      )
+    case 'account':
+      return <Account user={user} />
+  }
+}
+
+function Businesses() {
+  const { data: merchant } = useMyMerchant()
+  const { data: serviceProvider } = useMyServiceProvider()
+  const { data: rider } = useMyPartnerRider()
+  return (
+    <>
+      <IdCheckNote />
+      <div className="flex flex-col gap-3">
+        <Link to="/merchant-dashboard" className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-secondary">
+          <Store className="size-5 text-[var(--accent-ink)]" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">{merchant ? 'Manage merchant storefront' : 'Become a merchant'}</span>
+            <span className="block truncate text-xs text-muted-foreground">{merchant?.name ?? 'Set up a store and add products to the catalog.'}</span>
+          </span>
+        </Link>
+        <Link to="/service-dashboard" className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-secondary">
+          <Wrench className="size-5 text-[var(--accent-ink)]" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">{serviceProvider ? 'Manage service profile' : 'Offer home services'}</span>
+            <span className="block truncate text-xs text-muted-foreground">{serviceProvider?.name ?? 'Create a professional profile and service packages.'}</span>
+          </span>
+        </Link>
+        <Link to="/property-dashboard" className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-secondary">
+          <BedDouble className="size-5 text-[var(--accent-ink)]" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">List your property</span>
+            <span className="block truncate text-xs text-muted-foreground">Apartments, hotels and resorts guests can book.</span>
+          </span>
+        </Link>
+        <Link to="/rider-dashboard" className="flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-secondary">
+          <Truck className="size-5 text-[var(--accent-ink)]" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">
+              {rider ? 'Rider dashboard' : 'Become a Partner Rider'}
+            </span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {rider ? 'Take store delivery orders near you.' : 'Earn from store delivery orders.'}
+            </span>
+          </span>
+        </Link>
+      </div>
+    </>
+  )
+}
+
+function GigsterWork({ user }: { user: UserDTO }) {
+  const [editing, setEditing] = useState(false)
+  return (
+    <>
+      <section aria-labelledby="skills-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+        <h2 id="skills-heading" className="text-sm font-bold">Skills</h2>
+        {user.skills.length ? (
+          <div className="flex flex-wrap gap-2">
+            {user.skills.map((s) => (
+              <SkillTag key={s}>{CATEGORY_LABELS[s as keyof typeof CATEGORY_LABELS] ?? s}</SkillTag>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Add a gigster service with a skill so posters know what you can do.</p>
+        )}
+      </section>
+      <WorkPreferences user={user} onEdit={() => setEditing(true)} />
+      <MyGigsterServices />
+      {editing ? <EditProfileDialog user={user} open={editing} onOpenChange={setEditing} /> : null}
+    </>
+  )
+}
+
+function Account({ user }: { user: UserDTO }) {
+  const [changingPassword, setChangingPassword] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [downloading, setDownloading] = useState(false)
+
+  async function onDownloadData() {
+    setDownloading(true)
+    try {
+      const blob = await api.users.exportMyData()
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'my-data.json'
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      toast.error('Could not download your data', {
+        description: err instanceof Error ? err.message : 'Please try again.',
+      })
+    } finally {
+      setDownloading(false)
+    }
+  }
+
+  return (
+    <>
+      <Button variant="outline" className="h-11 w-full justify-start" onClick={() => setChangingPassword(true)}>
+        <KeyRound aria-hidden="true" />
+        Change password
+      </Button>
+      {user.role !== 'ADMIN' ? (
+        <>
+          <Button variant="outline" className="h-11 w-full justify-start" onClick={onDownloadData} disabled={downloading}>
+            <Download aria-hidden="true" />
+            Download my data
+          </Button>
+          <section aria-labelledby="blocked-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+            <h2 id="blocked-heading" className="text-sm font-bold">Blocked users</h2>
+            <BlockedUsersList />
+          </section>
+          <Button
+            variant="ghost"
+            className="h-11 w-full justify-start bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive"
+            onClick={() => setDeleteOpen(true)}
+          >
+            <ShieldAlert aria-hidden="true" />
+            Delete account
+          </Button>
+        </>
+      ) : null}
+      <LegalLinks className="self-center" />
+      {changingPassword ? <ChangePasswordDialog onClose={() => setChangingPassword(false)} /> : null}
+      <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
+    </>
+  )
+}
+
+function ContactRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  const empty = !value || value === 'Not set'
+  return (
+    <li className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+        {icon}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] font-medium text-muted-foreground">{label}</p>
+        <p className={cn('truncate text-sm', empty ? 'italic text-muted-foreground' : 'font-medium text-foreground')}>
+          {value}
+        </p>
+      </div>
+    </li>
+  )
+}
+
+function ContactCard({ user }: { user: UserDTO }) {
+  const rows: { icon: React.ReactNode; label: string; value: string }[] = [
+    { icon: <Mail className="size-4" aria-hidden="true" />, label: 'Email', value: user.email ?? 'Not set' },
+    { icon: <Phone className="size-4" aria-hidden="true" />, label: 'Phone', value: user.phone ?? 'Not set' },
+    {
+      icon: <Send className="size-4" aria-hidden="true" />,
+      label: 'Viber',
+      value: user.viberNumber ?? 'Not set',
+    },
+    {
+      icon: <MessageCircle className="size-4" aria-hidden="true" />,
+      label: 'Messenger',
+      value: user.messengerUsername ?? 'Not set',
+    },
+  ]
+
+  return (
+    <section aria-labelledby="contact-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+      <h2 id="contact-heading" className="text-sm font-bold">
+        Contact details
+      </h2>
+      <ul className="flex flex-col divide-y divide-border">
+        {rows.map((r) => (
+          <ContactRow key={r.label} icon={r.icon} label={r.label} value={r.value} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function WorkPreferences({ user, onEdit }: { user: UserDTO; onEdit: () => void }) {
+  const safeDays = user.availableDays ?? []
+  const anytime = safeDays.length === WEEKDAYS.length
+  const selected = anytime ? [] : WEEKDAYS.filter((d) => safeDays.includes(d))
+
+  const rateLabel = user.rateType ? RATE_TYPE_VIEW_LABELS[user.rateType] : 'Not specified'
+
+  let negotiableLabel = 'Not specified'
+  let negotiableClass = 'border-border bg-secondary text-muted-foreground'
+  if (user.isNegotiable === true) {
+    negotiableLabel = 'Negotiable'
+    negotiableClass = 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] dark:border-[var(--accent-border)] dark:bg-[var(--accent-soft)] dark:text-[var(--accent-ink)]'
+  } else if (user.isNegotiable === false) {
+    negotiableLabel = 'Fixed rate'
+    negotiableClass = 'border-border bg-secondary text-foreground'
+  }
+
+  return (
+    <section aria-labelledby="work-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+      <h2 id="work-heading" className="text-sm font-bold">
+        Work Preferences &amp; Rates
+      </h2>
+
+      <div className="flex flex-col gap-1.5">
+        <p className="text-[11px] font-medium text-muted-foreground">Working Days</p>
+        {safeDays.length === 0 ? (
+          <p className="text-sm italic text-muted-foreground">Not set</p>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {anytime ? (
+              <span className="inline-flex items-center rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-ink)] dark:border-[var(--accent-border)] dark:bg-[var(--accent-soft)] dark:text-[var(--accent-ink)]">
+                Anytime
+              </span>
+            ) : (
+              selected.map((day) => (
+                <span
+                  key={day}
+                  className="inline-flex items-center rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-ink)]"
+                >
+                  {day}
+                </span>
+              ))
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground">
+          <Clock className="size-3.5" aria-hidden="true" />
+          {rateLabel}
+        </span>
+        <span
+          className={cn(
+            'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold',
+            negotiableClass,
+          )}
+        >
+          <RefreshCw className="size-3.5" aria-hidden="true" />
+          {negotiableLabel}
+        </span>
+      </div>
+
+      <Button variant="outline" className="h-11 w-full" onClick={onEdit}>
+        <Pencil aria-hidden="true" />
+        Edit days and rates
+      </Button>
+    </section>
+  )
+}
+
+function Reviews({ user }: { user: UserDTO }) {
+  const { data, error, mutate } = useUserReviews(user.id)
+  const reviews = data?.content ?? []
+
+  return (
+    <section aria-label="Reviews" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+      {user.ratingCount ? (
+        <p className="flex items-center gap-1.5 text-sm font-bold">
+          <Stars value={user.ratingAverage} size="size-3.5" />
+          {user.ratingAverage.toFixed(1)}
+        </p>
+      ) : null}
+      {!data ? (
+        error ? (
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-sm text-muted-foreground">Could not load your reviews.</p>
+            <Button variant="outline" className="h-11" onClick={() => void mutate()}>Try again</Button>
+          </div>
+        ) : (
+          <p role="status" className="text-sm text-muted-foreground">Loading reviews…</p>
+        )
+      ) : reviews.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No reviews yet. Complete a gig to earn your first one.</p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-border">
+          {reviews.map((r) => (
+            <li key={r.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+              <UserAvatar user={r.reviewer} className="size-8 text-xs" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-sm font-semibold">{r.reviewer.fullName}</p>
+                  <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(r.createdAt)}</span>
+                </div>
+                <Stars value={r.rating} size="size-3" />
+                {r.comment ? <p className="mt-1 text-sm text-foreground/80">{r.comment}</p> : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function AccentColorSection({
+  accent,
+  setAccent,
+  presets,
+}: {
+  accent: ReturnType<typeof useAccent>['accent']
+  setAccent: ReturnType<typeof useAccent>['setAccent']
+  presets: ReturnType<typeof useAccent>['presets']
+}) {
+  const selectedPreset = presets.find((p) => p.id === accent)
+  const selectedLabel = selectedPreset?.label ?? ''
+
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 id="accent-heading" className="text-sm font-bold flex items-center gap-2">
+        Accent Color
+        {selectedLabel && (
+          <span className="text-sm font-normal text-muted-foreground" aria-hidden="true">
+            · {selectedLabel}
+          </span>
+        )}
+      </h3>
+      <div
+        className="grid grid-cols-6 gap-2"
+        role="radiogroup"
+        aria-labelledby="accent-heading"
+      >
+        {presets.map((p) => {
+          const active = accent === p.id
+          // Use dark ink for pastel swatches, white for orange
+          const checkmarkColor = p.id === 'orange' ? '#ffffff' : '#0f172a'
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              aria-label={p.label}
+              onClick={() => setAccent(p.id)}
+              className={cn(
+                'relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all',
+                active
+                  ? 'ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-background'
+                  : 'hover:ring-2 hover:ring-[var(--accent-primary)]',
+              )}
+              style={{ backgroundColor: p.swatch }}
+            >
+              {active && (
+                <span className="flex size-full items-center justify-center">
+                  <Check className="size-5 drop-shadow-sm" aria-hidden="true" style={{ color: checkmarkColor }} />
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function AppPwaUtilitiesSection() {
+  const [deferred, setDeferred] = useState<any>(
+    typeof window !== 'undefined' ? (window as any).__deferredInstallPrompt : null,
+  )
+  const [installed, setInstalled] = useState<boolean>(
+    typeof window !== 'undefined' &&
+      (window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as any).standalone === true),
+  )
+  const [showModal, setShowModal] = useState(false)
+  const [clearing, setClearing] = useState(false)
+
+  useEffect(() => {
+    const stored = typeof window !== 'undefined' ? (window as any).__deferredInstallPrompt : null
+    setDeferred(stored)
+  }, [])
+
+  async function install() {
+    const prompt = deferred || (typeof window !== 'undefined' ? (window as any).__deferredInstallPrompt : null)
+    if (!prompt) {
+      setShowModal(true)
+      return
+    }
+    prompt.prompt()
+    const choice = await prompt.userChoice
+    if (choice?.outcome === 'accepted') {
+      setInstalled(true)
+      setDeferred(null)
+      if (typeof window !== 'undefined') {
+        ;(window as any).__deferredInstallPrompt = null
+      }
+    }
+  }
+
+  async function clearCache() {
+    setClearing(true)
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations()
+        await Promise.all(regs.map((r) => r.unregister()))
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys()
+        await Promise.all(keys.map((k) => caches.delete(k)))
+      }
+    } finally {
+      window.location.reload()
+    }
+  }
+
+  return (
+    <section aria-labelledby="pwa-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+      <h2 id="pwa-heading" className="text-sm font-bold">App</h2>
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium">Install App / Add to Home Screen</p>
+          <p className="text-xs text-muted-foreground">Install wegotcha for quick access</p>
+        </div>
+        {installed ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+            <CheckCircle2 className="size-3.5" aria-hidden="true" />
+            Installed
+          </span>
+        ) : (
+          <Button variant="outline" size="sm" onClick={install}>
+            <Download className="size-4" aria-hidden="true" />
+            Install
+          </Button>
+        )}
+      </div>
+      <div className="border-t border-border pt-3">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">Clear Cache &amp; Refresh</p>
+            <p className="text-xs text-muted-foreground">Force-fetch the latest app version if screens look outdated</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={clearCache} disabled={clearing}>
+            <RefreshCw className={cn('size-4', clearing && 'animate-spin')} aria-hidden="true" />
+            Refresh
+          </Button>
+        </div>
+      </div>
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowModal(false)}>
+          <div className="rounded-2xl border border-border bg-card p-4 text-sm max-w-xs w-full" onClick={(e) => e.stopPropagation()}>
+            <p className="flex items-center gap-2 font-semibold">
+              <Download className="size-4" aria-hidden="true" />
+              Install wegotcha
+            </p>
+            <div className="mt-3 space-y-3 text-xs text-muted-foreground">
+              <div>
+                <p className="font-medium text-foreground mb-1">Android / Chrome / Edge</p>
+                <p>Tap the browser menu (<kbd className="px-1.5 py-0.5 rounded bg-secondary border border-border font-mono text-[10px]">⋮</kbd>) and select <strong>Install app</strong> or <strong>Add to Home Screen</strong>.</p>
+              </div>
+              <div>
+                <p className="font-medium text-foreground mb-1">iPhone / iPad (Safari)</p>
+                <p>Tap the <strong>Share</strong> icon <span className="inline-flex items-center justify-center size-5 rounded bg-secondary border border-border">⬆</span> and select <strong>Add to Home Screen</strong>.</p>
+              </div>
+            </div>
+            <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => setShowModal(false)}>
+              Got it
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+function AppAppearanceSection() {
+  const { accent, setAccent, presets } = useAccent()
+  const [hideTutorialButtons, setHideTutorialButtons] = useHideTutorialButtons()
+
+  return (
+    <section aria-label="Look and alerts" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+      <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium">Theme</p>
+              <p className="text-xs text-muted-foreground">Choose light or dark</p>
+            </div>
+            <ThemeToggle />
+          </div>
+        <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
+          <div className="min-w-0 flex-1">
+            <p id="hide-tutorial-buttons-label" className="text-sm font-medium">Hide tutorial buttons</p>
+            <p className="text-xs text-muted-foreground">Hide ? and “How it works” help buttons</p>
+          </div>
+          <ToggleSwitch
+            checked={hideTutorialButtons}
+            onChange={setHideTutorialButtons}
+            aria-labelledby="hide-tutorial-buttons-label"
+          />
+        </div>
+        <div className="border-t border-border pt-3">
+          <AccentColorSection accent={accent} setAccent={setAccent} presets={presets} />
+        </div>
+        <div className="border-t border-border pt-3">
+          <PushNotificationSetting />
+        </div>
+      </div>
+    </section>
+  )
+}
+/** Phone (web push) notifications for this device: on subscribes, off removes this device's subscription. */
+function PushNotificationSetting() {
+  const { user } = useAuth()
+  const supported = isPushSupported()
+  const [on, setOn] = useState(false)
+  const [busy, setBusy] = useState(supported)
+  const [note, setNote] = useState('')
+
+  useEffect(() => {
+    if (!supported) return
+    let active = true
+    // Recreate a subscription a sign-out dropped (unless turned off here) before reading the state.
+    void resyncPushSubscription().then(hasPushSubscription).then((subscribed) => {
+      if (!active) return
+      setOn(subscribed)
+      setBusy(false)
+    })
+    return () => {
+      active = false
+    }
+  }, [supported])
+
+  async function toggle(next: boolean) {
+    setBusy(true)
+    setNote('')
+    if (next) {
+      const result = await subscribeToPush()
+      setOn(result === 'subscribed')
+      if (result === 'denied') setNote('Notifications are blocked. Allow them in your browser or phone settings.')
+      else if (result === 'unavailable') setNote(`Couldn't turn them on. ${lastPushError}`)
+    } else {
+      setPushOptOut(true)
+      await unsubscribeFromPush()
+      setOn(false)
+    }
+    setBusy(false)
+  }
+
+  const description = !supported
+    ? 'Not available in this browser. On iPhone, add wegotcha to your Home Screen and open it from there.'
+    : user?.role === 'ADMIN'
+      ? 'Alerts for new requests that wait for an admin, even when the app is closed. Applies to this device.'
+      : 'Alerts for applications, offers, orders and messages, even when the app is closed. Applies to this device.'
+
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p id="push-notifications-label" className="text-sm font-medium">Phone notifications</p>
+          <p className="text-xs text-muted-foreground">{description}</p>
+        </div>
+        <ToggleSwitch
+          checked={on}
+          onChange={(next) => void toggle(next)}
+          disabled={!supported || busy}
+          aria-labelledby="push-notifications-label"
+        />
+      </div>
+      <p role="status" className="text-xs font-medium empty:hidden">{note}</p>
+    </div>
+  )
+}
+
+function HomeLocationSection() {
+  const { user } = useAuth()
+  const { mutate } = useSWRConfig()
+  const [pin, setPin] = useState<Pin | null>(() =>
+    user?.homeLat != null && user?.homeLng != null ? { lat: user.homeLat, lng: user.homeLng } : null,
+  )
+  const [saving, setSaving] = useState(false)
+  // Locked until "Edit": scrolling the Profile page kept dragging the pin map.
+  const [editing, setEditing] = useState(false)
+  const storedPin: Pin | null = user?.homeLat != null && user?.homeLng != null ? { lat: user.homeLat, lng: user.homeLng } : null
+  // The pin matches what is stored: show it as saved so the tap visibly did something.
+  const saved = !!pin && user?.homeLat != null && user?.homeLng != null && Math.abs(user.homeLat - pin.lat) < 1e-6 && Math.abs(user.homeLng - pin.lng) < 1e-6
+
+  async function save() {
+    if (!pin) return
+    setSaving(true)
+    try {
+      await api.users.updateMyLocation({ lat: pin.lat, lng: pin.lng })
+      await mutate([ME_KEY, tokenStorage.get()])
+      toast.success('Home location saved')
+      setEditing(false)
+    } catch (error) {
+      toast.error('Could not save your home location', {
+        description: error instanceof Error ? error.message : 'Please try again.',
+      })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <section aria-labelledby="home-location-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+      <h2 id="home-location-heading" className="text-sm font-bold">Home location</h2>
+      <p className="text-xs text-muted-foreground">
+        Your home location for deliveries. It fills the venue by default. Only you can see it.
+      </p>
+      {editing ? (
+        <>
+          <LocationPinPicker value={pin} onChange={setPin} height={180} />
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="outline" disabled={saving} onClick={() => { setPin(storedPin); setEditing(false) }}>
+              Cancel
+            </Button>
+            <Button type="button" disabled={!pin || saving || saved} onClick={() => void save()}>
+              {saving ? 'Saving…' : 'Save'}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          {storedPin ? (
+            <>
+              <RouteMap pickup={storedPin} height={160} />
+              <PinPlaceCard value={storedPin} />
+            </>
+          ) : (
+            <p className="rounded-xl bg-secondary px-3 py-2 text-xs text-muted-foreground">No home location set yet.</p>
+          )}
+          <Button type="button" variant="outline" onClick={() => setEditing(true)}>
+            <Pencil aria-hidden="true" />
+            {storedPin ? 'Edit home location' : 'Set home location'}
+          </Button>
+        </>
+      )}
+    </section>
+  )
+}

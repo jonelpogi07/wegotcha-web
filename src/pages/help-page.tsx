@@ -84,7 +84,7 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     question: 'How does fingerprint login work?',
     answer: (
       <p>
-        In the app, open Profile, then Account, and turn on Log in with fingerprint. Next time, tap Use fingerprint on the login screen. Your password still works. It turns off if you change your password or do not use it for 30 days. Anyone with a fingerprint saved on your phone can use it, so keep it off on a shared phone.
+        In the app, open Profile, then Account and security, and turn on Log in with fingerprint. Next time, tap Use fingerprint on the login screen. Your password still works. It turns off if you change your password or do not use it for 30 days. Anyone with a fingerprint saved on your phone can use it, so keep it off on a shared phone.
       </p>
     ),
   },
@@ -92,7 +92,7 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     question: 'How do I delete my account?',
     answer: (
       <p>
-        Go to Profile, then Account, then Delete account. Type your password to confirm. You must have no
+        Go to Profile, then Account and security, then Delete account. Type your password to confirm. You must have no
         open gig, order, booking, report or appeal. Any GigCoins left are given up, and you confirm this in the dialog. The account is erased and disabled; ledger and
         safety records stay.
       </p>
@@ -104,7 +104,7 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
       <p>
         Tap Report on a profile or a listing and pick a reason. Tap Block user to stop all new contact: their gigs
         stay out of your feed, you cannot apply to their gigs and they cannot send you new messages. Manage
-        blocked users from your Profile page.
+        blocked users in Profile, then Account and security.
       </p>
     ),
   },

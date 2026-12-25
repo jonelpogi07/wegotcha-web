@@ -10,11 +10,11 @@ export function DeleteAccountPage() {
         <LegalList
           items={[
             'Log in to the wegotcha app or this website.',
-            'Open Profile, then tap Delete account.',
+            'Open Profile, then Account and security, then tap Delete account.',
             'Type your password to confirm. Finish any open gig, order, booking or report first.',
           ]}
         />
-        <Link to="/profile" className="font-semibold text-foreground underline">Go to my profile</Link>
+        <Link to="/profile/account" className="font-semibold text-foreground underline">Go to Account and security</Link>
       </LegalSection>
       <LegalSection heading="If you cannot log in">
         <p>

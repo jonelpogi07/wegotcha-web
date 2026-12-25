@@ -1,0 +1,26 @@
+export type ProfilePageId = 'businesses' | 'work' | 'reviews' | 'contact' | 'settings' | 'account'
+
+export interface ProfileMenuRow {
+  id: ProfilePageId
+  title: string
+  detail: string
+}
+
+/** The Profile menu. A page missing here is one this person cannot open. */
+export function profileMenu({ admin, businesses = [] }: { admin: boolean; businesses?: string[] }): ProfileMenuRow[] {
+  if (admin) {
+    return [
+      { id: 'contact', title: 'Contact', detail: '' },
+      { id: 'settings', title: 'Settings', detail: 'Theme, alerts' },
+      { id: 'account', title: 'Account and security', detail: 'Password' },
+    ]
+  }
+  return [
+    { id: 'businesses', title: 'My businesses', detail: businesses.join(', ') || 'Store, services, stays, rider' },
+    { id: 'work', title: 'My gigster work', detail: 'Skills, days, rates' },
+    { id: 'reviews', title: 'Reviews', detail: '' },
+    { id: 'contact', title: 'Contact and home location', detail: '' },
+    { id: 'settings', title: 'Settings', detail: 'Theme, alerts' },
+    { id: 'account', title: 'Account and security', detail: 'Password, data' },
+  ]
+}
