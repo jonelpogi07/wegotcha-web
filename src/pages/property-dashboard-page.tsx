@@ -12,6 +12,8 @@ import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
+import { GcashStatus } from '@/components/gcash-account'
+import { DOWNPAYMENT_PERCENTS } from '@/lib/stay-downpayment'
 import { IdCheckNote } from '@/components/id-check-note'
 import { PageHeader } from '@/components/layout/app-shell'
 import { useMyProperties, useMyStays, useRefreshAll } from '@/hooks/use-api'
@@ -113,7 +115,7 @@ export function PropertyDashboardPage() {
 function UpcomingBookings() {
   const { data } = useMyStays({ role: 'owner' })
   const stays = (data ?? [])
-    .filter((s) => s.status === 'PENDING' || s.status === 'CONFIRMED' || s.status === 'CHECKED_IN')
+    .filter((s) => s.status === 'PENDING' || s.status === 'AWAITING_PAYMENT' || s.status === 'CONFIRMED' || s.status === 'CHECKED_IN')
     .sort((a, b) => a.checkIn.localeCompare(b.checkIn))
   return (
     <section aria-label="Upcoming bookings" className="space-y-2">
@@ -297,6 +299,7 @@ function PropertyEditor({
   const [checkInTime, setCheckInTime] = useState(property?.checkInTime?.slice(0, 5) ?? '14:00')
   const [checkOutTime, setCheckOutTime] = useState(property?.checkOutTime?.slice(0, 5) ?? '12:00')
   const [isActive, setIsActive] = useState(property?.isActive ?? true)
+  const [downpaymentPercent, setDownpaymentPercent] = useState<number>(property?.downpaymentPercent ?? 0)
   const [saving, setSaving] = useState(false)
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -318,6 +321,7 @@ function PropertyEditor({
         city,
         checkInTime: checkInTime || null,
         checkOutTime: checkOutTime || null,
+        downpaymentPercent,
         ...(pin ? { lat: pin.lat, lng: pin.lng } : {}),
       }
       if (property) await api.properties.update(property.id, { ...request, isActive })
@@ -352,6 +356,28 @@ function PropertyEditor({
         <div className="flex flex-col gap-1.5"><Label htmlFor="property-check-in">Check-in time</Label><Input id="property-check-in" type="time" value={checkInTime} onChange={(e) => setCheckInTime(e.target.value)} /></div>
         <div className="flex flex-col gap-1.5"><Label htmlFor="property-check-out">Check-out time</Label><Input id="property-check-out" type="time" value={checkOutTime} onChange={(e) => setCheckOutTime(e.target.value)} /></div>
       </div>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium">Downpayment to hold the dates</legend>
+        <div className="grid grid-cols-4 gap-2">
+          {DOWNPAYMENT_PERCENTS.map((percent) => (
+            <button
+              key={percent}
+              type="button"
+              aria-pressed={downpaymentPercent === percent}
+              onClick={() => setDownpaymentPercent(percent)}
+              className={`h-11 rounded-xl border text-sm font-semibold ${downpaymentPercent === percent ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-muted-foreground'}`}
+            >
+              {percent === 0 ? 'None' : `${percent}%`}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {downpaymentPercent === 0
+            ? 'Guests pay everything at the property.'
+            : 'After you accept a request, the guest has 24 hours to send this to your GCash. You return all of it if you cancel, or if the guest cancels 3 or more days before check-in.'}
+        </p>
+        {downpaymentPercent > 0 ? <GcashStatus need="Guests send the downpayment to it. Add it before you save." /> : null}
+      </fieldset>
       {property ? (
         <div className="flex items-center justify-between gap-3 text-sm font-semibold">
           <span id="property-active-label">Accepting bookings</span>

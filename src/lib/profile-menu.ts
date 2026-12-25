@@ -1,4 +1,4 @@
-export type ProfilePageId = 'businesses' | 'work' | 'reviews' | 'contact' | 'settings' | 'account'
+export type ProfilePageId = 'businesses' | 'work' | 'gcash' | 'reviews' | 'contact' | 'settings' | 'account'
 
 export interface ProfileMenuRow {
   id: ProfilePageId
@@ -18,6 +18,7 @@ export function profileMenu({ admin, businesses = [] }: { admin: boolean; busine
   return [
     { id: 'businesses', title: 'My businesses', detail: businesses.join(', ') || 'Store, services, stays, rider' },
     { id: 'work', title: 'My gigster work', detail: 'Skills, days, rates' },
+    { id: 'gcash', title: 'GCash account', detail: 'Where people pay you' },
     { id: 'reviews', title: 'Reviews', detail: '' },
     { id: 'contact', title: 'Contact and home location', detail: '' },
     { id: 'settings', title: 'Settings', detail: 'Theme, alerts' },

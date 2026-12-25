@@ -135,6 +135,10 @@ export interface UserDTO extends UserSummaryDTO {
   homeLng?: number | null
   /** Legal version the user accepted; compared with LEGAL_VERSION by the terms gate. */
   acceptedTermsVersion?: string | null
+  /** Where people pay this person; only on the user's own /users/me. */
+  gcashAccountName?: string | null
+  gcashNumber?: string | null
+  gcashQrUrl?: string | null
 }
 
 /** Only returned by the API once an application has been SCREENING or ACCEPTED. */
@@ -142,6 +146,10 @@ export interface ContactInfoDTO {
   phoneNumber: string
   viberNumber: string | null
   messengerUsername: string | null
+  /** The hired person's GCash, only while the gig is in progress. */
+  gcashAccountName?: string | null
+  gcashNumber?: string | null
+  gcashQrUrl?: string | null
 }
 
 export interface JobPostDTO {
@@ -339,7 +347,7 @@ export interface ServiceProviderDTO {
 }
 
 export type PropertyType = 'APARTMENT' | 'HOTEL' | 'RESORT'
-export type StayStatus = 'PENDING' | 'CONFIRMED' | 'CHECKED_IN' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW'
+export type StayStatus = 'PENDING' | 'AWAITING_PAYMENT' | 'CONFIRMED' | 'CHECKED_IN' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW'
 
 export interface PropertySearchParams {
   q?: string
@@ -392,6 +400,8 @@ export interface PropertyDTO {
   fromPrice: number | null
   /** Service fee percent the guest pays on top of the stay total (default 10). */
   completionFeePercent?: number | null
+  /** Part of the stay paid up front: 0, 20, 30 or 50. Missing on an older server. */
+  downpaymentPercent?: number
   rooms: RoomTypeDTO[]
 }
 
@@ -407,6 +417,7 @@ export interface CreatePropertyRequest {
   lng?: number | null
   checkInTime?: string | null
   checkOutTime?: string | null
+  downpaymentPercent?: number
 }
 
 export type UpdatePropertyRequest = CreatePropertyRequest & { isActive?: boolean }
@@ -487,6 +498,19 @@ export interface StayBookingDTO {
   /** Counters are only allowed when true. */
   negotiable: boolean
   paymentMethod: PaymentMethod
+  downpaymentPercent: number
+  downpaymentAmount: number
+  paymentDeadline: string | null
+  paymentSubmittedAt: string | null
+  paymentReference: string | null
+  paymentProofUrl: string | null
+  paymentConfirmedAt: string | null
+  /** Pesos the host must return; 0 when the host keeps it, null when nothing was paid. */
+  downpaymentRefund: number | null
+  /** The host's GCash: only for the guest, from accepted until check-out. */
+  hostGcashAccountName: string | null
+  hostGcashNumber: string | null
+  hostGcashQrUrl: string | null
   cancelReason: string | null
   cancelledByOwner: boolean
   threadId: number | null
@@ -528,6 +552,13 @@ export interface AdminStayDTO {
   checkOut: string
   totalPrice: number
   paymentMethod: PaymentMethod
+  downpaymentAmount: number
+  paymentReference: string | null
+  paymentProofUrl: string | null
+  paymentConfirmedAt: string | null
+  downpaymentRefund: number | null
+  /** To compare with the host's ID-checked name. */
+  ownerGcashName: string | null
   cancelReason: string | null
   cancelledByOwner: boolean
   createdAt: string
@@ -820,9 +851,6 @@ export interface MerchantProfileRequest {
   /** Store pin; required before customers can order. */
   lat?: number | null
   lng?: number | null
-  gcashAccountName?: string | null
-  gcashNumber?: string | null
-  gcashQrUrl?: string | null
 }
 
 export interface MerchantProductRequest {
@@ -1116,6 +1144,7 @@ export interface AdminUserDTO {
   firstName: string | null
   lastName: string | null
   fullName: string | null
+  gcashAccountName?: string | null
   role: Role
   barangay: string | null
   city: string | null
@@ -1684,9 +1713,6 @@ export interface PartnerRiderDTO {
 export interface PartnerRiderRequest {
   vehicleType: RiderVehicleType
   plateNumber?: string | null
-  gcashAccountName?: string | null
-  gcashNumber?: string | null
-  gcashQrUrl?: string | null
 }
 
 export interface RiderModerationRequest {

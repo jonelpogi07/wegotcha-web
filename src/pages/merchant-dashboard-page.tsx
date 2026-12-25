@@ -10,6 +10,7 @@ import { LocationSelect } from '@/components/ui/location-select'
 import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { StepperInput } from '@/components/ui/stepper-input'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
+import { GcashStatus } from '@/components/gcash-account'
 import { IdCheckNote } from '@/components/id-check-note'
 import { PageHeader } from '@/components/layout/app-shell'
 import { useMyMerchant } from '@/hooks/use-api'
@@ -44,11 +45,6 @@ export function MerchantDashboardPage() {
   const [openTime, setOpenTime] = useState('08:00')
   const [closeTime, setCloseTime] = useState('21:00')
   const [open24Hours, setOpen24Hours] = useState(false)
-  const [gcashAccountName, setGcashAccountName] = useState('')
-  const [gcashNumber, setGcashNumber] = useState('')
-  const [gcashQrUrl, setGcashQrUrl] = useState('')
-  const [gcashQrFile, setGcashQrFile] = useState<File | null>(null)
-  const gcashQrInput = useRef<HTMLInputElement>(null)
   const [bannerFile, setBannerFile] = useState<File | null>(null)
   const [bannerPreview, setBannerPreview] = useState('')
   const bannerInput = useRef<HTMLInputElement>(null)
@@ -73,9 +69,6 @@ export function MerchantDashboardPage() {
     setOpenTime(merchant.openTime ?? '08:00')
     setCloseTime(merchant.closeTime ?? '21:00')
     setOpen24Hours(Boolean(merchant.open24Hours))
-    setGcashAccountName(merchant.gcashAccountName ?? '')
-    setGcashNumber(merchant.gcashNumber ?? '')
-    setGcashQrUrl(merchant.gcashQrUrl ?? '')
   }, [merchant])
 
   useEffect(() => {
@@ -102,7 +95,6 @@ export function MerchantDashboardPage() {
     setSaving(true)
     try {
       const image = bannerFile ? await uploadMerchantImage(bannerFile) : bannerImage || null
-      const qr = gcashQrFile ? await uploadMerchantImage(gcashQrFile) : gcashQrUrl || null
       const request = {
         name: name.trim(),
         tagline: tagline.trim() || null,
@@ -116,9 +108,6 @@ export function MerchantDashboardPage() {
         openTime,
         closeTime,
         open24Hours,
-        gcashAccountName: gcashAccountName.trim() || null,
-        gcashNumber: gcashNumber.trim() || null,
-        gcashQrUrl: qr,
         lat: storePin?.lat ?? null,
         lng: storePin?.lng ?? null,
       }
@@ -126,10 +115,7 @@ export function MerchantDashboardPage() {
       else await api.merchants.create(request)
       setBannerImage(image ?? '')
       setBannerFile(null)
-      setGcashQrUrl(qr ?? '')
-      setGcashQrFile(null)
       if (bannerInput.current) bannerInput.current.value = ''
-      if (gcashQrInput.current) gcashQrInput.current.value = ''
       await mutate('/merchants/me')
       toast.success(merchant ? 'Storefront updated' : 'Store created. Next, add your products.')
     } catch (saveError) {
@@ -275,11 +261,6 @@ export function MerchantDashboardPage() {
         {merchant && !merchant.isVerified ? (
           <p role="status" className="rounded-xl border border-border bg-secondary p-3 text-sm font-semibold">Pending verification. An admin will check your store.</p>
         ) : null}
-        {merchant && (!merchant.gcashNumber || !merchant.gcashQrUrl) ? (
-          <p role="status" className="rounded-xl border border-warning-border bg-warning-soft p-3 text-sm font-semibold text-warning-ink">
-            Customers can&apos;t order yet. Add your GCash number and QR below.
-          </p>
-        ) : null}
         <div className="grid grid-cols-2 rounded-full bg-muted p-1" role="tablist" aria-label="Merchant dashboard">
           <button type="button" role="tab" aria-selected={tab === 'storefront'} onClick={() => setTab('storefront')} className={`rounded-full py-2 text-xs font-bold ${tab === 'storefront' ? 'bg-background shadow' : 'text-muted-foreground'}`}>Storefront</button>
           <button type="button" role="tab" aria-selected={tab === 'products'} disabled={!merchant} onClick={() => setTab('products')} className={`rounded-full py-2 text-xs font-bold ${tab === 'products' ? 'bg-background shadow' : 'text-muted-foreground'}`}>Products</button>
@@ -410,26 +391,7 @@ export function MerchantDashboardPage() {
                 : 'Customers can order between these times. The switch below pauses the store at any time.'}
             </p>
 
-            <div className="flex flex-col gap-2 rounded-xl border border-border p-3">
-              <h3 className="text-sm font-bold">GCash for payments</h3>
-              <p className="text-xs text-muted-foreground">
-                Customers see this only on their order's payment screen, never on your public page.
-              </p>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="merchant-gcash-name">GCash account name</Label>
-                <Input id="merchant-gcash-name" value={gcashAccountName} onChange={(event) => setGcashAccountName(event.target.value)} maxLength={100} />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="merchant-gcash-number">GCash number</Label>
-                <Input id="merchant-gcash-number" value={gcashNumber} onChange={(event) => setGcashNumber(event.target.value)} maxLength={20} inputMode="tel" placeholder="09XX XXX XXXX" />
-              </div>
-              <Label>GCash QR code</Label>
-              {gcashQrUrl ? <img src={gcashQrUrl} alt="GCash QR preview" className="size-40 rounded-xl border border-border object-contain" /> : null}
-              <input ref={gcashQrInput} type="file" accept="image/*" className="hidden" onChange={(event) => setGcashQrFile(event.target.files?.[0] ?? null)} />
-              <Button type="button" variant="outline" onClick={() => gcashQrInput.current?.click()}>
-                <Camera aria-hidden="true" />{gcashQrUrl ? 'Change QR code' : 'Upload QR code'}
-              </Button>
-            </div>
+            <GcashStatus need="Customers cannot order until you add it. They pay you there." />
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 cursor-pointer" onClick={() => setIsOpen(!isOpen)}>

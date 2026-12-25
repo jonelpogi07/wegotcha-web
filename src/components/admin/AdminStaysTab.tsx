@@ -122,6 +122,15 @@ export function AdminStaysTab() {
               <p className="break-all text-xs text-muted-foreground">
                 Guest: {stay.guestName || `User #${stay.guestId}`} · Owner: {stay.ownerName || `User #${stay.ownerId}`}
               </p>
+              {stay.downpaymentAmount > 0 ? (
+                <p className="break-words text-xs text-muted-foreground">
+                  Downpayment {formatPeso(stay.downpaymentAmount)}: {stay.paymentConfirmedAt ? 'host confirmed' : stay.paymentReference ? 'sent, host has not confirmed' : 'not sent'}
+                  {stay.paymentReference ? ` · ref ${stay.paymentReference}` : ''}
+                  {stay.downpaymentRefund ? ` · host must return ${formatPeso(stay.downpaymentRefund)}` : ''}
+                  {` · host GCash name: ${stay.ownerGcashName ?? 'none'}`}
+                  {stay.paymentProofUrl ? <a href={stay.paymentProofUrl} target="_blank" rel="noreferrer" className="flex min-h-11 items-center font-semibold text-[var(--accent-ink)] underline">See screenshot</a> : null}
+                </p>
+              ) : null}
               {stay.cancelReason ? (
                 <p className="text-xs text-muted-foreground italic">
                   {stay.cancelledByOwner ? 'Cancelled by the owner' : 'Cancelled'}: {stay.cancelReason}

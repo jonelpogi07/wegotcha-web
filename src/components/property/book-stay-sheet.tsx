@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
 import { ApiError } from '@/services/token'
 import { formatNights, formatPeso, PAYMENT_LABELS, PAYMENT_METHODS } from '@/lib/format'
+import { downpaymentOf, REFUND_RULE } from '@/lib/stay-downpayment'
 import { cn } from '@/lib/utils'
 import type { PaymentMethod, PropertyDTO, RoomTypeDTO } from '@/types'
 
@@ -46,6 +47,8 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
   const feePercent = property.completionFeePercent ?? 10
   const serviceFee = total > 0 ? Math.ceil(total * feePercent / 100) : 0
   const clientTotal = total + serviceFee
+  const downpaymentPercent = property.downpaymentPercent ?? 0
+  const downpayment = downpaymentOf(clientTotal, downpaymentPercent)
 
   function changeQuantity(next: number) {
     const q = Math.min(maxUnits, Math.max(1, next))
@@ -160,9 +163,22 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
             {serviceFee > 0 ? (
               <p className="flex justify-between"><span>Service fee ({feePercent}%)</span><span>{formatPeso(serviceFee)}</span></p>
             ) : null}
-            <p className="flex justify-between text-base font-extrabold"><span>Total to pay at the property</span><span>{formatPeso(clientTotal)}</span></p>
+            <p className="flex justify-between text-base font-extrabold"><span>{downpayment > 0 ? 'Total' : 'Total to pay at the property'}</span><span>{formatPeso(clientTotal)}</span></p>
+            {downpayment > 0 ? (
+              <>
+                <p className="flex justify-between font-semibold"><span>Downpayment by GCash ({downpaymentPercent}%)</span><span>{formatPeso(downpayment)}</span></p>
+                <p className="flex justify-between"><span>Pay at the property</span><span>{formatPeso(clientTotal - downpayment)}</span></p>
+              </>
+            ) : null}
           </div>
-          <p className="text-xs text-muted-foreground">Pay at the property. wegotcha does not collect payment.</p>
+          {downpayment > 0 ? (
+            <div className="space-y-1 rounded-xl bg-secondary p-3 text-xs">
+              <p className="font-semibold">Do not pay yet. When the host accepts, you have 24 hours to send the downpayment.</p>
+              <p className="text-muted-foreground">{REFUND_RULE}</p>
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">Pay at the property. wegotcha does not collect payment.</p>
+          )}
         </div>
 
         <div className="border-t border-border p-4">

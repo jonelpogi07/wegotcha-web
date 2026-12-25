@@ -142,6 +142,12 @@ export function PropertyDetailPage() {
               <dd className="text-sm font-bold">{checkOutTime ?? 'Any time'}</dd>
             </div>
           </dl>
+          {property.downpaymentPercent ? (
+            <div className="rounded-2xl border border-border bg-card px-4 py-3">
+              <p className="text-sm font-bold">{property.downpaymentPercent}% downpayment holds your dates</p>
+              <p className="text-xs text-muted-foreground">Send it to the host by GCash after they accept. Pay the rest at the property.</p>
+            </div>
+          ) : null}
 
           <section aria-labelledby="your-stay" className="space-y-3">
             <h2 id="your-stay" className="text-lg font-extrabold">Your stay</h2>

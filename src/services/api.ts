@@ -1,3 +1,4 @@
+import type { GcashFields } from '@/lib/stay-downpayment'
 import axios, { AxiosError } from 'axios'
 import type {
   AdjustGigCoinsRequest,
@@ -21,6 +22,7 @@ import type {
   RoomTypeDTO,
   RoomTypeRequest,
   StayBookingDTO,
+  SubmitPaymentRequest,
   StayStatus,
   UpdatePropertyRequest,
   AdminGigDTO,
@@ -195,6 +197,7 @@ const springBootApi: WegotchaApi = {
     updateMe: (req) => data(http.put<UserDTO>('/users/me', req)).then(mapUserDTO),
     changePassword: (currentPassword, newPassword) =>
       data(http.post<AuthResponse>('/users/me/password', { currentPassword, newPassword })).then(mapAuthResponse),
+    updateGcash: (req: GcashFields) => data(http.put<UserDTO>('/users/me/gcash', req)).then(mapUserDTO),
     updateMyLocation: (req: UpdateLocationRequest) =>
       data(http.put<UserDTO>('/users/me/location', req)).then(mapUserDTO),
     reviews: (id, page = 0, size = 20) =>
@@ -320,6 +323,9 @@ const springBootApi: WegotchaApi = {
     hostNoShow: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/host-no-show`)),
     complete: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/complete`)),
     noShow: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/no-show`)),
+    payDownpayment: (id: number, req: SubmitPaymentRequest) => data(http.post<StayBookingDTO>(`/stays/${id}/downpayment`, req)),
+    downpaymentReceived: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/downpayment/received`)),
+    downpaymentNotReceived: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/downpayment/not-received`)),
     review: (id: number, req: CreateReviewRequest) => data(http.post<ReviewDTO>(`/stays/${id}/reviews`, req)),
   },
   topups: {

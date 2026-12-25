@@ -441,6 +441,7 @@ function UserDialog({ user, toggling, onClose, onToggle, onAdjust, onReset }: {
     ['Status', user.enabled ? 'Active' : 'Suspended'],
     ['Email', user.email ?? 'Not provided'],
     ['Location', formatLocation(user.barangay, user.city) || 'Not provided'],
+    ['GCash name', user.gcashAccountName ?? 'Not added'],
     ['GigCoins', (user.gigCoins ?? 0).toLocaleString()],
     ['Completed gigs', String(user.completedGigs)],
     ['Rating', user.ratingAverage > 0 ? `${user.ratingAverage.toFixed(1)} of 5` : 'No ratings yet'],

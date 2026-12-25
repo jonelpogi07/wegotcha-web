@@ -1,3 +1,4 @@
+import type { GcashFields } from '@/lib/stay-downpayment'
 import type { ArrivalKind } from '@/lib/arrival-code'
 import type {
   ApplicationDTO,
@@ -137,6 +138,8 @@ export interface WegotchaApi {
     changePassword(currentPassword: string, newPassword: string): Promise<AuthResponse>
     /** PUT /users/me/location — saves the caller's home pin. */
     updateMyLocation(req: UpdateLocationRequest): Promise<UserDTO>
+    /** PUT /users/me/gcash: the one account every buyer, guest and client pays. */
+    updateGcash(req: GcashFields): Promise<UserDTO>
     /** GET /users/{id}/reviews */
     reviews(id: number, page?: number, size?: number): Promise<Page<ReviewDTO>>
     /** GET /users/me/gigster-services */
@@ -279,6 +282,12 @@ export interface WegotchaApi {
     complete(id: number): Promise<StayBookingDTO>
     /** POST /stays/{id}/no-show */
     noShow(id: number): Promise<StayBookingDTO>
+    /** POST /stays/{id}/downpayment: the guest sends the GCash reference and screenshot. */
+    payDownpayment(id: number, req: SubmitPaymentRequest): Promise<StayBookingDTO>
+    /** POST /stays/{id}/downpayment/received: the host has the money; the stay is confirmed. */
+    downpaymentReceived(id: number): Promise<StayBookingDTO>
+    /** POST /stays/{id}/downpayment/not-received: the guest gets a new deadline to send it again. */
+    downpaymentNotReceived(id: number): Promise<StayBookingDTO>
     /** POST /stays/{id}/reviews */
     review(id: number, req: CreateReviewRequest): Promise<ReviewDTO>
   }

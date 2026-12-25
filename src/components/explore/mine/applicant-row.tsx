@@ -7,6 +7,7 @@ import { Loader2, Lock, MapPin, MessageCircle, UserCheck, X } from 'lucide-react
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ApplicationStatusBadge, SkillTag, UserBadge } from '@/components/badges'
 import { ContactBar } from '@/components/contact-bar'
+import { GcashDetails } from '@/components/gcash'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { OfferNegotiationPanel, isNegotiating } from '@/components/offer-negotiation'
 import { RatingInline } from '@/components/rating'
@@ -171,6 +172,18 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
       ) : null}
       {contactUnlocked && app.applicantContact ? (
         <ContactBar contact={app.applicantContact} name={app.applicant.fullName} />
+      ) : null}
+      {contactUnlocked && app.applicantContact?.gcashNumber && job.paymentMethods.includes('GCASH') ? (
+        <details className="rounded-xl border border-border p-3">
+          <summary className="cursor-pointer text-sm font-semibold">Pay by GCash</summary>
+          <div className="pt-3">
+            <GcashDetails
+              account={{ name: app.applicantContact.gcashAccountName, number: app.applicantContact.gcashNumber, qrUrl: app.applicantContact.gcashQrUrl }}
+              fallbackName={app.applicant.fullName}
+              label={`${app.applicant.fullName} GCash`}
+            />
+          </div>
+        </details>
       ) : null}
        {locked ? null : messagingUnlocked ? (
          <button

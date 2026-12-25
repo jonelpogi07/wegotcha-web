@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react'
-import { Camera, Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { GcashStatus } from '@/components/gcash-account'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { uploadRiderDocument } from '@/lib/upload'
 import { api } from '@/services/api'
 import type { PartnerRiderDTO, RiderVehicleType } from '@/types'
 
@@ -18,27 +18,9 @@ const VEHICLE_LABELS: Record<RiderVehicleType, string> = {
 
 /** Apply to become a Partner Rider, or resubmit after a rejection. */
 export function RiderApplyForm({ rider, onSaved }: { rider?: PartnerRiderDTO | null; onSaved: () => Promise<unknown> }) {
-  const qrInput = useRef<HTMLInputElement>(null)
   const [vehicleType, setVehicleType] = useState<RiderVehicleType>(rider?.vehicleType ?? 'MOTORCYCLE')
   const [plateNumber, setPlateNumber] = useState(rider?.plateNumber ?? '')
-  const [gcashAccountName, setGcashAccountName] = useState(rider?.gcashAccountName ?? '')
-  const [gcashNumber, setGcashNumber] = useState(rider?.gcashNumber ?? '')
-  const [gcashQrUrl, setGcashQrUrl] = useState(rider?.gcashQrUrl ?? '')
-  const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
-
-  async function uploadQr(file: File | undefined) {
-    if (!file) return
-    setUploading(true)
-    try {
-      setGcashQrUrl(await uploadRiderDocument(file))
-      toast.success('GCash QR uploaded')
-    } catch (cause) {
-      toast.error('Could not upload the image', { description: cause instanceof Error ? cause.message : 'Please try again.' })
-    } finally {
-      setUploading(false)
-    }
-  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -46,18 +28,11 @@ export function RiderApplyForm({ rider, onSaved }: { rider?: PartnerRiderDTO | n
       toast.error('A motorcycle needs a plate number')
       return
     }
-    if (!gcashAccountName.trim() || !gcashNumber.trim() || !gcashQrUrl) {
-      toast.error('Add your GCash name, number and QR')
-      return
-    }
     setSaving(true)
     try {
       const request = {
         vehicleType,
         plateNumber: plateNumber.trim() || null,
-        gcashAccountName: gcashAccountName.trim(),
-        gcashNumber: gcashNumber.trim(),
-        gcashQrUrl,
       }
       if (rider) await api.partnerRiders.resubmit(request)
       else await api.partnerRiders.apply(request)
@@ -93,23 +68,7 @@ export function RiderApplyForm({ rider, onSaved }: { rider?: PartnerRiderDTO | n
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="rider-gcash-name">GCash account name</Label>
-        <Input id="rider-gcash-name" value={gcashAccountName} onChange={(event) => setGcashAccountName(event.target.value)} maxLength={200} required />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="rider-gcash-number">GCash number</Label>
-        <Input id="rider-gcash-number" inputMode="tel" value={gcashNumber} onChange={(event) => setGcashNumber(event.target.value)} maxLength={30} required />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label>GCash QR</Label>
-        {gcashQrUrl ? <img src={gcashQrUrl} alt="GCash QR" className="size-40 rounded-xl border border-border object-contain" /> : null}
-        <input ref={qrInput} type="file" accept="image/*" className="hidden" onChange={(event) => void uploadQr(event.target.files?.[0])} />
-        <Button type="button" variant="outline" className="w-fit" disabled={uploading} onClick={() => qrInput.current?.click()}>
-          {uploading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Camera aria-hidden="true" />}
-          {gcashQrUrl ? 'Change QR image' : 'Upload QR image'}
-        </Button>
-      </div>
+      <GcashStatus need="Stores send your delivery fee to it. Add it before you apply." />
 
       <Button type="submit" className="h-11 w-full font-bold" disabled={saving}>
         {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
