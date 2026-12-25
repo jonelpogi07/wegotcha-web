@@ -34,6 +34,7 @@ export function TermsPage() {
             'If a partner or gigster has fewer GigCoins than the fee, their balance is reduced to zero and the shortfall is logged for admin review.',
             'You can top up GigCoins with GCash on the website. An admin checks the payment before the GigCoins are added.',
             'GigCoins cannot be refunded or cashed out. See the Refund Policy for the full rule.',
+            "A property host may ask for a downpayment to hold your dates. After the host accepts, you have 24 hours to send it to the host's own GCash. The host must return all of it if the host cancels, if you cancel 3 or more days before check-in, if you cancel before the host confirms your payment, or if the host never confirms it. If you cancel later or do not arrive, the host keeps it. wegotcha does not hold this money and cannot return it for the host, but it can suspend a host who breaks this rule.",
           ]}
         />
       </LegalSection>

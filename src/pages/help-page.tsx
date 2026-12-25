@@ -56,6 +56,14 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     ),
   },
   {
+    question: 'How does a downpayment for a stay work?',
+    answer: <p>Some hosts ask for part of the total to hold your dates. You see it before you book. When the host accepts, you have 24 hours to send it to the host's GCash, then add the reference number and a screenshot. The stay is confirmed when the host finds the payment. You pay the rest at the property. You get all of it back if the host cancels or if you cancel 3 or more days before check-in. If you cancel later or do not arrive, the host keeps it. The host sends refunds, not wegotcha.</p>,
+  },
+  {
+    question: 'Where do I add my GCash account?',
+    answer: <p>Open Profile, then GCash account. Add it once and it is used for your store, deliveries, stays, services and gigs. Use an account in the same name as your ID.</p>,
+  },
+  {
     question: 'What if the other person does not show up?',
     answer: (
       <p>
