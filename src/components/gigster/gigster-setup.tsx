@@ -109,7 +109,7 @@ function SetupSheet({ startDays, onClose }: { startDays: string[]; onClose: () =
       type="button"
       aria-pressed={active}
       disabled={saving}
-      onClick={onClick}
+      onClick={() => { setError(null); onClick() }}
       className={cn('min-h-10 rounded-full border px-3.5 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50', active ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]' : 'border-border')}
     >
       {text}
@@ -139,7 +139,7 @@ function SetupSheet({ startDays, onClose }: { startDays: string[]; onClose: () =
                     placeholder="500"
                     value={rates[skill]}
                     disabled={saving}
-                    onChange={(event) => { const rate = event.target.value.replace(/\D/g, '').slice(0, 6); setRates((now) => ({ ...now, [skill]: rate })) }}
+                    onChange={(event) => { const rate = event.target.value.replace(/\D/g, '').slice(0, 6); setError(null); setRates((now) => ({ ...now, [skill]: rate })) }}
                     className="h-11 w-28 font-bold"
                   />
                 </div>
