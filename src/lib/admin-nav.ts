@@ -5,6 +5,7 @@ export type AdminTab =
   | 'gigs' | 'applications' | 'orders' | 'stays'
   | 'users' | 'riders'
   | 'merchants' | 'products' | 'services' | 'properties'
+  | 'crashes'
   | 'settings'
 
 /** `queue` lists open from a To do row, so they get a Back link instead of a place in the choice row. */
@@ -23,6 +24,7 @@ export const SECTIONS: AdminSection[] = [
       { id: 'phones', label: 'Phone codes', queue: true },
       { id: 'topups', label: 'Top-ups', queue: true },
       { id: 'help', label: 'Help messages', queue: true },
+      { id: 'crashes', label: 'App problems', queue: true },
     ],
   },
   { id: 'numbers', label: 'Numbers', tabs: [{ id: 'numbers', label: 'Numbers' }] },

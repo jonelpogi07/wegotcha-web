@@ -23,6 +23,7 @@ export function PrivacyPage() {
             'GigCoin activity and receipts: top-ups, proof of payment, post costs and service fees.',
             'At sign-up you confirm that you are 18 or older. We ask for your birth date only when you verify your ID.',
             "A rider's live location while the app is open and the rider is available or delivering.",
+            'What broke when the app or website has a problem, without your name or account.',
             'Photos you choose to upload. When you scan a code, no picture is saved.',
             'To earn on wegotcha, you send a photo of your ID, a selfie holding it, the ID type, the ID number and your birth date. We use them only to check who you are, that you are 18 or older, and that one person has one account. You do not need this to book or order.',
             "Your phone's notification address, so we can send you alerts.",

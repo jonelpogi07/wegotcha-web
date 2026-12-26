@@ -774,6 +774,19 @@ export interface CreateTargetReportRequest {
   note?: string
 }
 
+/** One problem the app or website hit, however many times. */
+export interface CrashReportDTO {
+  id: number
+  source: 'APP' | 'WEB'
+  version: string | null
+  place: string | null
+  message: string
+  stack: string | null
+  seenCount: number
+  firstSeenAt: string
+  lastSeenAt: string
+}
+
 export interface ForgotPasswordRequest {
   email: string
 }
@@ -1071,6 +1084,7 @@ export interface AdminOverviewDTO {
   pendingPhoneChecks?: number
   pendingTopups?: number
   openHelpRequests?: number
+  crashReports?: number
   pendingRiders?: number
   /** Waiting items only, each counted once. */
   pendingDisputes?: number

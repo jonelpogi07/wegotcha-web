@@ -80,6 +80,7 @@ import type {
   ServicePackageDTO,
   ServicePackageRequest,
   CreateReviewRequest,
+  CrashReportDTO,
   ForgotPasswordRequest,
   GigcoinTopupRequestDTO,
   JobPostDTO,
@@ -535,6 +536,8 @@ export interface WegotchaApi {
     /** GET /admin/help-requests: messages sent from Ask wegotcha, unanswered first. */
     helpRequests(page: number): Promise<Page<NotificationDTO>>
     markHelpAnswered(id: number): Promise<void>
+    crashReports(page: number): Promise<Page<CrashReportDTO>>
+    clearCrashReport(id: number): Promise<void>
     /** GET /admin/phone-checks: codes to text by hand, then the ones sent in the last 24 hours. */
     phoneChecks(): Promise<AdminPhoneCheckDTO[]>
     markPhoneCodeSent(id: number): Promise<AdminPhoneCheckDTO>

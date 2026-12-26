@@ -9,12 +9,15 @@ import { ThemeProvider } from '@/context/ThemeContext'
 import { AccentProvider } from '@/context/AccentContext'
 import { AuthProvider } from '@/lib/auth'
 import { createPersistentCache } from '@/lib/swr-cache'
+import { watchForCrashes } from '@/lib/crash-report'
 import { App } from './App'
 import '@flaticon/flaticon-uicons/css/solid/rounded.css'
 import './index.css'
 
 // Seeded synchronously from localStorage so cached browse feeds paint on first render.
 const swrCache = createPersistentCache()
+
+watchForCrashes()
 
 let refreshing = false
 

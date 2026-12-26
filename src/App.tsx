@@ -24,6 +24,7 @@ import { RiderDashboardPage } from '@/pages/rider-dashboard-page'
 import { VerifyIdPage } from '@/pages/verify-id-page'
 import { VerifyPhonePage } from '@/pages/verify-phone-page'
 import { ServiceDashboardPage } from '@/pages/service-dashboard-page'
+import { CrashPage } from '@/pages/crash-page'
 import { NotFound } from '@/pages/not-found-page'
 import { StaffPage } from '@/pages/staff-page'
 import { WorkPage } from '@/pages/work-page'
@@ -36,7 +37,7 @@ import { HelpPage } from '@/pages/help-page'
 import { DeleteAccountPage } from '@/pages/delete-account-page'
 import { usePreventZoom } from '@/hooks/use-prevent-zoom'
 
-const router = createBrowserRouter([
+const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
   {
     path: '/login',
     element: (
@@ -186,7 +187,7 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFound /> },
     ],
   },
-])
+] }])
 
 export function App() {
   usePreventZoom()

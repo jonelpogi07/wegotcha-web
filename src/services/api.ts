@@ -2,6 +2,7 @@ import type { EarningsDTO, EarningsEntry, ScheduleEvent } from '@/lib/earnings'
 import type { GcashFields } from '@/lib/stay-downpayment'
 import axios, { AxiosError } from 'axios'
 import type {
+  CrashReportDTO,
   AdjustGigCoinsRequest,
   AdminApplicationDTO,
   AdminApplicationSearchParams,
@@ -204,7 +205,7 @@ const springBootApi: WegotchaApi = {
     requestEmailCode: (email) => data(http.post<void>('/auth/email-code', { email })),
     register: (req) => data(http.post<AuthResponse>('/auth/register', mapRegisterRequest(req))).then(mapAuthResponse),
     forgotPassword: (req) => data(http.post<void>('/auth/forgot-password', req)),
-    resetPassword: (req) => data(http.post<AuthResponse>('/auth/reset-password', req)),
+    resetPassword: (req) => data(http.post<AuthResponse>('/auth/reset-password', req)).then(mapAuthResponse),
   },
   users: {
     me: () => data(http.get<UserDTO>('/users/me')).then(mapUserDTO),
@@ -534,6 +535,8 @@ const springBootApi: WegotchaApi = {
     rejectTopup: (id: number, req: ReviewGigcoinTopupRequest) =>
       data(http.post<GigcoinTopupRequestDTO>(`/admin/topups/${id}/reject`, req)),
     helpRequests: (page) => data(http.get<Page<NotificationDTO>>('/admin/help-requests', { params: { page } })),
+    crashReports: (page) => data(http.get<Page<CrashReportDTO>>('/admin/crash-reports', { params: { page } })),
+    clearCrashReport: (id) => data(http.delete<void>(`/admin/crash-reports/${id}`)),
     markHelpAnswered: (id) => data(http.post<void>(`/admin/help-requests/${id}/answered`)),
     phoneChecks: () => data(http.get<AdminPhoneCheckDTO[]>('/admin/phone-checks')),
     markPhoneCodeSent: (id) => data(http.post<AdminPhoneCheckDTO>(`/admin/phone-checks/${id}/sent`)),

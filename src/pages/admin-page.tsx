@@ -5,6 +5,7 @@ import { AdminApplicationsTab } from '@/components/admin/AdminApplicationsTab'
 import { AdminCatalogPartnersTab } from '@/components/admin/AdminCatalogPartnersTab'
 import { AdminDisputesTab } from '@/components/admin/AdminDisputesTab'
 import { AdminGigsTab, type AdminGigsFilterState } from '@/components/admin/AdminGigsTab'
+import { AdminCrashesTab } from '@/components/admin/AdminCrashesTab'
 import { AdminHelpTab } from '@/components/admin/AdminHelpTab'
 import { AdminIdChecksTab } from '@/components/admin/AdminIdChecksTab'
 import { AdminNav } from '@/components/admin/AdminNav'
@@ -66,6 +67,7 @@ export function AdminPage() {
       case 'phones': return <AdminPhonesTab />
       case 'topups': return <AdminTopUpsTab key={show} waitingOnly={show === 'waiting'} />
       case 'help': return <AdminHelpTab />
+      case 'crashes': return <AdminCrashesTab />
       case 'numbers': return <AdminNumbersTab onOpenSettings={() => open('settings')} />
       case 'gigs': return <AdminGigsTab filters={gigsFilters} onFiltersChange={setGigsFilters} />
       case 'applications': return <AdminApplicationsTab status={applicationsStatus} onStatusChange={setApplicationsStatus} />

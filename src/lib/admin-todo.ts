@@ -25,6 +25,7 @@ export function todoRows(o: Partial<AdminOverviewDTO>): { waiting: TodoRow[]; cl
     { label: 'Stores to review', name: 'Stores', count: o.pendingMerchants ?? 0, tab: 'merchants', show: 'waiting' },
     { label: 'Services to review', name: 'Services', count: o.pendingServiceProviders ?? 0, tab: 'services', show: 'waiting' },
     { label: 'Properties to review', name: 'Properties', count: o.pendingProperties ?? 0, tab: 'properties', show: 'waiting' },
+    { label: 'App problems to fix', name: 'App problems', count: o.crashReports ?? 0, tab: 'crashes' },
   ]
   return {
     waiting: rows.filter((row) => row.count > 0),
