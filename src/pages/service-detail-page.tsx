@@ -1,7 +1,7 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Wrench } from 'lucide-react'
+import { Wrench } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
 import { PackagePicker } from '@/components/service/package-picker'
@@ -12,8 +12,6 @@ import { VerifiedBadge } from '@/components/badges'
 import { useServiceProvider } from '@/hooks/use-api'
 import { SERVICE_CATEGORY_LABELS } from '@/lib/format'
 import { useDocumentTitle } from '@/hooks/use-document-title'
-import { useGoBack } from '@/hooks/use-go-back'
-import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { SaveButton, ShareButton } from '@/components/listing-actions'
 import { ReportListingButton } from '@/components/listing-report-button'
 import { BrandLoader } from '@/components/brand-loader'
@@ -26,7 +24,6 @@ export function ServiceDetailPage() {
   const [selected, setSelected] = useState<number[]>([])
   const [confirming, setConfirming] = useState(false)
   useDocumentTitle(provider ? provider.name : t('Service Provider'))
-  const handleBack = useGoBack('/explore?tab=services')
 
   if (!Number.isFinite(providerId)) {
     navigate('/explore?tab=services', { replace: true })
@@ -52,14 +49,11 @@ export function ServiceDetailPage() {
     <>
       <PageHeader
         title={provider.name}
+        backTo="/explore?tab=services"
         action={
           <>
             <ShareButton path={`/services/${provider.id}`} name={provider.name} />
             <SaveButton kind="SERVICE" id={provider.id} name={provider.name} />
-            <GigCoinBadge />
-            <Button variant="ghost" size="icon-sm" aria-label={t('Back')} onClick={handleBack} className="ml-2">
-              <ArrowLeft aria-hidden="true" />
-            </Button>
           </>
         }
       />

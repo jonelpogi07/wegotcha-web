@@ -18,6 +18,24 @@ test('a name cannot add code to the page, and no photo gives the icon', () => {
   assert.match(html, /apple-touch-icon\.png/)
 })
 
+test('a shared gig shows its title, pay, barangay and first photo, and nothing private', () => {
+  const gig = { status: 'OPEN', title: 'Linis ng bahay', amount: 500, compensationType: 'FIXED', barangay: 'Anupul', city: 'Bamban', landmark: 'green gate',
+    description: 'call 09171234567', poster: { fullName: 'Ana Reyes' }, images: ['https://res.cloudinary.com/x/image/upload/v1/g.png'] }
+  const html = previewHtml('jobs', '9', gig)
+  assert.match(html, /og:title" content="Linis ng bahay · ₱500"/)
+  assert.match(html, /og:description" content="Gig in Anupul, Bamban\. Open it on wegotcha to apply\."/)
+  assert.match(html, /og:image" content="[^"]*c_fill,w_1200,h_630/)
+  assert.match(html, /og:url" content="https:\/\/wegotcha\.vercel\.app\/jobs\/9"/)
+  assert.doesNotMatch(html, /green gate|0917|Ana Reyes/)
+  assert.match(previewHtml('jobs', '9', { ...gig, compensationType: 'HOURLY', amount: 1500 }), /₱1,500\/hour/)
+  assert.match(previewHtml('jobs', '9', { ...gig, status: 'COMPLETED' }), /For everything you need, wegotcha!/)
+})
+
+test('links to a gig, store, service and stay all reach the card, an edit page does not', () => {
+  const { rewrites } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+  assert.equal(rewrites[0].source, '/:kind(merchants|services|properties|jobs)/:id(\\d+)')
+})
+
 test('a hidden or missing place gets the general card, and a bad link is refused', async () => {
   assert.match(previewHtml('merchants', '5', null), /For everything you need, wegotcha!/)
   assert.equal((await GET(new Request('https://x.test/api/preview?kind=users&id=1'))).status, 404)

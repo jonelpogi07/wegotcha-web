@@ -29,6 +29,7 @@ import { DeleteAccountDialog } from '@/components/delete-account-dialog'
 import { EditProfileDialog } from '@/components/edit-profile-dialog'
 import { useHideTutorialButtons } from '@/components/feature-tutorial-modal'
 import { EarningsSection } from '@/components/earnings-section'
+import { GigsterSetupCard } from '@/components/gigster/gigster-setup'
 import { MyGigsterServices } from '@/components/gigster/my-gigster-services'
 import { GcashAccountForm } from '@/components/gcash-account'
 import { IdCheckNote } from '@/components/id-check-note'
@@ -172,6 +173,7 @@ function GigsterWork({ user }: { user: UserDTO }) {
   const [editing, setEditing] = useState(false)
   return (
     <>
+      <GigsterSetupCard />
       <section aria-labelledby="skills-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
         <h2 id="skills-heading" className="text-sm font-bold">{t('Skills')}</h2>
         {user.skills.length ? (

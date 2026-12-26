@@ -86,7 +86,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'start-earning',
     question: 'How do I start earning?',
     answer:
-      'Verify your phone and your ID first. Then open Profile. My businesses is for a store, home services, a property or being a rider. My gigster work is for your skills and rates. To take a gig, open Explore, then Gigs, and apply. An admin checks new stores, services, properties and riders before they go live.',
+      'Verify your phone and your ID first. Then open Profile. My businesses is for a store, home services, a property or being a rider. My gigster work is where you say what you can do, your price and your free days, so clients can book you. To take a gig, open Explore, then Gigs, and apply. An admin checks new stores, services, properties and riders before they go live.',
     link: { to: '/profile/businesses', label: 'Open My businesses' },
   },
   {
@@ -237,7 +237,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'home-location',
     question: 'How do I set my location or address?',
     answer:
-      'Your home location is in Profile, then Contact and home location. It is used to find gigs and deliveries near you. For an order, you set the delivery pin at checkout, so you can use a different address each time.',
+      'Your home location is in Profile, then Contact and home location. It is used to find gigs and deliveries near you, and to alert you about new gigs nearby. If you list your skills and free days in My gigster work, you get alerts only for gigs that fit them. For an order, you set the delivery pin at checkout, so you can use a different address each time.',
     link: { to: '/profile/contact', label: 'Open Contact and home location' },
   },
   {

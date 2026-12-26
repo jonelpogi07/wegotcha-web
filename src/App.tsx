@@ -1,43 +1,46 @@
 import { t } from '@/lib/t'
+import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
-import { AppShell } from '@/components/layout/app-shell'
+import { AppShell, PageLoading } from '@/components/layout/app-shell'
 import { AdminOnly, NonAdminOnly, RedirectIfAuthed, RequireAuth } from '@/components/require-auth'
-import { AdminPage } from '@/pages/admin-page'
-import { ChatPage } from '@/pages/chat-page'
 import { ExplorePage } from '@/pages/explore-page'
-import { JobDetailsPage } from '@/pages/job-details-page'
-import { LoginPage } from '@/pages/login-page'
-import { MerchantDetailPage } from '@/pages/merchant-detail-page'
-import { MerchantDashboardPage } from '@/pages/merchant-dashboard-page'
-import { MessagesPage } from '@/pages/messages-page'
-import { NotificationsPage } from '@/pages/notifications-page'
 import { MyGigsRedirect } from '@/pages/my-gigs-redirect'
-import { EditJobPage } from '@/pages/edit-job-page'
 import { InviteLink } from '@/components/invites'
-import { ProfilePage } from '@/pages/profile-page'
-import { ProfileSectionPage } from '@/pages/profile-section-page'
-import { MerchantOrderPage } from '@/pages/merchant-order-page'
-import { MerchantOrdersPage } from '@/pages/merchant-orders-page'
-import { TopUpPage } from '@/pages/top-up-page'
-import { ServiceDetailPage } from '@/pages/service-detail-page'
-import { PropertyDetailPage } from '@/pages/property-detail-page'
-import { PropertyDashboardPage } from '@/pages/property-dashboard-page'
-import { RiderDashboardPage } from '@/pages/rider-dashboard-page'
-import { VerifyIdPage } from '@/pages/verify-id-page'
-import { VerifyPhonePage } from '@/pages/verify-phone-page'
-import { ServiceDashboardPage } from '@/pages/service-dashboard-page'
 import { CrashPage } from '@/pages/crash-page'
 import { NotFound } from '@/pages/not-found-page'
-import { StaffPage } from '@/pages/staff-page'
-import { WorkPage } from '@/pages/work-page'
-import { TermsPage } from '@/pages/terms-page'
-import { PrivacyPage } from '@/pages/privacy-page'
-import { GuidelinesPage } from '@/pages/guidelines-page'
-import { RefundsPage } from '@/pages/refunds-page'
-import { AskPage } from '@/pages/ask-page'
-import { HelpPage } from '@/pages/help-page'
-import { DeleteAccountPage } from '@/pages/delete-account-page'
 import { usePreventZoom } from '@/hooks/use-prevent-zoom'
+
+// Each page loads when it is first opened. Explore is where most people land, so it comes with the app.
+const AdminPage = lazy(() => import('@/pages/admin-page').then((m) => ({ default: m.AdminPage })))
+const ChatPage = lazy(() => import('@/pages/chat-page').then((m) => ({ default: m.ChatPage })))
+const JobDetailsPage = lazy(() => import('@/pages/job-details-page').then((m) => ({ default: m.JobDetailsPage })))
+const LoginPage = lazy(() => import('@/pages/login-page').then((m) => ({ default: m.LoginPage })))
+const MerchantDetailPage = lazy(() => import('@/pages/merchant-detail-page').then((m) => ({ default: m.MerchantDetailPage })))
+const MerchantDashboardPage = lazy(() => import('@/pages/merchant-dashboard-page').then((m) => ({ default: m.MerchantDashboardPage })))
+const MessagesPage = lazy(() => import('@/pages/messages-page').then((m) => ({ default: m.MessagesPage })))
+const NotificationsPage = lazy(() => import('@/pages/notifications-page').then((m) => ({ default: m.NotificationsPage })))
+const EditJobPage = lazy(() => import('@/pages/edit-job-page').then((m) => ({ default: m.EditJobPage })))
+const ProfilePage = lazy(() => import('@/pages/profile-page').then((m) => ({ default: m.ProfilePage })))
+const ProfileSectionPage = lazy(() => import('@/pages/profile-section-page').then((m) => ({ default: m.ProfileSectionPage })))
+const MerchantOrderPage = lazy(() => import('@/pages/merchant-order-page').then((m) => ({ default: m.MerchantOrderPage })))
+const MerchantOrdersPage = lazy(() => import('@/pages/merchant-orders-page').then((m) => ({ default: m.MerchantOrdersPage })))
+const TopUpPage = lazy(() => import('@/pages/top-up-page').then((m) => ({ default: m.TopUpPage })))
+const ServiceDetailPage = lazy(() => import('@/pages/service-detail-page').then((m) => ({ default: m.ServiceDetailPage })))
+const PropertyDetailPage = lazy(() => import('@/pages/property-detail-page').then((m) => ({ default: m.PropertyDetailPage })))
+const PropertyDashboardPage = lazy(() => import('@/pages/property-dashboard-page').then((m) => ({ default: m.PropertyDashboardPage })))
+const RiderDashboardPage = lazy(() => import('@/pages/rider-dashboard-page').then((m) => ({ default: m.RiderDashboardPage })))
+const VerifyIdPage = lazy(() => import('@/pages/verify-id-page').then((m) => ({ default: m.VerifyIdPage })))
+const VerifyPhonePage = lazy(() => import('@/pages/verify-phone-page').then((m) => ({ default: m.VerifyPhonePage })))
+const ServiceDashboardPage = lazy(() => import('@/pages/service-dashboard-page').then((m) => ({ default: m.ServiceDashboardPage })))
+const StaffPage = lazy(() => import('@/pages/staff-page').then((m) => ({ default: m.StaffPage })))
+const WorkPage = lazy(() => import('@/pages/work-page').then((m) => ({ default: m.WorkPage })))
+const TermsPage = lazy(() => import('@/pages/terms-page').then((m) => ({ default: m.TermsPage })))
+const PrivacyPage = lazy(() => import('@/pages/privacy-page').then((m) => ({ default: m.PrivacyPage })))
+const GuidelinesPage = lazy(() => import('@/pages/guidelines-page').then((m) => ({ default: m.GuidelinesPage })))
+const RefundsPage = lazy(() => import('@/pages/refunds-page').then((m) => ({ default: m.RefundsPage })))
+const AskPage = lazy(() => import('@/pages/ask-page').then((m) => ({ default: m.AskPage })))
+const HelpPage = lazy(() => import('@/pages/help-page').then((m) => ({ default: m.HelpPage })))
+const DeleteAccountPage = lazy(() => import('@/pages/delete-account-page').then((m) => ({ default: m.DeleteAccountPage })))
 
 const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
   {
@@ -46,7 +49,9 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       <div className="min-h-dvh bg-background sm:py-6">
         <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background sm:min-h-[calc(100dvh-3rem)] sm:rounded-[2rem] sm:border sm:border-border sm:shadow-xl">
           <RedirectIfAuthed to="/explore">
-            <LoginPage />
+            <Suspense fallback={<PageLoading />}>
+              <LoginPage />
+            </Suspense>
           </RedirectIfAuthed>
         </div>
       </div>

@@ -19,6 +19,7 @@ import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
 import type { JobCategory, ApplicationDTO, JobPostDTO, NearbyGigsterDTO, LocationOption, MerchantCategory, RiderPaymentMethod, ServiceCategory } from '@/types'
 import { UrgencyBadge } from '@/components/badges'
+import { GigsterSetupCard } from '@/components/gigster/gigster-setup'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { MerchantCard } from '@/components/merchant/merchant-card'
 import { MerchantCardSkeleton } from '@/components/merchant/merchant-card-skeleton'
@@ -861,6 +862,8 @@ setAppsByGig(map)
         if (b.completedGigs !== a.completedGigs) return b.completedGigs - a.completedGigs
         return b.ratingAverage - a.ratingAverage
       }
+      const bookable = Number(Boolean(b.services?.length)) - Number(Boolean(a.services?.length))
+      if (bookable) return bookable
       const scoreA = bayesianRating(a) * 20 + Math.sqrt(a.completedGigs)
       const scoreB = bayesianRating(b) * 20 + Math.sqrt(b.completedGigs)
       return scoreB - scoreA
@@ -1520,6 +1523,7 @@ setAppsByGig(map)
               </SelectContent>
             </Select>
           </div>
+          <GigsterSetupCard />
           {gigstersNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
               {gigstersNotice}
@@ -1639,7 +1643,7 @@ setAppsByGig(map)
       ) : (
         <section aria-labelledby="services-heading" className="flex flex-col gap-3 px-4 pt-4">
           <h2 id="services-heading" className="text-base font-extrabold">
-            {servicesLoading ? t('Finding providers...') : t('{0} service providers nearby', providers.length)}
+            {servicesLoading ? t('Finding providers...') : providers.length === 1 ? t('1 service provider nearby') : t('{0} service providers nearby', providers.length)}
           </h2>
           {servicesNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">

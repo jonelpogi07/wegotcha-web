@@ -6,25 +6,14 @@ import { toast } from 'sonner'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { ToggleSwitch } from '@/components/ui/toggle-switch'
-import { LocationSelect } from '@/components/ui/location-select'
-import { VenuePinField } from '@/components/location/venue-pin-field'
 import { openHomePinSheet } from '@/components/home-location-sheet'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
 import { useRefreshAll } from '@/hooks/use-api'
-import { useLandmark } from '@/hooks/use-landmark'
-import { useSaveHomePin } from '@/hooks/use-save-home-pin'
+import { BookingFields, useBookingForm } from '@/components/booking-fields'
 import { usePhoneGate } from '@/components/phone-gate'
-import { defaultLocationKey } from '@/lib/locations'
-import { manilaDateTimeInputToApi } from '@/lib/date-time'
-import { PAYMENT_METHODS, PAYMENT_LABELS, TIMING_LABELS } from '@/lib/format'
 import { useAuth } from '@/lib/auth'
 import { loginHref } from '@/components/require-auth'
 import { api } from '@/services/api'
-import type { JobTiming, NearbyGigsterDTO, PaymentMethod, Pin } from '@/types'
+import type { NearbyGigsterDTO } from '@/types'
 
 export function BookGigsterModal({
   open,
@@ -41,69 +30,33 @@ export function BookGigsterModal({
   const navigate = useNavigate()
   const refreshAll = useRefreshAll()
   const { ensurePhone, phoneGate } = usePhoneGate()
-  const [pickedLocation, setLocationKey] = useState<string | null>(null)
-  const locationKey = pickedLocation ?? defaultLocationKey(user)
-  const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(locationKey)
-  const [timing, setTiming] = useState<JobTiming>('FLEXIBLE')
-  const [scheduledAt, setScheduledAt] = useState('')
-  const [duration, setDuration] = useState('')
-  const [isNegotiable, setIsNegotiable] = useState(false)
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(['CASH'])
-  const homePin: Pin | null = user?.homeLat != null && user?.homeLng != null
-    ? { lat: user.homeLat, lng: user.homeLng }
-    : null
-  const [bookingPin, setBookingPin] = useState<Pin | null | undefined>(homePin)
-  const [saveAsHome, setSaveAsHome] = useState(true)
-  const saveHomePin = useSaveHomePin()
+  const form = useBookingForm('gigster')
   const [submitting, setSubmitting] = useState(false)
   // A ref flips at once on the first tap, so a second tap cannot start a second request.
   const submitLockRef = useRef(false)
   const selected = (gigster.services ?? []).filter((service) => serviceIds.includes(service.id))
   const total = selected.reduce((sum, service) => sum + service.rate, 0)
 
-  function togglePayment(method: PaymentMethod) {
-    setPaymentMethods((current) => current.includes(method)
-      ? current.filter((value) => value !== method)
-      : [...current, method])
-  }
-
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!user || paymentMethods.length === 0 || selected.length === 0) return
-    if (timing === 'SCHEDULED' && !scheduledAt) {
-      toast.error(t('Pick a date and time.'))
-      return
-    }
-    if (!bookingPin) {
-      toast.error(t('Set where the gig will happen.'))
-      return
-    }
-    if (!locationKey) {
-      toast.error(t('Choose a place first.'))
+    if (submitLockRef.current || !user || selected.length === 0) return
+    const problem = form.check()
+    if (problem) {
+      toast.error(problem)
       return
     }
     if (!(await ensurePhone())) return
     if (submitLockRef.current) return
     submitLockRef.current = true
-    const [barangay, city] = locationKey.split('|')
     setSubmitting(true)
     try {
       const job = await api.jobs.createFromGigster({
         gigsterId: gigster.id,
         serviceIds: selected.map((service) => service.id),
-        paymentMethods,
-        barangay,
-        city,
-        landmark: landmark.trim(),
-        locationLat: bookingPin.lat,
-        locationLng: bookingPin.lng,
-        timing,
-        scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
-        estimatedDuration: duration.trim() || null,
-        isNegotiable,
+        ...form.request(),
+        isNegotiable: form.isNegotiable,
       })
-      rememberLandmark()
-      await saveHomePin(bookingPin, saveAsHome, locationKey)
+      await form.keepPlace()
       await refreshAll()
       onClose()
       navigate(`/jobs/${job.id}`)
@@ -141,72 +94,13 @@ export function BookGigsterModal({
                   <span>{t('Service rate')}</span><span>₱{total.toFixed(2)}</span>
                 </p>
               </section>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="gigster-booking-location">{t('Service location')}</Label>
-                <LocationSelect id="gigster-booking-location" value={locationKey} onValueChange={setLocationKey} required />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="gigster-booking-landmark">{t('Landmark (optional)')}</Label>
-                <Input id="gigster-booking-landmark" value={landmark} onChange={(event) => setLandmark(event.target.value)} />
-              </div>
-              <VenuePinField
-                kind="gigster"
-                homePin={homePin}
-                value={bookingPin}
-                onChange={setBookingPin}
-                saveAsHome={saveAsHome}
-                onSaveAsHomeChange={setSaveAsHome}
-              />
-              <fieldset className="flex flex-col gap-2">
-                <legend className="text-sm font-semibold">{t('When do you need it?')}</legend>
-                <Select value={timing} onValueChange={(value) => setTiming(value as JobTiming)}>
-                  <SelectTrigger aria-label={t('When do you need it?')} className="h-11 w-full rounded-xl">
-                    <SelectValue>{TIMING_LABELS[timing]}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(TIMING_LABELS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-                {timing === 'SCHEDULED' ? (
-                  <ScheduledDateTime
-                    id="gigster-booking-scheduled"
-                    value={scheduledAt}
-                    onChange={setScheduledAt}
-                    restrictPastDates={false}
-                  />
-                ) : null}
-              </fieldset>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="gigster-booking-duration">{t('Estimated duration (optional)')}</Label>
-                <Input id="gigster-booking-duration" value={duration} onChange={(event) => setDuration(event.target.value.slice(0, 40))} />
-              </div>
-              <div className="flex items-center gap-2">
-                <span id="gigster-booking-negotiable-label" className="text-sm font-medium">{t('Open to price negotiation')}</span>
-                <ToggleSwitch aria-labelledby="gigster-booking-negotiable-label" checked={isNegotiable} onChange={setIsNegotiable} />
-              </div>
-              <fieldset className="flex flex-col gap-2">
-                <legend className="text-sm font-semibold">{t('Payment method')}</legend>
-                <div className="flex gap-2">
-                  {PAYMENT_METHODS.map((method) => (
-                    <button
-                      key={method}
-                      type="button"
-                      aria-pressed={paymentMethods.includes(method)}
-                      onClick={() => togglePayment(method)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${paymentMethods.includes(method) ? 'border-primary bg-primary/10 text-[var(--accent-ink)]' : 'border-border'}`}
-                    >
-                      {PAYMENT_LABELS[method]}
-                    </button>
-                  ))}
-                </div>
-                {paymentMethods.length === 0 ? <p className="text-xs text-destructive">{t('Choose at least one payment method.')}</p> : null}
-              </fieldset>
+              <BookingFields form={form} disabled={submitting} />
               <p className="text-xs text-muted-foreground">
                 {t('This direct booking is visible only to you, {0}, and admins.', gigster.fullName)}
               </p>
             </div>
             <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || paymentMethods.length === 0 || selected.length === 0}>
+              <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || selected.length === 0}>
                 {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
                 {t('Send direct booking request')}
               </Button>

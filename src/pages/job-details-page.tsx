@@ -37,6 +37,7 @@ import { useJob, useMyApplications, useMyIdCheck, useRefreshAll, useServiceProvi
 import { useAuth } from '@/lib/auth'
 import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatLocation, formatPay, formatSchedule, timeAgo } from '@/lib/format'
 import { RouteMap } from '@/components/location/route-map'
+import { ShareButton } from '@/components/listing-actions'
 import { awaitingArrival, bookingLine, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
 import { OfferNegotiationPanel, isNegotiating } from '@/components/offer-negotiation'
@@ -171,6 +172,7 @@ export function JobDetailsPage() {
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          {job.status === 'OPEN' && !isBooking ? <ShareButton path={`/jobs/${job.id}`} name={job.title} /> : null}
           <GigCoinBadge />
           {user && !isAdmin && !isOwner ? (
             <FeatureTutorialModal

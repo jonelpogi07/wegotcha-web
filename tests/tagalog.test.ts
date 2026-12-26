@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
-import { t } from '../src/lib/t.ts'
+import { setWords, t } from '../src/lib/t.ts'
 import { tl } from '../src/lib/tl.ts'
 
 const scope = globalThis as { __wegotchaLang?: string }
@@ -34,6 +34,7 @@ test('every screen text has a Tagalog text, and it fills only the values the Eng
 test('English is the default, Tagalog shows when chosen, and empty values leave no "undefined"', () => {
   assert.equal(t('Reject {0}\'s pitch?', 'Ana'), "Reject Ana's pitch?")
   assert.equal(t('Filters{0}', undefined), 'Filters')
+  setWords(tl)
   scope.__wegotchaLang = 'tl'
   try {
     assert.equal(t('Reject {0}\'s pitch?', 'Ana'), 'Tanggihan ang pitch ni Ana?')

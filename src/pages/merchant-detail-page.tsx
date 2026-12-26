@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { storeClosedReason } from '@/lib/service-booking'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, Store } from 'lucide-react'
+import { Store } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
 import { ProductPicker, type ProductSelection } from '@/components/merchant/product-picker'
@@ -15,8 +15,6 @@ import { useMerchant, useMerchantOrder } from '@/hooks/use-api'
 import { MERCHANT_CATEGORY_LABELS } from '@/lib/format'
 import { refillBasket, refillNote } from '@/lib/order-again'
 import { useDocumentTitle } from '@/hooks/use-document-title'
-import { useGoBack } from '@/hooks/use-go-back'
-import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { SaveButton, ShareButton } from '@/components/listing-actions'
 import { ReportListingButton } from '@/components/listing-report-button'
 import { BrandLoader } from '@/components/brand-loader'
@@ -42,7 +40,6 @@ export function MerchantDetailPage() {
   }, [merchant, oldOrder, refilled])
   useDocumentTitle(merchant ? merchant.name : t('Storefront'))
 
-  const handleBack = useGoBack('/explore?tab=merchant')
 
   if (!Number.isFinite(merchantId)) {
     navigate('/explore?tab=merchant', { replace: true })
@@ -71,14 +68,11 @@ export function MerchantDetailPage() {
     <>
       <PageHeader
         title={merchant.name}
+        backTo="/explore?tab=merchant"
         action={
           <>
             <ShareButton path={`/merchants/${merchant.id}`} name={merchant.name} />
             <SaveButton kind="MERCHANT" id={merchant.id} name={merchant.name} />
-            <GigCoinBadge />
-            <Button variant="ghost" size="icon-sm" aria-label={t('Back')} onClick={handleBack} className="ml-2">
-              <ArrowLeft aria-hidden="true" />
-            </Button>
           </>
         }
       />

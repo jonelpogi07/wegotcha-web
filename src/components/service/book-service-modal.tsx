@@ -1,29 +1,19 @@
 import { t } from '@/lib/t'
 import { serviceBookingTotal } from '@/lib/service-booking'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { LocationSelect } from '@/components/ui/location-select'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
 import { useRefreshAll } from '@/hooks/use-api'
-import { useLandmark } from '@/hooks/use-landmark'
-import { useSaveHomePin } from '@/hooks/use-save-home-pin'
-import { VenuePinField } from '@/components/location/venue-pin-field'
+import { BookingFields, useBookingForm } from '@/components/booking-fields'
 import { usePhoneGate } from '@/components/phone-gate'
-import { defaultLocationKey } from '@/lib/locations'
-import { manilaDateTimeInputToApi } from '@/lib/date-time'
-import { PAYMENT_METHODS, PAYMENT_LABELS, TIMING_LABELS } from '@/lib/format'
 import { useAuth } from '@/lib/auth'
 import { loginHref } from '@/components/require-auth'
 import { api } from '@/services/api'
-import type { JobTiming, PaymentMethod, Pin, ServiceProviderDTO } from '@/types'
+import type { ServiceProviderDTO } from '@/types'
 
 export function BookServiceModal({
   open,
@@ -40,64 +30,33 @@ export function BookServiceModal({
   const navigate = useNavigate()
   const refreshAll = useRefreshAll()
   const { ensurePhone, phoneGate } = usePhoneGate()
-  const [pickedLocation, setLocationKey] = useState<string | null>(null)
-  const locationKey = pickedLocation ?? defaultLocationKey(user)
-  const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(locationKey)
-  const [timing, setTiming] = useState<JobTiming>('FLEXIBLE')
-  const [scheduledAt, setScheduledAt] = useState('')
-  const [duration, setDuration] = useState('')
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(['CASH'])
-  const homePin: Pin | null = user?.homeLat != null && user?.homeLng != null
-    ? { lat: user.homeLat, lng: user.homeLng }
-    : null
-  const [venue, setVenue] = useState<Pin | null | undefined>(homePin)
-  const [saveAsHome, setSaveAsHome] = useState(true)
-  const saveHomePin = useSaveHomePin()
+  const form = useBookingForm('service')
   const [submitting, setSubmitting] = useState(false)
+  // A ref flips at once on the first tap, so a second tap cannot start a second request.
+  const submitLockRef = useRef(false)
   const selected = provider.packages.filter((item) => packageIds.includes(item.id))
   const feePercent = provider.serviceFeePercent ?? 10
   const price = serviceBookingTotal(selected.reduce((sum, item) => sum + item.rate, 0), feePercent)
 
-  function togglePayment(method: PaymentMethod) {
-    setPaymentMethods((current) => current.includes(method)
-      ? current.filter((value) => value !== method)
-      : [...current, method])
-  }
-
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!user || paymentMethods.length === 0 || selected.length === 0) return
-    if (timing === 'SCHEDULED' && !scheduledAt) {
-      toast.error(t('Pick a date and time.'))
-      return
-    }
-    if (!venue) {
-      toast.error(t('Set where the service should happen.'))
-      return
-    }
-    if (!locationKey) {
-      toast.error(t('Choose a place first.'))
+    if (submitLockRef.current || !user || selected.length === 0) return
+    const problem = form.check()
+    if (problem) {
+      toast.error(problem)
       return
     }
     if (!(await ensurePhone())) return
-    const [barangay, city] = locationKey.split('|')
+    if (submitLockRef.current) return
+    submitLockRef.current = true
     setSubmitting(true)
     try {
       const job = await api.jobs.createFromService({
         providerId: provider.id,
         packageIds: selected.map((item) => item.id),
-        paymentMethods,
-        barangay,
-        city,
-        landmark: landmark.trim(),
-        locationLat: venue.lat,
-        locationLng: venue.lng,
-        timing,
-        scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
-        estimatedDuration: duration.trim() || null,
+        ...form.request(),
       })
-      rememberLandmark()
-      await saveHomePin(venue, saveAsHome, locationKey)
+      await form.keepPlace()
       await refreshAll()
       onClose()
       navigate(`/jobs/${job.id}`)
@@ -106,6 +65,7 @@ export function BookServiceModal({
         description: error instanceof Error ? error.message : t('Please review your details and try again.'),
       })
     } finally {
+      submitLockRef.current = false
       setSubmitting(false)
     }
   }
@@ -132,66 +92,11 @@ export function BookServiceModal({
                   <span>{t('You pay the provider')}</span><span>₱{price.total.toFixed(2)}</span>
                 </p>
               </section>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="service-booking-location">{t('Service location')}</Label>
-                <LocationSelect id="service-booking-location" value={locationKey} onValueChange={setLocationKey} required />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="service-booking-landmark">{t('Landmark (optional)')}</Label>
-                <Input id="service-booking-landmark" value={landmark} onChange={(event) => setLandmark(event.target.value)} />
-              </div>
-              <VenuePinField
-                kind="service"
-                homePin={homePin}
-                value={venue}
-                onChange={setVenue}
-                saveAsHome={saveAsHome}
-                onSaveAsHomeChange={setSaveAsHome}
-              />
-              <fieldset className="flex flex-col gap-2">
-                <legend className="text-sm font-semibold">{t('When do you need it?')}</legend>
-                <Select value={timing} onValueChange={(value) => setTiming(value as JobTiming)}>
-                  <SelectTrigger aria-label={t('When do you need it?')} className="h-11 w-full rounded-xl">
-                    <SelectValue>{TIMING_LABELS[timing]}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(TIMING_LABELS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-                {timing === 'SCHEDULED' ? (
-                  <ScheduledDateTime
-                    id="service-booking-scheduled"
-                    value={scheduledAt}
-                    onChange={setScheduledAt}
-                    restrictPastDates={false}
-                  />
-                ) : null}
-              </fieldset>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="service-booking-duration">{t('Estimated duration (optional)')}</Label>
-                <Input id="service-booking-duration" value={duration} onChange={(event) => setDuration(event.target.value.slice(0, 40))} />
-              </div>
-              <fieldset className="flex flex-col gap-2">
-                <legend className="text-sm font-semibold">{t('Payment method')}</legend>
-                <div className="flex gap-2">
-                  {PAYMENT_METHODS.map((method) => (
-                    <button
-                      key={method}
-                      type="button"
-                      aria-pressed={paymentMethods.includes(method)}
-                      onClick={() => togglePayment(method)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${paymentMethods.includes(method) ? 'border-primary bg-primary/10 text-[var(--accent-ink)]' : 'border-border'}`}
-                    >
-                      {PAYMENT_LABELS[method]}
-                    </button>
-                  ))}
-                </div>
-                {paymentMethods.length === 0 ? <p className="text-xs text-destructive">{t('Choose at least one payment method.')}</p> : null}
-              </fieldset>
+              <BookingFields form={form} disabled={submitting} />
               <p className="text-xs text-muted-foreground">{t('This direct request is visible only to you, your selected service provider, and admins. Booking is free. The provider pays the system fee when the job is completed.')}</p>
             </div>
             <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || paymentMethods.length === 0 || selected.length === 0}>
+              <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || selected.length === 0}>
                 {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
                 {t('Send direct booking request')}
               </Button>

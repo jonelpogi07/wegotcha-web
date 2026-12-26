@@ -1,15 +1,26 @@
-// The card Messenger, Viber and others show for a shared store, service or stay. People get the normal website;
+// The card Messenger, Viber and others show for a shared store, service, stay or gig. People get the normal website;
 // only link readers are sent here (vercel.json). A person inside Viber or Pinterest can look like a link reader,
 // so the script, which link readers do not run, moves them to the real page.
 const SITE = 'https://wegotcha.vercel.app'
 const API = 'https://wegotcha-backend.onrender.com/api/v1'
-const KINDS = { merchants: 'merchants', services: 'service-providers', properties: 'properties' }
+const KINDS = { merchants: 'merchants', services: 'service-providers', properties: 'properties', jobs: 'jobs' }
 
 const escape = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
+/** Only what a stranger may see: never the poster, landmark or their own words. */
+function gigCard(job) {
+  const pay = `₱${Number(job.amount).toLocaleString('en-US')}${job.compensationType === 'HOURLY' ? '/hour' : ''}`
+  return {
+    heading: `${job.title} · ${pay}`,
+    description: `Gig in ${[job.barangay, job.city].filter(Boolean).join(', ')}. Open it on wegotcha to apply.`,
+    bannerImage: job.images?.[0],
+  }
+}
+
 /** `item` null (hidden, gone, or the server is asleep) gives the general wegotcha card. */
 export function previewHtml(kind, id, item) {
-  const title = item?.name ? `${item.name} on wegotcha` : 'For everything you need, wegotcha!'
+  if (kind === 'jobs') item = item?.status === 'OPEN' ? gigCard(item) : null
+  const title = item?.heading ?? (item?.name ? `${item.name} on wegotcha` : 'For everything you need, wegotcha!')
   const about = item?.tagline || item?.bio || item?.description
   const area = item ? [item.barangay, item.city].filter(Boolean).join(', ') : ''
   const text = item ? [about, area].filter(Boolean).join(' · ').slice(0, 200) : 'Hyper-local neighborhood side hustle and odd-jobs finder'

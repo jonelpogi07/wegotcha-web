@@ -1,8 +1,9 @@
 import { t } from '@/lib/t'
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { countOffersAwaitingMe } from '@/lib/explore-pills'
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { ArrowLeft, Bell, Compass, MessageCircle, Plus, Shield, UserRound } from 'lucide-react'
+import { BrandLoader } from '@/components/brand-loader'
 import { InstallPwaPrompt } from '@/components/InstallPwaPrompt'
 import { useActiveRiderJobs, useChatThreads, useMyApplications, useMyPartnerRider, usePushRefresh, useUnreadNotificationCount } from '@/hooks/use-api'
 import { useRiderLocation } from '@/hooks/use-rider-location'
@@ -14,9 +15,10 @@ import { loginHref } from '@/components/require-auth'
 import { PostJobModalProvider, usePostJobModal } from '@/context/PostJobModalContext'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { VoiceToGigSheet, isSpeechRecognitionSupported } from '@/components/explore/voice-to-gig-sheet'
-import { PostJobModalContent } from '@/pages/post-job-page'
 import { HomeLocationSheet } from '@/components/home-location-sheet'
 import { TermsGate } from '@/components/terms-gate'
+
+const PostJobModalContent = lazy(() => import('@/pages/post-job-page').then((m) => ({ default: m.PostJobModalContent })))
 
 interface NavItem {
   to: string
@@ -40,6 +42,15 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   ADMIN_ITEM,
 ]
 
+/** Shown while the files of a page load. */
+export function PageLoading() {
+  return (
+    <div className="flex flex-1 items-center justify-center py-16">
+      <BrandLoader label={t('Loading')} />
+    </div>
+  )
+}
+
 export function AppShell() {
   return (
     <PostJobModalProvider>
@@ -62,7 +73,9 @@ function AppShellInner() {
         )}
       >
         <main className={cn('no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))]', isAdminRoute && 'md:pb-0')}>
-          <Outlet />
+          <Suspense fallback={<PageLoading />}>
+            <Outlet />
+          </Suspense>
         </main>
         <InstallPwaPrompt />
         <TermsGate />
@@ -113,7 +126,9 @@ function PostJobModal() {
       title={t('Post a gig')}
       className="h-[86dvh] max-h-[86dvh]"
     >
-      <PostJobModalContent />
+      <Suspense fallback={<PageLoading />}>
+        <PostJobModalContent />
+      </Suspense>
     </BottomSheetModal>
   )
 }

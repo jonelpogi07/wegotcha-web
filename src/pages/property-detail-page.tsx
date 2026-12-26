@@ -1,7 +1,7 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, BedDouble, MapPin, Minus, Plus, Users } from 'lucide-react'
+import { BedDouble, MapPin, Minus, Plus, Users } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
 import { RatingInline } from '@/components/rating'
@@ -12,7 +12,6 @@ import { BookStaySheet } from '@/components/property/book-stay-sheet'
 import { StayCalendar } from '@/components/property/stay-calendar'
 import { useProperty } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
-import { useGoBack } from '@/hooks/use-go-back'
 import { manilaDateKey } from '@/lib/date-time'
 import { formatPeso, formatTimeOfDay, PROPERTY_TYPE_LABELS } from '@/lib/format'
 import { cleanPick, rangeIsFree } from '@/lib/stay-calendar'
@@ -70,7 +69,6 @@ export function PropertyDetailPage() {
     dated ? { checkIn, checkOut } : undefined,
   )
   useDocumentTitle(property ? property.name : t('Property'))
-  const handleBack = useGoBack('/explore?tab=properties')
 
   if (!Number.isFinite(propertyId)) {
     return <Navigate to="/explore?tab=properties" replace />
@@ -101,13 +99,11 @@ export function PropertyDetailPage() {
     <>
       <PageHeader
         title={property.name}
+        backTo="/explore?tab=properties"
         action={
           <>
             <ShareButton path={`/properties/${property.id}`} name={property.name} />
             <SaveButton kind="PROPERTY" id={property.id} name={property.name} />
-            <Button variant="ghost" size="icon-sm" aria-label={t('Back')} onClick={handleBack} className="ml-2">
-              <ArrowLeft aria-hidden="true" />
-            </Button>
           </>
         }
       />
