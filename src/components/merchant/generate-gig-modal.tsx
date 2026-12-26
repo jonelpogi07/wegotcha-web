@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { LocationSelect } from '@/components/ui/location-select'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { PaymentMethodPicker } from '@/components/rider-order/payment-method-picker'
+import { useLandmark } from '@/hooks/use-landmark'
 import { useSaveHomePin } from '@/hooks/use-save-home-pin'
 import { useCodStatus, useDeliveryQuote, useRefreshAll } from '@/hooks/use-api'
 import { usePhoneGate } from '@/components/phone-gate'
@@ -46,7 +47,7 @@ export function GenerateGigModal({
     ? { lat: user.homeLat, lng: user.homeLng, label: null }
     : null
   const [dropoff, setDropoff] = useState<Pin | null | undefined>(homePin)
-  const [landmark, setLandmark] = useState('')
+  const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(locationKey)
   const [paymentMethod, setPaymentMethod] = useState<RiderPaymentMethod>('ONLINE_PAYMENT')
   const [placing, setPlacing] = useState(false)
 
@@ -95,7 +96,8 @@ export function GenerateGigModal({
         landmark: landmark.trim() || undefined,
         dropoff: { lat: dropoff.lat, lng: dropoff.lng, label: dropoff.label ?? null },
       })
-      await saveHomePin(dropoff, saveAsHome)
+      rememberLandmark()
+      await saveHomePin(dropoff, saveAsHome, locationKey)
       await refreshAll()
       onClose()
       navigate(`/orders/${order.id}`)

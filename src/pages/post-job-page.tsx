@@ -1,25 +1,8 @@
 import { t } from '@/lib/t'
-import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import {
-  Loader2,
-  Plus,
-  RefreshCw,
-  Search,
-  AlertCircle,
-  CheckCircle2,
-  X,
-  ChevronLeft,
-  Check,
-  MapPin,
-  Clock,
-  DollarSign,
-  HelpCircle,
-  Image,
-  FileText,
-  Mic,
-} from 'lucide-react'
+import { HelpCircle, Loader2, MapPin, Mic, Minus, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -29,12 +12,16 @@ import { LocationSelect } from '@/components/ui/location-select'
 import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { useRefreshAll } from '@/hooks/use-api'
+import { useLandmark } from '@/hooks/use-landmark'
 import { useSaveHomePin } from '@/hooks/use-save-home-pin'
 import { useSystemSettings } from '@/hooks/use-system-settings'
 import { useAuth } from '@/lib/auth'
 import { RequireAuth } from '@/components/require-auth'
 import { usePhoneGate } from '@/components/phone-gate'
+import { guessCategory } from '@/lib/gig-guess'
 import { defaultLocationKey } from '@/lib/locations'
+import { gigDescription } from '@/lib/post-again'
+import { defaultVenue, venueCreateFields } from '@/lib/venue'
 import {
   GIG_CATEGORIES,
   CATEGORY_LABELS,
@@ -48,14 +35,6 @@ import { api, polishGigText } from '@/services/api'
 import { manilaDateTimeInputToApi, getManilaDateTimeParts } from '@/lib/date-time'
 import { uploadGigImage } from '@/lib/upload'
 import type { CompensationType, JobCategory, JobTiming, PaymentMethod, Pin } from '@/types'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog'
 import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
 import { usePostJobModal } from '@/context/PostJobModalContext'
 import { isSpeechRecognitionSupported } from '@/components/explore/voice-to-gig-sheet'
@@ -66,25 +45,16 @@ import {
   VOICE_TO_GIG_TUTORIAL_STEPS,
 } from '@/components/feature-tutorial-modal'
 
-const STEPS = [
-  { id: 'details', label: t('Details'), icon: FileText },
-  { id: 'pay-location', label: t('Pay & location'), icon: MapPin },
-  { id: 'review', label: t('Review'), icon: Check },
-] as const
-
-type StepId = (typeof STEPS)[number]['id']
-
 const chip = 'h-10 rounded-xl border px-3 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 const chipOn = 'border-primary bg-primary-soft text-[var(--accent-ink)]'
 const chipOff = 'border-border bg-card text-foreground hover:border-foreground/30'
+const textLink = 'min-h-8 rounded-md text-sm font-bold text-[var(--accent-ink)] hover:underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
-const errorKeys = ['location', 'title', 'category', 'description', 'amount', 'schedule', 'payment', 'pastDate'] as const
-type ErrorKey = typeof errorKeys[number]
-
-type ConfirmationStep = 'idle' | 'searching' | 'confirm' | 'publishing'
+const MAX_IMAGES = 4
 
 type GigImage = { id: string; url: string; file?: File }
 
+/** One screen: what, how much, where, when. Everything else has a default and sits under "more details". */
 export function PostJobModalContent() {
   const { close: closeModal, draft, openVoiceToGig } = usePostJobModal()
   const navigate = useNavigate()
@@ -92,66 +62,44 @@ export function PostJobModalContent() {
   const { user } = useAuth()
   const { data: systemSettings } = useSystemSettings()
 
-  const [currentStep, setCurrentStep] = useState<StepId>('details')
-  const [title, setTitle] = useState(draft?.title ?? '')
-  const [category, setCategory] = useState<JobCategory>(
-    draft?.category && draft.category !== 'ERRANDS_DELIVERY' ? draft.category : 'OTHER',
-  )
-  const [description, setDescription] = useState(draft?.description ?? '')
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  // Picked by hand; until then the words decide.
+  const [pickedCategory, setPickedCategory] = useState<JobCategory | null>(null)
+  const [categoryOpen, setCategoryOpen] = useState(false)
+  const category = pickedCategory ?? guessCategory(title) ?? guessCategory(description) ?? 'OTHER'
   const [compensationType, setCompensationType] = useState<CompensationType>('FIXED')
-  const [amount, setAmount] = useState(draft?.amount ?? '')
+  const [amount, setAmount] = useState('')
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(['CASH'])
   const { ensurePhone, phoneGate } = usePhoneGate()
   const [pickedLocation, setLocationKey] = useState<string | null>(null)
-  const locationKey = pickedLocation ?? defaultLocationKey(user)
-  const [landmark, setLandmark] = useState('')
-  const [timing, setTiming] = useState<JobTiming>(draft?.timing ?? 'URGENT')
-  const [scheduledAt, setScheduledAt] = useState(draft?.scheduledAt ?? '')
+  const ownKey = defaultLocationKey(user)
+  const locationKey = pickedLocation ?? ownKey
+  const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(locationKey)
+  const [timing, setTiming] = useState<JobTiming>('URGENT')
+  const [scheduledAt, setScheduledAt] = useState('')
   const [duration, setDuration] = useState('')
   const [images, setImages] = useState<GigImage[]>([])
   const [isNegotiable, setIsNegotiable] = useState(false)
-  const [isUploading, setIsUploading] = useState(false)
-  // Venue is chosen on purpose (undefined = not chosen yet): the home pin, another place, or none.
+  const [placeOpen, setPlaceOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const homePin: Pin | null = user?.homeLat != null && user?.homeLng != null
     ? { lat: user.homeLat, lng: user.homeLng }
     : null
-  const [venue, setVenue] = useState<Pin | null | undefined>(undefined)
+  // Null until the user chooses; inside it, undefined = not chosen yet and null = no fixed place.
+  const [venuePick, setVenuePick] = useState<{ pin: Pin | null | undefined } | null>(null)
+  const venue: Pin | null | undefined = venuePick ? venuePick.pin : defaultVenue(homePin, ownKey, locationKey)
+  const [venueKey, setVenueKey] = useState(0)
   const [saveAsHome, setSaveAsHome] = useState(true)
   const saveHomePin = useSaveHomePin()
   const imagesScrollRef = useRef<HTMLDivElement>(null)
-  const scrollContainerRef = useRef<HTMLFormElement | null>(null)
   const [showErrors, setShowErrors] = useState(false)
+  const [isFormDisabled, setPosting] = useState(false)
+  const lock = useRef(false) // flips at once so a double click cannot post twice
   const [rawVoiceDraft, setRawVoiceDraft] = useState<{ title: string; description: string } | null>(null)
   const [isPolishingVoiceText, setIsPolishingVoiceText] = useState(false)
   const [voicePolishUnavailable, setVoicePolishUnavailable] = useState(false)
   const voicePolishRequestRef = useRef(0)
-
-  const titleRef = useRef<HTMLInputElement | null>(null)
-  const categoryRef = useRef<HTMLFieldSetElement | null>(null)
-  const amountRef = useRef<HTMLInputElement | null>(null)
-  const paymentRef = useRef<HTMLFieldSetElement | null>(null)
-
-  const [confirmationStep, setConfirmationStep] = useState<ConfirmationStep>('idle')
-  const [nearbyGigstersCount, setNearbyGigstersCount] = useState(0)
-  const [searchError, setSearchError] = useState<string | null>(null)
-  const [pendingJobData, setPendingJobData] = useState<{
-    title: string
-    category: JobCategory
-    description: string
-    compensationType: CompensationType
-    amount: number
-    paymentMethods: PaymentMethod[]
-    barangay: string
-    city: string
-    landmark: string
-    locationLat?: number
-    locationLng?: number
-    timing: JobTiming
-    scheduledAt: string | null
-    estimatedDuration: string | null
-    images: GigImage[]
-    isNegotiable: boolean
-  } | null>(null)
   const speechRecognitionSupported = isSpeechRecognitionSupported()
   const autoShowVoiceTutorial = useMemo(() => hasSeenTutorial('post-gig'), [])
 
@@ -165,26 +113,21 @@ export function PostJobModalContent() {
   const pad = (n: number) => String(n).padStart(2, '0')
   const minDateTimeLocal = `${manilaParts.year}-${pad(manilaParts.month)}-${pad(manilaParts.day)}T${pad(manilaParts.hour)}:${pad(manilaParts.minute)}`
 
+  // In screen order: the first one is scrolled to.
   const errors = {
+    title: title.trim().length < 5 ? t('Give your gig a short, clear title.') : null,
+    amount: Number.isNaN(amountNum) || amountNum < minGigAmount ? amountRequiredMessage : null,
     location: !locationKey ? t('Choose your barangay.') : null,
     venue: venue === undefined ? t('Choose where the work happens, or pick No fixed place.') : null,
-    title: title.trim().length < 5 ? t('Give your gig a short, clear title.') : null,
-    category: !category ? t('Pick a category.') : null,
-    description: description.trim().length === 0 ? t('Tell people what you need done.') : null,
-    amount: Number.isNaN(amountNum) || amountNum < minGigAmount ? amountRequiredMessage : null,
-    payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
     schedule: timing === 'SCHEDULED' && !scheduledAt ? t('Pick a date and time.') : null,
     pastDate: timing === 'SCHEDULED' && scheduledAt && scheduledAt < minDateTimeLocal ? t('Cannot schedule a gig in the past.') : null,
+    payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
   }
-  const hasErrors = Object.values(errors).some(Boolean)
-  const currentStepIndex = STEPS.findIndex((s) => s.id === currentStep)
+  const ERROR_PLACE: Record<keyof typeof errors, string> = {
+    title: 'title', amount: 'amount', location: 'location', venue: 'post-venue', schedule: 'post-schedule', pastDate: 'post-schedule', payment: 'post-payment',
+  }
 
-  useEffect(() => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0
-    }
-  }, [currentStep])
-
+  // A spoken draft or "Post again" fills the form.
   useEffect(() => {
     if (!draft) return
     setTitle(draft.title)
@@ -200,16 +143,23 @@ export function PostJobModalContent() {
       : null)
     setIsPolishingVoiceText(false)
     setVoicePolishUnavailable(false)
-    if (draft.category) setCategory(draft.category)
+    setPickedCategory(isVoiceDraft ? null : (draft.category ?? null))
     if (draft.amount) setAmount(draft.amount)
     if (draft.paymentMethods) setPaymentMethods(draft.paymentMethods)
     if (draft.timing) setTiming(draft.timing)
     if (draft.scheduledAt) setScheduledAt(draft.scheduledAt)
     else if (draft.timing === 'URGENT') setScheduledAt('')
     if (draft.isNegotiable !== undefined) setIsNegotiable(draft.isNegotiable)
-    if (draft.locationKey) setLocationKey(draft.locationKey)
+    if (draft.locationKey) changeLocation(draft.locationKey)
     if (draft.landmark) setLandmark(draft.landmark)
-    setCurrentStep('details')
+    if (draft.compensationType) setCompensationType(draft.compensationType)
+    if (draft.duration) setDuration(draft.duration)
+    if (draft.images) setImages(draft.images.map((url) => ({ id: url, url })))
+    if (draft.venue !== undefined) {
+      setVenuePick({ pin: draft.venue })
+      setVenueKey((k) => k + 1)
+    }
+    setMoreOpen(true)
     setShowErrors(false)
 
     if (!isVoiceDraft) return
@@ -233,19 +183,26 @@ export function PostJobModalContent() {
     }
   }, [draft])
 
-  useEffect(() => {
-    return () => {
-      images.forEach((img) => {
-        if (img.file) URL.revokeObjectURL(img.url)
-      })
-    }
-  }, [images])
+  // Previews live until the form closes.
+  const imagesRef = useRef(images)
+  imagesRef.current = images
+  useEffect(() => () => imagesRef.current.forEach((img) => img.file && URL.revokeObjectURL(img.url)), [])
+
+  /** A pin or home default from one barangay must not follow the gig to another. */
+  function changeLocation(key: string) {
+    if (key === locationKey) return
+    setLocationKey(key)
+    if (venuePick?.pin !== null) setVenuePick(null)
+  }
+
+  function pickCategory(c: JobCategory) {
+    setPickedCategory(c)
+    setCategoryOpen(false)
+  }
 
   function togglePayment(m: PaymentMethod) {
     setPaymentMethods((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]))
   }
-
-  const MAX_IMAGES = 4
 
   async function onPickImages(e: React.ChangeEvent<HTMLInputElement>) {
     const input = e.currentTarget
@@ -290,36 +247,47 @@ export function PostJobModalContent() {
     return [...existing, ...uploaded]
   }
 
-  const handleSearchNearbyGigsters = useCallback(async (jobData: typeof pendingJobData) => {
-    if (!jobData || !(await ensurePhone())) return
-    setConfirmationStep('searching')
-    setSearchError(null)
-    try {
-      const response = await api.jobs.searchNearbyGigsters({
-        category: jobData.category,
-        barangay: jobData.barangay,
-        city: jobData.city,
-      })
-      setNearbyGigstersCount(response.count)
-      setConfirmationStep('confirm')
-    } catch (err) {
-      setSearchError(err instanceof Error ? err.message : t('Failed to search for nearby gigsters.'))
-      setConfirmationStep('confirm')
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (lock.current) return
+    const problem = (Object.keys(errors) as (keyof typeof errors)[]).find((key) => errors[key])
+    if (problem) {
+      setShowErrors(true)
+      if (errors.location || errors.venue) setPlaceOpen(true)
+      if (errors.payment) setMoreOpen(true)
+      // A part that just opened is only on the page after the next render.
+      setTimeout(() => {
+        const field = document.getElementById(ERROR_PLACE[problem])
+        field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        field?.focus({ preventScroll: true })
+      }, 50)
+      return
     }
-  }, [ensurePhone])
-
-  const handleConfirmPost = useCallback(async () => {
-    if (!pendingJobData) return
-    setConfirmationStep('publishing')
-    setIsUploading(true)
+    lock.current = true
     try {
-      const imageUrls = await resolveImageUrls()
-      const job = await api.jobs.create({ ...pendingJobData, images: imageUrls })
-      const nearbyMessage = nearbyGigstersCount > 0
-        ? t('Nearby part-timers have been notified.')
-        : t('Your gig is live on Explore for part-timers to discover.')
-      toast.success(t('Gig posted'), { description: nearbyMessage })
-      await saveHomePin(venue ?? null, saveAsHome)
+      if (!(await ensurePhone())) return
+      setPosting(true)
+      const [barangay, city] = locationKey.split('|')
+      const job = await api.jobs.create({
+        title: title.trim(),
+        category,
+        description: gigDescription(title, description),
+        compensationType,
+        amount: amountNum,
+        paymentMethods,
+        barangay,
+        city,
+        landmark: landmark.trim(),
+        ...venueCreateFields(venue),
+        timing,
+        scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
+        estimatedDuration: duration.trim() || null,
+        images: await resolveImageUrls(),
+        isNegotiable,
+      })
+      toast.success(t('Gig posted'), { description: t('Your gig is live on Explore for part-timers to discover.') })
+      rememberLandmark()
+      await saveHomePin(venue ?? null, saveAsHome, locationKey)
       await refreshAll()
       closeModal()
       navigate(`/jobs/${job.id}`)
@@ -327,185 +295,18 @@ export function PostJobModalContent() {
       toast.error(t('Could not post gig'), {
         description: err instanceof Error ? err.message : t('Please review your details and try again.'),
       })
-      setConfirmationStep('confirm')
     } finally {
-      setIsUploading(false)
-    }
-  }, [pendingJobData, refreshAll, navigate, nearbyGigstersCount, closeModal, resolveImageUrls])
-
-  const handleCancelConfirmation = useCallback(() => {
-    images.forEach((img) => {
-      if (img.file) URL.revokeObjectURL(img.url)
-    })
-    setConfirmationStep('idle')
-    setPendingJobData(null)
-    setNearbyGigstersCount(0)
-    setSearchError(null)
-  }, [images])
-  const handlePublishGig = useCallback(() => {
-    if (hasErrors) {
-      setShowErrors(true)
-      return
-    }
-    const [barangay, city] = locationKey.split('|')
-    const jobData = {
-      title: title.trim(),
-      category: category!,
-      description: description.trim(),
-      compensationType,
-      amount: amountNum,
-      paymentMethods,
-      barangay,
-      city,
-      landmark: landmark.trim(),
-      ...(venue ? { locationLat: venue.lat, locationLng: venue.lng } : {}),
-      timing,
-      scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
-      estimatedDuration: duration.trim() || null,
-      images,
-      isNegotiable,
-    }
-    setPendingJobData(jobData)
-    void handleSearchNearbyGigsters(jobData)
-  }, [hasErrors, locationKey, title, category, description, compensationType, amountNum, paymentMethods, timing, scheduledAt, duration, images, isNegotiable, venue, handleSearchNearbyGigsters])
-
-  function validateCurrentStep(): boolean {
-    if (currentStep === 'details') {
-      const stepErrors = {
-        title: title.trim().length < 5 ? t('Give your gig a short, clear title.') : null,
-        category: !category ? t('Pick a category.') : null,
-        description: description.trim().length === 0 ? t('Tell people what you need done.') : null,
-      }
-      const stepHasErrors = Object.values(stepErrors).some(Boolean)
-      if (stepHasErrors) {
-        setShowErrors(true)
-        if (stepErrors.title && titleRef.current) {
-          titleRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          titleRef.current.focus()
-        } else if (stepErrors.category && categoryRef.current) {
-          categoryRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          categoryRef.current.focus()
-        }
-        return false
-      }
-    }
-    if (currentStep === 'pay-location') {
-      const stepErrors = {
-        location: errors.location,
-        venue: errors.venue,
-        amount: Number.isNaN(amountNum) || amountNum < minGigAmount ? amountRequiredMessage : null,
-        payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
-        schedule: timing === 'SCHEDULED' && !scheduledAt ? t('Pick a date and time.') : null,
-        pastDate: timing === 'SCHEDULED' && scheduledAt && scheduledAt < minDateTimeLocal ? t('Cannot schedule a gig in the past.') : null,
-      }
-      const stepHasErrors = Object.values(stepErrors).some(Boolean)
-      if (stepHasErrors) {
-        setShowErrors(true)
-        const place = stepErrors.location ? document.getElementById('location') : null
-        if (place) {
-          place.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          place.focus()
-        } else if (stepErrors.amount && amountRef.current) {
-          amountRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          amountRef.current.focus()
-        } else if (stepErrors.payment && paymentRef.current) {
-          paymentRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          paymentRef.current.focus()
-        }
-        return false
-      }
-    }
-    return true
-  }
-
-  function goToNextStep() {
-    if (!validateCurrentStep()) return
-    if (currentStepIndex < STEPS.length - 1) {
-      const nextStep = STEPS[currentStepIndex + 1].id
-      setCurrentStep(nextStep)
-      // Warnings wait until a field is left or Continue is pressed.
-      setShowErrors(false)
+      lock.current = false
+      setPosting(false)
     }
   }
 
-  function goToPrevStep() {
-    if (currentStepIndex > 0) {
-      setCurrentStep(STEPS[currentStepIndex - 1].id)
-      setShowErrors(false)
-    }
-  }
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (hasErrors) {
-      setShowErrors(true)
-      const errorFields: Array<{ key: keyof typeof errors; ref: React.RefObject<HTMLElement | HTMLInputElement | HTMLSelectElement | HTMLFieldSetElement> }> = [
-        { key: 'title', ref: titleRef as React.RefObject<HTMLElement | HTMLInputElement | HTMLSelectElement | HTMLFieldSetElement> },
-        { key: 'category', ref: categoryRef as React.RefObject<HTMLElement | HTMLInputElement | HTMLSelectElement | HTMLFieldSetElement> },
-        { key: 'amount', ref: amountRef as React.RefObject<HTMLElement | HTMLInputElement | HTMLSelectElement | HTMLFieldSetElement> },
-        { key: 'payment', ref: paymentRef as React.RefObject<HTMLElement | HTMLInputElement | HTMLSelectElement | HTMLFieldSetElement> },
-      ]
-      for (const field of errorFields) {
-        if (errors[field.key] && field.ref?.current) {
-          field.ref.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          if (field.ref.current instanceof HTMLElement) {
-            const input = field.ref.current.querySelector('input, select, button') as HTMLElement | null
-            if (input) input.focus()
-            else field.ref.current.focus()
-          }
-          break
-        }
-      }
-      return
-    }
-    const [barangay, city] = locationKey.split('|')
-    const jobData = {
-      title: title.trim(),
-      category: category!,
-      description: description.trim(),
-      compensationType,
-      amount: amountNum,
-      paymentMethods,
-      barangay,
-      city,
-      landmark: landmark.trim(),
-      ...(venue ? { locationLat: venue.lat, locationLng: venue.lng } : {}),
-      timing,
-      scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
-      estimatedDuration: duration.trim() || null,
-      images,
-      isNegotiable,
-    }
-    setPendingJobData(jobData)
-    await handleSearchNearbyGigsters(jobData)
-  }
-
-  function isStepValid(step: StepId): boolean {
-    if (step === 'details') {
-      return title.trim().length >= 5 && Boolean(category) && description.trim().length > 0
-    }
-    if (step === 'pay-location') {
-      const amountValid = !Number.isNaN(amountNum) && amountNum >= minGigAmount
-      const paymentValid = paymentMethods.length > 0
-      const scheduleValid = timing !== 'SCHEDULED' || Boolean(scheduledAt && scheduledAt >= minDateTimeLocal)
-      return amountValid && paymentValid && scheduleValid
-    }
-    return true
-  }
-
-  const isFormDisabled = confirmationStep !== 'idle' || isUploading
-  const canContinue = !isFormDisabled && isStepValid(currentStep)
-
-  const err = (key: ErrorKey) =>
+  const err = (key: keyof typeof errors) =>
     showErrors && errors[key] ? (
       <p className="text-xs font-medium text-destructive" role="alert">
         {errors[key]}
       </p>
     ) : null
-
-  function handleAmountBlur() {
-    if (Number.isNaN(amountNum) || amountNum < minGigAmount) setShowErrors(true)
-  }
 
   function revertToRawVoiceText() {
     if (!rawVoiceDraft) return
@@ -516,899 +317,373 @@ export function PostJobModalContent() {
     setDescription(rawVoiceDraft.description)
   }
 
+  const needsPlace = !locationKey || venue === undefined
+  const showPlace = placeOpen || needsPlace
+  const isHome = Boolean(venue && homePin && venue.lat === homePin.lat && venue.lng === homePin.lng)
+  const moreSummary = [
+    ...paymentMethods.map((m) => PAYMENT_LABELS[m]),
+    COMPENSATION_TYPE_LABELS[compensationType],
+    isNegotiable ? t('Negotiable rate') : t('Fixed price'),
+    ...(images.length ? [t('Photos: {0}', images.length)] : []),
+  ].join(' · ')
+
   return (
     <RequireAuth title={t('Log in to post a gig')}>
-      <div className="flex flex-col min-h-0 flex-1">
-      <ProgressStepper currentStep={currentStep} />
-
-      <form id="post-gig-form" ref={scrollContainerRef} onSubmit={onSubmit} noValidate className="no-scrollbar flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-4">
-        {currentStep === 'details' && (
-          <StepDetails
-            title={title}
-            setTitle={setTitle}
-            category={category}
-            setCategory={setCategory}
-            description={description}
-            setDescription={setDescription}
-            images={images}
-            onPickImages={onPickImages}
-            removeImage={removeImage}
-            imagesScrollRef={imagesScrollRef}
-            titleRef={titleRef}
-            categoryRef={categoryRef}
-            showErrors={showErrors}
-            errors={errors}
-            err={err}
-            isFormDisabled={isFormDisabled}
-            speechRecognitionSupported={speechRecognitionSupported}
-            autoShowVoiceTutorial={autoShowVoiceTutorial}
-            isPolishingVoiceText={isPolishingVoiceText}
-            voicePolishUnavailable={voicePolishUnavailable}
-            canRevertVoiceText={rawVoiceDraft !== null}
-            onRevertVoiceText={revertToRawVoiceText}
-            onVoiceInput={() => openVoiceToGig(true)}
+      <div className="flex min-h-0 flex-1 flex-col">
+      <form id="post-gig-form" onSubmit={onSubmit} noValidate className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="title">{t('What do you need done?')}</Label>
+            <div className="flex items-center gap-2">
+              {isPolishingVoiceText ? (
+                <span role="status" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                  {t('Polishing text…')}
+                </span>
+              ) : voicePolishUnavailable ? (
+                <span role="status" className="text-[11px] text-muted-foreground">{t('Using cleaned text')}</span>
+              ) : null}
+              {rawVoiceDraft !== null ? (
+                <button
+                  type="button"
+                  className="text-[11px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                  onClick={revertToRawVoiceText}
+                >
+                  {t('Revert to raw voice text')}
+                </button>
+              ) : null}
+              <FeatureTutorialModal
+                tutorialId="post-gig"
+                title={t('Posting a Gig')}
+                description={t('A quick guide to creating and publishing your gig.')}
+                steps={POST_GIG_TUTORIAL_STEPS}
+                autoShow
+              />
+            </div>
+          </div>
+          <Input
+            id="title"
+            value={title}
+            maxLength={200}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t('e.g. Linis ng bahay, dalawang kwarto')}
+            className="h-11 bg-card"
+            aria-invalid={showErrors && Boolean(errors.title)}
+            disabled={isFormDisabled}
           />
-        )}
+          {err('title')}
+          {speechRecognitionSupported ? (
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => openVoiceToGig(true)} disabled={isFormDisabled} className="min-h-10 border-[var(--accent-border)] bg-primary-soft font-bold text-[var(--accent-ink)]">
+                <Mic className="size-4" aria-hidden="true" />
+                {t('Say it instead')}
+              </Button>
+              <FeatureTutorialModal
+                tutorialId="voice-to-gig"
+                title={t('Voice-to-Gig')}
+                description={t('Create a gig with your voice.')}
+                steps={VOICE_TO_GIG_TUTORIAL_STEPS}
+                autoShow={autoShowVoiceTutorial}
+                triggerLabel=""
+                triggerAriaLabel={t('How Voice-to-Gig works')}
+                triggerIcon={HelpCircle}
+                triggerClassName="h-10 w-10 rounded-lg p-0 text-muted-foreground hover:bg-muted hover:text-foreground"
+              />
+            </div>
+          ) : null}
+        </div>
 
-        {currentStep === 'pay-location' && (
-          <StepPayLocation
-            compensationType={compensationType}
-            setCompensationType={setCompensationType}
-            amount={amount}
-            setAmount={setAmount}
-            minGigAmount={minGigAmount}
-            paymentMethods={paymentMethods}
-            togglePayment={togglePayment}
-            locationKey={locationKey}
-            setLocationKey={setLocationKey}
-            landmark={landmark}
-            setLandmark={setLandmark}
-            homePin={homePin}
-            venue={venue}
-            setVenue={setVenue}
-            venueError={showErrors ? errors.venue : null}
-            saveAsHome={saveAsHome}
-            setSaveAsHome={setSaveAsHome}
-            timing={timing}
-            setTiming={setTiming}
-            scheduledAt={scheduledAt}
-            setScheduledAt={setScheduledAt}
-            duration={duration}
-            setDuration={setDuration}
-            isNegotiable={isNegotiable}
-            setIsNegotiable={setIsNegotiable}
-            amountRef={amountRef}
-            onAmountBlur={handleAmountBlur}
-            paymentRef={paymentRef}
-            showErrors={showErrors}
-            errors={errors}
-            err={err}
-            isFormDisabled={isFormDisabled}
-          />
-        )}
+        {title.trim() || categoryOpen ? (
+          <div className="space-y-2">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span>{t('Category')}: <strong className="text-foreground">{CATEGORY_LABELS[category]}</strong></span>
+              <button type="button" className={textLink} aria-label={t('Change category')} aria-expanded={categoryOpen} disabled={isFormDisabled} onClick={() => setCategoryOpen((open) => !open)}>
+                {categoryOpen ? t('Close') : t('Change')}
+              </button>
+            </p>
+            {categoryOpen ? (
+              <div className="grid grid-cols-2 gap-2">
+                {GIG_CATEGORIES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-pressed={category === c}
+                    onClick={() => pickCategory(c)}
+                    className={cn(chip, 'text-left', category === c ? chipOn : chipOff)}
+                    disabled={isFormDisabled}
+                  >
+                    {CATEGORY_LABELS[c]}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
-        {currentStep === 'review' && (
-          <StepReview
-            title={title}
-            category={category}
-            description={description}
-            compensationType={compensationType}
-            amount={amountNum}
-            paymentMethods={paymentMethods}
-            locationKey={locationKey}
-            landmark={landmark}
-            timing={timing}
-            scheduledAt={scheduledAt}
-            duration={duration}
-            images={images}
-            isNegotiable={isNegotiable}
-          />
-        )}
+        <div className="space-y-2">
+          <p className="text-sm font-medium" aria-hidden="true">{t('How much will you pay?')}</p>
+          <Label htmlFor="amount" className="sr-only">
+            {t('Amount in pesos (required)')}
+          </Label>
+          <div className="relative">
+            <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg font-bold text-muted-foreground">
+              ₱
+            </span>
+            <Input
+                            id="amount"
+              inputMode="numeric"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder={compensationType === 'HOURLY' ? '150' : '500'}
+              className={cn(
+                'h-12 bg-card pr-16 pl-8 text-lg font-bold',
+                showErrors && errors.amount && 'border-destructive focus-visible:ring-destructive/40',
+              )}
+              aria-invalid={showErrors && Boolean(errors.amount)}
+              disabled={isFormDisabled}
+            />
+            <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted-foreground">
+              {compensationType === 'HOURLY' ? '/ hour' : t('total')}
+            </span>
+          </div>
+          {err('amount') ??
+            (amount === '' ? (
+              <p className="text-xs text-muted-foreground">{t('Required · minimum ₱{0}', minGigAmount)}</p>
+            ) : null)}
+        </div>
+
+        <fieldset className="space-y-3">
+          <legend className="sr-only">{t('Where?')}</legend>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium" aria-hidden="true">{t('Where?')}</p>
+            {needsPlace ? null : (
+              <button type="button" className={textLink} aria-label={t('Change place')} aria-expanded={showPlace} disabled={isFormDisabled} onClick={() => setPlaceOpen((open) => !open)}>
+                {showPlace ? t('Done') : t('Change')}
+              </button>
+            )}
+          </div>
+          {showPlace ? (
+            <>
+              <LocationSelect
+                id="location"
+                value={locationKey}
+                onValueChange={(value) => {
+                  changeLocation(value)
+                  setPlaceOpen(true)
+                }}
+                className="h-11"
+                disabled={isFormDisabled}
+                ariaLabel={t('Barangay / City')}
+              />
+              {err('location')}
+              <div id="post-venue" tabIndex={-1} className="space-y-2 outline-none">
+                <VenuePinField
+                  key={`${venueKey}-${locationKey}`}
+                  kind="gig"
+                  allowBlank
+                  homePin={homePin}
+                  value={venue}
+                  onChange={(pin) => {
+                    setVenuePick({ pin })
+                    setPlaceOpen(true)
+                  }}
+                  saveAsHome={saveAsHome}
+                  onSaveAsHomeChange={setSaveAsHome}
+                />
+                {err('venue')}
+              </div>
+              <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} disabled={isFormDisabled} />
+            </>
+          ) : (
+            <p className="flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
+              <MapPin className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
+              <span className="min-w-0 break-words">
+                {[locationKey.replace('|', ', '), venue === null ? t('No fixed place') : isHome ? t('Your home pin') : t('Pinned place'), landmark.trim()].filter(Boolean).join(' · ')}
+              </span>
+            </p>
+          )}
+        </fieldset>
+
+        <fieldset id="post-schedule" tabIndex={-1} className="space-y-2">
+          <legend className="text-sm font-medium">{t('When?')}</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {(['URGENT', 'SCHEDULED', 'FLEXIBLE'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={timing === t}
+                onClick={() => !isFormDisabled && setTiming(t)}
+                className={cn(chip, 'px-2 text-xs', timing === t ? chipOn : chipOff)}
+                disabled={isFormDisabled}
+              >
+                {TIMING_LABELS[t]}
+              </button>
+            ))}
+          </div>
+          {timing === 'SCHEDULED' ? (
+            <ScheduledDateTime
+              value={scheduledAt}
+              onChange={setScheduledAt}
+              disabled={isFormDisabled}
+              aria-invalid={showErrors && Boolean(errors.schedule || errors.pastDate)}
+              error={(showErrors && (errors.schedule || errors.pastDate)) || undefined}
+            />
+          ) : null}
+        </fieldset>
+
+        <div className="rounded-2xl border border-border p-3.5">
+          <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)} className="flex min-h-10 w-full items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+            {moreOpen ? <Minus className="size-5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" /> : <Plus className="size-5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />}
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold">{t('Add photos or more details')}</span>
+              <span className="block text-xs text-muted-foreground">{moreSummary}</span>
+            </span>
+          </button>
+          {moreOpen ? (
+            <div className="mt-4 space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="description">{t('Details')}</Label>
+                <Textarea
+                  id="description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder={t('Ano ang kailangan, gaano kalaki, may kailangan bang dalhin?')}
+                  rows={4}
+                  maxLength={2000}
+                  className="bg-card"
+                  disabled={isFormDisabled}
+                />
+              </div>
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">{t('Gig photos')}</legend>
+                <p className="text-xs text-muted-foreground">
+                  {t('Up to {0} photos. These help nearby helpers see what the gig involves.', MAX_IMAGES)}
+                </p>
+                <div ref={imagesScrollRef} className="grid grid-cols-2 gap-3 w-full" role="region" aria-label={t('Gig photos')}>
+                  {images.map((img, i) => (
+                    <div key={i} className="relative group aspect-square w-full rounded-xl overflow-hidden border border-border bg-secondary">
+                      <img
+                        src={img.url}
+                        alt={t('Gig photo {0}', i + 1)}
+                        className="object-cover w-full h-full"
+                      />
+                      {i === 0 && (
+                        <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
+                          {t('Cover')}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => !isFormDisabled && removeImage(i)}
+                        aria-label={t('Remove photo {0}', i + 1)}
+                        className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
+                        disabled={isFormDisabled}
+                      >
+                        <span className="sr-only">{t('Remove')}</span>
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </div>
+                  ))}
+                  {images.length < MAX_IMAGES && (
+                    <div className="aspect-square w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary hover:border-primary/50 transition-colors cursor-pointer group">
+                      <input
+                        id="images"
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        onChange={onPickImages}
+                        disabled={isFormDisabled}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => !isFormDisabled && document.getElementById('images')?.click()}
+                        className="flex flex-col items-center justify-center w-full h-full"
+                        disabled={isFormDisabled}
+                      >
+                        <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />
+                        <span className="text-xs text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors">
+                          {t('Add photos')}
+                        </span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </fieldset>
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">{t('Pay type')}</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['FIXED', 'HOURLY'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={compensationType === t}
+                      onClick={() => !isFormDisabled && setCompensationType(t)}
+                      className={cn(chip, compensationType === t ? chipOn : chipOff)}
+                      disabled={isFormDisabled}
+                    >
+                      {COMPENSATION_TYPE_LABELS[t]}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <span id="post-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
+                  <ToggleSwitch
+                    aria-labelledby="post-negotiable-label"
+                    checked={isNegotiable}
+                    onChange={setIsNegotiable}
+                    disabled={isFormDisabled}
+                  />
+                </div>
+                <div className="text-[11px] text-muted-foreground">
+                  <span className="inline-flex items-center gap-1"><RefreshCw className="size-3.5" aria-hidden="true" />{t('Open to counter-offers from Gigsters')}</span>
+                </div>
+              </fieldset>
+              <fieldset id="post-payment" tabIndex={-1} className="space-y-2">
+                <legend className="text-sm font-medium">{t('Payment method')}</legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {PAYMENT_METHODS.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={paymentMethods.includes(m)}
+                      onClick={() => !isFormDisabled && togglePayment(m)}
+                      className={cn(chip, paymentMethods.includes(m) ? chipOn : chipOff)}
+                      disabled={isFormDisabled}
+                    >
+                      {PAYMENT_LABELS[m]}
+                    </button>
+                  ))}
+                </div>
+                {err('payment')}
+              </fieldset>
+              <div className="space-y-1.5">
+                <Label htmlFor="duration">
+                  {t('Estimated duration (optional)')}
+                </Label>
+                <Input
+                  id="duration"
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                  placeholder={t('e.g. 2-3 hours')}
+                  className="h-11 bg-card"
+                  disabled={isFormDisabled}
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
+        <p className="text-center text-xs text-muted-foreground">{t('Free to post. You choose who to hire.')}</p>
       </form>
 
-      <div className="shrink-0 border-t border-border px-4 py-3 bg-background/95 backdrop-blur">
-        {currentStep !== 'review' ? (
-          <div className="flex items-center justify-center gap-3">
-            {currentStepIndex > 0 && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={goToPrevStep}
-                disabled={isFormDisabled}
-                className="flex-1"
-              >
-                <ChevronLeft className="size-3.5 mr-1.5" aria-hidden="true" />
-                {t('Back')}
-              </Button>
-            )}
-            <Button
-              type="button"
-              onClick={() => {
-                goToNextStep()
-                if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0
-              }}
-              disabled={!canContinue}
-              className="flex-1"
-            >
-              {currentStepIndex === STEPS.length - 2 ? t('Review') : t('Continue')}
-              <ChevronLeft className="size-3.5 ml-1.5 -rotate-180" aria-hidden="true" />
-            </Button>
-          </div>
-        ) : (
-          <div className="flex items-center justify-center gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={goToPrevStep}
-              disabled={isFormDisabled}
-              className="flex-1"
-            >
-              <ChevronLeft className="size-3.5 mr-1.5" aria-hidden="true" />
-              {t('Back')}
-            </Button>
-            <Button
-              type="button"
-              onClick={handlePublishGig}
-              className="flex-1"
-              disabled={isFormDisabled}
-            >
-              <Check aria-hidden="true" />
-              {t('Publish gig')}
-            </Button>
-          </div>
-        )}
+      <div className="shrink-0 border-t border-border bg-background/95 px-4 py-3 backdrop-blur">
+        <Button type="submit" form="post-gig-form" className="h-12 w-full text-base font-bold" disabled={isFormDisabled}>
+          {isFormDisabled ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+          {isFormDisabled ? t('Posting…') : t('Post gig')}
+        </Button>
       </div>
-
-      <Dialog open={confirmationStep !== 'idle'} onOpenChange={(open) => !open && handleCancelConfirmation()}>
-        <DialogContent showCloseButton={false} className="max-w-md">
-          <DialogHeader>
-            {confirmationStep === 'searching' && (
-              <>
-                <DialogTitle className="flex items-center gap-2">
-                  <Search className="size-5 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
-                  {t('Searching for gigsters')}
-                </DialogTitle>
-                <DialogDescription>
-                  {t('Looking for active nearby gigsters in your area...')}
-                </DialogDescription>
-              </>
-            )}
-            {confirmationStep === 'confirm' && (
-              <>
-                <DialogTitle className="flex items-center gap-2">
-                  {searchError ? (
-                    <AlertCircle className="size-5 text-destructive" aria-hidden="true" />
-                  ) : (
-                    <CheckCircle2 className="size-5 text-success" aria-hidden="true" />
-                  )}
-                  {searchError ? t('Search completed with issues') : nearbyGigstersCount > 0
-                    ? t('Found {0} gigster{1} in {2}', nearbyGigstersCount, nearbyGigstersCount !== 1 ? 's' : '', pendingJobData?.barangay ?? t('your barangay'))
-                    : t('No gigsters in {0} yet', pendingJobData?.barangay ?? t('your barangay'))}
-                </DialogTitle>
-                <DialogDescription className="space-y-2">
-                  {searchError ? (
-                    <>
-                      <span className="text-destructive">{searchError}</span>
-                      <br />
-                      <span className="text-muted-foreground">{t('You can still post your gig, but notifications may not reach nearby gigsters.')}</span>
-                    </>
-                  ) : nearbyGigstersCount > 0 ? (
-                    <span className="block text-muted-foreground">{t('We\'ll notify matching gigsters in your area once posted.')}</span>
-                  ) : (
-                    <span className="block text-muted-foreground">{t('You can still post; gigsters will find it on Explore.')}</span>
-                  )}
-                  <span className="block rounded-xl border border-border bg-muted/50 p-3 text-sm font-medium">
-                    {t('Publishing is free (0 GigCoins), and so is screening applicants.')}
-                  </span>
-                </DialogDescription>
-              </>
-            )}
-            {confirmationStep === 'publishing' && (
-              <>
-                <DialogTitle className="flex items-center gap-2">
-                  <Loader2 className="size-5 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
-                  {t('Publishing your gig')}
-                </DialogTitle>
-                <DialogDescription>
-                  {t('Uploading photos and creating your gig...')}
-                </DialogDescription>
-              </>
-            )}
-          </DialogHeader>
-
-          {confirmationStep === 'confirm' && (
-            <DialogFooter className="flex flex-row items-center gap-3">
-              <Button
-                variant="outline"
-                onClick={handleCancelConfirmation}
-                disabled={isUploading}
-                className="flex-1 whitespace-nowrap"
-              >
-                <X className="size-3.5 mr-1.5" aria-hidden="true" />
-                {t('Cancel Post')}
-              </Button>
-              <Button
-                onClick={handleConfirmPost}
-                disabled={isUploading}
-                className="flex-1 whitespace-nowrap"
-              >
-                {t('Post')}
-              </Button>
-            </DialogFooter>
-          )}
-        </DialogContent>
-      </Dialog>
       {phoneGate}
       </div>
     </RequireAuth>
   )
-}
-
-function ProgressStepper({ currentStep }: { currentStep: StepId }) {
-  const currentStepIndex = STEPS.findIndex((s) => s.id === currentStep)
-
-  return (
-    <div className="shrink-0 sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
-      <div className="relative max-w-md mx-auto">
-        <div className="absolute top-1/2 left-0 right-0 h-1 bg-border -translate-y-1/2" />
-        <div className="relative flex justify-between">
-          {STEPS.map((step, index) => {
-            const isCompleted = index < currentStepIndex
-            const isActive = index === currentStepIndex
-            const Icon = step.icon
-            return (
-              <div key={step.id} className="flex flex-col items-center gap-1.5 relative z-10">
-                <div
-                  className={cn(
-                    'size-10 rounded-full flex items-center justify-center transition-all duration-200 border-2',
-                    isCompleted
-                      ? 'bg-primary border-primary text-primary-foreground'
-                      : isActive
-                      ? 'bg-primary border-primary text-primary-foreground ring-4 ring-primary/20'
-                      : 'bg-background border-border text-muted-foreground',
-                  )}
-                >
-                  {isCompleted ? (
-                    <Check className="size-5" aria-hidden="true" />
-                  ) : (
-                    <Icon className={cn('size-5', isActive && 'stroke-2.5')} aria-hidden="true" />
-                  )}
-                </div>
-                <span
-                  className={cn(
-                    'text-[11px] font-semibold text-center w-24',
-                    isActive ? 'text-[var(--accent-ink)]' : 'text-muted-foreground',
-                  )}
-                >
-                  {step.label}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function StepDetails({
-  title,
-  setTitle,
-  category,
-  setCategory,
-  description,
-  setDescription,
-  images,
-  onPickImages,
-  removeImage,
-  imagesScrollRef,
-  titleRef,
-  categoryRef,
-  showErrors,
-  errors,
-  err,
-  isFormDisabled,
-  speechRecognitionSupported,
-  autoShowVoiceTutorial,
-  isPolishingVoiceText,
-  voicePolishUnavailable,
-  canRevertVoiceText,
-  onRevertVoiceText,
-  onVoiceInput,
-}: {
-  title: string
-  setTitle: (v: string) => void
-  category: JobCategory
-  setCategory: (v: JobCategory) => void
-  description: string
-  setDescription: (v: string) => void
-  images: GigImage[]
-  onPickImages: (e: React.ChangeEvent<HTMLInputElement>) => Promise<void>
-  removeImage: (index: number) => void
-  imagesScrollRef: React.RefObject<HTMLDivElement | null>
-  titleRef: React.RefObject<HTMLInputElement | null>
-  categoryRef: React.RefObject<HTMLFieldSetElement | null>
-  showErrors: boolean
-  errors: Record<ErrorKey, string | null>
-  err: (key: ErrorKey) => React.ReactNode
-  isFormDisabled: boolean
-  speechRecognitionSupported: boolean
-  autoShowVoiceTutorial: boolean
-  isPolishingVoiceText: boolean
-  voicePolishUnavailable: boolean
-  canRevertVoiceText: boolean
-  onRevertVoiceText: () => void
-  onVoiceInput: () => void
-}) {
-  const MAX_IMAGES = 4
-  return (
-    <div className="space-y-4">
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="title">{t('What do you need done?')}</Label>
-          <div className="flex items-center gap-2">
-            {isPolishingVoiceText ? (
-              <span role="status" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-                {t('Polishing text…')}
-              </span>
-            ) : voicePolishUnavailable ? (
-              <span role="status" className="text-[11px] text-muted-foreground">{t('Using cleaned text')}</span>
-            ) : null}
-            {canRevertVoiceText ? (
-              <button
-                type="button"
-                className="text-[11px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                onClick={onRevertVoiceText}
-              >
-                {t('Revert to raw voice text')}
-              </button>
-            ) : null}
-            <FeatureTutorialModal
-              tutorialId="post-gig"
-              title={t('Posting a Gig')}
-              description={t('A quick guide to creating and publishing your gig.')}
-              steps={POST_GIG_TUTORIAL_STEPS}
-              autoShow
-            />
-          </div>
-        </div>
-        <div className="relative">
-          <Input
-            ref={titleRef}
-            id="title"
-            value={title}
-            maxLength={500}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={t('e.g. Magpa-deliver ng kape sa Upaya Cafe')}
-            className="h-11 bg-card pr-20"
-            aria-invalid={showErrors && Boolean(errors.title)}
-            disabled={isFormDisabled}
-          />
-          <FeatureTutorialModal
-            tutorialId="voice-to-gig"
-            title={t('Voice-to-Gig')}
-            description={t('Create a gig with your voice.')}
-            steps={VOICE_TO_GIG_TUTORIAL_STEPS}
-            autoShow={autoShowVoiceTutorial}
-            triggerLabel=""
-            triggerAriaLabel={t('How Voice-to-Gig works')}
-            triggerIcon={HelpCircle}
-            triggerClassName="absolute top-1/2 right-11 z-10 h-9 w-9 min-h-[36px] min-w-[36px] -translate-y-1/2 rounded-lg border border-border bg-card p-0 text-muted-foreground hover:bg-muted hover:text-foreground"
-          />
-          {speechRecognitionSupported ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={t('Speak your gig details')}
-              title={t('Speak your gig details')}
-              onClick={onVoiceInput}
-              disabled={isFormDisabled}
-              className="absolute top-1/2 right-1 size-10 min-h-[40px] min-w-[40px] -translate-y-1/2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <Mic className="size-5" aria-hidden="true" />
-            </Button>
-          ) : (
-            <p role="status" className="mt-1 text-xs text-muted-foreground">
-              {t('Voice input isn\'t available in this browser.')}
-            </p>
-          )}
-        </div>
-        {err('title')}
-      </div>
-
-      <fieldset ref={categoryRef} className="space-y-2">
-        <legend className="text-sm font-medium">{t('Category')}</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {GIG_CATEGORIES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={category === c}
-              onClick={() => !isFormDisabled && setCategory(c)}
-              className={cn(chip, 'text-left', category === c ? chipOn : chipOff)}
-              disabled={isFormDisabled}
-            >
-              {CATEGORY_LABELS[c]}
-            </button>
-          ))}
-        </div>
-        {err('category')}
-      </fieldset>
-
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="description">{t('Details')}{' '}<span className="text-muted-foreground font-normal">{t('(required)')}</span></Label>
-          {isPolishingVoiceText ? (
-            <span role="status" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-              <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-              {t('Polishing text…')}
-            </span>
-          ) : voicePolishUnavailable ? (
-            <span role="status" className="text-[11px] text-muted-foreground">{t('Using cleaned text')}</span>
-          ) : null}
-        </div>
-        <Textarea
-          id="description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder={t('Ano ang kailangan, gaano kalaki, may kailangan bang dalhin?')}
-          rows={4}
-          className="bg-card"
-          disabled={isFormDisabled}
-        />
-        {err('description')}
-      </div>
-
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">{t('Gig photos')}</legend>
-        <p className="text-xs text-muted-foreground">
-          {t('Up to {0} photos. These help nearby helpers see what the gig involves.', MAX_IMAGES)}
-        </p>
-        <div ref={imagesScrollRef} className="grid grid-cols-2 gap-3 w-full" role="region" aria-label={t('Gig photos')}>
-          {images.map((img, i) => (
-            <div key={i} className="relative group aspect-square w-full rounded-xl overflow-hidden border border-border bg-secondary">
-              <img
-                src={img.url}
-                alt={t('Gig photo {0}', i + 1)}
-                className="object-cover w-full h-full"
-              />
-              {i === 0 && (
-                <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
-                  {t('Cover')}
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => !isFormDisabled && removeImage(i)}
-                aria-label={t('Remove photo {0}', i + 1)}
-                className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
-                disabled={isFormDisabled}
-              >
-                <span className="sr-only">{t('Remove')}</span>
-                <span aria-hidden="true">×</span>
-              </button>
-            </div>
-          ))}
-          {images.length < MAX_IMAGES && (
-            <div className="aspect-square w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary hover:border-primary/50 transition-colors cursor-pointer group">
-              <input
-                id="images"
-                type="file"
-                accept="image/*"
-                multiple
-                className="hidden"
-                onChange={onPickImages}
-                disabled={isFormDisabled}
-              />
-              <button
-                type="button"
-                onClick={() => !isFormDisabled && document.getElementById('images')?.click()}
-                className="flex flex-col items-center justify-center w-full h-full"
-                disabled={isFormDisabled}
-              >
-                <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />
-                <span className="text-xs text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors">
-                  {t('Add photos')}
-                </span>
-              </button>
-            </div>
-          )}
-        </div>
-      </fieldset>
-    </div>
-  )
-}
-
-function StepPayLocation({
-  compensationType,
-  setCompensationType,
-  amount,
-  setAmount,
-  minGigAmount,
-  paymentMethods,
-  togglePayment,
-  locationKey,
-  setLocationKey,
-  landmark,
-  setLandmark,
-  homePin,
-  venue,
-  setVenue,
-  venueError,
-  saveAsHome,
-  setSaveAsHome,
-  timing,
-  setTiming,
-  scheduledAt,
-  setScheduledAt,
-  duration,
-  setDuration,
-  isNegotiable,
-  setIsNegotiable,
-  amountRef,
-  onAmountBlur,
-  paymentRef,
-  showErrors,
-  errors,
-  err,
-  isFormDisabled,
-}: {
-  compensationType: CompensationType
-  setCompensationType: (v: CompensationType) => void
-  amount: string
-  setAmount: (v: string) => void
-  minGigAmount: number
-  paymentMethods: PaymentMethod[]
-  togglePayment: (m: PaymentMethod) => void
-  locationKey: string
-  setLocationKey: (v: string) => void
-  landmark: string
-  setLandmark: (v: string) => void
-  homePin: Pin | null
-  venue: Pin | null | undefined
-  setVenue: (v: Pin | null | undefined) => void
-  venueError: string | null
-  saveAsHome: boolean
-  setSaveAsHome: (v: boolean) => void
-  timing: JobTiming
-  setTiming: (v: JobTiming) => void
-  scheduledAt: string
-  setScheduledAt: (v: string) => void
-  duration: string
-  setDuration: (v: string) => void
-  isNegotiable: boolean
-  setIsNegotiable: (v: boolean) => void
-  amountRef: React.RefObject<HTMLInputElement | null>
-  onAmountBlur: () => void
-  paymentRef: React.RefObject<HTMLFieldSetElement | null>
-  showErrors: boolean
-  errors: Record<ErrorKey, string | null>
-  err: (key: ErrorKey) => React.ReactNode
-  isFormDisabled: boolean
-}) {
-  return (
-    <div className="space-y-4">
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">{t('Compensation')}</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {(['FIXED', 'HOURLY'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={compensationType === t}
-              onClick={() => !isFormDisabled && setCompensationType(t)}
-              className={cn(chip, compensationType === t ? chipOn : chipOff)}
-              disabled={isFormDisabled}
-            >
-              {COMPENSATION_TYPE_LABELS[t]}
-            </button>
-          ))}
-        </div>
-        <Label htmlFor="amount" className="sr-only">
-          {t('Amount in pesos (required)')}
-        </Label>
-        <div className="relative">
-          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg font-bold text-muted-foreground">
-            ₱
-          </span>
-          <Input
-            ref={amountRef}
-            id="amount"
-            inputMode="numeric"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 6))}
-            onBlur={onAmountBlur}
-            placeholder={compensationType === 'HOURLY' ? '150' : '500'}
-            className={cn(
-              'h-12 bg-card pr-16 pl-8 text-lg font-bold',
-              showErrors && errors.amount && 'border-destructive focus-visible:ring-destructive/40',
-            )}
-            aria-invalid={showErrors && Boolean(errors.amount)}
-            disabled={isFormDisabled}
-          />
-          <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted-foreground">
-            {compensationType === 'HOURLY' ? '/ hour' : t('total')}
-          </span>
-        </div>
-        {err('amount') ??
-          (amount === '' ? (
-            <p className="text-xs text-muted-foreground">{t('Required · minimum ₱{0}', minGigAmount)}</p>
-          ) : null)}
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <span id="post-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
-          <ToggleSwitch
-            aria-labelledby="post-negotiable-label"
-            checked={isNegotiable}
-            onChange={setIsNegotiable}
-            disabled={isFormDisabled}
-          />
-        </div>
-        <div className="text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1"><RefreshCw className="size-3.5" aria-hidden="true" />{t('Open to counter-offers from Gigsters')}</span>
-        </div>
-      </fieldset>
-
-      <fieldset ref={paymentRef} className="space-y-2">
-        <legend className="text-sm font-medium">{t('Payment method')}</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {PAYMENT_METHODS.map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={paymentMethods.includes(m)}
-              onClick={() => !isFormDisabled && togglePayment(m)}
-              className={cn(chip, paymentMethods.includes(m) ? chipOn : chipOff)}
-              disabled={isFormDisabled}
-            >
-              {PAYMENT_LABELS[m]}
-            </button>
-          ))}
-        </div>
-        {err('payment')}
-      </fieldset>
-
-      <div className="space-y-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="location">{t('Barangay / City')}</Label>
-          <LocationSelect
-            id="location"
-            value={locationKey}
-            onValueChange={(value) => !isFormDisabled && setLocationKey(value)}
-            className="h-11"
-            disabled={isFormDisabled}
-            ariaLabel={t('Barangay / City')}
-          />
-          {err('location')}
-        </div>
-        <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} disabled={isFormDisabled} />
-        <VenuePinField
-          kind="gig"
-          allowBlank
-          homePin={homePin}
-          value={venue}
-          onChange={setVenue}
-          saveAsHome={saveAsHome}
-          onSaveAsHomeChange={setSaveAsHome}
-        />
-        {venueError ? <p role="alert" className="text-xs font-medium text-destructive">{venueError}</p> : null}
-      </div>
-
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">{t('When?')}</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {(['URGENT', 'SCHEDULED', 'FLEXIBLE'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              aria-pressed={timing === t}
-              onClick={() => !isFormDisabled && setTiming(t)}
-              className={cn(chip, 'px-2 text-xs', timing === t ? chipOn : chipOff)}
-              disabled={isFormDisabled}
-            >
-              {TIMING_LABELS[t]}
-            </button>
-          ))}
-        </div>
-        {timing === 'SCHEDULED' ? (
-          <ScheduledDateTime
-            value={scheduledAt}
-            onChange={setScheduledAt}
-            disabled={isFormDisabled}
-            // Review stays disabled until a date is set, so say why right away.
-            aria-invalid={Boolean(errors.schedule) || Boolean(errors.pastDate)}
-            error={errors.schedule || errors.pastDate || undefined}
-          />
-        ) : null}
-        <Label htmlFor="duration" className="mt-2">
-          {t('Estimated duration (optional)')}
-        </Label>
-        <Input
-          id="duration"
-          value={duration}
-          onChange={(e) => setDuration(e.target.value)}
-          placeholder={t('e.g. 2-3 hours')}
-          className="h-11 bg-card"
-          disabled={isFormDisabled}
-        />
-      </fieldset>
-    </div>
-  )
-}
-
-function StepReview({
-  title,
-  category,
-  description,
-  compensationType,
-  amount,
-  paymentMethods,
-  locationKey,
-  landmark,
-  timing,
-  scheduledAt,
-  duration,
-  images,
-  isNegotiable,
-}: {
-  title: string
-  category: JobCategory
-  description: string
-  compensationType: CompensationType
-  amount: number
-  paymentMethods: PaymentMethod[]
-  locationKey: string
-  landmark: string
-  timing: JobTiming
-  scheduledAt: string
-  duration: string
-  images: GigImage[]
-  isNegotiable: boolean
-}) {
-  const [barangay, city] = locationKey.split('|')
-  const compensationLabel = compensationType === 'HOURLY' ? `${formatPeso(amount)}/hr` : formatPeso(amount)
-  const timingLabel = TIMING_LABELS[timing]
-  const categoryLabel = CATEGORY_LABELS[category]
-  const scheduleText = timing === 'URGENT'
-    ? t('Today, as soon as possible')
-    : timing === 'SCHEDULED' && scheduledAt
-    ? formatSchedule({ timing, scheduledAt })
-    : t('Flexible schedule')
-
-  return (
-    <div className="space-y-4">
-      <div className="rounded-2xl border border-border bg-card p-5 space-y-5">
-        <div className="flex items-start gap-4">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-[var(--accent-ink)]">
-            <DollarSign className="size-5" aria-hidden="true" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="text-lg font-bold text-foreground">{title}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span className="flex items-center gap-1 font-semibold text-foreground">{compensationLabel}</span>
-              <span className="flex items-center gap-1">
-                <MapPin className="size-3.5" aria-hidden="true" />
-                {barangay}, {city}
-              </span>
-              <span className="flex items-center gap-1">
-                <Clock className="size-3.5" aria-hidden="true" />
-                {timingLabel}
-              </span>
-              <span className="flex items-center gap-1">{categoryLabel}</span>
-            </div>
-            {landmark && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-medium">{t('Landmark:')}{' '}</span>{landmark}
-              </p>
-            )}
-            {timing === 'SCHEDULED' && scheduledAt && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-medium">{t('Scheduled:')}{' '}</span>{scheduleText}
-              </p>
-            )}
-            {duration && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-medium">{t('Estimated duration:')}{' '}</span>{duration}
-              </p>
-            )}
-            {paymentMethods.length > 0 && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-medium">{t('Payment:')}{' '}</span>{paymentMethods.map((m) => PAYMENT_LABELS[m]).join(', ')}
-              </p>
-            )}
-            {isNegotiable && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-medium flex items-center gap-1">
-                  <RefreshCw className="size-3.5" aria-hidden="true" />
-                  {t('Negotiable rate')}
-                </span>
-              </p>
-            )}
-            {images.length > 0 && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-medium flex items-center gap-1">
-                  <Image className="size-3.5" aria-hidden="true" />
-                  {t('{0} photo{1} attached', images.length, images.length !== 1 ? 's' : '')}
-                </span>
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-2xl border border-border bg-card p-5">
-        <h3 className="text-lg font-bold text-foreground">{t('Posting cost')}</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t('Free to publish (0 GigCoins), and screening applicants is free too. Nothing is charged to you when the gig is completed.')}
-        </p>
-      </div>
-    </div>
-
-  )
-}
-
-const peso = new Intl.NumberFormat('en-PH', {
-  style: 'currency',
-  currency: 'PHP',
-  maximumFractionDigits: 0,
-})
-
-function formatPeso(amount: number) {
-  return peso.format(amount)
-}
-
-function formatSchedule(job: Pick<{ timing: JobTiming; scheduledAt: string | null }, 'timing' | 'scheduledAt'>) {
-  if (job.timing === 'URGENT') return t('Today, as soon as possible')
-  if (job.timing === 'FLEXIBLE' || !job.scheduledAt) return t('Flexible schedule')
-  const date = parseManilaDateTime(job.scheduledAt)
-  if (!date) return t('Flexible schedule')
-  const scheduleFormat = new Intl.DateTimeFormat('en-PH', {
-    timeZone: 'Asia/Manila',
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-  return scheduleFormat.format(date)
-}
-
-function parseManilaDateTime(value: string | Date | null | undefined): Date | null {
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? null : new Date(value.getTime())
-  }
-  if (!value) return null
-
-  const LOCAL_DATE_TIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?)?$/
-  const MANILA_UTC_OFFSET_MS = 8 * 60 * 60 * 1000
-
-  const local = LOCAL_DATE_TIME_PATTERN.exec(value)
-  if (local) {
-    const year = Number(local[1])
-    const month = Number(local[2])
-    const day = Number(local[3])
-    const hour = Number(local[4] ?? 0)
-    const minute = Number(local[5] ?? 0)
-    const second = Number(local[6] ?? 0)
-    const millisecond = Number((local[7] ?? '').slice(0, 3).padEnd(3, '0') || 0)
-    const wallTime = new Date(Date.UTC(year, month - 1, day, hour, minute, second, millisecond))
-
-    if (
-      wallTime.getUTCFullYear() !== year
-      || wallTime.getUTCMonth() !== month - 1
-      || wallTime.getUTCDate() !== day
-      || hour > 23
-      || minute > 59
-      || second > 59
-    ) {
-      return null
-    }
-
-    return new Date(wallTime.getTime() - MANILA_UTC_OFFSET_MS)
-  }
-
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? null : date
 }

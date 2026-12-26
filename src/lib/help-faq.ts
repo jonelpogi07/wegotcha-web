@@ -165,7 +165,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'post-gig',
     question: 'How do I post a gig?',
     answer:
-      'Tap Post Gig, the plus button at the bottom. Say what you need, the pay, the place and the time, then submit. Posting is free. People who can help will apply, and you choose one.',
+      'Tap Post Gig, the plus button at the bottom. Say what you need, the pay, the place and the day, then tap Post gig. Posting is free. People who can help will apply, and you choose one. To post the same gig later, open the old one and tap Post again.',
   },
   {
     id: 'hire',

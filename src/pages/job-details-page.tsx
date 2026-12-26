@@ -1,4 +1,6 @@
 import { t } from '@/lib/t'
+import { usePostJobModal } from '@/context/PostJobModalContext'
+import { canPostAgain, postAgainFields } from '@/lib/post-again'
 import { CodeButton } from '@/components/arrival-code'
 import { useCallback, useRef, useState } from 'react'
 import { canChat, contactShared } from '@/lib/application-access'
@@ -50,6 +52,7 @@ import { BrandLoader } from '@/components/brand-loader'
 export function JobDetailsPage() {
   const { id } = useParams()
   const jobId = Number(id)
+  const { open: openPostJob } = usePostJobModal()
   const navigate = useNavigate()
   const { user } = useAuth()
   const { data: job, isLoading, error } = useJob(jobId)
@@ -286,12 +289,15 @@ export function JobDetailsPage() {
           )}
         </dl>
 
-        <section aria-labelledby="desc-heading" className="flex flex-col gap-2">
-          <h2 id="desc-heading" className="text-sm font-bold">
-            {isBooking ? t('About the booking') : t('About the gig')}
-          </h2>
-          <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/90">{job.description}</p>
-        </section>
+        {/* A gig posted without details repeats its title here. */}
+        {job.description.trim() !== job.title.trim() ? (
+          <section aria-labelledby="desc-heading" className="flex flex-col gap-2">
+            <h2 id="desc-heading" className="text-sm font-bold">
+              {isBooking ? t('About the booking') : t('About the gig')}
+            </h2>
+            <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/90">{job.description}</p>
+          </section>
+        ) : null}
 
         {job.images.length > 0 && (
           <section aria-labelledby="photos-heading" className="flex flex-col gap-3">
@@ -427,6 +433,7 @@ export function JobDetailsPage() {
             jobId={job.id}
             applicantCount={job.applicantCount}
             onApply={handleApply}
+            onPostAgain={canPostAgain(job) ? () => { const old = postAgainFields(job); openPostJob({ ...old, category: old.category ?? undefined }) } : undefined}
             hasRatedByMe={hasRatedByMe}
             onOpenRating={() => setRatingOpen(true)}
           />
@@ -472,6 +479,7 @@ function GigAction({
   jobId,
   applicantCount,
   onApply,
+  onPostAgain,
   hasRatedByMe,
   onOpenRating,
 }: {
@@ -487,6 +495,8 @@ function GigAction({
   jobId: number
   applicantCount: number
   onApply: () => void
+  /** Only on a closed regular gig. */
+  onPostAgain?: () => void
   hasRatedByMe: boolean
   onOpenRating: () => void
 }) {
@@ -511,6 +521,13 @@ function GigAction({
           {booking ? t('Edit booking') : t('Edit gig')}
         </Link>
       </>
+    )
+  }
+  if (isOwner && onPostAgain) {
+    return (
+      <Button className={big} onClick={onPostAgain}>
+        {t('Post again')}
+      </Button>
     )
   }
   if (applied && jobOpen) {

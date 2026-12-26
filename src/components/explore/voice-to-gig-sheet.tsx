@@ -1,3 +1,4 @@
+import { guessCategory } from '@/lib/gig-guess'
 import { t } from '@/lib/t'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Mic, RotateCcw, Square, Trash2 } from 'lucide-react'
@@ -12,7 +13,7 @@ import { getManilaDateTimeParts } from '@/lib/date-time'
 import { LOCATIONS } from '@/lib/locations'
 import { cleanVoiceTranscript } from '@/lib/voice-transcript'
 import { cn } from '@/lib/utils'
-import type { JobCategory, JobTiming, PaymentMethod } from '@/types'
+import type { JobTiming, PaymentMethod } from '@/types'
 
 interface SpeechRecognitionResultLike {
   readonly 0: { transcript: string }
@@ -64,15 +65,6 @@ function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null 
 
 export function isSpeechRecognitionSupported() {
   return getSpeechRecognitionConstructor() !== null
-}
-
-function inferCategory(transcript: string): JobCategory | undefined {
-  const text = transcript.toLowerCase()
-  if (/\b(?:clean(?:ing|er)?|housekeep(?:ing)?|maid)\b/.test(text)) return 'CLEANING'
-  if (/\b(?:repair|fix(?:ing)?|plumb(?:ing|er)?|electric(?:al|ian)?|aircon|carpent(?:er|ry)?|paint(?:ing)?)\b/.test(text)) return 'HOME_REPAIR'
-  if (/\b(?:events?|part(?:y|ies)|wedding|cater(?:ing)?)\b/.test(text)) return 'EVENTS'
-  if (/\b(?:digital|admin|encode|data entry|design|website|virtual assistant|typing)\b/.test(text)) return 'DIGITAL_ADMIN'
-  return undefined
 }
 
 const MONTH_NAME_PATTERN = 'Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?'
@@ -566,7 +558,7 @@ function getLiveCueBlocks(transcript: string) {
   const cleanTranscript = stripTrailingSignOff(transcript)
   const detailsSummary = extractDetailsSummary(cleanTranscript)
   const detailsDetected = /\b(?:need|looking for|want|help|hire|task|someone to|developer|programmer|coder|assistant|deliver|pick[\s-]?up|clean|repair|fix|build|paint|design|tutor|teach|wash|mow|weed|drive|transport|queue|fetch|collect|install|assemble|cook|shop|buy|event|service|kailangan(?:\s+ko(?:\s+ng)?)?|naghahanap|magluluto|magluto|nagluluto)\b|\bpa-[a-z]+\b/i.test(`${cleanTranscript} ${detailsSummary}`)
-    || inferCategory(detailsSummary) !== undefined
+    || guessCategory(detailsSummary) !== undefined
   const budgetAmount = extractBudgetAmount(cleanTranscript)
   const negotiable = /\bnegotiable\b/i.test(cleanTranscript)
   const budgetDetected = budgetAmount !== undefined || negotiable
@@ -630,7 +622,7 @@ function buildDraft(transcript: string, preserveTranscript = false): PostJobModa
   return {
     title,
     description: preserveTranscript ? cleanTranscript : formatTranscriptAsSentences(cleanTranscript),
-    category: inferCategory(cleanTranscript),
+    category: guessCategory(cleanTranscript),
     amount: parsedAmount !== undefined && parsedAmount > 0
       ? String(Math.min(Math.floor(parsedAmount), 999999))
       : undefined,

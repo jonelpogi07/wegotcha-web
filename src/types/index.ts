@@ -886,6 +886,8 @@ export interface CreateJobPostRequest {
   /** Venue pin: optional. Blank for a remote or flexible gig; defaults to the poster's home pin. */
   locationLat?: number
   locationLng?: number
+  /** "No fixed place": without it the server uses the home pin. */
+  noVenue?: true
   timing: JobTiming
   scheduledAt: string | null
   estimatedDuration: string | null

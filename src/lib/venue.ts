@@ -43,3 +43,20 @@ export function venueReminder(kind: VenueKind, usingHome: boolean): string | nul
 export function shouldSaveHomePin(input: { hasHome: boolean; saveAsHome: boolean }): boolean {
   return !input.hasHome && input.saveAsHome
 }
+
+/** Venue fields for a new gig: the pin, or "no fixed place" said out loud (the server otherwise uses the home pin). */
+export function venueCreateFields(venue: Place | null | undefined): { locationLat?: number; locationLng?: number; noVenue?: true } {
+  if (venue === undefined) return {}
+  return venue ? { locationLat: venue.lat, locationLng: venue.lng } : { noVenue: true }
+}
+
+/** The place a new gig starts with: the home pin, but only while the gig is in the poster's own barangay. */
+export function defaultVenue<P extends Place>(homePin: P | null, ownKey: string, locationKey: string): P | undefined {
+  return homePin && ownKey && ownKey === locationKey ? homePin : undefined
+}
+
+/** Keep the chosen barangay on an account that has none, when the place is (or becomes) home. */
+export function savesBarangay(input: { hasBarangay: boolean; homePin: Place | null; pin: Place; saveAsHome: boolean }): boolean {
+  if (input.hasBarangay) return false
+  return input.homePin ? input.homePin.lat === input.pin.lat && input.homePin.lng === input.pin.lng : input.saveAsHome
+}

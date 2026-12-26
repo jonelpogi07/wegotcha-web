@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
-import type { JobCategory, JobTiming, PaymentMethod } from '@/types'
+import type { CompensationType, JobCategory, JobTiming, PaymentMethod, Pin } from '@/types'
 
 export interface PostJobModalDraft {
   title: string
@@ -14,6 +14,12 @@ export interface PostJobModalDraft {
   landmark?: string
   rawVoiceTitle?: string
   rawVoiceDescription?: string
+  // Post again also brings these.
+  compensationType?: CompensationType
+  duration?: string
+  images?: string[]
+  /** Null = no fixed place. */
+  venue?: Pin | null
 }
 
 interface PostJobModalContextValue {

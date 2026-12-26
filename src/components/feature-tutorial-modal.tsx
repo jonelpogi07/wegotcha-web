@@ -293,7 +293,7 @@ export function FeatureTutorialModal({
 export const VOICE_TO_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   {
     title: t('Tap and speak naturally'),
-    description: t('Start voice entry with the mic beside “What do you need done?” on the Details step, or press and hold + Post Gig. Speak naturally in English, Tagalog, or a mix of both.'),
+    description: t('Tap “Say it instead” when you post a gig, or press and hold + Post Gig. Speak naturally in English, Tagalog, or a mix of both.'),
     icon: Mic,
     badge: 'Voice-to-Gig',
     visual: (
@@ -422,7 +422,7 @@ export const APPLY_TO_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
 export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   {
     title: t('Describe the task'),
-    description: t('On Details, say what you need done in the title or use the mic for voice input. Choose a category, add task details (up to 500 characters), and attach up to 4 photos.'),
+    description: t('Type what you need done, or tap “Say it instead”. We pick the category from your words, and you can change it.'),
     icon: FileText,
     badge: t('Post a Gig'),
     visual: (
@@ -432,17 +432,17 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
             <FileText className="size-4 text-[var(--accent-ink)]" aria-hidden="true" />
             {t('What do you need done?')}
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">{t('Add a clear title and task details')}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t('Example: Linis ng bahay, dalawang kwarto')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {[t('Errands & Delivery'), t('Home Repair'), t('Cleaning'), t('Events'), 'Digital/Admin'].map((category) => (
+          {[t('Home Repair'), t('Cleaning'), t('Events'), 'Digital/Admin'].map((category) => (
             <span key={category} className="rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground">
               {category}
             </span>
           ))}
         </div>
         <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-          <span>{t('Details up to 500 characters')}</span>
+          <span>{t('More details are optional')}</span>
           <span className="inline-flex shrink-0 items-center gap-1">
             <Camera className="size-3.5" aria-hidden="true" />
             {t('Up to 4 photos')}
@@ -452,8 +452,8 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
     ),
   },
   {
-    title: t('Set pay, location, and schedule'),
-    description: t('Choose Per Gig or Per Hour, enter your rate, and optionally mark it Negotiable. Select Cash, GCash, or Maya, set the Barangay / City and an optional landmark, then choose Today / Urgent, Specific date, or Flexible.'),
+    title: t('Say how much, where, and when'),
+    description: t('Enter the pay, check the place, and choose the day. Your home place is filled in for you. Payment method, pay per hour and photos are under “Add photos or more details”.'),
     icon: Wallet,
     visual: (
       <div className="grid grid-cols-2 gap-2">
@@ -476,15 +476,11 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
     ),
   },
   {
-    title: t('Review your free gig post'),
+    title: t('Post it for free'),
     description: t('Posting a regular gig is free. Screening applicants is free too. Only the gigster pays a small GigCoins fee when the gig is completed.'),
     icon: Coins,
     visual: (
       <div className="space-y-2 rounded-2xl border border-border bg-muted/50 p-4">
-        <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2.5">
-          <Check className="size-4 text-[var(--accent-ink)]" aria-hidden="true" />
-          <span className="text-sm font-semibold text-foreground">{t('Gig details summary')}</span>
-        </div>
         <div className="rounded-xl border border-[var(--accent-border)] bg-primary-soft p-3">
           <p className="flex items-center gap-2 text-sm font-bold text-[var(--accent-ink)]">
             <Coins className="size-4" aria-hidden="true" />

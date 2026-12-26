@@ -1,3 +1,4 @@
+import { forgetLandmarks } from '@/lib/landmark-store'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import useSWR, { useSWRConfig } from 'swr'
 import { resyncPushSubscription, unsubscribeFromPush } from '@/lib/push'
@@ -58,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // token first so the server DELETE runs as the departing user.
     const departingToken = tokenStorage.get()
     tokenStorage.clear()
+    forgetLandmarks()
     clearPrivateCache()
     void unsubscribeFromPush(departingToken)
   }, [clearPrivateCache])

@@ -15,6 +15,7 @@ import { openHomePinSheet } from '@/components/home-location-sheet'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
 import { useRefreshAll } from '@/hooks/use-api'
+import { useLandmark } from '@/hooks/use-landmark'
 import { useSaveHomePin } from '@/hooks/use-save-home-pin'
 import { usePhoneGate } from '@/components/phone-gate'
 import { defaultLocationKey } from '@/lib/locations'
@@ -42,7 +43,7 @@ export function BookGigsterModal({
   const { ensurePhone, phoneGate } = usePhoneGate()
   const [pickedLocation, setLocationKey] = useState<string | null>(null)
   const locationKey = pickedLocation ?? defaultLocationKey(user)
-  const [landmark, setLandmark] = useState('')
+  const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(locationKey)
   const [timing, setTiming] = useState<JobTiming>('FLEXIBLE')
   const [scheduledAt, setScheduledAt] = useState('')
   const [duration, setDuration] = useState('')
@@ -101,7 +102,8 @@ export function BookGigsterModal({
         estimatedDuration: duration.trim() || null,
         isNegotiable,
       })
-      await saveHomePin(bookingPin, saveAsHome)
+      rememberLandmark()
+      await saveHomePin(bookingPin, saveAsHome, locationKey)
       await refreshAll()
       onClose()
       navigate(`/jobs/${job.id}`)

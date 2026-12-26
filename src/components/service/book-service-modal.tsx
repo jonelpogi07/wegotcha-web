@@ -13,6 +13,7 @@ import { LocationSelect } from '@/components/ui/location-select'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
 import { useRefreshAll } from '@/hooks/use-api'
+import { useLandmark } from '@/hooks/use-landmark'
 import { useSaveHomePin } from '@/hooks/use-save-home-pin'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { usePhoneGate } from '@/components/phone-gate'
@@ -41,7 +42,7 @@ export function BookServiceModal({
   const { ensurePhone, phoneGate } = usePhoneGate()
   const [pickedLocation, setLocationKey] = useState<string | null>(null)
   const locationKey = pickedLocation ?? defaultLocationKey(user)
-  const [landmark, setLandmark] = useState('')
+  const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(locationKey)
   const [timing, setTiming] = useState<JobTiming>('FLEXIBLE')
   const [scheduledAt, setScheduledAt] = useState('')
   const [duration, setDuration] = useState('')
@@ -95,7 +96,8 @@ export function BookServiceModal({
         scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
         estimatedDuration: duration.trim() || null,
       })
-      await saveHomePin(venue, saveAsHome)
+      rememberLandmark()
+      await saveHomePin(venue, saveAsHome, locationKey)
       await refreshAll()
       onClose()
       navigate(`/jobs/${job.id}`)
