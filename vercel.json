@@ -22,6 +22,12 @@
           "value": ".*(facebookexternalhit|Facebot|facebookcatalog|meta-externalagent|Twitterbot|WhatsApp|TelegramBot|Viber|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Pinterest).*"
         }
       ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "open"
+        }
+      ],
       "destination": "/api/preview?kind=:kind&id=:id"
     },
     {

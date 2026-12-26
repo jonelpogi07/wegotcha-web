@@ -14,7 +14,7 @@ test('a shared store shows its own name, words and photo', () => {
 
 test('a name cannot add code to the page, and no photo gives the icon', () => {
   const html = previewHtml('services', '5', { name: '"><script>alert(1)</script>', bio: "it's", thumbnailImage: 'https://evil.example/x.png' })
-  assert.doesNotMatch(html, /<script>/)
+  assert.doesNotMatch(html, /<script>alert/)
   assert.match(html, /apple-touch-icon\.png/)
 })
 
@@ -30,4 +30,11 @@ test('only link readers are sent to the card, before the rule that serves the we
   assert.equal(rewrites[0].destination, '/api/preview?kind=:kind&id=:id')
   for (const agent of ['facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', 'WhatsApp/2.23', 'TelegramBot (like TwitterBot)', 'Viber']) assert.match(agent, reader)
   assert.doesNotMatch('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/480]', reader)
+})
+
+test('a person whose in-app browser looks like a link reader is moved to the real page, once', async () => {
+  assert.match(previewHtml('merchants', '7', null), /<script>location\.replace\("\/merchants\/7\?open=1"\)<\/script>/)
+  const { readFileSync } = await import('node:fs')
+  const rule = JSON.parse(readFileSync('vercel.json', 'utf8')).rewrites.find((r: { destination: string }) => r.destination.startsWith('/api/preview'))
+  assert.deepEqual(rule.missing, [{ type: 'query', key: 'open' }])
 })

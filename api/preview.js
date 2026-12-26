@@ -1,5 +1,6 @@
 // The card Messenger, Viber and others show for a shared store, service or stay. People get the normal website;
-// only link readers are sent here (vercel.json).
+// only link readers are sent here (vercel.json). A person inside Viber or Pinterest can look like a link reader,
+// so the script, which link readers do not run, moves them to the real page.
 const SITE = 'https://wegotcha.vercel.app'
 const API = 'https://wegotcha-backend.onrender.com/api/v1'
 const KINDS = { merchants: 'merchants', services: 'service-providers', properties: 'properties' }
@@ -21,6 +22,7 @@ export function previewHtml(kind, id, item) {
 <meta name="description" content="${escape(text)}">
 ${Object.entries(og).map(([k, v]) => `<meta property="og:${k}" content="${escape(v)}">`).join('\n')}
 <meta name="twitter:card" content="${own ? 'summary_large_image' : 'summary'}">
+<script>location.replace(${JSON.stringify(`/${kind}/${id}?open=1`)})</script>
 </head><body><a href="${escape(url)}">${escape(title)}</a></body></html>`
 }
 
