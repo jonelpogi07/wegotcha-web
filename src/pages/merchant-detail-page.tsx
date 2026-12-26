@@ -1,6 +1,6 @@
 import { storeClosedReason } from '@/lib/service-booking'
-import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, Store } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
@@ -10,11 +10,13 @@ import { ListingReviews } from '@/components/listing-reviews'
 import { VerifiedBadge } from '@/components/badges'
 import { RatingInline } from '@/components/rating'
 import { useAuth } from '@/lib/auth'
-import { useMerchant } from '@/hooks/use-api'
+import { useMerchant, useMerchantOrder } from '@/hooks/use-api'
 import { MERCHANT_CATEGORY_LABELS } from '@/lib/format'
+import { refillBasket, refillNote } from '@/lib/order-again'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useGoBack } from '@/hooks/use-go-back'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
+import { SaveButton } from '@/components/listing-actions'
 import { ReportListingButton } from '@/components/listing-report-button'
 import { BrandLoader } from '@/components/brand-loader'
 
@@ -26,6 +28,17 @@ export function MerchantDetailPage() {
   const { data: merchant, error, isLoading } = useMerchant(merchantId)
   const [selection, setSelection] = useState<Record<number, ProductSelection>>({})
   const [confirming, setConfirming] = useState(false)
+  // Order again: fill the basket once from that order, then it is the person's to change.
+  const [params] = useSearchParams()
+  const again = params.get('again')
+  const { data: oldOrder } = useMerchantOrder(again ? Number(again) : null)
+  const [refilled, setRefilled] = useState<string | null>(null)
+  useEffect(() => {
+    if (refilled != null || !merchant || oldOrder?.merchantId !== merchant.id) return
+    const { selection: basket, missing } = refillBasket(oldOrder.items, merchant.products)
+    setSelection(basket)
+    setRefilled(refillNote(missing))
+  }, [merchant, oldOrder, refilled])
   useDocumentTitle(merchant ? merchant.name : 'Storefront')
 
   const handleBack = useGoBack('/explore?tab=merchant')
@@ -59,6 +72,7 @@ export function MerchantDetailPage() {
         title={merchant.name}
         action={
           <>
+            <SaveButton kind="MERCHANT" id={merchant.id} name={merchant.name} />
             <GigCoinBadge />
             <Button variant="ghost" size="icon-sm" aria-label="Back" onClick={handleBack} className="ml-2">
               <ArrowLeft aria-hidden="true" />
@@ -107,6 +121,7 @@ export function MerchantDetailPage() {
           ) : (
             <>
               <h2 className="text-lg font-extrabold">Menu & products</h2>
+              {refilled ? <p role="status" className="rounded-xl bg-primary-soft p-3 text-sm text-[var(--accent-ink)]">{refilled}</p> : null}
               {products.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No products are in stock right now.</p>
               ) : (

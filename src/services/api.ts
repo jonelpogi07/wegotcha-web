@@ -90,6 +90,7 @@ import type {
   ScreeningUnlockResponse,
   UpdateLocationRequest,
   WorkplaceDTO,
+  FavoriteDTO,
   StaffMemberDTO,
   StaffActionDTO,
 } from '@/types'
@@ -348,6 +349,11 @@ const springBootApi: WegotchaApi = {
     create: (req: CreateGigcoinTopupRequest) =>
       data(http.post<GigcoinTopupRequestDTO>('/topups', req)),
     mine: () => data(http.get<GigcoinTopupRequestDTO[]>('/topups/mine')),
+  },
+  favorites: {
+    list: () => data(http.get<FavoriteDTO[]>('/favorites')),
+    save: (kind, id) => data(http.put<void>(`/favorites/${kind}/${id}`)),
+    remove: (kind, id) => data(http.delete<void>(`/favorites/${kind}/${id}`)),
   },
   staff: {
     mine: () => data(http.get<WorkplaceDTO[]>('/staff/mine')),

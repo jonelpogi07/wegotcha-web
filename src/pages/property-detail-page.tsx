@@ -5,6 +5,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
 import { RatingInline } from '@/components/rating'
 import { VerifiedBadge } from '@/components/badges'
+import { SaveButton } from '@/components/listing-actions'
 import { DistanceLine } from '@/components/location/distance-line'
 import { BookStaySheet } from '@/components/property/book-stay-sheet'
 import { StayCalendar } from '@/components/property/stay-calendar'
@@ -100,9 +101,12 @@ export function PropertyDetailPage() {
       <PageHeader
         title={property.name}
         action={
-          <Button variant="ghost" size="icon-sm" aria-label="Back" onClick={handleBack} className="ml-2">
-            <ArrowLeft aria-hidden="true" />
-          </Button>
+          <>
+            <SaveButton kind="PROPERTY" id={property.id} name={property.name} />
+            <Button variant="ghost" size="icon-sm" aria-label="Back" onClick={handleBack} className="ml-2">
+              <ArrowLeft aria-hidden="true" />
+            </Button>
+          </>
         }
       />
       <main className="flex-1 pb-28">

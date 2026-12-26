@@ -36,6 +36,7 @@ import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { PinPlaceCard } from '@/components/location/pin-place'
 import { RouteMap } from '@/components/location/route-map'
 import { Stars } from '@/components/rating'
+import { SavedPlaces } from '@/components/saved-places'
 import { RequireAuth } from '@/components/require-auth'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
@@ -87,6 +88,8 @@ function SectionBody({ id, user }: { id: ProfilePageId; user: UserDTO }) {
   switch (id) {
     case 'businesses':
       return <Businesses />
+    case 'saved':
+      return <SavedPlaces />
     case 'earnings':
       return <EarningsSection />
     case 'work':

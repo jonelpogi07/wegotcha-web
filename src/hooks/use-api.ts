@@ -146,6 +146,12 @@ export function useMyRiderOrders() {
 }
 
 /** Orders for the caller's own store. Pass false for non-merchants. */
+/** Saved stores, services and stays, newest first. */
+export function useFavorites() {
+  const { isAuthenticated, user } = useAuth()
+  return useSWR(isAuthenticated && user?.role !== 'ADMIN' ? '/favorites' : null, () => api.favorites.list())
+}
+
 export function useWorkplaces() {
   const { isAuthenticated, user } = useAuth()
   return useSWR(isAuthenticated && user?.role !== 'ADMIN' ? '/staff/mine' : null, () => api.staff.mine())

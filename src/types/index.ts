@@ -219,6 +219,17 @@ export interface ScreeningUnlockResponse {
   screeningFee: number
 }
 
+/** A saved store, service or stay. */
+export interface FavoriteDTO {
+  kind: BusinessKind
+  id: number
+  name: string
+  image: string | null
+  area: string
+  ratingAverage: number | null
+  ratingCount: number | null
+}
+
 export interface OrderItemDTO {
   productId: number
   productName: string

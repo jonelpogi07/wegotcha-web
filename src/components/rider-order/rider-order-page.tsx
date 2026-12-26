@@ -340,6 +340,9 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
 
         {isClient ? (
           <div className="flex flex-col gap-2">
+            {order.status === 'DELIVERED' || closed ? (
+              <Link to={`/merchants/${order.merchantId}?again=${order.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 font-bold')}>Order again</Link>
+            ) : null}
             {order.chatThreadId ? (
               <Link to={`/messages/${order.chatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 font-bold')}>
                 <MessageCircle aria-hidden="true" />

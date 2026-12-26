@@ -6,9 +6,9 @@ import { profileMenu } from '../src/lib/profile-menu.ts'
 const at = (path: string) => new URL('../' + path, import.meta.url)
 const read = (path: string) => readFileSync(at(path), 'utf8')
 
-test('a user sees nine rows, businesses first and help last', () => {
+test('a user sees ten rows, businesses first and help last', () => {
   assert.deepEqual(profileMenu({ admin: false }).map((r) => r.title), [
-    'My businesses', 'Earnings and schedule', 'My gigster work', 'GCash account', 'Reviews', 'Contact and home location', 'Settings', 'Account and security', 'Ask wegotcha',
+    'My businesses', 'Saved places', 'Earnings and schedule', 'My gigster work', 'GCash account', 'Reviews', 'Contact and home location', 'Settings', 'Account and security', 'Ask wegotcha',
   ])
 })
 

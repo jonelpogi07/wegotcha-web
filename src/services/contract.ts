@@ -108,6 +108,7 @@ import type {
   ScreeningUnlockResponse,
   UpdateLocationRequest,
   WorkplaceDTO,
+  FavoriteDTO,
   StaffMemberDTO,
   StaffActionDTO,
 } from '@/types'
@@ -313,6 +314,11 @@ export interface WegotchaApi {
     enter(kind: ArrivalKind, id: number, pin: string): Promise<void>
   }
   /** People who help run a store, service or stay. */
+  favorites: {
+    list(): Promise<FavoriteDTO[]>
+    save(kind: BusinessKind, id: number): Promise<void>
+    remove(kind: BusinessKind, id: number): Promise<void>
+  }
   staff: {
     /** GET /staff/mine: where the caller is staff, invites included. */
     mine(): Promise<WorkplaceDTO[]>
