@@ -36,6 +36,7 @@ import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { PinPlaceCard } from '@/components/location/pin-place'
 import { RouteMap } from '@/components/location/route-map'
 import { Stars } from '@/components/rating'
+import { Invites } from '@/components/invites'
 import { SavedPlaces } from '@/components/saved-places'
 import { RequireAuth } from '@/components/require-auth'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -71,7 +72,7 @@ export function ProfileSectionPage() {
   return (
     <>
       <PageHeader title={row?.title ?? 'Profile'} backTo={params.get('kind') === 'DELIVERY' ? '/explore?tab=orders&pill=mine' : '/profile'} />
-      <RequireAuth title="Log in to view your profile">
+      <RequireAuth title={section === 'invite' ? 'Sign up to use your code' : 'Log in to view your profile'}>
         {!user ? null : row ? (
           <div className="flex flex-col gap-4 px-4 pt-4 pb-6">
             <SectionBody id={row.id} user={user} />
@@ -90,6 +91,8 @@ function SectionBody({ id, user }: { id: ProfilePageId; user: UserDTO }) {
       return <Businesses />
     case 'saved':
       return <SavedPlaces />
+    case 'invite':
+      return <Invites />
     case 'earnings':
       return <EarningsSection />
     case 'work':

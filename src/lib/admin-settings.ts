@@ -8,6 +8,8 @@ export function settingsForm(value: SystemSettingsDTO): UpdateSystemSettingsRequ
     minGigRate: value.minGigRate,
     gcashGigCoinsPerPhp: value.gcashGigCoinsPerPhp,
     gigsterBookingFee: value.gigsterBookingFee,
+    inviteInviterCoins: value.inviteInviterCoins,
+    inviteFriendCoins: value.inviteFriendCoins,
     merchantsEnabled: value.merchantsEnabled,
     servicesEnabled: value.servicesEnabled,
     propertiesEnabled: value.propertiesEnabled,

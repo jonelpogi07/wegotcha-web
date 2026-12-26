@@ -16,6 +16,8 @@ type NumericSettingField =
   | 'minGigRate'
   | 'gcashGigCoinsPerPhp'
   | 'gigsterBookingFee'
+  | 'inviteInviterCoins'
+  | 'inviteFriendCoins'
 
 const sanitizeNumber = (value: string | number | undefined) =>
   Math.max(0, Math.floor(Number(value) || 0))
@@ -67,6 +69,8 @@ export function AdminSettingsTab() {
     minGigRate: '',
     gcashGigCoinsPerPhp: '',
     gigsterBookingFee: '',
+    inviteInviterCoins: '',
+    inviteFriendCoins: '',
   })
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -93,6 +97,8 @@ export function AdminSettingsTab() {
           minGigRate: String(value.minGigRate),
           gcashGigCoinsPerPhp: String(value.gcashGigCoinsPerPhp),
           gigsterBookingFee: String(value.gigsterBookingFee),
+          inviteInviterCoins: String(value.inviteInviterCoins),
+          inviteFriendCoins: String(value.inviteFriendCoins),
         })
         setRiderInputs(riderInputsFrom(value))
         setQrPreview(value.gcashQrUrl ?? null)
@@ -115,6 +121,8 @@ export function AdminSettingsTab() {
         minGigRate: sanitizeNumber(numberInputs.minGigRate),
         gcashGigCoinsPerPhp: Math.max(1, sanitizeNumber(numberInputs.gcashGigCoinsPerPhp)),
         gigsterBookingFee: sanitizeNumber(numberInputs.gigsterBookingFee),
+        inviteInviterCoins: sanitizeNumber(numberInputs.inviteInviterCoins),
+        inviteFriendCoins: sanitizeNumber(numberInputs.inviteFriendCoins),
         ...Object.fromEntries(RIDER_FIELDS.map((field) => {
           const raw = Number(riderInputs[field.key])
           const safe = Number.isFinite(raw) && raw >= 0 ? raw : 0
@@ -136,6 +144,8 @@ export function AdminSettingsTab() {
         minGigRate: String(updated.minGigRate),
         gcashGigCoinsPerPhp: String(updated.gcashGigCoinsPerPhp),
         gigsterBookingFee: String(updated.gigsterBookingFee),
+        inviteInviterCoins: String(updated.inviteInviterCoins),
+        inviteFriendCoins: String(updated.inviteFriendCoins),
       })
       setRiderInputs(riderInputsFrom(updated))
       setQrPending(undefined)
@@ -233,6 +243,10 @@ export function AdminSettingsTab() {
         {numberField('newAccountFreeGigCoins', 'Free GigCoins after ID approval')}
         {numberField('gigsterBookingFee', 'Fee when a gig is completed (GigCoins)', 'Taken from the gigster. Clients pay nothing, and choosing applicants is free.')}
         {numberField('gcashGigCoinsPerPhp', 'GigCoins for every ₱1 paid', 'Used for GCash top-ups. Minimum 1.')}
+      </Group>
+      <Group title="Invite a friend" body="Paid once, after both IDs are approved and the friend finishes a first order, gig or stay with someone else. Both at 0 switches invites off.">
+        {numberField('inviteInviterCoins', 'GigCoins for the person who invites')}
+        {numberField('inviteFriendCoins', 'GigCoins for the new friend')}
       </Group>
       <Group title="Gigs">
         {numberField('minGigRate', 'Lowest gig pay (₱)', 'A client cannot post a gig for less.')}

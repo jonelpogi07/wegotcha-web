@@ -8,21 +8,22 @@ import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 
 /** The phone's own share list, or a copied link where the browser has none. */
-export function ShareButton({ path, name }: { path: string; name: string }) {
-  async function share() {
-    const url = window.location.origin + path
-    try {
-      if (navigator.share) await navigator.share({ title: `${name} on wegotcha`, url })
-      else {
-        await navigator.clipboard.writeText(url)
-        toast.success('Link copied')
-      }
-    } catch (cause) {
-      if (!(cause instanceof Error && cause.name === 'AbortError')) toast.error('Could not share it', { description: url })
+export async function shareLink(path: string, title: string, text?: string) {
+  const url = window.location.origin + path
+  try {
+    if (navigator.share) await navigator.share({ title, text, url })
+    else {
+      await navigator.clipboard.writeText(text ? `${text} ${url}` : url)
+      toast.success('Link copied')
     }
+  } catch (cause) {
+    if (!(cause instanceof Error && cause.name === 'AbortError')) toast.error('Could not share it', { description: url })
   }
+}
+
+export function ShareButton({ path, name }: { path: string; name: string }) {
   return (
-    <Button variant="ghost" className="size-11 p-0" aria-label={`Share ${name}`} onClick={() => void share()}>
+    <Button variant="ghost" className="size-11 p-0" aria-label={`Share ${name}`} onClick={() => void shareLink(path, `${name} on wegotcha`)}>
       <Share2 className="size-5" aria-hidden="true" />
     </Button>
   )

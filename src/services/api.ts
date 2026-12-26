@@ -3,6 +3,7 @@ import type { GcashFields } from '@/lib/stay-downpayment'
 import axios, { AxiosError } from 'axios'
 import type {
   CrashReportDTO,
+  PromoCodeDTO,
   AdjustGigCoinsRequest,
   AdminApplicationDTO,
   AdminApplicationSearchParams,
@@ -91,6 +92,7 @@ import type {
   UpdateLocationRequest,
   WorkplaceDTO,
   FavoriteDTO,
+  InviteDTO,
   StaffMemberDTO,
   StaffActionDTO,
 } from '@/types'
@@ -350,6 +352,10 @@ const springBootApi: WegotchaApi = {
       data(http.post<GigcoinTopupRequestDTO>('/topups', req)),
     mine: () => data(http.get<GigcoinTopupRequestDTO[]>('/topups/mine')),
   },
+  invites: {
+    mine: () => data(http.get<InviteDTO>('/invites')),
+    enter: (code) => data(http.post<{ message: string }>('/invites/code', { code })),
+  },
   favorites: {
     list: () => data(http.get<FavoriteDTO[]>('/favorites')),
     save: (kind, id) => data(http.put<void>(`/favorites/${kind}/${id}`)),
@@ -541,6 +547,9 @@ const springBootApi: WegotchaApi = {
     rejectTopup: (id: number, req: ReviewGigcoinTopupRequest) =>
       data(http.post<GigcoinTopupRequestDTO>(`/admin/topups/${id}/reject`, req)),
     helpRequests: (page) => data(http.get<Page<NotificationDTO>>('/admin/help-requests', { params: { page } })),
+    promoCodes: (page) => data(http.get<Page<PromoCodeDTO>>('/admin/promo-codes', { params: { page } })),
+    createPromoCode: (req) => data(http.post<PromoCodeDTO>('/admin/promo-codes', req)),
+    switchPromoCode: (id, active) => data(http.put<PromoCodeDTO>(`/admin/promo-codes/${id}/active`, null, { params: { active } })),
     crashReports: (page) => data(http.get<Page<CrashReportDTO>>('/admin/crash-reports', { params: { page } })),
     clearCrashReport: (id) => data(http.delete<void>(`/admin/crash-reports/${id}`)),
     markHelpAnswered: (id) => data(http.post<void>(`/admin/help-requests/${id}/answered`)),

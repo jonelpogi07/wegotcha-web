@@ -81,6 +81,7 @@ import type {
   ServicePackageRequest,
   CreateReviewRequest,
   CrashReportDTO,
+  PromoCodeDTO,
   ForgotPasswordRequest,
   GigcoinTopupRequestDTO,
   JobPostDTO,
@@ -109,6 +110,7 @@ import type {
   UpdateLocationRequest,
   WorkplaceDTO,
   FavoriteDTO,
+  InviteDTO,
   StaffMemberDTO,
   StaffActionDTO,
 } from '@/types'
@@ -314,6 +316,10 @@ export interface WegotchaApi {
     enter(kind: ArrivalKind, id: number, pin: string): Promise<void>
   }
   /** People who help run a store, service or stay. */
+  invites: {
+    mine(): Promise<InviteDTO>
+    enter(code: string): Promise<{ message: string }>
+  }
   favorites: {
     list(): Promise<FavoriteDTO[]>
     save(kind: BusinessKind, id: number): Promise<void>
@@ -542,6 +548,9 @@ export interface WegotchaApi {
     /** GET /admin/help-requests: messages sent from Ask wegotcha, unanswered first. */
     helpRequests(page: number): Promise<Page<NotificationDTO>>
     markHelpAnswered(id: number): Promise<void>
+    promoCodes(page: number): Promise<Page<PromoCodeDTO>>
+    createPromoCode(req: { code: string; coins: number; maxUses: number; lastDay: string | null }): Promise<PromoCodeDTO>
+    switchPromoCode(id: number, active: boolean): Promise<PromoCodeDTO>
     crashReports(page: number): Promise<Page<CrashReportDTO>>
     clearCrashReport(id: number): Promise<void>
     /** GET /admin/phone-checks: codes to text by hand, then the ones sent in the last 24 hours. */

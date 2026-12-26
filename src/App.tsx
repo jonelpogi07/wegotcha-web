@@ -12,6 +12,7 @@ import { MessagesPage } from '@/pages/messages-page'
 import { NotificationsPage } from '@/pages/notifications-page'
 import { MyGigsRedirect } from '@/pages/my-gigs-redirect'
 import { EditJobPage } from '@/pages/edit-job-page'
+import { InviteLink } from '@/components/invites'
 import { ProfilePage } from '@/pages/profile-page'
 import { ProfileSectionPage } from '@/pages/profile-section-page'
 import { MerchantOrderPage } from '@/pages/merchant-order-page'
@@ -172,6 +173,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       { path: '/notifications', element: <NonAdminOnly><NotificationsPage /></NonAdminOnly> },
       { path: '/messages/:threadId', element: <NonAdminOnly><ChatPage /></NonAdminOnly> },
       { path: '/profile', element: <ProfilePage /> },
+      { path: '/invite/:code', element: <InviteLink /> },
       { path: '/profile/:section', element: <ProfileSectionPage /> },
       { path: '/top-up', element: <RequireAuth title="Log in to top up"><NonAdminOnly><TopUpPage /></NonAdminOnly></RequireAuth> },
       {

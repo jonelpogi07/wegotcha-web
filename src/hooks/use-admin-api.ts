@@ -152,6 +152,11 @@ export function useAdminReports(params: AdminReportSearchParams) {
     revalidateOnFocus: true,
   })
 }
+export function usePromoCodes(page: number) {
+  const enabled = useAdminEnabled()
+  return useSWR(enabled ? ['/admin/promo-codes', page] : null, () => api.admin.promoCodes(page), { keepPreviousData: true })
+}
+
 export function useCrashReports(page: number) {
   const enabled = useAdminEnabled()
   return useSWR(enabled ? ['/admin/crash-reports', page] : null, () => api.admin.crashReports(page), {

@@ -230,6 +230,17 @@ export interface FavoriteDTO {
   ratingCount: number | null
 }
 
+/** Profile > Invites and promo codes. `on` is false while the admin has both amounts at 0. */
+export interface InviteDTO {
+  on: boolean
+  code: string
+  inviterCoins: number
+  friendCoins: number
+  joined: number
+  finished: number
+  earned: number
+}
+
 export interface OrderItemDTO {
   productId: number
   productName: string
@@ -786,6 +797,16 @@ export interface CreateTargetReportRequest {
 }
 
 /** One problem the app or website hit, however many times. */
+export interface PromoCodeDTO {
+  id: number
+  code: string
+  coins: number
+  maxUses: number
+  used: number
+  lastDay: string | null
+  active: boolean
+}
+
 export interface CrashReportDTO {
   id: number
   source: 'APP' | 'WEB'
@@ -1367,6 +1388,8 @@ export interface SystemSettingsDTO {
   ridersEnabled: boolean
   /** Flat GigCoins charged to the hired gigster when a direct gigster booking completes. */
   gigsterBookingFee: number
+  inviteInviterCoins: number
+  inviteFriendCoins: number
   /** Manually cropped Display QR image URL configured by the admin (nullable). */
   displayQrUrl: string | null
   /** Work before this Manila day is left out of Numbers. */
@@ -1404,6 +1427,8 @@ export interface UpdateSystemSettingsRequest {
   riderStaleHours?: number
   ridersEnabled?: boolean
   gigsterBookingFee?: number
+  inviteInviterCoins?: number
+  inviteFriendCoins?: number
   /** YYYY-MM-DD; empty clears it. */
   countFrom?: string
 }
