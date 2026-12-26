@@ -426,7 +426,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
        ) : null}<ReportNoShowModal
           open={reportOpen}
           onOpenChange={setReportOpen}
-          reasons={[t('{0} Cancelled', worker), `${worker} No-Show`]}
+          reasons={[t('{0} Cancelled', worker), t('{0} No-Show', worker)]}
           loading={reporting}
 onSubmit={async (_reason, _note) => {
             setReporting(true)

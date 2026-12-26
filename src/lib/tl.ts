@@ -2160,6 +2160,7 @@ export const tl: Record<string, string> = {
   "{0} GigCoin{1} · {2}{3}": "{0} GigCoin{1} · {2}{3}",
   "{0} If the no-show is confirmed, {1} GigCoin{2} will be refunded to your balance.": "{0} Kapag nakumpirma ang hindi pagsipot, {1} GigCoin{2} ang ibabalik sa balance mo.",
   "{0} KB · {1}": "{0} KB · {1}",
+  "{0} No-Show": "Hindi sumipot ang {0}",
   "{0} Not available now: {1}.": "{0} Wala ngayon: {1}.",
   "{0} Posting this gig was free, so there is nothing to refund.": "{0} Libre ang pag-post ng gig na ito, kaya walang ibabalik.",
   "{0} Prices, earnings and your GCash account stay with you.": "{0} Nasa iyo pa rin ang mga presyo, kita at GCash account mo.",
