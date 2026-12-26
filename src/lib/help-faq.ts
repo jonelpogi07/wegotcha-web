@@ -30,9 +30,9 @@ export const HELP_FAQ: HelpTopic[] = [
   },
   {
     id: 'payment',
-    question: 'How do I pay for a store order?',
+    question: 'How do I pay?',
     answer:
-      'Choose at checkout. Cash on delivery (COD): you pay the rider in cash when your order arrives. GCash to the store: the store confirms first, then you pay it by GCash and add the reference number and proof. You pay the rider nothing, because the store hands them the delivery fee. Riders see these orders as Payment First. If Cash on delivery cannot be used yet, the checkout tells you why.',
+      'You pay the person directly, not wegotcha. For a gig or a service, pay by the method shown on it, cash or GCash. For a stay, pay at the property, plus a downpayment first if the host asks for one. For a store order, choose at checkout. Cash on delivery (COD): you pay the rider in cash when your order arrives. GCash to the store: the store confirms first, then you pay it by GCash and add the reference number and proof. You pay the rider nothing, because the store hands them the delivery fee. Riders see these orders as Payment First. If Cash on delivery cannot be used yet, the checkout tells you why.',
   },
   {
     id: 'track-order',
@@ -147,5 +147,138 @@ export const HELP_FAQ: HelpTopic[] = [
     answer:
       'Tap Report on a profile or a listing and pick a reason. Tap Block user to stop all new contact: their gigs stay out of your feed, you cannot apply to their gigs and they cannot send you new messages. Manage blocked users in Profile, then Account and security.',
     link: { to: '/profile/account', label: 'Open Account and security' },
+  },
+  {
+    id: 'order-store',
+    question: 'How do I order from a store?',
+    answer:
+      'Open Explore, then Merchant, and pick a store. Add the items you want, then set your delivery pin and how you will pay. The store confirms first. After that a rider brings your order. You can follow it in My orders.',
+    link: { to: '/explore?tab=merchant', label: 'Browse stores' },
+  },
+  {
+    id: 'delivery-fee',
+    question: 'How much is the delivery fee?',
+    answer:
+      'It depends on the road distance from the store to your pin. You see the exact fee at checkout, before you place the order. If the store is too far from you, it cannot deliver.',
+  },
+  {
+    id: 'post-gig',
+    question: 'How do I post a gig?',
+    answer:
+      'Tap Post Gig, the plus button at the bottom. Say what you need, the pay, the place and the time, then submit. Posting is free. People who can help will apply, and you choose one.',
+  },
+  {
+    id: 'hire',
+    question: 'How do I choose or hire a gigster?',
+    answer:
+      'Open Explore, then Gigs, then Posted, and open your gig to see who applied. Screen a person to chat with them, then send an offer. The gig starts after they accept. You can also open Gigsters in Explore to book or invite someone. This is free for you.',
+    link: { to: '/explore?tab=gigs&pill=mine', label: 'See my posted gigs' },
+  },
+  {
+    id: 'apply-gig',
+    question: 'How do I apply to a gig?',
+    answer:
+      'Your ID must be verified first. Open Explore, then Gigs, open a gig and apply with a short message. You can offer your own price. If the client screens you, you can chat. If they send an offer, accept it to get the gig. See your applications in Applied.',
+    link: { to: '/explore?tab=gigs&pill=incoming', label: 'See my applications' },
+  },
+  {
+    id: 'book-service',
+    question: 'How do I book a home service?',
+    answer:
+      'Open Explore, then Services, and pick a provider. Choose a package, then set the place, the date and how you will pay. The provider must accept your request. You pay the provider directly. Booking is free.',
+    link: { to: '/explore?tab=services', label: 'Browse services' },
+  },
+  {
+    id: 'book-stay',
+    question: 'How do I book a stay?',
+    answer:
+      'Open Explore, then Properties, and pick a place. Set your dates and guests, choose a room, then tap Book. Dates that are taken cannot be picked. The host must accept. You pay at the property, unless the host asks for a downpayment first.',
+    link: { to: '/explore?tab=properties', label: 'Browse places' },
+  },
+  {
+    id: 'reviews',
+    question: 'How do I leave a rating or review?',
+    answer:
+      'You can rate after the gig, order, service or stay is completed. Open it and tap Rate. For an order, you can rate the store and the rider. See the reviews about you in Profile, then Reviews.',
+    link: { to: '/profile/reviews', label: 'See my reviews' },
+  },
+  {
+    id: 'notifications',
+    question: 'Why do I not get notifications?',
+    answer:
+      'Open Profile, then Settings, and turn on phone notifications. Also check in the settings of your phone that notifications are allowed. You can always see your alerts in Alerts.',
+    link: { to: '/profile/settings', label: 'Open Settings' },
+  },
+  {
+    id: 'chat',
+    question: 'Why can I not send a message?',
+    answer:
+      'For a gig, the chat opens after the client screens the application. For an order, it opens when a rider has it. A chat closes some time after the work ends. You can find your chats in Inbox.',
+  },
+  {
+    id: 'edit-profile',
+    question: 'How do I change my name or photo?',
+    answer:
+      'Open Profile and tap Edit profile. You can change your photo, name, place and bio. Your email cannot be changed. If your phone number is verified, message support to change it.',
+  },
+  {
+    id: 'home-location',
+    question: 'How do I set my location or address?',
+    answer:
+      'Your home location is in Profile, then Contact and home location. It is used to find gigs and deliveries near you. For an order, you set the delivery pin at checkout, so you can use a different address each time.',
+    link: { to: '/profile/contact', label: 'Open Contact and home location' },
+  },
+  {
+    id: 'support',
+    question: 'How do I contact support?',
+    answer:
+      'Tap Ask wegotcha in Profile or on the Help page, type your question, then tap Message support under the answer. An admin answers by email. You can send 3 messages a day.',
+  },
+  {
+    id: 'wrong-order',
+    question: 'What if my order is wrong or something is missing?',
+    answer:
+      'Open the order in My orders. You can report the rider there if the problem is the delivery. If an item is wrong or missing, message support with your order number and what happened. An admin checks it.',
+    link: { to: '/explore?tab=merchant&pill=mine', label: 'See my orders' },
+  },
+  {
+    id: 'not-paid',
+    question: 'What if I was not paid?',
+    answer:
+      'People on wegotcha pay each other directly, and wegotcha does not hold the money. First check your cash and GCash, then message the person in Inbox. If they still do not pay, report them, or message support with the gig, order or booking and what happened. An admin reviews it.',
+  },
+  {
+    id: 'manage-store',
+    question: 'How do I add products or manage my store?',
+    answer:
+      'Open Profile, then My businesses, and open your store. Add or change items in Products. Turn off Store is open to pause orders. Your services, stays and rider work are in My businesses too.',
+    link: { to: '/profile/businesses', label: 'Open My businesses' },
+  },
+  {
+    id: 'approval',
+    question: 'Why is my store, service, property or rider application still pending?',
+    answer:
+      'An admin checks every new one before it goes live, so it can take some time. Make sure your phone and ID are verified and the details are complete. You get an alert when there is an answer. If it takes too long, message support.',
+    link: { to: '/profile/businesses', label: 'Open My businesses' },
+  },
+  {
+    id: 'edit-gig',
+    question: 'How do I edit or remove my gig?',
+    answer:
+      'Open Explore, then Gigs, then Posted, and open your gig. Tap Edit gig to change it while it is still open. To remove it, cancel the gig. A cancelled gig stays cancelled.',
+    link: { to: '/explore?tab=gigs&pill=mine', label: 'See my posted gigs' },
+  },
+  {
+    id: 'who-can-use',
+    question: 'Who can use wegotcha, and is it free?',
+    answer:
+      'You must be 18 or older. One person can have one account. Using wegotcha is free for clients. If you earn here, you verify your ID first and pay a system fee in GigCoins only when the work is completed.',
+  },
+  {
+    id: 'app-settings',
+    question: 'How do I log out, change the theme or update the app?',
+    answer:
+      'Log out is at the bottom of Profile. The light or dark theme is in Profile, then Settings. To get the newest version, close wegotcha fully and open it again. If a screen looks wrong, use Clear cache and refresh in Settings.',
+    link: { to: '/profile/settings', label: 'Open Settings' },
   },
 ]
