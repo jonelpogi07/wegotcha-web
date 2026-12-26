@@ -32,19 +32,24 @@ export function VenuePinField({
   const sameAsHome = Boolean(value && homePin && value.lat === homePin.lat && value.lng === homePin.lng)
   const [source, setSource] = useState<Source | null>(() => {
     if (value === undefined) return null
-    if (value === null) return allowBlank ? 'none' : homePin ? 'home' : 'custom'
+    if (value === null) return allowBlank ? 'none' : 'home'
     return sameAsHome ? 'home' : 'custom'
   })
   const [customPin, setCustomPin] = useState<Pin | null>(value && !sameAsHome ? value : null)
   const copy = VENUE_COPY[kind]
 
+  // No home pin yet: this choice asks for it, and the form saves it once sent.
+  const settingHome = source === 'home' && !homePin
+
   function choose(next: Source) {
     setSource(next)
-    onChange(venueFor(next, homePin, customPin))
+    if (!homePin) onSaveAsHomeChange(next === 'home')
+    onChange(venueFor(next === 'home' && !homePin ? 'custom' : next, homePin, customPin))
   }
 
-  const options: { key: Source; label: string; disabled?: boolean }[] = [
-    { key: 'home', label: t('Use my home pin'), disabled: !homePin },
+  const options: { key: Source; label: string }[] = [
+    // Editing a gig cannot save a home pin, so it is not offered there.
+    ...(homePin || !hideSaveHome ? [{ key: 'home' as const, label: homePin ? t('Use my home pin') : t('Set my home pin') }] : []),
     { key: 'custom', label: kind === 'delivery' ? t('Pick another drop-off') : t('Pick another place') },
     ...(allowBlank ? [{ key: 'none' as const, label: t('No fixed place') }] : []),
   ]
@@ -53,7 +58,9 @@ export function VenuePinField({
     <fieldset className="flex flex-col gap-2">
       <legend className="text-sm font-semibold">{copy.title}</legend>
       <p className="text-xs text-muted-foreground">{copy.help}</p>
-      {source === 'home' && venueReminder(kind, true) ? (
+      {settingHome ? (
+        <p className="text-xs font-medium text-[var(--accent-ink)]">{t('Put the pin on your home. We save it for next time.')}</p>
+      ) : source === 'home' && venueReminder(kind, true) ? (
         <p className="text-xs font-medium text-[var(--accent-ink)]">{venueReminder(kind, true)}</p>
       ) : null}
       <div className={`grid gap-2 ${options.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
@@ -62,15 +69,14 @@ export function VenuePinField({
             key={option.key}
             type="button"
             aria-pressed={source === option.key}
-            disabled={option.disabled}
             onClick={() => choose(option.key)}
-            className={`min-h-11 rounded-xl border px-2 py-1.5 text-xs font-semibold disabled:opacity-50 ${source === option.key ? 'border-primary bg-primary/10 text-[var(--accent-ink)]' : 'border-border'}`}
+            className={`min-h-11 rounded-xl border px-2 py-1.5 text-xs font-semibold ${source === option.key ? 'border-primary bg-primary/10 text-[var(--accent-ink)]' : 'border-border'}`}
           >
             {option.label}
           </button>
         ))}
       </div>
-      {source === 'custom' ? (
+      {source === 'custom' || settingHome ? (
         <LocationPinPicker
           value={customPin}
           onChange={(pin) => {
@@ -80,7 +86,7 @@ export function VenuePinField({
           height={160}
         />
       ) : null}
-      {!homePin && value && !hideSaveHome ? <SaveHomePinCheckbox checked={saveAsHome} onChange={onSaveAsHomeChange} /> : null}
+      {!homePin && source === 'custom' && value && !hideSaveHome ? <SaveHomePinCheckbox checked={saveAsHome} onChange={onSaveAsHomeChange} /> : null}
     </fieldset>
   )
 }
