@@ -58,7 +58,7 @@ function Work({ work }: { work: WorkplaceDTO }) {
     <main className="flex flex-col pb-6">
       <p className="px-4 pt-4 text-xs text-muted-foreground">You are staff here. {work.ownerName} owns it and sees what you do.</p>
       {work.kind === 'MERCHANT' ? <StoreWork work={work} /> : null}
-      {work.kind === 'PROPERTY' ? <><StaysTab side="owner" staff={work} /><RoomDates propertyId={work.businessId} /></> : null}
+      {work.kind === 'PROPERTY' ? <><RoomDates propertyId={work.businessId} /><StaysTab side="owner" staff={work} /></> : null}
       {work.kind === 'SERVICE' ? <DirectRequests providerId={work.businessId} staff /> : null}
       <Button variant="ghost" className="mx-4 text-muted-foreground" onClick={() => setLeaving(true)}>Stop working here</Button>
       <ConfirmDialog
@@ -126,7 +126,7 @@ function RoomDates({ propertyId }: { propertyId: number }) {
   const room = property?.rooms.find((r) => r.id === open)
   if (!property?.rooms.length) return null
   return (
-    <section aria-labelledby="dates-heading" className="flex flex-col gap-2 px-4 pb-6">
+    <section aria-labelledby="dates-heading" className="flex flex-col gap-2 px-4 pt-4">
       <h2 id="dates-heading" className="text-sm font-bold">Block dates</h2>
       <div className="flex flex-wrap gap-2">
         {property.rooms.map((r) => <Button key={r.id} variant={r.id === open ? 'default' : 'outline'} onClick={() => setOpen(r.id)}>{r.name}</Button>)}
