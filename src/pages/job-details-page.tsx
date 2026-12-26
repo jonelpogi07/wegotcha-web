@@ -44,6 +44,7 @@ import { useGoBack } from '@/hooks/use-go-back'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { RatingModal } from '@/components/rating-modal'
 import type { UserSummaryDTO } from '@/types'
+import { BrandLoader } from '@/components/brand-loader'
 
 export function JobDetailsPage() {
   const { id } = useParams()
@@ -118,7 +119,7 @@ export function JobDetailsPage() {
   if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
-        <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+        <BrandLoader />
         <span className="sr-only">Loading gig</span>
       </div>
     )

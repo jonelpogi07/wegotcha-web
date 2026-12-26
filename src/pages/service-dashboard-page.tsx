@@ -22,6 +22,7 @@ import { api } from '@/services/api'
 import { uploadServicePackageImage, uploadServiceProviderImage } from '@/lib/upload'
 import type { ServiceCategory, ServicePackageDTO, ServicePackageRequest, Pin } from '@/types'
 import { useDocumentTitle } from '@/hooks/use-document-title'
+import { BrandLoader } from '@/components/brand-loader'
 
 export function ServiceDashboardPage() {
   const { user } = useAuth()
@@ -180,7 +181,7 @@ export function ServiceDashboardPage() {
     }
   }
 
-  if (isLoading) return <div className="flex flex-1 items-center justify-center" role="status"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div>
+  if (isLoading) return <div className="flex flex-1 items-center justify-center" role="status"><BrandLoader /></div>
 
   return (
     <>

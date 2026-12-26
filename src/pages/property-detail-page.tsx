@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, BedDouble, Loader2, MapPin, Minus, Plus, Users } from 'lucide-react'
+import { ArrowLeft, BedDouble, MapPin, Minus, Plus, Users } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
 import { RatingInline } from '@/components/rating'
@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import type { RoomTypeDTO } from '@/types'
 import { ReportListingButton } from '@/components/listing-report-button'
 import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
+import { BrandLoader } from '@/components/brand-loader'
 
 /** Each photo once, in order. The cover is usually also photos[0], which is what showed it twice. */
 const uniquePhotos = (...lists: Array<ReadonlyArray<string | null | undefined>>) =>
@@ -73,7 +74,7 @@ export function PropertyDetailPage() {
     return <Navigate to="/explore?tab=properties" replace />
   }
   if (isLoading && !property) {
-    return <div className="flex flex-1 items-center justify-center" role="status"><Loader2 className="size-6 animate-spin" aria-hidden="true" /><span className="sr-only">Loading property</span></div>
+    return <div className="flex flex-1 items-center justify-center" role="status"><BrandLoader /><span className="sr-only">Loading property</span></div>
   }
   if (error || !property) {
     return (

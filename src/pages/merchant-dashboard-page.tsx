@@ -23,6 +23,7 @@ import { uploadMerchantImage, uploadMerchantProductImage } from '@/lib/upload'
 import type { MerchantCategory, MerchantProductDTO, MerchantProductRequest, Pin } from '@/types'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useSWRConfig } from 'swr'
+import { BrandLoader } from '@/components/brand-loader'
 
 export function MerchantDashboardPage() {
   const { user } = useAuth()
@@ -229,7 +230,7 @@ export function MerchantDashboardPage() {
     }
   }
 
-  if (isLoading) return <div className="flex flex-1 items-center justify-center" role="status"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div>
+  if (isLoading) return <div className="flex flex-1 items-center justify-center" role="status"><BrandLoader /></div>
 
   return (
     <>

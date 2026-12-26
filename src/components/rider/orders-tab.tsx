@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ChevronRight, Loader2, SearchX, Truck } from 'lucide-react'
+import { ChevronRight, SearchX, Truck } from 'lucide-react'
 import { toast } from 'sonner'
 import { buttonVariants } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -17,6 +17,7 @@ import { totalsOf } from '@/lib/earnings'
 import { formatPeso, sortOpenOrders, type OrderSort } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import type { RiderJobDTO, RiderPaymentMethod } from '@/types'
+import { BrandLoader } from '@/components/brand-loader'
 
 type OrdersPill = 'available' | 'mine'
 
@@ -139,7 +140,7 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
   }
 
   if (isLoading && !error) {
-    return <div className="flex justify-center py-12"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div>
+    return <div className="flex justify-center py-12"><BrandLoader /></div>
   }
 
   if (!rider || rider.status !== 'APPROVED') {
@@ -155,7 +156,7 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
 
   // Wait for active deliveries so the default pill doesn't flip after first paint.
   if (active === undefined && !activeError) {
-    return <div className="flex justify-center py-12"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div>
+    return <div className="flex justify-center py-12"><BrandLoader /></div>
   }
 
   const activeJobs = (active ?? []).filter((job) => matchesQuery(job, query))

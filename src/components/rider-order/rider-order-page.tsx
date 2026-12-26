@@ -23,6 +23,7 @@ import { TARGET_REPORT_REASONS, TARGET_REPORT_REASON_LABELS, type TargetReportRe
 import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, secondsLeft, storeReceives, type OrderViewer } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
+import { BrandLoader } from '@/components/brand-loader'
 
 /** Status headline for the client. */
 const CLIENT_STATUS_COPY: Record<string, string> = {
@@ -171,7 +172,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
     </header>
   )
 
-  if (isLoading) return <div>{header}<div className="flex justify-center py-12"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div></div>
+  if (isLoading) return <div>{header}<div className="flex justify-center py-12"><BrandLoader /></div></div>
   if (error || !order) {
     return (
       <div>

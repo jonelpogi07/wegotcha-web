@@ -1,7 +1,7 @@
 import { storeClosedReason } from '@/lib/service-booking'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Loader2, Store } from 'lucide-react'
+import { ArrowLeft, Store } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
 import { ProductPicker, type ProductSelection } from '@/components/merchant/product-picker'
@@ -16,6 +16,7 @@ import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useGoBack } from '@/hooks/use-go-back'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { ReportListingButton } from '@/components/listing-report-button'
+import { BrandLoader } from '@/components/brand-loader'
 
 export function MerchantDetailPage() {
   const { id } = useParams()
@@ -34,7 +35,7 @@ export function MerchantDetailPage() {
     return null
   }
   if (isLoading) {
-    return <div className="flex flex-1 items-center justify-center" role="status"><Loader2 className="size-6 animate-spin" aria-hidden="true" /><span className="sr-only">Loading store</span></div>
+    return <div className="flex flex-1 items-center justify-center" role="status"><BrandLoader /><span className="sr-only">Loading store</span></div>
   }
   if (error || !merchant) {
     return (

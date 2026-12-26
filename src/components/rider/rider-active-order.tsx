@@ -1,7 +1,7 @@
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { useState } from 'react'
-import { Loader2, MessageCircle, Navigation } from 'lucide-react'
+import { MessageCircle, Navigation } from 'lucide-react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import { deliverySteps, formatPeso, isMoving, pickupReady, stepIndex, storeRecei
 import { api } from '@/services/api'
 import { cn } from '@/lib/utils'
 import type { MerchantOrderDTO, RiderJobDTO } from '@/types'
+import { BrandLoader } from '@/components/brand-loader'
 
 /** The order a rider is holding, with the step actions for its status. */
 export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChanged: () => Promise<unknown> }) {
@@ -35,7 +36,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
   }
 
   if (!order) {
-    return <div className="flex justify-center py-6"><Loader2 className="size-5 animate-spin" aria-hidden="true" /></div>
+    return <div className="flex justify-center py-6"><BrandLoader /></div>
   }
 
   const status = order.status

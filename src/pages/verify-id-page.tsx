@@ -15,6 +15,7 @@ import { ID_TYPE_LABELS, idCheckError } from '@/lib/id-check'
 import { assertImageSize, assertSourceImage, toUploadableImage } from '@/lib/image'
 import { api } from '@/services/api'
 import type { IdType } from '@/types'
+import { BrandLoader } from '@/components/brand-loader'
 
 /** Profile → Verify your ID: send an ID and selfie once, then see the result. */
 export function VerifyIdPage() {
@@ -26,7 +27,7 @@ export function VerifyIdPage() {
     <>
       <PageHeader title="Verify your ID" backTo="/profile" />
       <main className="flex-1 space-y-4 px-4 py-4">
-        {isLoading ? <div role="status" className="flex justify-center py-12"><Loader2 className="size-6 animate-spin" aria-hidden="true" /><span className="sr-only">Loading</span></div> : null}
+        {isLoading ? <div role="status" className="flex justify-center py-12"><BrandLoader /><span className="sr-only">Loading</span></div> : null}
         {error && !data ? (
           <div className="flex flex-col items-center gap-3 py-8">
             <p role="alert" className="text-sm text-destructive">Could not load your ID check.</p>

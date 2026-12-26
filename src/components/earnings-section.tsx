@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ChevronRight, Download, Loader2 } from 'lucide-react'
+import { ChevronRight, Download } from 'lucide-react'
 import { AdminDateRangeFilter, describeAdminDateRange, type AdminDateRangeValue } from '@/components/admin/AdminDateRangeFilter'
 import { Button } from '@/components/ui/button'
 import { useEarnings, useLedger, useSchedule } from '@/hooks/use-api'
@@ -11,6 +11,7 @@ import { compareText, earningsLink, entryText, eventText, scheduleGroups, shownK
 import { formatPeso } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
+import { BrandLoader } from '@/components/brand-loader'
 
 /** Profile > Earnings and schedule: what this person earned and what is coming, over all their work. */
 export function EarningsSection() {
@@ -113,7 +114,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function Loading() {
-  return <div className="flex justify-center py-8" role="status" aria-label="Loading"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div>
+  return <div className="flex justify-center py-8" role="status" aria-label="Loading"><BrandLoader /></div>
 }
 
 function Problem({ text, retry }: { text: string; retry: () => void }) {
