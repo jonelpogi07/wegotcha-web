@@ -1,10 +1,11 @@
 import { useAuth } from '@/lib/auth'
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { Camera, Loader2, MessageCircle, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { RoomBlocksSheet } from '@/components/property/room-blocks-sheet'
+import { staffPath } from '@/lib/staff'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { LocationSelect } from '@/components/ui/location-select'
@@ -24,7 +25,7 @@ import { uploadPropertyImage } from '@/lib/upload'
 import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
 import { PROPERTY_TYPE_LABELS, PROPERTY_TYPES, STAY_STATUS_LABELS, formatPeso } from '@/lib/format'
 import { useDocumentTitle } from '@/hooks/use-document-title'
-import type { Pin, PropertyDTO, PropertyType, RoomBlockDTO, RoomTypeDTO, RoomTypeRequest } from '@/types'
+import type { Pin, PropertyDTO, PropertyType, RoomTypeDTO, RoomTypeRequest } from '@/types'
 
 export function PropertyDashboardPage() {
   const { data: properties, isLoading, error } = useMyProperties()
@@ -100,6 +101,7 @@ export function PropertyDashboardPage() {
                     <Button size="icon-sm" variant="outline" aria-label={`Delete ${property.name}`} onClick={() => void remove(property)}><Trash2 aria-hidden="true" /></Button>
                   </div>
                 </div>
+                <Link to={staffPath('PROPERTY', property.id)} className="block text-sm font-semibold text-[var(--accent-ink)]">Staff</Link>
                 <RoomsSection property={property} onChange={refreshAll} />
               </li>
             ))}
@@ -210,7 +212,7 @@ function RoomsSection({ property, onChange }: { property: PropertyDTO; onChange:
         </ul>
       )}
       {blocksFor ? (
-        <RoomBlocksSheet property={property} room={blocksFor} onClose={() => setBlocksFor(null)} />
+        <RoomBlocksSheet propertyId={property.id} room={blocksFor} onClose={() => setBlocksFor(null)} />
       ) : null}
     </div>
   )
@@ -442,94 +444,5 @@ function RoomEditor({ room, onSave, onCancel }: { room?: RoomTypeDTO; onSave: (r
         <Button type="submit" className="flex-1" disabled={saving}>{saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}Save</Button>
       </div>
     </form>
-  )
-}
-
-function RoomBlocksSheet({ property, room, onClose }: { property: PropertyDTO; room: RoomTypeDTO; onClose: () => void }) {
-  const [blocks, setBlocks] = useState<RoomBlockDTO[] | null>(null)
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState('')
-  const [units, setUnits] = useState('1')
-  const [note, setNote] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [loadError, setLoadError] = useState<string | null>(null)
-
-  // Load once on open; a failure shows an error instead of retrying.
-  useEffect(() => {
-    let cancelled = false
-    api.properties.blocks(property.id, room.id)
-      .then((result) => { if (!cancelled) setBlocks(result) })
-      .catch((e: unknown) => { if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Please try again.') })
-    return () => { cancelled = true }
-  }, [property.id, room.id])
-
-  async function add() {
-    if (!startDate || !endDate || endDate <= startDate) {
-      toast.error('Pick a check-out date after the check-in date')
-      return
-    }
-    const unitCount = Number(units)
-    if (!Number.isInteger(unitCount) || unitCount < 1) {
-      toast.error('Units must be a whole number of at least 1')
-      return
-    }
-    setBusy(true)
-    try {
-      await api.properties.addBlock(property.id, room.id, { startDate, endDate, units: unitCount, note: note.trim() || null })
-      setStartDate('')
-      setEndDate('')
-      setNote('')
-      setBlocks(await api.properties.blocks(property.id, room.id))
-      toast.success('Dates blocked')
-    } catch (e) {
-      toast.error('Could not block those dates', { description: e instanceof Error ? e.message : 'Please try again.' })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function removeBlock(block: RoomBlockDTO) {
-    setBusy(true)
-    try {
-      await api.properties.removeBlock(property.id, room.id, block.id)
-      setBlocks(await api.properties.blocks(property.id, room.id))
-    } catch (e) {
-      toast.error('Could not remove the block', { description: e instanceof Error ? e.message : 'Please try again.' })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="space-y-2 rounded-xl border border-border bg-secondary/40 p-3">
-      <div className="flex items-center justify-between">
-        <h4 className="text-sm font-bold">Blocked dates · {room.name}</h4>
-        <Button size="sm" variant="ghost" onClick={onClose}>Close</Button>
-      </div>
-      <p className="text-xs text-muted-foreground">Guests see these dates as booked. Add walk-in and Facebook bookings here too.</p>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="flex flex-col gap-1"><Label htmlFor="block-start">From</Label><DatePicker id="block-start" aria-label="Block from date" value={startDate} onChange={setStartDate} /></div>
-        <div className="flex flex-col gap-1"><Label htmlFor="block-end">Free again on</Label><DatePicker id="block-end" aria-label="Free again on date" value={endDate} min={startDate || undefined} onChange={setEndDate} /></div>
-        <div className="flex flex-col gap-1"><Label htmlFor="block-units">Units</Label><Input id="block-units" type="number" min={1} value={units} onChange={(e) => setUnits(e.target.value)} /></div>
-        <div className="flex flex-col gap-1"><Label htmlFor="block-note">Note</Label><Input id="block-note" value={note} onChange={(e) => setNote(e.target.value)} /></div>
-      </div>
-      <Button size="sm" disabled={busy} onClick={() => void add()}>Block dates</Button>
-      {loadError ? (
-        <p role="alert" className="text-xs text-destructive">Could not load blocked dates: {loadError}</p>
-      ) : blocks === null ? (
-        <p className="text-xs text-muted-foreground">Loading…</p>
-      ) : blocks.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No blocked dates.</p>
-      ) : (
-        <ul className="space-y-1">
-          {blocks.map((block) => (
-            <li key={block.id} className="flex items-center justify-between gap-2 text-xs">
-              <span>{block.startDate} to {block.endDate} · {block.units} unit{block.units === 1 ? '' : 's'}{block.note ? ` · ${block.note}` : ''}</span>
-              <Button size="icon-sm" variant="outline" aria-label="Remove block" disabled={busy} onClick={() => void removeBlock(block)}><Trash2 aria-hidden="true" /></Button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   )
 }

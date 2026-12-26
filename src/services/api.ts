@@ -88,6 +88,9 @@ import type {
   UpdateScreeningUnlockCostRequest,
   ScreeningUnlockResponse,
   UpdateLocationRequest,
+  WorkplaceDTO,
+  StaffMemberDTO,
+  StaffActionDTO,
 } from '@/types'
 import type { WegotchaApi } from './contract'
 import { ApiError, tokenStorage } from './token'
@@ -322,6 +325,7 @@ const springBootApi: WegotchaApi = {
     book: (req: CreateStayRequest) => data(http.post<StayBookingDTO>('/stays', req)),
     mine: (params?: { role?: 'guest' | 'owner'; status?: StayStatus }) =>
       data(http.get<StayBookingDTO[]>('/stays/mine', { params })),
+    forProperty: (propertyId: number) => data(http.get<StayBookingDTO[]>(`/stays/property/${propertyId}`)),
     getById: (id: number) => data(http.get<StayBookingDTO>(`/stays/${id}`)),
     cancel: (id: number, req?: CancelStayRequest) => data(http.post<StayBookingDTO>(`/stays/${id}/cancel`, req ?? {})),
     confirm: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/confirm`)),
@@ -343,6 +347,16 @@ const springBootApi: WegotchaApi = {
       data(http.post<GigcoinTopupRequestDTO>('/topups', req)),
     mine: () => data(http.get<GigcoinTopupRequestDTO[]>('/topups/mine')),
   },
+  staff: {
+    mine: () => data(http.get<WorkplaceDTO[]>('/staff/mine')),
+    accept: (staffId) => data(http.post<void>(`/staff/${staffId}/accept`)),
+    remove: (staffId) => data(http.delete<void>(`/staff/${staffId}`)),
+    allowPayments: (staffId, allowed) => data(http.put<StaffMemberDTO>(`/staff/${staffId}/payments`, { allowed })),
+    list: (kind, id) => data(http.get<StaffMemberDTO[]>(`/staff/${kind}/${id}`)),
+    add: (kind, id, email) => data(http.post<StaffMemberDTO>(`/staff/${kind}/${id}`, { email })),
+    actions: (kind, id) => data(http.get<StaffActionDTO[]>(`/staff/${kind}/${id}/actions`)),
+    setOpen: (merchantId, open) => data(http.put<void>(`/staff/stores/${merchantId}/open`, { open })),
+  },
   arrivalCodes: {
     show: (kind, id) => data(http.get<{ pin: string }>(`/arrival-codes/${kind}/${id}`)),
     enter: (kind, id, pin) => data(http.post<void>(`/arrival-codes/${kind}/${id}`, { pin })),
@@ -351,8 +365,8 @@ const springBootApi: WegotchaApi = {
     place: (req) => data(http.post<MerchantOrderDTO>('/merchant-orders', req)),
     mine: (page = 0, size = 20) =>
       data(http.get<Page<MerchantOrderDTO>>('/merchant-orders/mine', { params: { page, size } })),
-    store: (page = 0, size = 20) =>
-      data(http.get<Page<MerchantOrderDTO>>('/merchant-orders/store', { params: { page, size } })),
+    store: (page = 0, size = 20, merchantId) =>
+      data(http.get<Page<MerchantOrderDTO>>('/merchant-orders/store', { params: { page, size, merchantId } })),
     confirm: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/confirm`)),
     reject: (id, reason) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/reject`, { reason })),
     ready: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/ready`)),
@@ -424,6 +438,7 @@ const springBootApi: WegotchaApi = {
   applications: {
     mine: (page = 0, size = 20) =>
       data(http.get<Page<ApplicationDTO>>('/applications/mine', { params: { page, size } })),
+    forProvider: (providerId) => data(http.get<ApplicationDTO[]>(`/applications/provider/${providerId}`)),
     screen: (id) => data(http.post<ApplicationDTO>(`/applications/${id}/screen`)),
     accept: (id) => data(http.post<ApplicationDTO>(`/applications/${id}/accept`)),
     acceptOffer: (id, offerId) => data(http.post<ApplicationDTO>(`/applications/${id}/accept-offer`, { offerId })),

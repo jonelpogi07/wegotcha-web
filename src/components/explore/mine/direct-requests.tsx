@@ -6,7 +6,7 @@ import { CheckCircle2, Loader2, MessageCircle, X } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { CodeButton } from '@/components/arrival-code'
 import { ApplicationStatusBadge } from '@/components/badges'
-import { useMyApplications, useRefreshAll } from '@/hooks/use-api'
+import { useMyApplications, useProviderBookings, useRefreshAll } from '@/hooks/use-api'
 import { canChat } from '@/lib/application-access'
 import { formatPay, formatSchedule } from '@/lib/format'
 import { awaitingArrival, shownStatus } from '@/lib/service-booking'
@@ -15,11 +15,15 @@ import { api } from '@/services/api'
 import type { ApplicationDTO } from '@/types'
 import { Loading, Empty } from '@/components/explore/mine/shared'
 
-export function DirectRequests({ providerId }: { providerId: number }) {
-  const { data, isLoading, error } = useMyApplications()
+/** staff: the caller helps run this provider, so read its bookings instead of their own. */
+export function DirectRequests({ providerId, staff = false }: { providerId: number; staff?: boolean }) {
+  const mine = useMyApplications()
+  const theirs = useProviderBookings(staff ? providerId : null)
+  const { isLoading, error } = staff ? theirs : mine
   const refreshAll = useRefreshAll()
   const [responding, setResponding] = useState<{ id: number; accept: boolean } | null>(null)
-  const requests = (data?.content ?? []).filter((application) => isServiceBookingOfMe(application, providerId))
+  const [completing, setCompleting] = useState(false)
+  const requests = staff ? theirs.data ?? [] : (mine.data?.content ?? []).filter((application) => isServiceBookingOfMe(application, providerId))
 
   async function respond(application: ApplicationDTO, accept: boolean) {
     setResponding({ id: application.id, accept })
@@ -36,11 +40,25 @@ export function DirectRequests({ providerId }: { providerId: number }) {
     }
   }
 
+  async function complete(jobId: number) {
+    setCompleting(true)
+    try {
+      await api.jobs.complete(jobId)
+      toast.success('Booking completed')
+      await refreshAll()
+    } catch (error) {
+      toast.error('Could not complete the booking', { description: error instanceof Error ? error.message : 'Please try again.' })
+    } finally {
+      setCompleting(false)
+    }
+  }
+
   if (isLoading) return <Loading />
   if (error) {
     return <p role="alert" className="m-4 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{error.message}</p>
   }
   if (requests.length === 0) {
+    if (staff) return <Empty title="No bookings yet" body="New bookings appear here for you to answer." cta="My businesses" to="/profile/businesses" />
     return <Empty title="No direct requests yet" body="Clients who book your service packages will appear here." cta="Explore services" to="/explore" />
   }
 
@@ -82,6 +100,9 @@ export function DirectRequests({ providerId }: { providerId: number }) {
                 </div>
               ) : null}
               {application.status === 'ACCEPTED' && awaitingArrival(job) ? <CodeButton side="enter" kind="GIG" id={job.id} /> : null}
+              {staff && application.status === 'ACCEPTED' && job.status === 'IN_PROGRESS' && job.arrivedAt ? (
+                <Button disabled={completing} onClick={() => void complete(job.id)}>Mark as completed</Button>
+              ) : null}
               {canChat(application.status) ? (
                 <Link to={`/messages/${application.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
                   <MessageCircle aria-hidden="true" /> Message client

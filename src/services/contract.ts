@@ -106,7 +106,11 @@ import type {
   UpdateScreeningUnlockCostRequest,
   ScreeningUnlockResponse,
   UpdateLocationRequest,
+  WorkplaceDTO,
+  StaffMemberDTO,
+  StaffActionDTO,
 } from '@/types'
+import type { BusinessKind } from '@/lib/staff'
 
 /**
  * Every backend call the UI makes. Both the mock implementation and the
@@ -260,6 +264,8 @@ export interface WegotchaApi {
   stays: {
     /** POST /stays */
     book(req: CreateStayRequest): Promise<StayBookingDTO>
+    /** GET /stays/property/{id}: one property's bookings, for its owner or staff. */
+    forProperty(propertyId: number): Promise<StayBookingDTO[]>
     /** GET /stays/mine?role=guest|owner&status= */
     mine(params?: { role?: 'guest' | 'owner'; status?: StayStatus }): Promise<StayBookingDTO[]>
     /** GET /stays/{id} */
@@ -303,11 +309,24 @@ export interface WegotchaApi {
     /** POST /arrival-codes/{kind}/{id} — the arriving side proves both met. */
     enter(kind: ArrivalKind, id: number, pin: string): Promise<void>
   }
+  /** People who help run a store, service or stay. */
+  staff: {
+    /** GET /staff/mine: where the caller is staff, invites included. */
+    mine(): Promise<WorkplaceDTO[]>
+    accept(staffId: number): Promise<void>
+    /** The owner removes someone, or the person declines or leaves. */
+    remove(staffId: number): Promise<void>
+    allowPayments(staffId: number, allowed: boolean): Promise<StaffMemberDTO>
+    list(kind: BusinessKind, id: number): Promise<StaffMemberDTO[]>
+    add(kind: BusinessKind, id: number, email: string): Promise<StaffMemberDTO>
+    actions(kind: BusinessKind, id: number): Promise<StaffActionDTO[]>
+    setOpen(merchantId: number, open: boolean): Promise<void>
+  }
   merchantOrders: {
     place(req: CreateMerchantOrderRequest): Promise<MerchantOrderDTO>
     mine(page?: number, size?: number): Promise<Page<MerchantOrderDTO>>
     /** The caller's store: every order from PENDING_MERCHANT on. */
-    store(page?: number, size?: number): Promise<Page<MerchantOrderDTO>>
+    store(page?: number, size?: number, merchantId?: number): Promise<Page<MerchantOrderDTO>>
     get(id: number): Promise<MerchantOrderDTO>
     /** Road line and ETA for the order's rider legs. */
     route(id: number): Promise<OrderRouteDTO>
@@ -392,6 +411,8 @@ export interface WegotchaApi {
   applications: {
     /** GET /applications/mine */
     mine(page?: number, size?: number): Promise<Page<ApplicationDTO>>
+    /** GET /applications/provider/{id}: one provider's bookings, for its owner or staff. */
+    forProvider(providerId: number): Promise<ApplicationDTO[]>
     /** POST /applications/{id}/screen — opens screening chat after the gig is unlocked. */
     screen(id: number): Promise<ApplicationDTO>
     /** POST /applications/{id}/accept */

@@ -41,6 +41,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { UserAvatar } from '@/components/user-avatar'
+import { Workplaces } from '@/components/staff/workplaces'
 import { useAccent } from '@/context/AccentContext'
 import { useMyMerchant, useMyPartnerRider, useMyServiceProvider, useUserReviews } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
@@ -120,6 +121,7 @@ function Businesses() {
   return (
     <>
       <IdCheckNote />
+      <Workplaces />
       <div className="flex flex-col gap-3">
         <Link to="/merchant-dashboard" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-colors hover:bg-secondary">
           <Store className="size-5 text-[var(--accent-ink)]" aria-hidden="true" />

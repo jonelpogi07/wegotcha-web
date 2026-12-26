@@ -25,6 +25,8 @@ import { VerifyIdPage } from '@/pages/verify-id-page'
 import { VerifyPhonePage } from '@/pages/verify-phone-page'
 import { ServiceDashboardPage } from '@/pages/service-dashboard-page'
 import { NotFound } from '@/pages/not-found-page'
+import { StaffPage } from '@/pages/staff-page'
+import { WorkPage } from '@/pages/work-page'
 import { TermsPage } from '@/pages/terms-page'
 import { PrivacyPage } from '@/pages/privacy-page'
 import { GuidelinesPage } from '@/pages/guidelines-page'
@@ -82,6 +84,26 @@ const router = createBrowserRouter([
           <RequireAuth title="Log in to manage your service profile">
             <NonAdminOnly>
               <ServiceDashboardPage />
+            </NonAdminOnly>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/staff/:kind/:id',
+        element: (
+          <RequireAuth title="Log in to manage your staff">
+            <NonAdminOnly>
+              <StaffPage />
+            </NonAdminOnly>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/work/:kind/:id',
+        element: (
+          <RequireAuth title="Log in to see your work">
+            <NonAdminOnly>
+              <WorkPage />
             </NonAdminOnly>
           </RequireAuth>
         ),

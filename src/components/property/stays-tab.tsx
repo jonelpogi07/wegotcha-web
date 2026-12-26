@@ -20,8 +20,9 @@ import { manilaDateKey } from '@/lib/date-time'
 import { formatPeso, formatStayDates, STAY_STATUS_LABELS, timeAgo } from '@/lib/format'
 import { cancelNote, downpaymentNote, REFUND_RULE } from '@/lib/stay-downpayment'
 import { STAY_MAX_ROUNDS, stayAwaitingMe } from '@/lib/stay-negotiation'
+import { ASK_OWNER, ownersMoney } from '@/lib/staff'
 import { cn } from '@/lib/utils'
-import type { StayBookingDTO, StayStatus } from '@/types'
+import type { StayBookingDTO, StayStatus, WorkplaceDTO } from '@/types'
 
 /** Owner or guest ask that needs one confirmation before it happens. */
 type AskKind = 'hostnoshow' | 'noshow' | 'withdraw' | 'notreceived'
@@ -44,6 +45,8 @@ const STATUS_STYLES: Record<StayStatus, string> = {
 interface StayCardProps {
   stay: StayBookingDTO
   ownerView: boolean
+  /** Set when the caller is staff there, not the owner. */
+  staff?: WorkplaceDTO
   busy: boolean
   onAct: (stay: StayBookingDTO, action: () => Promise<unknown>, message: string) => Promise<boolean>
   onOwnerCancel: (stay: StayBookingDTO) => void
@@ -53,18 +56,21 @@ interface StayCardProps {
   onPay: (stay: StayBookingDTO) => void
 }
 
-function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, onCounter, onPay }: StayCardProps) {
+function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, onRate, onCounter, onPay }: StayCardProps) {
   const [codeOpen, setCodeOpen] = useState(false)
   // Manila date, matching the backend's stay-state checks.
   const today = manilaDateKey(new Date()) ?? ''
   // The owner may withdraw a confirmed stay; the guest may also withdraw a pending request before check-in.
-  const canCancel = ownerView
+  const canCancel = staff ? false : ownerView
     ? stay.status === 'CONFIRMED' || stay.status === 'AWAITING_PAYMENT'
     : (stay.status === 'CONFIRMED' || stay.status === 'AWAITING_PAYMENT' || stay.status === 'PENDING') && today < stay.checkIn
   const awaitingPayment = stay.status === 'AWAITING_PAYMENT'
   const paymentSent = stay.paymentSubmittedAt != null
   const accepted = stay.downpaymentAmount > 0 ? 'Accepted. Waiting for the downpayment.' : 'Stay confirmed'
-  const moneyNote = downpaymentNote(stay, ownerView ? 'owner' : 'guest')
+  const canPay = !staff || staff.canConfirmPayments
+  const note = downpaymentNote(stay, ownerView ? 'owner' : 'guest')
+  const moneyNote = !note || !staff ? note : awaitingPayment && paymentSent && !canPay
+    ? `The guest says they sent ${formatPeso(stay.downpaymentAmount)}, reference ${stay.paymentReference}. ${ASK_OWNER}` : ownersMoney(note)
   const nights = `${stay.nights} night${stay.nights === 1 ? '' : 's'}`
 
   // One primary step at a time; the rest stay quiet so the next action reads first.
@@ -74,10 +80,10 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
   const acceptCounter = { label: `Accept ${formatPeso(counterTotal ?? 0)}`, run: () => onAct(stay, () => api.stays.acceptCounter(stay.id, stay.counterRound), accepted) }
   const primary = stay.status === 'PENDING' ? (
     !awaitingMe ? null
-      : counterTotal != null ? acceptCounter
+      : counterTotal != null ? (staff ? null : acceptCounter)
         : { label: 'Confirm', run: () => onAct(stay, () => api.stays.confirm(stay.id), accepted) })
     : awaitingPayment ? (ownerView
-      ? paymentSent ? { label: 'Payment received', run: () => onAct(stay, () => api.stays.downpaymentReceived(stay.id), 'Stay confirmed') } : null
+      ? paymentSent && canPay ? { label: 'Payment received', run: () => onAct(stay, () => api.stays.downpaymentReceived(stay.id), 'Stay confirmed') } : null
       : { label: paymentSent ? 'Send new proof' : `Pay ${formatPeso(stay.downpaymentAmount)}`, run: () => onPay(stay) })
     : !ownerView ? (stay.status === 'CONFIRMED' && today >= stay.checkIn ? { label: 'Show check-in code', run: () => setCodeOpen(true) } : null)
       : stay.status === 'CONFIRMED' && today >= stay.checkIn ? { label: "Enter the guest's code", run: () => setCodeOpen(true) }
@@ -85,9 +91,9 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
           : null
 
   const quiet: { label: string; onClick: () => void; destructive?: boolean; disabled?: boolean }[] = []
-  if (awaitingMe && stay.negotiable) quiet.push({ label: roundsLeft > 0 ? 'Counter' : 'No counters left', onClick: () => onCounter(stay), disabled: roundsLeft <= 0 })
+  if (awaitingMe && stay.negotiable && !staff) quiet.push({ label: roundsLeft > 0 ? 'Counter' : 'No counters left', onClick: () => onCounter(stay), disabled: roundsLeft <= 0 })
   if (ownerView && stay.status === 'PENDING') quiet.push({ label: 'Decline', onClick: () => onOwnerCancel(stay), destructive: true })
-  if (awaitingPayment && ownerView && paymentSent) quiet.push({ label: 'Not received', onClick: () => onAsk(stay, 'notreceived') })
+  if (awaitingPayment && ownerView && paymentSent && canPay) quiet.push({ label: 'Not received', onClick: () => onAsk(stay, 'notreceived') })
   if (awaitingPayment && !ownerView && paymentSent && today >= stay.checkIn) quiet.push({ label: 'The host is not here', onClick: () => onAsk(stay, 'hostnoshow') })
   if (canCancel) quiet.push({
     label: 'Cancel',
@@ -99,7 +105,7 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
       ? { label: 'No-show', onClick: () => onAsk(stay, 'noshow'), destructive: true }
       : { label: 'The host is not here', onClick: () => onAsk(stay, 'hostnoshow') })
   }
-  if (stay.status === 'COMPLETED') quiet.push({ label: 'Rate', onClick: () => onRate(stay) })
+  if (stay.status === 'COMPLETED' && !staff) quiet.push({ label: 'Rate', onClick: () => onRate(stay) })
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
@@ -173,7 +179,7 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
             ) : null}
             {ownerView ? (
               <p className="text-xs text-muted-foreground">
-                Service fee ({stay.serviceFeePercent ?? 10}%) {formatPeso(stay.serviceFee)} — deducted from your GigCoins on stay completion
+                Service fee ({stay.serviceFeePercent ?? 10}%) {formatPeso(stay.serviceFee)} — deducted from {staff ? "the owner's" : 'your'} GigCoins on stay completion
               </p>
             ) : null}
           </div>
@@ -191,8 +197,8 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
           <p className="rounded-xl bg-warning-soft px-3 py-2 text-xs font-semibold text-warning-ink">
             {awaitingMe
               ? counterTotal != null
-                ? `${ownerView ? 'The guest countered' : 'The host countered'} at ${formatPeso(counterTotal)} (was ${formatPeso(stay.originalTotal)}). ${roundsLeft > 0 ? `${roundsLeft} counter${roundsLeft === 1 ? '' : 's'} left.` : 'No counters left.'}`
-                : stay.negotiable ? 'New request. Confirm, counter or decline it.' : 'New request. Confirm or decline it.'
+                ? `${ownerView ? 'The guest countered' : 'The host countered'} at ${formatPeso(counterTotal)} (was ${formatPeso(stay.originalTotal)}). ${staff ? 'Ask the owner to answer the price.' : roundsLeft > 0 ? `${roundsLeft} counter${roundsLeft === 1 ? '' : 's'} left.` : 'No counters left.'}`
+                : stay.negotiable && !staff ? 'New request. Confirm, counter or decline it.' : 'New request. Confirm or decline it.'
               : ownerView
                 ? `Waiting for the guest. You countered ${formatPeso(counterTotal ?? 0)} (was ${formatPeso(stay.originalTotal)}).`
                 : counterTotal != null
@@ -238,8 +244,8 @@ function StayCard({ stay, ownerView, busy, onAct, onOwnerCancel, onAsk, onRate, 
 }
 
 /** Guest stays and the owner's incoming stays, with the actions each side may take. */
-export function StaysTab({ side }: { side: 'guest' | 'owner' }) {
-  const { data: sideStays, mutate: mutateSide } = useMyStays({ role: side })
+export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: WorkplaceDTO }) {
+  const { data: sideStays, error, mutate: mutateSide } = useMyStays({ role: side, propertyId: staff?.businessId })
   const [busyId, setBusyId] = useState<number | null>(null)
   const [cancelTarget, setCancelTarget] = useState<StayBookingDTO | null>(null)
   const [cancelReason, setCancelReason] = useState('')
@@ -328,6 +334,7 @@ export function StaysTab({ side }: { side: 'guest' | 'owner' }) {
   }
 
   const stays = sideStays ?? []
+  if (error && !sideStays) return <p role="alert" className="m-4 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{error.message}</p>
   const loading = sideStays === undefined
 
   if (loading) {
@@ -348,7 +355,7 @@ export function StaysTab({ side }: { side: 'guest' | 'owner' }) {
         cancelLabel: 'Go back',
         intent: 'destructive' as const,
       } : ask.kind === 'notreceived' ? {
-        title: `${formatPeso(ask.stay.downpaymentAmount)} is not in your GCash?`,
+        title: `${formatPeso(ask.stay.downpaymentAmount)} is not in ${staff ? "the owner's" : 'your'} GCash?`,
         description: `Look for reference ${ask.stay.paymentReference ?? ''} first. The guest gets 24 more hours to send it again.`,
         confirmLabel: 'Not received',
         cancelLabel: 'Go back',
@@ -401,7 +408,7 @@ export function StaysTab({ side }: { side: 'guest' | 'owner' }) {
             <ul className="flex flex-col gap-3">
               {stays.map((stay) => (
                 <li key={stay.id}>
-                  <StayCard stay={stay} ownerView busy={busyId === stay.id} onAct={act}
+                  <StayCard stay={stay} ownerView staff={staff} busy={busyId === stay.id} onAct={act}
                     onOwnerCancel={startOwnerCancel} onAsk={(stay, kind) => setAsk({ stay, kind })} onRate={startRate}
                     onCounter={setCounterTarget} onPay={setPayTarget} />
                 </li>

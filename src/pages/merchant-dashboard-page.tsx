@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ArrowDown, ArrowUp, Camera, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { staffPath } from '@/lib/staff'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -241,6 +242,9 @@ export function MerchantDashboardPage() {
               <>
                 <Link to="/merchant-orders" className="text-xs font-semibold text-[var(--accent-ink)] ml-2">
                   Orders
+                </Link>
+                <Link to={staffPath('MERCHANT', merchant.id)} className="text-xs font-semibold text-[var(--accent-ink)] ml-2">
+                  Staff
                 </Link>
                 <Link to={`/merchants/${merchant.id}`} className="text-xs font-semibold text-[var(--accent-ink)] ml-2">
                   View store

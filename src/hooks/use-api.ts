@@ -1,5 +1,6 @@
 import type { EarningsEntry, EarningsPeriod, WorkKind } from '@/lib/earnings'
 import type { ArrivalKind } from '@/lib/arrival-code'
+import type { BusinessKind } from '@/lib/staff'
 import useSWR, { unstable_serialize, useSWRConfig, type Key, type SWRConfiguration } from 'swr'
 import useSWRInfinite, { unstable_serialize as serializeInfinite } from 'swr/infinite'
 import { useCallback, useEffect, useState } from 'react'
@@ -145,11 +146,25 @@ export function useMyRiderOrders() {
 }
 
 /** Orders for the caller's own store. Pass false for non-merchants. */
-export function useStoreOrders(enabled = true) {
+export function useWorkplaces() {
+  const { isAuthenticated, user } = useAuth()
+  return useSWR(isAuthenticated && user?.role !== 'ADMIN' ? '/staff/mine' : null, () => api.staff.mine())
+}
+
+export function useStaff(kind: BusinessKind, id: number) {
+  return useSWR(['/staff', kind, id], () => api.staff.list(kind, id))
+}
+
+export function useStaffActions(kind: BusinessKind, id: number) {
+  return useSWR(['/staff/actions', kind, id], () => api.staff.actions(kind, id))
+}
+
+/** The caller's own store, or the store they are staff of when merchantId is given. */
+export function useStoreOrders(enabled = true, merchantId?: number) {
   const { isAuthenticated } = useAuth()
-  const key = isAuthenticated && enabled ? '/merchant-orders/store' : null
+  const key = isAuthenticated && enabled ? merchantId ? ['/merchant-orders/store', merchantId] : '/merchant-orders/store' : null
   useVisibilityRevalidate(key)
-  return useSWR(key, () => api.merchantOrders.store(), { ...liveOrderOptions, revalidateOnFocus: true })
+  return useSWR(key, () => api.merchantOrders.store(0, 20, merchantId), { ...liveOrderOptions, revalidateOnFocus: true })
 }
 
 export function useDeliveryQuote(from: { lat: number; lng: number } | null, to: { lat: number; lng: number } | null) {
@@ -303,10 +318,10 @@ export function useMyProperties() {
   })
 }
 
-export function useMyStays(params: { role?: 'guest' | 'owner'; status?: StayStatus } = {}) {
+export function useMyStays({ propertyId, ...params }: { role?: 'guest' | 'owner'; status?: StayStatus; propertyId?: number } = {}) {
   const { isAuthenticated, user } = useAuth()
-  const key = isAuthenticated && user?.role !== 'ADMIN' ? ['/stays/mine', params] : null
-  return useSWR(key, () => api.stays.mine(params), {
+  const key = isAuthenticated && user?.role !== 'ADMIN' ? propertyId ? ['/stays/property/:id', propertyId] : ['/stays/mine', params] : null
+  return useSWR(key, () => propertyId ? api.stays.forProperty(propertyId) : api.stays.mine(params), {
     revalidateOnFocus: true,
   })
 }
@@ -358,6 +373,17 @@ export function useMyApplications() {
   const key = isAuthenticated && user?.role !== 'ADMIN' ? '/applications/mine' : null
   useVisibilityRevalidate(key)
   return useSWR(key, () => api.applications.mine(), {
+    refreshInterval: liveRefreshInterval,
+    revalidateOnFocus: true,
+    onErrorRetry: retryWhenVisible,
+  })
+}
+
+/** One provider's bookings, for the staff who answer them. */
+export function useProviderBookings(providerId: number | null) {
+  const key = providerId ? ['/applications/provider/:id', providerId] : null
+  useVisibilityRevalidate(key)
+  return useSWR(key, () => api.applications.forProvider(providerId!), {
     refreshInterval: liveRefreshInterval,
     revalidateOnFocus: true,
     onErrorRetry: retryWhenVisible,

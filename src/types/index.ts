@@ -4,6 +4,8 @@
  * Dates are ISO-8601 strings (LocalDateTime / Instant).
  */
 
+import type { BusinessKind } from '../lib/staff'
+
 /** Canonical category/skill set for gigs, gigsters and gigster services. */
 export type JobCategory =
   | 'ERRANDS_DELIVERY'
@@ -1722,4 +1724,33 @@ export interface CreateMerchantOrderRequest {
 export interface SubmitPaymentRequest {
   referenceNumber: string
   proofUrl: string
+}
+
+/** A business the caller helps run, or an invite they have not answered (active false). */
+export interface WorkplaceDTO {
+  id: number
+  kind: BusinessKind
+  businessId: number
+  name: string
+  ownerName: string
+  active: boolean
+  canConfirmPayments: boolean
+  /** Stores only. */
+  open: boolean | null
+}
+
+export interface StaffMemberDTO {
+  id: number
+  email: string
+  /** Null until they accept. */
+  name: string | null
+  active: boolean
+  canConfirmPayments: boolean
+}
+
+export interface StaffActionDTO {
+  id: number
+  who: string
+  action: string
+  at: string
 }

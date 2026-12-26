@@ -11,8 +11,9 @@ import { OrderStepTracker } from '@/components/rider-order/order-step-tracker'
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useOrderRoute, useRefreshAll, useStoreOrders } from '@/hooks/use-api'
 import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, pickupReady, secondsLeft, storeReceives } from '@/lib/rider-order'
+import { ASK_OWNER } from '@/lib/staff'
 import { api } from '@/services/api'
-import type { MerchantOrderDTO, MerchantOrderStatus } from '@/types'
+import type { MerchantOrderDTO, MerchantOrderStatus, WorkplaceDTO } from '@/types'
 
 const STATUS_LABELS: Record<MerchantOrderStatus, string> = {
   PENDING_MERCHANT: 'Waiting for you',
@@ -44,7 +45,7 @@ export function Countdown({ deadline, label = 'Reply within' }: { deadline: stri
   )
 }
 
-function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: () => Promise<void> }) {
+function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?: WorkplaceDTO; onChanged: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
   const [declineOpen, setDeclineOpen] = useState(false)
   const [reason, setReason] = useState('')
@@ -96,7 +97,7 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
         <p className="flex justify-between font-bold"><span>{closed ? 'Order total' : cod ? 'The rider pays you at pickup' : 'You receive from the customer'}</span><span>{formatPeso(closed ? order.totalPayable : storeReceives(order))}</span></p>
         {order.serviceFee > 0 && !closed ? (
           <p className="text-xs text-muted-foreground">
-            Service fee ({order.feePercent ?? 10}%) {formatPeso(order.serviceFee)} — deducted from your GigCoins on delivery
+            Service fee ({order.feePercent ?? 10}%) {formatPeso(order.serviceFee)} — deducted from {staff ? "the owner's" : 'your'} GigCoins on delivery
           </p>
         ) : null}
       </div>
@@ -126,13 +127,13 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
       {order.status === 'PENDING_PAYMENT' ? (
         <div className="space-y-2">
           <p className="text-sm font-semibold">
-            {order.paymentSubmittedAt ? 'Client says they paid you' : "Waiting for the client's payment"}
+            {order.paymentSubmittedAt ? staff ? 'Client says they paid the owner' : 'Client says they paid you' : "Waiting for the client's payment"}
           </p>
           {order.referenceNumber ? <p className="text-xs text-muted-foreground">GCash ref {order.referenceNumber}</p> : null}
           {order.proofUrl ? (
             <img src={order.proofUrl} alt="Payment proof" className="w-full rounded-lg border border-border object-contain" />
           ) : null}
-          <div className="grid grid-cols-2 gap-2">
+          {staff && !staff.canConfirmPayments ? (order.paymentSubmittedAt ? <p className="text-sm text-muted-foreground">{ASK_OWNER}</p> : null) : <div className="grid grid-cols-2 gap-2">
             <Button
               className="h-10 font-bold"
               disabled={busy || !order.paymentSubmittedAt}
@@ -148,7 +149,7 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
             >
               Not received
             </Button>
-          </div>
+          </div>}
         </div>
       ) : null}
 
@@ -227,15 +228,16 @@ function OrderRow({ order, onChanged }: { order: MerchantOrderDTO; onChanged: ()
   )
 }
 
-export function StoreOrders() {
-  const { data, isLoading, mutate } = useStoreOrders()
+/** staff: the store the caller works at; without it, their own store. */
+export function StoreOrders({ staff }: { staff?: WorkplaceDTO }) {
+  const { data, isLoading, mutate } = useStoreOrders(true, staff?.businessId)
   const refreshAll = useRefreshAll()
   const orders = data?.content ?? []
   if (isLoading) return <div className="flex justify-center py-12" role="status"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div>
   if (orders.length === 0) return <p className="py-12 text-center text-sm text-muted-foreground">No orders yet. New orders appear here for you to confirm.</p>
   return (
     <ul className="space-y-3">
-      {orders.map((order) => <OrderRow key={order.id} order={order} onChanged={async () => { await mutate(); await refreshAll() }} />)}
+      {orders.map((order) => <OrderRow key={order.id} order={order} staff={staff} onChanged={async () => { await mutate(); await refreshAll() }} />)}
     </ul>
   )
 }
