@@ -1,5 +1,5 @@
 import useSWR from 'swr'
-import { Loader2 } from 'lucide-react'
+import { BrandLoader } from '@/components/brand-loader'
 import { Stars } from '@/components/rating'
 import { timeAgo } from '@/lib/format'
 import { api } from '@/services/api'
@@ -11,7 +11,7 @@ export function ListingReviews({ kind, id }: { kind: 'merchants' | 'serviceProvi
     <section aria-labelledby="listing-reviews" className="flex flex-col gap-3">
       <h2 id="listing-reviews" className="text-lg font-extrabold">Customer ratings</h2>
       {error && !data ? <p className="text-xs text-muted-foreground">Could not load ratings.</p>
-        : !data ? <Loader2 className="size-5 animate-spin" aria-label="Loading ratings" />
+        : !data ? <BrandLoader label="Loading ratings" />
         : data.content.length === 0 ? <p className="text-xs text-muted-foreground">No ratings yet.</p>
         : (
           <ul className="flex flex-col gap-3">

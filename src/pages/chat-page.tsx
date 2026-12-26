@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { BrandLoader } from '@/components/brand-loader'
 import { useGoBack } from '@/hooks/use-go-back'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
@@ -165,7 +166,7 @@ function ChatConversation() {
   if ((threadsLoading && !threads) || (!thread && singleLoading)) {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
-        <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+        <BrandLoader />
         <span className="sr-only">Loading conversation</span>
       </div>
     )
@@ -175,7 +176,7 @@ function ChatConversation() {
     if (checking || threadExists === null) {
       return (
         <div className="flex flex-1 items-center justify-center" role="status">
-          <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+          <BrandLoader />
           <span className="sr-only">Loading conversation</span>
         </div>
       )
@@ -388,7 +389,7 @@ function ChatConversation() {
         ) : null}
         {messagesLoading && !messages ? (
           <div className="flex justify-center py-12" role="status">
-            <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+            <BrandLoader />
             <span className="sr-only">Loading messages</span>
           </div>
         ) : !messages?.length ? (

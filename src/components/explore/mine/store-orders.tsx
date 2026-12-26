@@ -13,6 +13,7 @@ import { useOrderRoute, useRefreshAll, useStoreOrders } from '@/hooks/use-api'
 import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, pickupReady, secondsLeft, storeReceives } from '@/lib/rider-order'
 import { api } from '@/services/api'
 import type { MerchantOrderDTO, MerchantOrderStatus } from '@/types'
+import { BrandLoader } from '@/components/brand-loader'
 
 const STATUS_LABELS: Record<MerchantOrderStatus, string> = {
   PENDING_MERCHANT: 'Waiting for you',
@@ -231,7 +232,7 @@ export function StoreOrders() {
   const { data, isLoading, mutate } = useStoreOrders()
   const refreshAll = useRefreshAll()
   const orders = data?.content ?? []
-  if (isLoading) return <div className="flex justify-center py-12" role="status"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div>
+  if (isLoading) return <div className="flex justify-center py-12" role="status"><BrandLoader /></div>
   if (orders.length === 0) return <p className="py-12 text-center text-sm text-muted-foreground">No orders yet. New orders appear here for you to confirm.</p>
   return (
     <ul className="space-y-3">

@@ -25,6 +25,7 @@ import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
 import { PROPERTY_TYPE_LABELS, PROPERTY_TYPES, STAY_STATUS_LABELS, formatPeso } from '@/lib/format'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import type { Pin, PropertyDTO, PropertyType, RoomBlockDTO, RoomTypeDTO, RoomTypeRequest } from '@/types'
+import { BrandLoader } from '@/components/brand-loader'
 
 export function PropertyDashboardPage() {
   const { data: properties, isLoading, error } = useMyProperties()
@@ -43,7 +44,7 @@ export function PropertyDashboardPage() {
     }
   }
 
-  if (isLoading) return <div className="flex flex-1 items-center justify-center" role="status"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div>
+  if (isLoading) return <div className="flex flex-1 items-center justify-center" role="status"><BrandLoader /></div>
 
   const list = properties ?? []
 

@@ -1,8 +1,9 @@
 import { Link, Navigate, useLocation as useRouterLocation } from 'react-router'
-import { Loader2, LockKeyhole } from 'lucide-react'
+import { LockKeyhole } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
+import { BrandLoader } from '@/components/brand-loader'
 
 export function loginHref(from: string) {
   return `/login?redirect=${encodeURIComponent(from)}`
@@ -15,7 +16,7 @@ export function RequireAuth({ children, title }: { children: React.ReactNode; ti
   if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
-        <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+        <BrandLoader />
         <span className="sr-only">Loading</span>
       </div>
     )
@@ -61,7 +62,7 @@ export function AdminOnly({ children }: { children: React.ReactNode }) {
   if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
-        <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+        <BrandLoader />
         <span className="sr-only">Loading</span>
       </div>
     )
@@ -80,7 +81,7 @@ export function NonAdminOnly({ children }: { children: React.ReactNode }) {
   if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
-        <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+        <BrandLoader />
         <span className="sr-only">Loading</span>
       </div>
     )

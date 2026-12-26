@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
-import { Inbox, Loader2 } from 'lucide-react'
+import { Inbox } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { BrandLoader } from '@/components/brand-loader'
 
 export function Loading() {
   return (
     <div className="flex justify-center py-12" role="status">
-      <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+      <BrandLoader />
       <span className="sr-only">Loading</span>
     </div>
   )

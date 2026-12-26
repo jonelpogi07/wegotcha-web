@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Inbox, Loader2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Inbox } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { BrandLoader } from '@/components/brand-loader'
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-12" role="status">
-      <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+      <BrandLoader />
       <span className="text-xs font-medium text-muted-foreground">{label}…</span>
     </div>
   )

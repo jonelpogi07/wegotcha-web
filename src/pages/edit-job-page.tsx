@@ -27,6 +27,7 @@ import { venueEditFields } from '@/lib/venue'
 import type { CompensationType, JobCategory, JobPostDTO, JobTiming, PaymentMethod, Pin } from '@/types'
 import { isDirectBooking } from '@/lib/service-booking'
 import { useDocumentTitle } from '@/hooks/use-document-title'
+import { BrandLoader } from '@/components/brand-loader'
 
 type GigImage = { id: string; url: string; file?: File }
 
@@ -110,7 +111,7 @@ export function EditJobPage() {
   if (isLoading || authLoading) {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
-        <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+        <BrandLoader />
         <span className="sr-only">Loading gig</span>
       </div>
     )

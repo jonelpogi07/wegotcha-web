@@ -4,7 +4,7 @@ import { GcashPaySheet } from '@/components/gcash'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
-import { BedDouble, Loader2, MapPin, MessageCircle } from 'lucide-react'
+import { BedDouble, MapPin, MessageCircle } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -22,6 +22,7 @@ import { cancelNote, downpaymentNote, REFUND_RULE } from '@/lib/stay-downpayment
 import { STAY_MAX_ROUNDS, stayAwaitingMe } from '@/lib/stay-negotiation'
 import { cn } from '@/lib/utils'
 import type { StayBookingDTO, StayStatus } from '@/types'
+import { BrandLoader } from '@/components/brand-loader'
 
 /** Owner or guest ask that needs one confirmation before it happens. */
 type AskKind = 'hostnoshow' | 'noshow' | 'withdraw' | 'notreceived'
@@ -333,7 +334,7 @@ export function StaysTab({ side }: { side: 'guest' | 'owner' }) {
   if (loading) {
     return (
       <div className="flex justify-center py-12" role="status">
-        <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+        <BrandLoader />
         <span className="sr-only">Loading stays</span>
       </div>
     )

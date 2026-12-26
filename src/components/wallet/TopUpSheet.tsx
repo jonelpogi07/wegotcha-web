@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, Copy, Download, Loader2, Paperclip, Smartphone } from 'lucide-react'
+import { BrandLoader } from '@/components/brand-loader'
 import { useGoBack } from '@/hooks/use-go-back'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -168,7 +169,7 @@ export function TopUpSheet() {
       </header>
       <main className="mx-auto w-full max-w-2xl p-4 space-y-4 pb-8">
         {settings == null ? (
-          <div className="flex justify-center py-8"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>
+          <div className="flex justify-center py-8"><BrandLoader /></div>
         ) : (
           <>
             <div className="rounded-xl border border-border bg-card p-4">

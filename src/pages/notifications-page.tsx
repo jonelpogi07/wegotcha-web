@@ -18,6 +18,7 @@ import {
   Wallet,
   Wrench,
 } from 'lucide-react'
+import { BrandLoader } from '@/components/brand-loader'
 import { PageHeader } from '@/components/layout/app-shell'
 import { RequireAuth } from '@/components/require-auth'
 import { Button } from '@/components/ui/button'
@@ -199,7 +200,7 @@ function NotificationList({
   if (isLoading && !data) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-12" role="status">
-        <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+        <BrandLoader />
         <span className="text-xs font-medium text-muted-foreground">Loading notifications…</span>
       </div>
     )

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowLeft, Loader2, Wrench } from 'lucide-react'
+import { ArrowLeft, Wrench } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
 import { PackagePicker } from '@/components/service/package-picker'
@@ -14,6 +14,7 @@ import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useGoBack } from '@/hooks/use-go-back'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { ReportListingButton } from '@/components/listing-report-button'
+import { BrandLoader } from '@/components/brand-loader'
 
 export function ServiceDetailPage() {
   const { id } = useParams()
@@ -30,7 +31,7 @@ export function ServiceDetailPage() {
     return null
   }
   if (isLoading) {
-    return <div className="flex flex-1 items-center justify-center" role="status"><Loader2 className="size-6 animate-spin" aria-hidden="true" /><span className="sr-only">Loading service provider</span></div>
+    return <div className="flex flex-1 items-center justify-center" role="status"><BrandLoader /><span className="sr-only">Loading service provider</span></div>
   }
   if (error || !provider) {
     return (

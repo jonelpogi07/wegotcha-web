@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
-import { Loader2, Truck } from 'lucide-react'
+import { Truck } from 'lucide-react'
+import { BrandLoader } from '@/components/brand-loader'
 import { buttonVariants } from '@/components/ui/button'
 import { IdCheckNote } from '@/components/id-check-note'
 import { PageHeader } from '@/components/layout/app-shell'
@@ -21,7 +22,7 @@ export function RiderDashboardPage() {
   const { data: rider, isLoading, error, mutate } = useMyPartnerRider()
   useDocumentTitle('Rider Dashboard')
 
-  if (isLoading && !error) return <div className="flex flex-1 items-center justify-center" role="status"><Loader2 className="size-6 animate-spin" aria-hidden="true" /></div>
+  if (isLoading && !error) return <div className="flex flex-1 items-center justify-center" role="status"><BrandLoader /></div>
 
   return (
     <>

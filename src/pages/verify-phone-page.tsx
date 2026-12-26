@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useSWRConfig } from 'swr'
 import { PageHeader } from '@/components/layout/app-shell'
@@ -11,6 +10,7 @@ import { usePhoneCheck } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { api } from '@/services/api'
 import type { PhoneCheckDTO } from '@/types'
+import { BrandLoader } from '@/components/brand-loader'
 
 /** Profile → Verify my number: ask for a code, wait for the text, type it. */
 export function VerifyPhonePage() {
@@ -42,7 +42,7 @@ export function VerifyPhonePage() {
     <>
       <PageHeader title="Verify your number" backTo="/profile" />
       <main className="flex-1 space-y-4 px-4 py-4">
-        {isLoading ? <div role="status" className="flex justify-center py-12"><Loader2 className="size-6 animate-spin" aria-hidden="true" /><span className="sr-only">Loading</span></div> : null}
+        {isLoading ? <div role="status" className="flex justify-center py-12"><BrandLoader /><span className="sr-only">Loading</span></div> : null}
         {error && !data ? <Button onClick={() => void mutate()}>Could not load. Try again</Button> : null}
         {showNumberForm ? (
           <PhoneForm

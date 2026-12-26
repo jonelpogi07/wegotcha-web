@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { AlertCircle, Inbox, Loader2, MessageCircle } from 'lucide-react'
+import { AlertCircle, Inbox, MessageCircle } from 'lucide-react'
 import { PageHeader } from '@/components/layout/app-shell'
 import { RequireAuth } from '@/components/require-auth'
 import { UserAvatar } from '@/components/user-avatar'
@@ -12,6 +12,7 @@ import { useCallback } from 'react'
 import type { ChatThreadDTO } from '@/types'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
+import { BrandLoader } from '@/components/brand-loader'
 
 export function MessagesPage() {
   useDocumentTitle('Inbox')
@@ -51,7 +52,7 @@ function ThreadList() {
   if (isLoading && !threads) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-12" role="status">
-        <Loader2 className="size-6 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
+        <BrandLoader />
         <span className="text-xs font-medium text-muted-foreground">Loading conversations…</span>
       </div>
     )

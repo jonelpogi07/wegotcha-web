@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import qrcode from 'qrcode-generator'
-import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { BrandLoader } from '@/components/brand-loader'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -59,7 +59,7 @@ export function ShowCodeDialog({ kind, id, open, onClose }: DialogProps) {
             <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : 'Could not load the code.'}</p>
             <Button onClick={() => void mutate()}>Try again</Button>
           </div>
-        ) : <Loader2 className="mx-auto size-6 animate-spin" aria-label="Loading" />}
+        ) : <BrandLoader className="mx-auto" label="Loading" />}
       </DialogContent>
     </Dialog>
   )
