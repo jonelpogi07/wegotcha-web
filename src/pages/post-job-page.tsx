@@ -1,5 +1,5 @@
 import { t } from '@/lib/t'
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { HelpCircle, Loader2, MapPin, Mic, Minus, Plus, RefreshCw } from 'lucide-react'
@@ -40,7 +40,6 @@ import { usePostJobModal } from '@/context/PostJobModalContext'
 import { isSpeechRecognitionSupported } from '@/components/explore/voice-to-gig-sheet'
 import {
   FeatureTutorialModal,
-  hasSeenTutorial,
   POST_GIG_TUTORIAL_STEPS,
   VOICE_TO_GIG_TUTORIAL_STEPS,
 } from '@/components/feature-tutorial-modal'
@@ -101,7 +100,6 @@ export function PostJobModalContent() {
   const [voicePolishUnavailable, setVoicePolishUnavailable] = useState(false)
   const voicePolishRequestRef = useRef(0)
   const speechRecognitionSupported = isSpeechRecognitionSupported()
-  const autoShowVoiceTutorial = useMemo(() => hasSeenTutorial('post-gig'), [])
 
   const amountNum = amount.trim() === '' ? NaN : Number(amount)
   // Admin-configurable floor (System Settings → Gig Settings), default ₱20.
@@ -157,6 +155,8 @@ export function PostJobModalContent() {
     if (draft.images) setImages(draft.images.map((url) => ({ id: url, url })))
     if (draft.venue !== undefined) {
       setVenuePick({ pin: draft.venue })
+      // The old gig may have been at someone else's place: never make it the home pin unless ticked.
+      setSaveAsHome(false)
       setVenueKey((k) => k + 1)
     }
     setMoreOpen(true)
@@ -357,7 +357,6 @@ export function PostJobModalContent() {
                 title={t('Posting a Gig')}
                 description={t('A quick guide to creating and publishing your gig.')}
                 steps={POST_GIG_TUTORIAL_STEPS}
-                autoShow
               />
             </div>
           </div>
@@ -383,7 +382,6 @@ export function PostJobModalContent() {
                 title={t('Voice-to-Gig')}
                 description={t('Create a gig with your voice.')}
                 steps={VOICE_TO_GIG_TUTORIAL_STEPS}
-                autoShow={autoShowVoiceTutorial}
                 triggerLabel=""
                 triggerAriaLabel={t('How Voice-to-Gig works')}
                 triggerIcon={HelpCircle}
