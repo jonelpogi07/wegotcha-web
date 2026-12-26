@@ -53,6 +53,8 @@ const SURE: [string, string][] = [
   ['how much is delivery', 'delivery-fee'],
   ['paano mag post ng gig', 'post-gig'],
   ['how do i post a job', 'post-gig'],
+  ['bakit nagsara ang gig ko', 'gig-closed'],
+  ['walang nag-apply sa gig ko', 'no-applicants'],
   ['how do i hire someone', 'hire'],
   ['paano mag book ng gigster', 'hire'],
   ['paano mag apply sa gig', 'apply-gig'],

@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 export function HelpPage() {
   return (
-    <LegalPage title={t('Help')}>
+    <LegalPage title={t('Help')} draft={false}>
       <Link to="/help/ask" className={cn(buttonVariants({ size: 'lg' }), 'h-12 w-full')}>
         <MessageCircleQuestion aria-hidden="true" />
         {t('Ask wegotcha')}

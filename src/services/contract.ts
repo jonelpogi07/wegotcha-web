@@ -211,6 +211,8 @@ export interface WegotchaApi {
     review(jobId: number, req: CreateReviewRequest): Promise<ReviewDTO>
     /** GET /jobs/{id}/reviews/mine — the review the current user wrote for this job, or null */
     myReview(jobId: number): Promise<ReviewDTO | null>
+    /** POST /jobs/{id}/still-open */
+    stillOpen(id: number): Promise<JobPostDTO>
     /** POST /jobs/{id}/cancel */
     cancel(id: number): Promise<JobPostDTO>
     /** POST /jobs/{id}/report-no-show (no body) */

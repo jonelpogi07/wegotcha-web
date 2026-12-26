@@ -207,6 +207,11 @@ export function ServiceDashboardPage() {
       <main className="flex-1 space-y-4 px-4 py-4">
         {provider ? null : <IdCheckNote />}
         {error ? <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error.message}</p> : null}
+        {provider && !provider.packages.some((p) => p.isActive) ? (
+          <p className="rounded-xl border border-warning-border bg-warning-soft p-3 text-sm text-warning-ink">
+            {t('Clients cannot find your service yet. Add a package and turn it on so they can book you.')}
+          </p>
+        ) : null}
         <div className="grid grid-cols-2 rounded-full bg-muted p-1" role="tablist" aria-label={t('Service dashboard')}>
           <button type="button" role="tab" aria-selected={tab === 'profile'} onClick={() => setTab('profile')} className={`rounded-full py-2 text-xs font-bold ${tab === 'profile' ? 'bg-background shadow' : 'text-muted-foreground'}`}>{t('Profile')}</button>
           <button type="button" role="tab" aria-selected={tab === 'packages'} disabled={!provider} onClick={() => setTab('packages')} className={`rounded-full py-2 text-xs font-bold ${tab === 'packages' ? 'bg-background shadow' : 'text-muted-foreground'}`}>{t('Packages')}</button>

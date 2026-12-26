@@ -26,6 +26,7 @@ import { toast } from 'sonner'
 import { ApplicationStatusBadge, JobStatusBadge, NegotiableBadge, PaymentPill, UrgencyBadge, VerifiedBadge } from '@/components/badges'
 import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { APPLY_TO_GIG_TUTORIAL_STEPS, FeatureTutorialModal, hasSeenTutorial } from '@/components/feature-tutorial-modal'
+import { OwnerPrompt } from '@/components/owner-prompt'
 import { PitchSheet } from '@/components/pitch-sheet'
 import { ReportListingButton } from '@/components/listing-report-button'
 import { RatingInline } from '@/components/rating'
@@ -196,6 +197,7 @@ export function JobDetailsPage() {
             <span className="text-xs text-muted-foreground">{`${isBooking ? t('Booked') : t('Posted')} ${timeAgo(job.createdAt)}`}</span>
           </div>
           <h1 className="text-balance text-2xl leading-tight font-extrabold">{job.title}</h1>
+          <OwnerPrompt job={job} />
           <div className="flex items-end justify-between gap-3 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4">
             <div>
               <p className="text-xs font-semibold text-[var(--accent-ink)] dark:text-[var(--accent-ink)]">

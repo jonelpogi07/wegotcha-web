@@ -7,18 +7,23 @@ export function LegalPage({
   title,
   children,
   updated = '23 December 2026',
+  draft = true,
 }: {
   title: string
   children: React.ReactNode
   updated?: string
+  /** Help is not legal text, so it has no draft note. */
+  draft?: boolean
 }) {
   return (
     <>
       <PageHeader title={title} backTo="/profile" />
       <article className="flex flex-col gap-5 px-4 pt-4 pb-10 text-sm leading-relaxed">
-        <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
-          Draft, not legal advice. This text is still under review.
-        </p>
+        {draft ? (
+          <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
+            Draft, not legal advice. This text is still under review.
+          </p>
+        ) : null}
         <p className="text-xs text-muted-foreground">Last updated: {updated}</p>
         <div className="flex flex-col gap-4">{children}</div>
         <footer className="mt-2 flex flex-col gap-2 border-t border-border pt-4 text-xs text-muted-foreground">

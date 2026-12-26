@@ -259,6 +259,7 @@ const springBootApi: WegotchaApi = {
     mine: (page = 0, size = 20) => data(http.get<Page<JobPostDTO>>('/jobs/mine', { params: { page, size } })),
     complete: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/complete`)),
     screen: (id) => data(http.post<ScreeningUnlockResponse>(`/jobs/${id}/screen`)),
+    stillOpen: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/still-open`)),
     cancel: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/cancel`)),
     reportNoShow: (id, report) => data(http.post<JobPostDTO>(`/jobs/${id}/report-no-show`, report)),
     applications: (jobId, page = 0, size = 20) =>

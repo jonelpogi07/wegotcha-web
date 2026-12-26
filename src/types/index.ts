@@ -192,6 +192,8 @@ export interface JobPostDTO {
   declinedAt?: string | null
   /** When the client's arrival code was used; no-show reports stop here. */
   arrivedAt?: string | null
+  /** Poster only: the question to answer on the gig page. */
+  ownerPrompt?: 'STILL_NEEDED' | 'NO_APPLICANTS' | null
   refundedAt?: string | null
   /** Whether the current viewer (poster) already submitted a no-show report for this gig. */
   reportedByMe?: boolean

@@ -168,6 +168,18 @@ export const HELP_FAQ: HelpTopic[] = [
       'Tap Post Gig, the plus button at the bottom. Say what you need, the pay, the place and the day, then tap Post gig. Posting is free. People who can help will apply, and you choose one. To post the same gig later, open the old one and tap Post again.',
   },
   {
+    id: 'gig-closed',
+    question: 'Why did my gig close?',
+    answer:
+      'A gig for today asks you at the end of the day if you still need help. A flexible gig asks after 14 days. Open the gig and tap Yes, keep it open. If you do not answer in 24 hours, it closes so gigsters only see real work. A gig with a date closes when that time passes. You can always tap Post again.',
+  },
+  {
+    id: 'no-applicants',
+    question: 'What can I do if nobody applies to my gig?',
+    answer:
+      'We tell you when a gig has no applicants yet: after 2 hours for urgent gigs, and after a day for others. Open the gig to raise the pay, invite gigsters or close it.',
+  },
+  {
     id: 'hire',
     question: 'How do I choose or hire a gigster?',
     answer:
