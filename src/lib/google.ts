@@ -1,3 +1,5 @@
+import { language } from './language.ts'
+
 /** Public, not a secret. Empty hides every Google button. */
 export const GOOGLE_CLIENT_ID: string = import.meta.env?.VITE_GOOGLE_CLIENT_ID ?? ''
 
@@ -17,7 +19,7 @@ let loading: Promise<GoogleId> | null = null
 export function loadGoogle(): Promise<GoogleId> {
   loading ??= new Promise<GoogleId>((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = 'https://accounts.google.com/gsi/client'
+    script.src = 'https://accounts.google.com/gsi/client?hl=' + (language() === 'tl' ? 'fil' : 'en')
     script.async = true
     script.onload = () => {
       const id = (window as unknown as { google?: { accounts?: { id?: GoogleId } } }).google?.accounts?.id

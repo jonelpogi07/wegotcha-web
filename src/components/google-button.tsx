@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '@/context/ThemeContext'
 import { GOOGLE_CLIENT_ID, isEmbeddedBrowser, loadGoogle } from '@/lib/google'
+import { language } from '@/lib/language'
 import { t } from '@/lib/t'
 
 /** Google's own button. Gives back a login token that only the server can trust. */
@@ -27,7 +28,7 @@ export function GoogleButton({ onToken }: { onToken: (idToken: string) => void }
           size: 'large',
           theme: resolvedTheme === 'dark' ? 'filled_black' : 'outline',
           width: Math.min(parent.clientWidth || 320, 400),
-          locale: (globalThis as { __wegotchaLang?: string }).__wegotchaLang === 'tl' ? 'fil' : 'en',
+          locale: language() === 'tl' ? 'fil' : 'en',
         })
       },
       () => !gone && setFailed(true),
