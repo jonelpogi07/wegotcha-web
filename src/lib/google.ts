@@ -1,7 +1,7 @@
 import { language } from './language.ts'
 
 /** Public, not a secret. Empty hides every Google button. */
-export const GOOGLE_CLIENT_ID: string = import.meta.env?.VITE_GOOGLE_CLIENT_ID ?? ''
+export const GOOGLE_CLIENT_ID: string = import.meta.env?.VITE_GOOGLE_CLIENT_ID ?? '876240509620-rg9m4b48p6qc6koo0jqpapk7eh7q91sb.apps.googleusercontent.com'
 
 /** Google refuses to log people in inside the browsers of Messenger, Facebook and similar apps. */
 export function isEmbeddedBrowser(userAgent: string): boolean {
