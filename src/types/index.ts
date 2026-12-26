@@ -1809,3 +1809,9 @@ export interface StaffActionDTO {
   action: string
   at: string
 }
+
+/** What someone picks and writes when the other side cancelled or did not come. The note is for the admin only. */
+export interface NoShowReport {
+  kind: 'CANCELLED' | 'NO_SHOW'
+  note?: string
+}

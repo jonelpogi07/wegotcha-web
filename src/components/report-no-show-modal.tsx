@@ -4,32 +4,34 @@ import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
+import type { NoShowReport } from '@/types'
 
 const MAX_NOTE_LENGTH = 500
 
 export function ReportNoShowModal({
   open,
   onOpenChange,
-  reasons,
+  who,
   onSubmit,
   loading,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  reasons: string[]
-  onSubmit: (reason: string, note: string) => Promise<void> | void
+  /** Shown in the choices, already translated: Client, Gigster or Provider. */
+  who: string
+  onSubmit: (report: NoShowReport) => Promise<void>
   loading?: boolean
 }) {
-  const [reason, setReason] = useState(reasons[0])
+  const [kind, setKind] = useState<NoShowReport['kind']>('CANCELLED')
   const [note, setNote] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     if (open) {
-      setReason(reasons[0])
+      setKind('CANCELLED')
       setNote('')
     }
-  }, [open, reasons])
+  }, [open])
 
   function autoResize() {
     const el = textareaRef.current
@@ -46,7 +48,7 @@ export function ReportNoShowModal({
 
   async function submit() {
     try {
-      await onSubmit(reason, note)
+      await onSubmit({ kind, note: note.trim() || undefined })
       onOpenChange(false)
       setNote('')
     } catch (e) {
@@ -62,22 +64,22 @@ export function ReportNoShowModal({
           <DialogDescription>{t('Select a reason and optionally add a note.')}</DialogDescription>
         </DialogHeader>
         <div className="mt-4 flex flex-col gap-2" role="radiogroup">
-          {reasons.map((r) => {
-            const selected = reason === r
+          {([['CANCELLED', t('{0} Cancelled', who)], ['NO_SHOW', t('{0} No-Show', who)]] as const).map(([value, label]) => {
+            const selected = kind === value
             return (
               <button
-                key={r}
+                key={value}
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                onClick={() => setReason(r)}
+                onClick={() => setKind(value)}
                 className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition ${
                   selected
                     ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                     : 'border-border bg-card text-foreground hover:border-[var(--accent-primary)]'
                 }`}
               >
-                <span>{r}</span>
+                <span>{label}</span>
                 {selected ? (
                   <span className="rounded-full bg-[var(--accent-primary)] px-2 py-0.5 text-[10px] font-bold text-[var(--accent-foreground)]">{t('Selected')}</span>
                 ) : null}
@@ -89,7 +91,7 @@ export function ReportNoShowModal({
           ref={textareaRef}
           className="mt-3 min-h-[110px] text-sm"
           rows={4}
-          placeholder={t('Optional note')}
+          placeholder={t('Optional note. Only the admin can read it.')}
           value={note}
           showCount={false}
           onChange={(e) => {

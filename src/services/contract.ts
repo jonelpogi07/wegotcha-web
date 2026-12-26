@@ -85,6 +85,7 @@ import type {
   ForgotPasswordRequest,
   GigcoinTopupRequestDTO,
   JobPostDTO,
+  NoShowReport,
   JobSearchParams,
   LoginRequest,
   Page,
@@ -208,7 +209,7 @@ export interface WegotchaApi {
     /** POST /jobs/{id}/cancel */
     cancel(id: number): Promise<JobPostDTO>
     /** POST /jobs/{id}/report-no-show (no body) */
-    reportNoShow(id: number): Promise<JobPostDTO>
+    reportNoShow(id: number, report: NoShowReport): Promise<JobPostDTO>
     /** POST /jobs/search-nearby-gigsters */
     searchNearbyGigsters(req: SearchNearbyGigstersRequest): Promise<SearchNearbyGigstersResponse>
   }
@@ -447,7 +448,7 @@ export interface WegotchaApi {
     /** POST /applications/{id}/cancel (applicant cancels their own application) */
     cancel(id: number): Promise<ApplicationDTO>
     /** POST /applications/{id}/report-no-show (no body) */
-    reportNoShow(id: number): Promise<ApplicationDTO>
+    reportNoShow(id: number, report: NoShowReport): Promise<ApplicationDTO>
     /** POST /applications/{id}/respond-invitation */
     respondToInvitation(id: number, accept: boolean): Promise<ApplicationDTO>
   }

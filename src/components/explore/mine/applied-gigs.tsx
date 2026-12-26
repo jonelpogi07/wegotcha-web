@@ -304,13 +304,13 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
       <ReportNoShowModal
         open={reportTarget != null}
         onOpenChange={(o) => !o && setReportTarget(null)}
-        reasons={[t('Client Cancelled'), t('Client No-Show')]}
+        who={t('Client')}
         loading={reporting}
-        onSubmit={async (_reason, _note) => {
+        onSubmit={async (report) => {
           if (!reportTarget) return
           setReporting(true)
           try {
-            await api.applications.reportNoShow(reportTarget.id)
+            await api.applications.reportNoShow(reportTarget.id, report)
             toast.success(t('Report submitted'))
             setReportTarget(null)
             await refreshAll()

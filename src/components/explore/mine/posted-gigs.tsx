@@ -426,19 +426,15 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
        ) : null}<ReportNoShowModal
           open={reportOpen}
           onOpenChange={setReportOpen}
-          reasons={[t('{0} Cancelled', worker), t('{0} No-Show', worker)]}
+          who={worker}
           loading={reporting}
-onSubmit={async (_reason, _note) => {
+          onSubmit={async (report) => {
             setReporting(true)
             try {
-              await api.jobs.reportNoShow(job.id)
+              await api.jobs.reportNoShow(job.id, report)
               toast.success(t('Report submitted'))
               setReportOpen(false)
               await refreshAll()
-            } catch (cause) {
-              toast.error(t('Could not submit report'), {
-                description: cause instanceof Error ? cause.message : t('Please try again.'),
-              })
             } finally {
               setReporting(false)
             }

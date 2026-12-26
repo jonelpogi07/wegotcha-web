@@ -258,7 +258,7 @@ const springBootApi: WegotchaApi = {
     complete: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/complete`)),
     screen: (id) => data(http.post<ScreeningUnlockResponse>(`/jobs/${id}/screen`)),
     cancel: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/cancel`)),
-    reportNoShow: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/report-no-show`)),
+    reportNoShow: (id, report) => data(http.post<JobPostDTO>(`/jobs/${id}/report-no-show`, report)),
     applications: (jobId, page = 0, size = 20) =>
       data(http.get<Page<ApplicationDTO>>(`/applications/job/${jobId}`, { params: { page, size } })),
     apply: (jobId, req) => data(http.post<ApplicationDTO>(`/jobs/${jobId}/apply`, req)),
@@ -461,7 +461,7 @@ const springBootApi: WegotchaApi = {
     withdrawOffer: (id, offerId) => data(http.post<ApplicationDTO>(`/applications/${id}/withdraw-offer`, { offerId })),
     decline: (id) => data(http.post<ApplicationDTO>(`/applications/${id}/decline`)),
     cancel: (id) => data(http.post<ApplicationDTO>(`/applications/${id}/cancel`)),
-    reportNoShow: (id) => data(http.post<ApplicationDTO>(`/applications/${id}/report-no-show`)),
+    reportNoShow: (id, report) => data(http.post<ApplicationDTO>(`/applications/${id}/report-no-show`, report)),
     respondToInvitation: (id, accept) => data(http.post<ApplicationDTO>(`/applications/${id}/respond-invitation`, { response: accept ? 'accept' : 'decline' })),
   },
   chat: {
