@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { isServiceBooking } from '@/lib/service-booking'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -50,14 +51,14 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
     setScreening(true)
     try {
    await api.applications.screen(app.id)
-   toast.success(`Screening ${app.applicant.fullName.split(' ')[0]}`, {
-     description: 'You can now message this applicant. Contact numbers show once you both accept.',
+   toast.success(t('Screening {0}', app.applicant.fullName.split(' ')[0]), {
+     description: t('You can now message this applicant. Contact numbers show once you both accept.'),
    })
    await refreshAll()
    upsertScreeningThread()
    void globalMutate(CHAT_THREADS_KEY)
     } catch (e) {
-      toast.error('Could not screen applicant', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not screen applicant'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setScreening(false)
     }
@@ -93,12 +94,12 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
     setAccepting(true)
     try {
       await api.applications.accept(app.id)
-      toast.success(`Offer sent to ${app.applicant.fullName.split(' ')[0]}`, {
-        description: 'They have to accept it before the gig starts.',
+      toast.success(t('Offer sent to {0}', app.applicant.fullName.split(' ')[0]), {
+        description: t('They have to accept it before the gig starts.'),
       })
       await refreshAll()
     } catch (e) {
-      toast.error('Could not accept applicant', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not accept applicant'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setAccepting(false)
     }
@@ -108,11 +109,11 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
     setDeclining(true)
     try {
       await api.applications.decline(app.id)
-      toast.success('Applicant declined', { description: 'They have been notified of your decision.' })
+      toast.success(t('Applicant declined'), { description: t('They have been notified of your decision.') })
       setConfirmDecline(false)
       await refreshAll()
     } catch (e) {
-      toast.error('Could not decline applicant', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not decline applicant'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setDeclining(false)
     }
@@ -137,7 +138,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
               <div className="inline-flex items-center gap-2">
                 <RatingInline average={app.applicant.ratingAverage} count={app.applicant.ratingCount} />
                 <span className="text-xs text-muted-foreground whitespace-nowrap">
-                  {app.applicantCompletedGigs ?? app.applicant.completedGigs ?? app.applicant.ratingCount} completed
+                  {t('{0} completed', app.applicantCompletedGigs ?? app.applicant.completedGigs ?? app.applicant.ratingCount)}
                 </span>
               </div>
               <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
@@ -175,12 +176,12 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
       ) : null}
       {contactUnlocked && app.applicantContact?.gcashNumber && job.paymentMethods.includes('GCASH') ? (
         <details className="rounded-xl border border-border p-3">
-          <summary className="cursor-pointer text-sm font-semibold">Pay by GCash</summary>
+          <summary className="cursor-pointer text-sm font-semibold">{t('Pay by GCash')}</summary>
           <div className="pt-3">
             <GcashDetails
               account={{ name: app.applicantContact.gcashAccountName, number: app.applicantContact.gcashNumber, qrUrl: app.applicantContact.gcashQrUrl }}
               fallbackName={app.applicant.fullName}
-              label={`${app.applicant.fullName} GCash`}
+              label={t('{0} GCash', app.applicant.fullName)}
             />
           </div>
         </details>
@@ -192,16 +193,16 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
            className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full font-bold')}
          >
            <MessageCircle aria-hidden="true" />
-           Message
+           {t('Message')}
          </button>
        ) : (isInvited || isOffered) && isServiceBooking(job) ? (
-        job.status === 'OPEN' ? <p className="text-xs text-muted-foreground">Waiting for the provider to accept.</p> : null
+        job.status === 'OPEN' ? <p className="text-xs text-muted-foreground">{t('Waiting for the provider to accept.')}</p> : null
        ) : (isInvited || isOffered) && job.status === 'OPEN' ? (
         <div className="flex flex-col gap-2">
           <p className="text-xs text-muted-foreground">
              {isOffered
-               ? '🔒 Offer sent — waiting for the gigster to accept.'
-               : '🔒 Invitation sent — waiting for the gigster to accept it.'}
+               ? t('🔒 Offer sent — waiting for the gigster to accept.')
+               : t('🔒 Invitation sent — waiting for the gigster to accept it.')}
           </p>
            <div className="grid grid-cols-[1fr_1.35fr] gap-2">
              <Button
@@ -211,21 +212,21 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
                disabled={declining}
              >
                <X className="size-4 shrink-0" />
-               {isOffered ? 'Cancel Offer' : 'Cancel Invite'}
+               {isOffered ? t('Cancel Offer') : t('Cancel Invite')}
              </Button>
              <Button
                className="h-10 px-3 text-xs font-bold whitespace-nowrap sm:text-sm bg-muted text-muted-foreground"
                disabled
              >
                <Lock className="size-4 shrink-0" />
-                Screen
+                {t('Screen')}
              </Button>
            </div>
         </div>
       ) : app.status === 'PENDING' && job.status === 'OPEN' ? (
         <>
           <p className="text-xs text-muted-foreground">
-             🔒 Screen this applicant to unlock chat
+             {t('🔒 Screen this applicant to unlock chat')}
           </p>
           <div className="grid grid-cols-[1fr_1.35fr] gap-2">
             <Button
@@ -235,7 +236,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
               disabled={declining || screening}
             >
               <X className="size-4 shrink-0" />
-              Reject
+              {t('Reject')}
             </Button>
             <Button
               className="h-10 px-3 text-xs font-bold whitespace-nowrap sm:text-sm"
@@ -247,7 +248,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
               ) : (
                 <UserCheck className="size-4 shrink-0" aria-hidden="true" />
               )}
-               Screen
+               {t('Screen')}
             </Button>
           </div>
         </>
@@ -262,7 +263,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
           disabled={declining}
         >
           <X className="size-4 shrink-0" />
-          Reject
+          {t('Reject')}
         </Button>
       ) : isScreening ? (
         <div className="grid grid-cols-[1fr_1.35fr] gap-2">
@@ -273,7 +274,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
             disabled={declining || accepting}
           >
             <X className="size-4 shrink-0" />
-            Reject
+            {t('Reject')}
           </Button>
           <Button
             className="h-10 bg-success px-3 text-xs font-bold whitespace-nowrap hover:bg-success/90 sm:text-sm"
@@ -285,7 +286,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
             ) : (
               <UserCheck className="size-4 shrink-0" aria-hidden="true" />
             )}
-            Send Offer
+            {t('Send Offer')}
           </Button>
         </div>
       ) : null}
@@ -294,12 +295,12 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
         open={confirmDecline}
         onOpenChange={setConfirmDecline}
         intent="destructive"
-        title={isInvited ? `Cancel invitation to ${app.applicant.fullName.split(' ')[0]}?` : `Reject ${app.applicant.fullName.split(' ')[0]}'s pitch?`}
+        title={isInvited ? t('Cancel invitation to {0}?', app.applicant.fullName.split(' ')[0]) : t('Reject {0}\'s pitch?', app.applicant.fullName.split(' ')[0])}
         description={isInvited
-          ? 'They will be notified that the invitation has been cancelled.'
-          : 'They will be notified and removed from your active applicants for this gig.'}
-        confirmLabel={isInvited ? 'Cancel invitation' : 'Reject applicant'}
-        cancelLabel={isInvited ? 'Keep invitation' : 'Keep for now'}
+          ? t('They will be notified that the invitation has been cancelled.')
+          : t('They will be notified and removed from your active applicants for this gig.')}
+        confirmLabel={isInvited ? t('Cancel invitation') : t('Reject applicant')}
+        cancelLabel={isInvited ? t('Keep invitation') : t('Keep for now')}
         loading={declining}
         onConfirm={decline}
       />
@@ -309,11 +310,11 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
           <div className="w-full max-w-sm rounded-2xl bg-card p-5">
             <>
               <p className="text-sm font-semibold">
-                Screen {app.applicant.fullName}? This unlocks direct messaging so you can interview them before accepting. Contact numbers and the exact place show once you both accept.
+                {t('Screen {0}? This unlocks direct messaging so you can interview them before accepting. Contact numbers and the exact place show once you both accept.', app.applicant.fullName)}
               </p>
               <div className="mt-4 flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={() => setConfirmScreen(false)}>Cancel</Button>
-                <Button className="flex-1" onClick={confirmScreenFn} disabled={screening}>Confirm &amp; Screen</Button>
+                <Button variant="outline" className="flex-1" onClick={() => setConfirmScreen(false)}>{t('Cancel')}</Button>
+                <Button className="flex-1" onClick={confirmScreenFn} disabled={screening}>{t('Confirm & Screen')}</Button>
               </div>
             </>
           </div>

@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { CodeButton } from '@/components/arrival-code'
 import { useCallback, useRef, useState } from 'react'
 import { canChat, contactShared } from '@/lib/application-access'
@@ -77,15 +78,15 @@ export function JobDetailsPage() {
     setResponding(accept ? 'accept' : 'decline')
     try {
       await api.applications.respondToInvitation(applicationId, accept)
-      toast.success(accept ? 'Accepted' : 'Declined', {
+      toast.success(accept ? t('Accepted') : t('Declined'), {
         description: accept
-          ? 'The client has been notified. Contact details unlock once you are hired.'
-          : 'You have been removed from this gig.',
+          ? t('The client has been notified. Contact details unlock once you are hired.')
+          : t('You have been removed from this gig.'),
       })
       await refreshAll()
     } catch (e) {
-      toast.error(accept ? 'Could not accept invitation' : 'Could not decline invitation', {
-        description: e instanceof Error ? e.message : 'Please try again.',
+      toast.error(accept ? t('Could not accept invitation') : t('Could not decline invitation'), {
+        description: e instanceof Error ? e.message : t('Please try again.'),
       })
     } finally {
       setResponding(null)
@@ -120,7 +121,7 @@ export function JobDetailsPage() {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
         <BrandLoader />
-        <span className="sr-only">Loading gig</span>
+        <span className="sr-only">{t('Loading gig')}</span>
       </div>
     )
   }
@@ -128,10 +129,10 @@ export function JobDetailsPage() {
   if (error || !job) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
-        <p className="text-lg font-bold">Gig not found</p>
-        <p className="text-sm text-muted-foreground">It may have been removed or filled already.</p>
+        <p className="text-lg font-bold">{t('Gig not found')}</p>
+        <p className="text-sm text-muted-foreground">{t('It may have been removed or filled already.')}</p>
         <Link to="/explore" className={buttonVariants({ variant: 'outline' })}>
-          Back to Explore
+          {t('Back to Explore')}
         </Link>
       </div>
     )
@@ -157,9 +158,9 @@ export function JobDetailsPage() {
     <>
       <header className="sticky top-0 z-30 flex h-[calc(4rem+env(safe-area-inset-top))] shrink-0 items-center justify-between gap-2 pt-[env(safe-area-inset-top)] border-b border-border/80 bg-background px-4">
         <div className="flex min-w-0 items-center gap-2">
-          <Button variant="ghost" size="icon-lg" onClick={goBack} aria-label="Back">
+          <Button variant="ghost" size="icon-lg" onClick={goBack} aria-label={t('Back')}>
             <ArrowLeft aria-hidden="true" />
-            <span className="sr-only">Back</span>
+            <span className="sr-only">{t('Back')}</span>
           </Button>
           <span className="truncate text-sm font-semibold">
             {CATEGORY_LABELS[job.category]}
@@ -170,13 +171,13 @@ export function JobDetailsPage() {
           {user && !isAdmin && !isOwner ? (
             <FeatureTutorialModal
               tutorialId="apply-to-gig"
-              title="Apply to Gig"
-              description="A quick guide to applying and tracking your pitch."
+              title={t('Apply to Gig')}
+              description={t('A quick guide to applying and tracking your pitch.')}
               steps={APPLY_TO_GIG_TUTORIAL_STEPS}
               autoShow={showApplyTutorial}
               onDismiss={handleApplyTutorialDismiss}
               triggerLabel=""
-              triggerAriaLabel="How applying to a gig works"
+              triggerAriaLabel={t('How applying to a gig works')}
               triggerIcon={HelpCircle}
               triggerClassName="size-12 rounded-full border border-border bg-card p-0 text-muted-foreground hover:bg-muted hover:text-foreground"
             />
@@ -189,19 +190,19 @@ export function JobDetailsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <UrgencyBadge timing={job.timing} />
             {job.status !== 'OPEN' ? <JobStatusBadge status={job.status} /> : null}
-            <span className="text-xs text-muted-foreground">{`${isBooking ? 'Booked' : 'Posted'} ${timeAgo(job.createdAt)}`}</span>
+            <span className="text-xs text-muted-foreground">{`${isBooking ? t('Booked') : t('Posted')} ${timeAgo(job.createdAt)}`}</span>
           </div>
           <h1 className="text-balance text-2xl leading-tight font-extrabold">{job.title}</h1>
           <div className="flex items-end justify-between gap-3 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4">
             <div>
               <p className="text-xs font-semibold text-[var(--accent-ink)] dark:text-[var(--accent-ink)]">
-                {job.sourceType === 'MERCHANT' ? 'Runner fee offered' : isDirectService ? 'Service rate' : COMPENSATION_TYPE_LABELS[job.compensationType]}
+                {job.sourceType === 'MERCHANT' ? t('Runner fee offered') : isDirectService ? t('Service rate') : COMPENSATION_TYPE_LABELS[job.compensationType]}
               </p>
               <p className="text-3xl font-extrabold text-[var(--accent-ink)]">{formatPay(job.amount, job.compensationType)}</p>
               {job.isNegotiable && <NegotiableBadge className="mt-2" />}
             </div>
             <div className="flex flex-col items-end gap-1">
-              <span className="text-[11px] font-medium text-[var(--accent-ink)] dark:text-[var(--accent-ink)]">Paid via</span>
+              <span className="text-[11px] font-medium text-[var(--accent-ink)] dark:text-[var(--accent-ink)]">{t('Paid via')}</span>
               <div className="flex gap-1">
                 {job.paymentMethods.map((m) => (
                   <PaymentPill key={m} method={m} />
@@ -213,13 +214,13 @@ export function JobDetailsPage() {
 
         {isDirectService ? (
           <p className="w-fit rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-bold text-[var(--accent-ink)]">
-            Private booking for {targetProvider?.name ?? 'the selected service provider'}
+            {t('Private booking for {0}', targetProvider?.name ?? t('the selected service provider'))}
           </p>
         ) : null}
 
         {job.sourceType === 'MERCHANT' ? (
           <section aria-labelledby="order-items-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-            <h2 id="order-items-heading" className="text-sm font-bold">Order items</h2>
+            <h2 id="order-items-heading" className="text-sm font-bold">{t('Order items')}</h2>
             <ul className="space-y-2 text-sm">
               {(job.orderItems ?? []).map((item) => (
                 <li key={item.productId} className="flex items-start justify-between gap-3">
@@ -229,15 +230,15 @@ export function JobDetailsPage() {
               ))}
             </ul>
             <div className="space-y-1 border-t border-border pt-2 text-sm">
-              <p className="flex justify-between"><span>Estimated item cost</span><strong>₱{(job.itemSubtotal ?? 0).toFixed(2)}</strong></p>
-              <p className="flex justify-between"><span>Runner fee offered</span><strong>₱{(job.serviceFee ?? job.amount).toFixed(2)}</strong></p>
+              <p className="flex justify-between"><span>{t('Estimated item cost')}</span><strong>₱{(job.itemSubtotal ?? 0).toFixed(2)}</strong></p>
+              <p className="flex justify-between"><span>{t('Runner fee offered')}</span><strong>₱{(job.serviceFee ?? job.amount).toFixed(2)}</strong></p>
             </div>
           </section>
         ) : null}
 
         {isDirectService ? (
           <section aria-labelledby="service-packages-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-            <h2 id="service-packages-heading" className="text-sm font-bold">Selected service packages</h2>
+            <h2 id="service-packages-heading" className="text-sm font-bold">{t('Selected service packages')}</h2>
             <ul className="space-y-2 text-sm">
               {(job.orderItems ?? []).map((item) => (
                 <li key={item.productId} className="flex justify-between gap-3">
@@ -246,14 +247,14 @@ export function JobDetailsPage() {
               ))}
             </ul>
             <div className="space-y-1 border-t border-border pt-2 text-sm">
-              <p className="flex justify-between"><span>Service rate</span><span>₱{job.amount.toFixed(2)}</span></p>
+              <p className="flex justify-between"><span>{t('Service rate')}</span><span>₱{job.amount.toFixed(2)}</span></p>
               {platformFee > 0 ? (
-                <p className="flex justify-between"><span>Service fee ({platformFeePercent}%)</span><span>₱{platformFee.toFixed(2)}</span></p>
+                <p className="flex justify-between"><span>{t('Service fee ({0}%)', platformFeePercent)}</span><span>₱{platformFee.toFixed(2)}</span></p>
               ) : null}
-              <p className="flex justify-between font-bold"><span>{isOwner ? 'Total to pay provider' : 'The client pays you'}</span><span>₱{clientTotal.toFixed(2)}</span></p>
+              <p className="flex justify-between font-bold"><span>{isOwner ? t('Total to pay provider') : t('The client pays you')}</span><span>₱{clientTotal.toFixed(2)}</span></p>
               {platformFee > 0 && isProviderView ? (
                 <p className="text-xs text-muted-foreground">
-                  Service fee ({platformFeePercent}%) ₱{platformFee.toFixed(2)} — deducted from your GigCoins on completion
+                  {t('Service fee ({0}%) ₱{1} — deducted from your GigCoins on completion', platformFeePercent, platformFee.toFixed(2))}
                 </p>
               ) : null}
             </div>
@@ -263,44 +264,44 @@ export function JobDetailsPage() {
         {/* The server sends the venue only to the poster, an admin, the booked worker and the accepted applicant. */}
         {job.location ? (
           <section aria-labelledby="venue-heading" className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
-            <h2 id="venue-heading" className="text-sm font-bold">Where the work happens</h2>
+            <h2 id="venue-heading" className="text-sm font-bold">{t('Where the work happens')}</h2>
             <RouteMap pickup={job.location} />
           </section>
         ) : null}
 
         <dl className="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-card p-4">
-          <InfoRow icon={CalendarDays} label="Schedule" value={formatSchedule(job)} />
-          {job.estimatedDuration ? <InfoRow icon={Hourglass} label="Est. duration" value={job.estimatedDuration} /> : null}
+          <InfoRow icon={CalendarDays} label={t('Schedule')} value={formatSchedule(job)} />
+          {job.estimatedDuration ? <InfoRow icon={Hourglass} label={t('Est. duration')} value={job.estimatedDuration} /> : null}
           <InfoRow
             icon={MapPin}
-            label="Location"
+            label={t('Location')}
             value={`${job.barangay}, ${job.city}`}
           />
-          {job.landmark ? <InfoRow icon={Landmark} label="Landmark" value={job.landmark} /> : null}
+          {job.landmark ? <InfoRow icon={Landmark} label={t('Landmark')} value={job.landmark} /> : null}
           {isBooking || job.visibility === 'DIRECT' ? (
-            <InfoRow icon={Users} label="Booking" value={bookingLine(job, !isOwner)} />
+            <InfoRow icon={Users} label={t('Booking')} value={bookingLine(job, !isOwner)} />
           ) : (
             // The count also holds gigsters the poster invited, who may not have pitched yet.
-            <InfoRow icon={Users} label="Applicants" value={`${job.applicantCount} interested`} />
+            <InfoRow icon={Users} label={t('Applicants')} value={`${job.applicantCount} interested`} />
           )}
         </dl>
 
         <section aria-labelledby="desc-heading" className="flex flex-col gap-2">
           <h2 id="desc-heading" className="text-sm font-bold">
-            {isBooking ? 'About the booking' : 'About the gig'}
+            {isBooking ? t('About the booking') : t('About the gig')}
           </h2>
           <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/90">{job.description}</p>
         </section>
 
         {job.images.length > 0 && (
           <section aria-labelledby="photos-heading" className="flex flex-col gap-3">
-            <h2 id="photos-heading" className="text-sm font-bold">Gig photos</h2>
-            <div className="grid grid-cols-2 gap-3 w-full" role="region" aria-label="Gig photos">
+            <h2 id="photos-heading" className="text-sm font-bold">{t('Gig photos')}</h2>
+            <div className="grid grid-cols-2 gap-3 w-full" role="region" aria-label={t('Gig photos')}>
               {job.images.map((src, i) => (
                 <img
                   key={i}
                   src={src}
-                  alt={`Gig photo ${i + 1}`}
+                  alt={t('Gig photo {0}', i + 1)}
                   onClick={() => setLightbox(i)}
                   className="cursor-pointer aspect-square w-full rounded-xl object-cover border border-border bg-secondary"
                 />
@@ -311,7 +312,7 @@ export function JobDetailsPage() {
 
         <section aria-labelledby="poster-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
           <h2 id="poster-heading" className="text-xs font-semibold text-muted-foreground">
-            {isBooking ? 'Booked by' : 'Posted by'}
+            {isBooking ? t('Booked by') : t('Posted by')}
           </h2>
           <div className="flex items-center gap-3">
             <UserAvatar user={job.poster} className="size-12 text-base" />
@@ -327,18 +328,18 @@ export function JobDetailsPage() {
               <VerifiedBadge />
             </p>
           ) : (
-            <p className="text-xs text-muted-foreground">{isBooking ? 'This client' : 'This poster'} has not verified their phone yet.</p>
+            <p className="text-xs text-muted-foreground">{t('{0} has not verified their phone yet.', isBooking ? t('This client') : t('This poster'))}</p>
           )}
         </section>
 
         {myApplication ? (
-          <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4" aria-label={isBooking ? 'Booking' : 'Your pitch'}>
+          <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4" aria-label={isBooking ? t('Booking') : t('Your pitch')}>
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold">{isBooking ? 'Booking' : 'Your pitch'}</h2>
+              <h2 className="text-sm font-bold">{isBooking ? t('Booking') : t('Your pitch')}</h2>
               <ApplicationStatusBadge status={shownStatus(myApplication.status, job.status)} />
             </div>
             {isBooking
-              ? <p className="text-sm">{`${job.poster.fullName} booked ${isDirectService ? 'your service' : 'you'}.`}</p>
+              ? <p className="text-sm">{t('{0} booked {1}.', job.poster.fullName, isDirectService ? t('your service') : t('you'))}</p>
               : <p className="text-sm text-muted-foreground italic">{`"${myApplication.pitch}"`}</p>}
             {pricing ? (
               <OfferNegotiationPanel
@@ -352,14 +353,14 @@ export function JobDetailsPage() {
               />
             ) : myApplication.quoteAmount ? (
               <p className="text-xs font-semibold text-muted-foreground">
-                {`${myApplication.offerStatus === 'ACCEPTED' ? 'Agreed price' : myApplication.offerBy === 'POSTER' ? "Client's price" : 'Your price'}: ${formatPay(myApplication.quoteAmount, job.compensationType)}`}
+                {`${myApplication.offerStatus === 'ACCEPTED' ? t('Agreed price') : myApplication.offerBy === 'POSTER' ? t('Client\'s price') : t('Your price')}: ${formatPay(myApplication.quoteAmount, job.compensationType)}`}
               </p>
             ) : null}
             {answering && !isBooking ? (
               <p className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
                 {myApplication.status === 'OFFERED'
-                  ? 'The client offered you this gig.'
-                  : 'The client invited you to apply.'}
+                  ? t('The client offered you this gig.')
+                  : t('The client invited you to apply.')}
               </p>
             ) : null}
             {contactShared(myApplication.status) ? (
@@ -367,14 +368,14 @@ export function JobDetailsPage() {
             ) : job.status !== 'OPEN' || myApplication.status === 'REJECTED' ? null : (
               <p className="text-xs text-muted-foreground">
                 {isBooking && answering
-                  ? 'Accept to take this booking. Contact numbers and the exact place show after you accept.'
+                  ? t('Accept to take this booking. Contact numbers and the exact place show after you accept.')
                   : myApplication.status === 'OFFERED'
-                  ? 'Accept the offer to take this gig. Contact numbers and the exact place show once you both accept.'
+                  ? t('Accept the offer to take this gig. Contact numbers and the exact place show once you both accept.')
                   : myApplication.status === 'INVITED'
-                    ? 'Accept the invitation to go through the client\u2019s screening.'
+                    ? t('Accept the invitation to go through the client’s screening.')
                     : myApplication.status === 'SCREENING'
-                      ? 'You can message the client. Contact numbers and the exact place show once you both accept.'
-                      : 'Messaging unlocks when the client screens you. Contact numbers and the exact place show once you both accept.'}
+                      ? t('You can message the client. Contact numbers and the exact place show once you both accept.')
+                      : t('Messaging unlocks when the client screens you. Contact numbers and the exact place show once you both accept.')}
               </p>
             )}
             {answering && needsHiringFee(job) ? <LowBalanceNote /> : null}
@@ -387,7 +388,7 @@ export function JobDetailsPage() {
                   disabled={responding !== null}
                 >
                   {responding === 'decline' ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X className="size-4" />}
-                  Decline
+                  {t('Decline')}
                 </Button>
                 {pricing ? null : <Button
                   className="h-10 font-bold"
@@ -395,7 +396,7 @@ export function JobDetailsPage() {
                   disabled={responding !== null}
                 >
                   {responding === 'accept' ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}
-                  {isBooking ? 'Accept booking' : myApplication.status === 'OFFERED' ? 'Accept Offer' : 'Accept Invitation'}
+                  {isBooking ? t('Accept booking') : myApplication.status === 'OFFERED' ? t('Accept Offer') : t('Accept Invitation')}
                 </Button>}
               </div>
             ) : null}
@@ -405,7 +406,7 @@ export function JobDetailsPage() {
                 className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full font-bold')}
               >
                 <MessageCircle aria-hidden="true" />
-                {`Message ${job.poster.fullName.split(' ')[0]}`}
+                {t('Message {0}', job.poster.fullName.split(' ')[0])}
               </Link>
             ) : null}
           </section>
@@ -449,7 +450,7 @@ export function JobDetailsPage() {
       )}
 
       <PhotoLightbox
-        items={job.images.map<LightboxItem>((src, i) => ({ src, name: `Gig photo ${i + 1}`, isImage: true }))}
+        items={job.images.map<LightboxItem>((src, i) => ({ src, name: t('Gig photo {0}', i + 1), isImage: true }))}
         index={lightbox}
         onClose={closeLightbox}
         onIndexChange={setLightbox}
@@ -494,7 +495,7 @@ function GigAction({
   if (isAdmin) {
     return (
       <Button className={big} onClick={onApply}>
-        Return to Admin
+        {t('Return to Admin')}
       </Button>
     )
   }
@@ -503,11 +504,11 @@ function GigAction({
       <>
         {!booking && applicantCount > 0 ? (
           <Link to={`/explore?tab=gigs&pill=mine&gig=${jobId}`} className={cn(buttonVariants(), big)}>
-            See applicants ({applicantCount})
+            {t('See applicants ({0})', applicantCount)}
           </Link>
         ) : null}
         <Link to={`/jobs/${jobId}/edit`} className={cn(buttonVariants({ variant: 'outline' }), big)}>
-          {booking ? 'Edit booking' : 'Edit gig'}
+          {booking ? t('Edit booking') : t('Edit gig')}
         </Link>
       </>
     )
@@ -516,7 +517,7 @@ function GigAction({
     return (
       <Button disabled variant="secondary" className={big}>
         <CheckCircle2 aria-hidden="true" />
-        {booking ? 'Booking received' : invited ? 'Invitation received' : 'Pitch sent'}
+        {booking ? t('Booking received') : invited ? t('Invitation received') : t('Pitch sent')}
       </Button>
     )
   }
@@ -525,21 +526,21 @@ function GigAction({
       return (
         <Button variant="outline" className={big} onClick={onOpenRating}>
           <CheckCircle2 aria-hidden="true" />
-          {hasRatedByMe ? 'Edit Your Rating' : 'Rate this Gig'}
+          {hasRatedByMe ? t('Edit Your Rating') : t('Rate this Gig')}
         </Button>
       )
     }
     return (
       <Button disabled variant="secondary" className={big}>
         <Clock aria-hidden="true" />
-        {booking ? (accepted && jobStatus === 'IN_PROGRESS' ? 'You accepted this booking' : 'This booking is closed') : accepted && jobStatus === 'IN_PROGRESS' ? 'You were hired' : 'No longer accepting pitches'}
+        {booking ? (accepted && jobStatus === 'IN_PROGRESS' ? t('You accepted this booking') : t('This booking is closed')) : accepted && jobStatus === 'IN_PROGRESS' ? t('You were hired') : t('No longer accepting pitches')}
       </Button>
     )
   }
   if (isGuest) {
     return (
       <Link to={loginHref(`/jobs/${jobId}`)} className={cn(buttonVariants(), big)}>
-        Log in to send a pitch
+        {t('Log in to send a pitch')}
       </Link>
     )
   }
@@ -547,7 +548,7 @@ function GigAction({
   return (
     <Button className={big} onClick={onApply}>
       <Send aria-hidden="true" />
-      Apply / Send Pitch
+      {t('Apply / Send Pitch')}
     </Button>
   )
 }

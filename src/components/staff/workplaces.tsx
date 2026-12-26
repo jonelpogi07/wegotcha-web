@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { BriefcaseBusiness } from 'lucide-react'
@@ -14,15 +15,15 @@ export function Workplaces() {
   if (!data?.length) return null
   return (
     <section aria-labelledby="workplaces-heading" className="flex flex-col gap-3">
-      <h2 id="workplaces-heading" className="text-sm font-bold">Where I am staff</h2>
+      <h2 id="workplaces-heading" className="text-sm font-bold">{t('Where I am staff')}</h2>
       {data.map((w) => w.active ? (
         <Link key={w.id} to={workPath(w.kind, w.businessId)} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-colors hover:bg-secondary">
           <BriefcaseBusiness className="size-5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold">{w.name}</span>
-            <span className="block truncate text-xs text-muted-foreground">{KIND_LABELS[w.kind]} · owned by {w.ownerName}</span>
+            <span className="block truncate text-xs text-muted-foreground">{t('{0} · owned by {1}', KIND_LABELS[w.kind], w.ownerName)}</span>
           </span>
-          <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">Staff</span>
+          <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">{t('Staff')}</span>
         </Link>
       ) : <Invite key={w.id} invite={w} />)}
     </section>
@@ -37,10 +38,10 @@ export function Invite({ invite }: { invite: WorkplaceDTO }) {
     setBusy(true)
     try {
       await (accept ? api.staff.accept(invite.id) : api.staff.remove(invite.id))
-      toast.success(accept ? `You are now staff of ${invite.name}` : 'Invite declined')
+      toast.success(accept ? t('You are now staff of {0}', invite.name) : t('Invite declined'))
       await refreshAll()
     } catch (e) {
-      toast.error('Could not answer the invite', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not answer the invite'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setBusy(false)
     }
@@ -48,10 +49,10 @@ export function Invite({ invite }: { invite: WorkplaceDTO }) {
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3">
-      <p className="text-sm"><strong>{invite.ownerName}</strong> wants you to help run <strong>{invite.name}</strong>. You will answer orders or bookings for them.</p>
+      <p className="text-sm"><strong>{invite.ownerName}</strong>{' '}{t('wants you to help run')}{' '}<strong>{invite.name}</strong>{t('. You will answer orders or bookings for them.')}</p>
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="outline" disabled={busy} onClick={() => void answer(false)}>Decline</Button>
-        <Button disabled={busy} onClick={() => void answer(true)}>Accept</Button>
+        <Button variant="outline" disabled={busy} onClick={() => void answer(false)}>{t('Decline')}</Button>
+        <Button disabled={busy} onClick={() => void answer(true)}>{t('Accept')}</Button>
       </div>
     </div>
   )

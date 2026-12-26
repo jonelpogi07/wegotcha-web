@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { loginHref } from '@/components/require-auth'
@@ -35,9 +36,9 @@ export function GigsterDetailSheet({
   const chosen = services.find((service) => selected.includes(service.id))
   const metaPills = [
     gigster.rateType ? RATE_TYPE_VIEW_LABELS[gigster.rateType] : null,
-    gigster.isNegotiable ? 'Negotiable' : null,
+    gigster.isNegotiable ? t('Negotiable') : null,
     gigster.availableDays?.length
-      ? gigster.availableDays.length >= WEEKDAYS.length ? 'Anytime' : gigster.availableDays.join(', ')
+      ? gigster.availableDays.length >= WEEKDAYS.length ? t('Anytime') : gigster.availableDays.join(', ')
       : null,
   ].filter((label): label is string => Boolean(label))
 
@@ -62,7 +63,7 @@ export function GigsterDetailSheet({
               </div>
               <RatingInline average={gigster.ratingAverage} count={gigster.ratingCount} />
               <p className="mt-1 text-xs text-muted-foreground">
-                {plural(gigster.completedGigs, 'gig', 'gigs')} completed{gigster.barangay ? ` · ${formatLocation(gigster.barangay, gigster.city)}` : null}
+                {t('{0} completed{1}', plural(gigster.completedGigs, 'gig', 'gigs'), gigster.barangay ? ` · ${formatLocation(gigster.barangay, gigster.city)}` : null)}
               </p>
               {metaPills.length ? (
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -83,7 +84,7 @@ export function GigsterDetailSheet({
 
           {services.length ? (
             <>
-              <h3 className="text-base font-extrabold">Services</h3>
+              <h3 className="text-base font-extrabold">{t('Services')}</h3>
               <PackagePicker
                 packages={services}
                 selected={selected}
@@ -94,7 +95,7 @@ export function GigsterDetailSheet({
             </>
           ) : (
             <div className="space-y-2">
-              <h3 className="text-base font-extrabold">Services</h3>
+              <h3 className="text-base font-extrabold">{t('Services')}</h3>
               {gigster.skills.length ? (
                 <div className="flex flex-wrap gap-1.5">
                   {gigster.skills.map((skill) => (
@@ -105,28 +106,28 @@ export function GigsterDetailSheet({
                 </div>
               ) : null}
               <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
-                No priced services yet. Invite this gigster to one of your gigs instead.
+                {t('No priced services yet. Invite this gigster to one of your gigs instead.')}
               </p>
             </div>
           )}
         </div>
         <div className="shrink-0 space-y-2 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button className="h-12 w-full font-bold" disabled={!chosen} onClick={() => setBooking(true)}>
-            {chosen ? `Book · ₱${chosen.rate}` : 'Select a service to book'}
+            {chosen ? t('Book · ₱{0}', chosen.rate) : t('Select a service to book')}
           </Button>
           {onInvite ? (
             <Button variant="outline" className="h-11 w-full font-bold" onClick={() => onInvite(gigster)}>
-              Invite to Gig
+              {t('Invite to Gig')}
             </Button>
           ) : (
             <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>
-              Log in to Invite
+              {t('Log in to Invite')}
             </Link>
           )}
           {onInvite ? (
             <div className="flex gap-2">
               <Button variant="ghost" className="h-9 flex-1 text-xs" onClick={() => setReporting(true)}>
-                Report user
+                {t('Report user')}
               </Button>
               <Button
                 variant="ghost"
@@ -136,12 +137,12 @@ export function GigsterDetailSheet({
                   setBlocking(true)
                   try {
                     await api.blocks.block(gigster.id)
-                    toast.success(`You blocked ${gigster.fullName}`)
+                    toast.success(t('You blocked {0}', gigster.fullName))
                     // Refetch the gigster lists so the blocked person disappears now, not on the next visit.
                     void mutate((key) => Array.isArray(key) && key[0] === '/jobs/search-nearby-gigsters')
                     onClose()
                   } catch (e) {
-                    toast.error('Could not block this user', {
+                    toast.error(t('Could not block this user'), {
                       description: e instanceof Error ? e.message : undefined,
                     })
                   } finally {
@@ -149,7 +150,7 @@ export function GigsterDetailSheet({
                   }
                 }}
               >
-                Block user
+                {t('Block user')}
               </Button>
             </div>
           ) : null}

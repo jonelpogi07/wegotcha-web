@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -10,10 +11,10 @@ import { api } from '@/services/api'
 import type { PartnerRiderDTO, RiderVehicleType } from '@/types'
 
 const VEHICLE_LABELS: Record<RiderVehicleType, string> = {
-  MOTORCYCLE: 'Motorcycle',
-  BICYCLE: 'Bicycle',
-  E_BIKE: 'E-bike',
-  OTHER: 'Other',
+  MOTORCYCLE: t('Motorcycle'),
+  BICYCLE: t('Bicycle'),
+  E_BIKE: t('E-bike'),
+  OTHER: t('Other'),
 }
 
 /** Apply to become a Partner Rider, or resubmit after a rejection. */
@@ -25,7 +26,7 @@ export function RiderApplyForm({ rider, onSaved }: { rider?: PartnerRiderDTO | n
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (vehicleType === 'MOTORCYCLE' && !plateNumber.trim()) {
-      toast.error('A motorcycle needs a plate number')
+      toast.error(t('A motorcycle needs a plate number'))
       return
     }
     setSaving(true)
@@ -36,10 +37,10 @@ export function RiderApplyForm({ rider, onSaved }: { rider?: PartnerRiderDTO | n
       }
       if (rider) await api.partnerRiders.resubmit(request)
       else await api.partnerRiders.apply(request)
-      toast.success(rider ? 'Application sent again' : 'Application sent to admin')
+      toast.success(rider ? t('Application sent again') : t('Application sent to admin'))
       await onSaved()
     } catch (cause) {
-      toast.error('Could not send your application', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+      toast.error(t('Could not send your application'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
       setSaving(false)
     }
@@ -48,9 +49,9 @@ export function RiderApplyForm({ rider, onSaved }: { rider?: PartnerRiderDTO | n
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="rider-vehicle">Vehicle</Label>
+        <Label htmlFor="rider-vehicle">{t('Vehicle')}</Label>
         <Select value={vehicleType} onValueChange={(value) => setVehicleType(value as RiderVehicleType)}>
-          <SelectTrigger id="rider-vehicle" aria-label="Vehicle type" className="h-11 w-full rounded-xl">
+          <SelectTrigger id="rider-vehicle" aria-label={t('Vehicle type')} className="h-11 w-full rounded-xl">
             <SelectValue>{VEHICLE_LABELS[vehicleType]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -63,16 +64,16 @@ export function RiderApplyForm({ rider, onSaved }: { rider?: PartnerRiderDTO | n
 
       {vehicleType === 'MOTORCYCLE' ? (
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="rider-plate">Plate number</Label>
+          <Label htmlFor="rider-plate">{t('Plate number')}</Label>
           <Input id="rider-plate" value={plateNumber} onChange={(event) => setPlateNumber(event.target.value)} maxLength={20} required />
         </div>
       ) : null}
 
-      <GcashStatus need="An admin checks it with your application. Add it before you apply." />
+      <GcashStatus need={t('An admin checks it with your application. Add it before you apply.')} />
 
       <Button type="submit" className="h-11 w-full font-bold" disabled={saving}>
         {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-        {rider ? 'Send application again' : 'Apply as Partner Rider'}
+        {rider ? t('Send application again') : t('Apply as Partner Rider')}
       </Button>
     </form>
   )

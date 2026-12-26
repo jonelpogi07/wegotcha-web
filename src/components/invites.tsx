@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { BrandLoader } from '@/components/brand-loader'
@@ -37,7 +38,7 @@ export function Invites() {
       localStorage.removeItem(KEPT)
       void refreshAll()
     } catch (cause) {
-      setResult({ ok: false, text: cause instanceof Error ? cause.message : 'Please try again.' })
+      setResult({ ok: false, text: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
       setSending(false)
     }
@@ -47,8 +48,8 @@ export function Invites() {
     if (!error) return <BrandLoader />
     return (
       <>
-        <p className="text-sm text-muted-foreground">Could not load this page.</p>
-        <Button variant="outline" className="h-11 w-fit" onClick={() => void mutate()}>Try again</Button>
+        <p className="text-sm text-muted-foreground">{t('Could not load this page.')}</p>
+        <Button variant="outline" className="h-11 w-fit" onClick={() => void mutate()}>{t('Try again')}</Button>
       </>
     )
   }
@@ -56,17 +57,17 @@ export function Invites() {
     <>
       {data.on ? (
         <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-          <h2 className="font-bold">Invite a friend</h2>
-          <p className="text-sm text-muted-foreground">{inviteReward(data.inviterCoins, data.friendCoins)} after both your IDs are approved and your friend finishes a first order, gig or stay with someone else.</p>
+          <h2 className="font-bold">{t('Invite a friend')}</h2>
+          <p className="text-sm text-muted-foreground">{t('{0} after both your IDs are approved and your friend finishes a first order, gig or stay with someone else.', inviteReward(data.inviterCoins, data.friendCoins))}</p>
           <p className="rounded-xl bg-secondary py-3 text-center text-2xl font-extrabold tracking-widest">{data.code}</p>
-          <Button className="h-12 font-bold" onClick={() => void shareLink(invitePath(data.code), 'Join me on wegotcha', inviteText(data.code))}>Share my code</Button>
-          <p className="text-sm text-muted-foreground">{data.joined} joined, {data.finished} finished. You earned {data.earned} GigCoins.</p>
+          <Button className="h-12 font-bold" onClick={() => void shareLink(invitePath(data.code), t('Join me on wegotcha'), inviteText(data.code))}>{t('Share my code')}</Button>
+          <p className="text-sm text-muted-foreground">{t('{0} joined, {1} finished. You earned {2} GigCoins.', data.joined, data.finished, data.earned)}</p>
         </section>
       ) : null}
       <form onSubmit={(event) => void send(event)} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-        <Label htmlFor="invite-code">Do you have a code?</Label>
-        <Input id="invite-code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} maxLength={40} autoComplete="off" autoCapitalize="characters" placeholder="From a friend or a promo" className="h-12" />
-        <Button type="submit" variant="outline" className="h-12 font-bold" disabled={sending || !code.trim()}>{sending ? 'Checking...' : 'Use code'}</Button>
+        <Label htmlFor="invite-code">{t('Do you have a code?')}</Label>
+        <Input id="invite-code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} maxLength={40} autoComplete="off" autoCapitalize="characters" placeholder={t('From a friend or a promo')} className="h-12" />
+        <Button type="submit" variant="outline" className="h-12 font-bold" disabled={sending || !code.trim()}>{sending ? t('Checking...') : t('Use code')}</Button>
         {result ? <p role={result.ok ? 'status' : 'alert'} className={result.ok ? 'text-sm font-semibold' : 'text-sm font-semibold text-destructive'}>{result.text}</p> : null}
       </form>
     </>

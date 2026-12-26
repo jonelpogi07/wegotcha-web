@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Link } from 'react-router'
 import { Inbox } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -8,7 +9,7 @@ export function Loading() {
   return (
     <div className="flex justify-center py-12" role="status">
       <BrandLoader />
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{t('Loading')}</span>
     </div>
   )
 }

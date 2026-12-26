@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Loader2, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -25,16 +26,16 @@ export function RiderJobCard({ job, onAccept }: { job: RiderJobDTO; onAccept: (j
     <li className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-bold">
-          Delivery · Order #{job.id}
+          {t('Delivery · Order #{0}', job.id)}
         </span>
-        {job.distanceToPickupKm > 0 ? <span className="text-[11px] text-muted-foreground">{job.distanceToPickupKm.toFixed(1)} km to pickup</span> : null}
+        {job.distanceToPickupKm > 0 ? <span className="text-[11px] text-muted-foreground">{t('{0} km to pickup', job.distanceToPickupKm.toFixed(1))}</span> : null}
       </div>
       <div className="flex items-start gap-2 text-sm">
         <MapPin className="mt-0.5 size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="truncate font-semibold">{job.pickupLabel ?? 'Pickup'}</p>
+          <p className="truncate font-semibold">{job.pickupLabel ?? t('Pickup')}</p>
           <p className="truncate text-xs text-muted-foreground">
-            → {[job.dropoffBarangay, job.dropoffCity].filter(Boolean).join(', ') || job.dropoffLabel || 'Drop-off'} · {job.tripKm.toFixed(1)} km
+            {t('→ {0} · {1} km', [job.dropoffBarangay, job.dropoffCity].filter(Boolean).join(', ') || job.dropoffLabel || t('Drop-off'), job.tripKm.toFixed(1))}
           </p>
         </div>
       </div>
@@ -54,33 +55,33 @@ export function RiderJobCard({ job, onAccept }: { job: RiderJobDTO; onAccept: (j
         ) : null}
         <div className={job.items?.length ? 'mt-2 space-y-0.5 border-t border-border pt-2' : 'space-y-0.5'}>
           <p className="flex justify-between gap-2">
-            <span>Item subtotal</span>
+            <span>{t('Item subtotal')}</span>
             <span>{formatPeso(itemSubtotal)}</span>
           </p>
           {serviceFee > 0 ? (
             <p className="flex justify-between gap-2">
-              <span>Service fee{job.feePercent != null ? ` (${job.feePercent}%)` : ''}</span>
+              <span>{t('Service fee{0}', job.feePercent != null ? ` (${job.feePercent}%)` : '')}</span>
               <span>{formatPeso(serviceFee)}</span>
             </p>
           ) : null}
           <p className="flex justify-between gap-2">
-            <span>Runner fee</span>
+            <span>{t('Runner fee')}</span>
             <span className="font-bold text-success-ink">{formatPeso(job.deliveryFee)}</span>
           </p>
           <p className="flex justify-between gap-2 border-t border-border pt-1 font-bold">
-            <span>{cod ? 'Client pays cash on delivery' : 'Client pays the store online'}</span>
+            <span>{cod ? t('Client pays cash on delivery') : t('Client pays the store online')}</span>
             <span>{formatPeso(job.orderTotal)}</span>
           </p>
         </div>
       </div>
       <p className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold">
         {cod
-          ? `Bring ${formatPeso(job.orderTotal - job.deliveryFee)} cash to pay the store at pickup. Collect ${formatPeso(job.orderTotal)} from the client at the door.`
-          : `Collect ${formatPeso(job.deliveryFee)} cash from the store at pickup.`}
+          ? t('Bring {0} cash to pay the store at pickup. Collect {1} from the client at the door.', formatPeso(job.orderTotal - job.deliveryFee), formatPeso(job.orderTotal))
+          : t('Collect {0} cash from the store at pickup.', formatPeso(job.deliveryFee))}
       </p>
       <Button className="h-10 w-full font-bold" disabled={busy} onClick={() => void accept()}>
         {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-        Accept
+        {t('Accept')}
       </Button>
     </li>
   )

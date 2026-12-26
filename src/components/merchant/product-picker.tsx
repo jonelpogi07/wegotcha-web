@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Minus, Plus } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import type { MerchantProductDTO } from '@/types'
@@ -37,7 +38,7 @@ export function ProductPicker({
                     <button
                       type="button"
                       className="flex size-7 items-center justify-center rounded-full border border-border"
-                      aria-label={`Remove one ${product.name}`}
+                      aria-label={t('Remove one {0}', product.name)}
                       disabled={quantity === 0}
                       onClick={() => onChange(product.id, quantity <= 1 ? null : { ...selection[product.id], quantity: quantity - 1 })}
                     >
@@ -47,24 +48,24 @@ export function ProductPicker({
                     <button
                       type="button"
                       className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground"
-                      aria-label={`Add one ${product.name}`}
+                      aria-label={t('Add one {0}', product.name)}
                       onClick={() => onChange(product.id, { quantity: quantity + 1, notes: selection[product.id]?.notes ?? '' })}
                     >
                       <Plus className="size-3" aria-hidden="true" />
                     </button>
                   </div>
                 ) : (
-                  <span className="text-[10px] font-bold text-muted-foreground">Out of stock</span>
+                  <span className="text-[10px] font-bold text-muted-foreground">{t('Out of stock')}</span>
                 )}
               </div>
               {quantity > 0 ? (
                 <label className="flex flex-col gap-1 text-[10px] font-semibold text-muted-foreground">
-                  Item notes
+                  {t('Item notes')}
                   <Input
                     value={selection[product.id]?.notes ?? ''}
                     onChange={(event) => onChange(product.id, { quantity, notes: event.target.value })}
                     className="h-8 text-xs font-normal text-foreground"
-                    placeholder="Optional"
+                    placeholder={t('Optional')}
                   />
                 </label>
               ) : null}

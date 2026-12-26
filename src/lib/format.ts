@@ -1,3 +1,4 @@
+import { t } from './t.ts'
 import type {
   ApplicationStatus,
   CompensationType,
@@ -22,18 +23,18 @@ import {
 
 /** Canonical category/skill labels used by gigs, gigsters, filters and service skills. */
 export const CATEGORY_LABELS: Record<JobCategory, string> = {
-  ERRANDS_DELIVERY: 'Errands & Delivery',
-  HOME_REPAIR: 'Home Repair',
-  CLEANING: 'Cleaning',
-  EVENTS: 'Events',
-  DIGITAL_ADMIN: 'Digital/Admin',
-  BEAUTY_GROOMING: 'Beauty & Grooming',
-  APPLIANCE_AIRCON: 'Appliance & Aircon Care',
-  MOVING_HAULING: 'Moving & Hauling',
-  CAREGIVING_PET: 'Caregiving & Pet/Home Sitting',
-  TUTORING_LESSONS: 'Tutoring & Lessons',
-  PHOTOGRAPHY_MEDIA: 'Photography & Media',
-  OTHER: 'Other',
+  ERRANDS_DELIVERY: t('Errands & Delivery'),
+  HOME_REPAIR: t('Home Repair'),
+  CLEANING: t('Cleaning'),
+  EVENTS: t('Events'),
+  DIGITAL_ADMIN: t('Digital/Admin'),
+  BEAUTY_GROOMING: t('Beauty & Grooming'),
+  APPLIANCE_AIRCON: t('Appliance & Aircon Care'),
+  MOVING_HAULING: t('Moving & Hauling'),
+  CAREGIVING_PET: t('Caregiving & Pet/Home Sitting'),
+  TUTORING_LESSONS: t('Tutoring & Lessons'),
+  PHOTOGRAPHY_MEDIA: t('Photography & Media'),
+  OTHER: t('Other'),
 }
 
 export const CATEGORIES = Object.keys(CATEGORY_LABELS) as JobCategory[]
@@ -42,32 +43,32 @@ export const CATEGORIES = Object.keys(CATEGORY_LABELS) as JobCategory[]
 export const GIG_CATEGORIES = CATEGORIES.filter((category) => category !== 'ERRANDS_DELIVERY')
 
 export const MERCHANT_CATEGORY_LABELS: Record<MerchantCategory, string> = {
-  FOOD: 'Food',
-  DRINKS: 'Drinks',
-  RETAIL: 'Retail',
-  BAKERY: 'Bakery',
-  OTHER: 'Others',
+  FOOD: t('Food'),
+  DRINKS: t('Drinks'),
+  RETAIL: t('Retail'),
+  BAKERY: t('Bakery'),
+  OTHER: t('Others'),
 }
 
 export const MERCHANT_CATEGORIES = Object.keys(MERCHANT_CATEGORY_LABELS) as MerchantCategory[]
 
 export const SERVICE_CATEGORY_LABELS: Record<ServiceCategory, string> = {
-  PLUMBING: 'Plumbing',
-  AIRCON: 'Aircon',
-  ELECTRICAL: 'Electrical',
-  CLEANING: 'Cleaning',
-  CARPENTRY: 'Carpentry',
-  PAINTING: 'Painting',
-  APPLIANCE_REPAIR: 'Appliance Repair',
-  OTHER: 'Other',
+  PLUMBING: t('Plumbing'),
+  AIRCON: t('Aircon'),
+  ELECTRICAL: t('Electrical'),
+  CLEANING: t('Cleaning'),
+  CARPENTRY: t('Carpentry'),
+  PAINTING: t('Painting'),
+  APPLIANCE_REPAIR: t('Appliance Repair'),
+  OTHER: t('Other'),
 }
 
 export const SERVICE_CATEGORIES = Object.keys(SERVICE_CATEGORY_LABELS) as ServiceCategory[]
 
 /** Job-side compensation labels (UI copy for `CompensationType`). */
 export const COMPENSATION_TYPE_LABELS: Record<CompensationType, string> = {
-  FIXED: 'Per Gig',
-  HOURLY: 'Per Hour',
+  FIXED: t('Per Gig'),
+  HOURLY: t('Per Hour'),
 }
 
 /** Ordered list of weekday keys used across the app for availability. */
@@ -75,16 +76,16 @@ export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as con
 
 /** Rate type preference labels — shown as a payment-style tag with no peso amounts. */
 export const RATE_TYPE_LABELS: Record<GigsterRateType, string> = {
-  hourly: 'Per Hour',
-  per_gig: 'Per Gig',
-  both: 'Per Hour / Per Gig',
+  hourly: t('Per Hour'),
+  per_gig: t('Per Gig'),
+  both: t('Per Hour / Per Gig'),
 }
 
 /** Profile display labels for the preferred rate type. */
 export const RATE_TYPE_VIEW_LABELS: Record<GigsterRateType, string> = {
-  hourly: 'Hourly',
-  per_gig: 'Per gig',
-  both: 'Hourly & per gig',
+  hourly: t('Hourly'),
+  per_gig: t('Per gig'),
+  both: t('Hourly & per gig'),
 }
 
 /** Formats an ISO timestamp as "MMM YYYY" (e.g. "Nov 2026"). */
@@ -94,21 +95,21 @@ export function formatMemberSince(iso?: string | null) {
 }
 
 export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
-  APARTMENT: 'Apartment',
-  HOTEL: 'Hotel',
-  RESORT: 'Resort',
+  APARTMENT: t('Apartment'),
+  HOTEL: t('Hotel'),
+  RESORT: t('Resort'),
 }
 
 export const PROPERTY_TYPES = Object.keys(PROPERTY_TYPE_LABELS) as PropertyType[]
 
 export const STAY_STATUS_LABELS: Record<StayStatus, string> = {
-  PENDING: 'Pending',
-  AWAITING_PAYMENT: 'Waiting for downpayment',
-  CONFIRMED: 'Confirmed',
-  CHECKED_IN: 'Checked in',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
-  NO_SHOW: 'No-show',
+  PENDING: t('Pending'),
+  AWAITING_PAYMENT: t('Waiting for downpayment'),
+  CONFIRMED: t('Confirmed'),
+  CHECKED_IN: t('Checked in'),
+  COMPLETED: t('Completed'),
+  CANCELLED: t('Cancelled'),
+  NO_SHOW: t('No-show'),
 }
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -132,34 +133,34 @@ export function formatStayDates(checkIn: string, checkOut: string) {
 }
 
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
-  CASH: 'Cash',
-  GCASH: 'GCash',
-  MAYA: 'Maya',
+  CASH: t('Cash'),
+  GCASH: t('GCash'),
+  MAYA: t('Maya'),
 }
 
 export const PAYMENT_METHODS = Object.keys(PAYMENT_LABELS) as PaymentMethod[]
 
 export const TIMING_LABELS: Record<JobTiming, string> = {
-  URGENT: 'Today / Urgent',
-  SCHEDULED: 'Specific date',
-  FLEXIBLE: 'Flexible',
+  URGENT: t('Today / Urgent'),
+  SCHEDULED: t('Specific date'),
+  FLEXIBLE: t('Flexible'),
 }
 
 export const JOB_STATUS_LABELS: Record<JobStatus, string> = {
-  OPEN: 'Open',
-  IN_PROGRESS: 'In Progress',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
+  OPEN: t('Open'),
+  IN_PROGRESS: t('In Progress'),
+  COMPLETED: t('Completed'),
+  CANCELLED: t('Cancelled'),
 }
 
 export const APPLICATION_STATUS_LABELS: Record<ApplicationStatus, string> = {
-  INVITED: 'Invited',
-  PENDING: 'Pending',
-  SCREENING: 'Screening',
-  OFFERED: 'Offer',
-  ACCEPTED: 'Accepted',
-  REJECTED: 'Declined',
-  CANCELLED: 'Cancelled',
+  INVITED: t('Invited'),
+  PENDING: t('Pending'),
+  SCREENING: t('Screening'),
+  OFFERED: t('Offer'),
+  ACCEPTED: t('Accepted'),
+  REJECTED: t('Declined'),
+  CANCELLED: t('Cancelled'),
 }
 
 const peso = new Intl.NumberFormat('en-PH', {
@@ -179,7 +180,7 @@ export function timeAgo(iso: string) {
   if (!date) return ''
   const diff = Math.max(0, Date.now() - date.getTime())
   const mins = Math.round(diff / 60_000)
-  if (mins < 1) return 'just now'
+  if (mins < 1) return t('just now')
   if (mins < 60) return `${mins}m ago`
   const hrs = Math.round(mins / 60)
   if (hrs < 24) return `${hrs}h ago`
@@ -197,10 +198,10 @@ const scheduleFormat = new Intl.DateTimeFormat('en-PH', {
 })
 
 export function formatSchedule(job: Pick<JobPostDTO, 'timing' | 'scheduledAt'>) {
-  if (job.timing === 'URGENT') return 'Today, as soon as possible'
-  if (job.timing === 'FLEXIBLE' || !job.scheduledAt) return 'Flexible schedule'
+  if (job.timing === 'URGENT') return t('Today, as soon as possible')
+  if (job.timing === 'FLEXIBLE' || !job.scheduledAt) return t('Flexible schedule')
   const date = parseManilaDateTime(job.scheduledAt)
-  return date ? scheduleFormat.format(date) : 'Flexible schedule'
+  return date ? scheduleFormat.format(date) : t('Flexible schedule')
 }
 
 
@@ -223,11 +224,11 @@ export function formatDayLabel(iso: string) {
   const today = new Date()
   const todayKey = manilaDateKey(today)
   const dateKey = manilaDateKey(date)
-  if (dateKey === todayKey) return 'Today'
+  if (dateKey === todayKey) return t('Today')
 
   const todayParts = getManilaDateTimeParts(today)
   const yesterday = new Date(Date.UTC(todayParts.year, todayParts.month - 1, todayParts.day) - 24 * 60 * 60 * 1000)
-  if (dateKey === manilaDateKey(yesterday)) return 'Yesterday'
+  if (dateKey === manilaDateKey(yesterday)) return t('Yesterday')
   return formatManilaDateTime(date, { weekday: 'short', month: 'short', day: 'numeric' })
 }
 

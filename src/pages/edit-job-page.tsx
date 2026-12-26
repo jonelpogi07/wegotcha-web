@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useState, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -88,11 +89,11 @@ export function EditJobPage() {
         setIsNegotiable(j.isNegotiable ?? false)
         setImages((j.images ?? []).map((url, i) => ({ id: `existing-${i}`, url })))
       })
-      .catch(() => toast.error('Could not load gig'))
+      .catch(() => toast.error(t('Could not load gig')))
       .finally(() => setIsLoading(false))
   }, [jobId, navigate])
 
-  useDocumentTitle(job?.title ? `Edit: ${job.title}` : 'Edit Gig')
+  useDocumentTitle(job?.title ? t('Edit: {0}', job.title) : t('Edit Gig'))
 
   useEffect(() => {
     return () => {
@@ -112,7 +113,7 @@ export function EditJobPage() {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
         <BrandLoader />
-        <span className="sr-only">Loading gig</span>
+        <span className="sr-only">{t('Loading gig')}</span>
       </div>
     )
   }
@@ -122,11 +123,11 @@ export function EditJobPage() {
   const amountNum = Number(amount)
   const minGigAmount = systemSettings?.minGigRate ?? 20
   const errors = {
-    title: title.trim().length < 5 ? 'Give your gig a short, clear title.' : null,
-    category: !category ? 'Pick a category.' : null,
-    amount: !amountNum || amountNum < minGigAmount ? `Enter an amount of at least ₱${minGigAmount}.` : null,
-    payment: paymentMethods.length === 0 ? 'Choose at least one payment method.' : null,
-    schedule: timing === 'SCHEDULED' && !scheduledAt ? 'Pick a date and time.' : null,
+    title: title.trim().length < 5 ? t('Give your gig a short, clear title.') : null,
+    category: !category ? t('Pick a category.') : null,
+    amount: !amountNum || amountNum < minGigAmount ? t('Enter an amount of at least ₱{0}.', minGigAmount) : null,
+    payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
+    schedule: timing === 'SCHEDULED' && !scheduledAt ? t('Pick a date and time.') : null,
   }
   const hasErrors = Object.values(errors).some(Boolean)
 
@@ -143,11 +144,11 @@ export function EditJobPage() {
     if (files.length === 0) return
     const remaining = MAX_IMAGES - images.length
     if (remaining <= 0) {
-      toast.error(`Maximum ${MAX_IMAGES} photos allowed.`)
+      toast.error(t('Maximum {0} photos allowed.', MAX_IMAGES))
       return
     }
     if (files.length > remaining) {
-      toast.error(`Only ${MAX_IMAGES} photos allowed. Extra files were skipped.`)
+      toast.error(t('Only {0} photos allowed. Extra files were skipped.', MAX_IMAGES))
     }
     const selected = files.slice(0, remaining)
     const next = [...images]
@@ -207,12 +208,12 @@ export function EditJobPage() {
         isNegotiable,
         ...venueEditFields(venueTouched, venue),
       })
-      toast.success('Gig updated')
+      toast.success(t('Gig updated'))
       await refreshAll()
       navigate(`/jobs/${jobId}`)
     } catch (err) {
-      toast.error('Could not update gig', {
-        description: err instanceof Error ? err.message : 'Please review your details and try again.',
+      toast.error(t('Could not update gig'), {
+        description: err instanceof Error ? err.message : t('Please review your details and try again.'),
       })
     } finally {
       setSubmitting(false)
@@ -230,23 +231,23 @@ export function EditJobPage() {
   return (
     <>
       <PageHeader
-        title={job && isDirectBooking(job) ? 'Edit booking' : 'Edit gig'}
+        title={job && isDirectBooking(job) ? t('Edit booking') : t('Edit gig')}
         action={
           <>
             <GigCoinBadge />
-            <span className="text-xs text-muted-foreground hidden sm:inline ml-2">Changes are saved to your posted gig</span>
+            <span className="text-xs text-muted-foreground hidden sm:inline ml-2">{t('Changes are saved to your posted gig')}</span>
           </>
         }
       />
-      <RequireAuth title="Log in to edit this gig">
+      <RequireAuth title={t('Log in to edit this gig')}>
         <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-6 px-4 pt-4 pb-6">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="title">What do you need done?</Label>
+            <Label htmlFor="title">{t('What do you need done?')}</Label>
             <Input
               id="title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Magpa-deliver ng kape sa Upaya Cafe"
+              placeholder={t('e.g. Magpa-deliver ng kape sa Upaya Cafe')}
               className="h-11 bg-card"
               aria-invalid={showErrors && Boolean(errors.title)}
             />
@@ -254,7 +255,7 @@ export function EditJobPage() {
           </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">Category</legend>
+            <legend className="mb-2 text-sm font-medium">{t('Category')}</legend>
             <div className="grid grid-cols-2 gap-2">
               {GIG_CATEGORIES.map((c) => (
                 <button
@@ -272,19 +273,19 @@ export function EditJobPage() {
           </fieldset>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="description">Details</Label>
+            <Label htmlFor="description">{t('Details')}</Label>
             <Textarea
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ano ang kailangan, gaano kalaki, may kailangan bang dalhin?"
+              placeholder={t('Ano ang kailangan, gaano kalaki, may kailangan bang dalhin?')}
               rows={4}
               className="bg-card"
             />
           </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">Compensation</legend>
+            <legend className="mb-2 text-sm font-medium">{t('Compensation')}</legend>
             <div className="grid grid-cols-2 gap-2">
               {(['FIXED', 'HOURLY'] as const).map((t) => (
                 <button
@@ -299,7 +300,7 @@ export function EditJobPage() {
               ))}
             </div>
             <Label htmlFor="amount" className="sr-only">
-              Amount in pesos
+              {t('Amount in pesos')}
             </Label>
             <div className="relative">
               <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg font-bold text-muted-foreground">
@@ -315,19 +316,19 @@ export function EditJobPage() {
                 aria-invalid={showErrors && Boolean(errors.amount)}
               />
               <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted-foreground">
-                {compensationType === 'HOURLY' ? '/ hour' : 'total'}
+                {compensationType === 'HOURLY' ? '/ hour' : t('total')}
               </span>
             </div>
             {err('amount')}
             <div className="flex items-center gap-2 pt-1">
-              <span id="edit-negotiable-label" className="text-sm font-medium">Negotiable rate</span>
+              <span id="edit-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
               <ToggleSwitch aria-labelledby="edit-negotiable-label" checked={isNegotiable} onChange={setIsNegotiable} />
-              <span className="text-[11px] text-muted-foreground">Open to counter-offers from Gigsters</span>
+              <span className="text-[11px] text-muted-foreground">{t('Open to counter-offers from Gigsters')}</span>
             </div>
           </fieldset>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">Payment method</legend>
+            <legend className="mb-2 text-sm font-medium">{t('Payment method')}</legend>
             <div className="grid grid-cols-3 gap-2">
               {PAYMENT_METHODS.map((m) => (
                 <button
@@ -346,18 +347,18 @@ export function EditJobPage() {
 
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="location">Barangay / City</Label>
+              <Label htmlFor="location">{t('Barangay / City')}</Label>
               <LocationSelect
                 id="location"
                 value={locationKey}
                 onValueChange={setLocationKey}
                 className="h-11"
-                ariaLabel="Barangay / City"
+                ariaLabel={t('Barangay / City')}
               />
             </div>
-            <LandmarkInput id="landmark" label="Landmark" value={landmark} onChange={setLandmark} />
+            <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} />
             {job.applicantCount > 0 ? (
-              <p className="text-xs text-muted-foreground">The exact place can't change once someone has applied.</p>
+              <p className="text-xs text-muted-foreground">{t('The exact place can\'t change once someone has applied.')}</p>
             ) : (
               <VenuePinField
                 kind="gig"
@@ -376,7 +377,7 @@ export function EditJobPage() {
           </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">When?</legend>
+            <legend className="mb-2 text-sm font-medium">{t('When?')}</legend>
             <div className="grid grid-cols-3 gap-2">
               {(['URGENT', 'SCHEDULED', 'FLEXIBLE'] as const).map((t) => (
                 <button
@@ -402,43 +403,43 @@ export function EditJobPage() {
             ) : null}
               <>
                 <Label htmlFor="duration" className="mt-2">
-                  Estimated duration (optional)
+                  {t('Estimated duration (optional)')}
                 </Label>
                 <Input
                   id="duration"
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
-                  placeholder="e.g. 2-3 hours"
+                  placeholder={t('e.g. 2-3 hours')}
                   className="h-11 bg-card"
                 />
               </>
           </fieldset>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">Gig photos</legend>
+            <legend className="mb-2 text-sm font-medium">{t('Gig photos')}</legend>
             <p className="text-xs text-muted-foreground">
-              Up to {MAX_IMAGES} photos. Remove photos you no longer need or add new ones.
+              {t('Up to {0} photos. Remove photos you no longer need or add new ones.', MAX_IMAGES)}
             </p>
-            <div ref={imagesScrollRef} className="grid grid-cols-2 gap-3 w-full" role="region" aria-label="Gig photos">
+            <div ref={imagesScrollRef} className="grid grid-cols-2 gap-3 w-full" role="region" aria-label={t('Gig photos')}>
               {images.map((img, i) => (
                 <div key={i} className="relative group aspect-square w-full rounded-xl overflow-hidden border border-border bg-secondary">
                   <img
                     src={img.url}
-                    alt={`Gig photo ${i + 1}`}
+                    alt={t('Gig photo {0}', i + 1)}
                     className="object-cover w-full h-full"
                   />
                   {i === 0 && (
                     <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
-                      Cover
+                      {t('Cover')}
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={() => removeImage(i)}
-                    aria-label={`Remove photo ${i + 1}`}
+                    aria-label={t('Remove photo {0}', i + 1)}
                     className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
                   >
-                    <span className="sr-only">Remove</span>
+                    <span className="sr-only">{t('Remove')}</span>
                     <Trash2 className="size-3.5" aria-hidden="true" />
                   </button>
                 </div>
@@ -460,7 +461,7 @@ export function EditJobPage() {
                   >
                     <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />
                     <span className="text-xs text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors">
-                      Add photos
+                      {t('Add photos')}
                     </span>
                   </button>
                 </div>
@@ -470,11 +471,11 @@ export function EditJobPage() {
 
           <div className="flex gap-3">
             <Button type="button" variant="outline" onClick={() => navigate(`/jobs/${jobId}`)} className="h-12 text-base font-bold flex-1">
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button type="submit" className="h-12 text-base font-bold flex-1" disabled={submitting || isUploading}>
               {submitting || isUploading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Check aria-hidden="true" />}
-              Save changes
+              {t('Save changes')}
             </Button>
           </div>
         </form>

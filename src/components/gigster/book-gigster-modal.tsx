@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Loader2 } from 'lucide-react'
@@ -69,15 +70,15 @@ export function BookGigsterModal({
     event.preventDefault()
     if (!user || paymentMethods.length === 0 || selected.length === 0) return
     if (timing === 'SCHEDULED' && !scheduledAt) {
-      toast.error('Pick a date and time.')
+      toast.error(t('Pick a date and time.'))
       return
     }
     if (!bookingPin) {
-      toast.error('Set where the gig will happen.')
+      toast.error(t('Set where the gig will happen.'))
       return
     }
     if (!locationKey) {
-      toast.error('Choose a place first.')
+      toast.error(t('Choose a place first.'))
       return
     }
     if (!(await ensurePhone())) return
@@ -111,8 +112,8 @@ export function BookGigsterModal({
         openHomePinSheet()
         return
       }
-      toast.error('Could not book gigster', {
-        description: message || 'Please review your details and try again.',
+      toast.error(t('Could not book gigster'), {
+        description: message || t('Please review your details and try again.'),
       })
     } finally {
       submitLockRef.current = false
@@ -122,11 +123,11 @@ export function BookGigsterModal({
 
   return (
     <>
-      <BottomSheetModal isOpen={open} onClose={onClose} title={`Book ${gigster.fullName}`}>
+      <BottomSheetModal isOpen={open} onClose={onClose} title={t('Book {0}', gigster.fullName)}>
         {user ? (
           <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
-              <section className="rounded-2xl bg-secondary p-3" aria-label="Booking summary">
+              <section className="rounded-2xl bg-secondary p-3" aria-label={t('Booking summary')}>
                 <ul className="space-y-1 text-xs text-muted-foreground">
                   {selected.map((service) => (
                     <li key={service.id} className="flex justify-between gap-2">
@@ -135,15 +136,15 @@ export function BookGigsterModal({
                   ))}
                 </ul>
                 <p className="mt-3 flex justify-between border-t border-border pt-2 font-extrabold">
-                  <span>Service rate</span><span>₱{total.toFixed(2)}</span>
+                  <span>{t('Service rate')}</span><span>₱{total.toFixed(2)}</span>
                 </p>
               </section>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="gigster-booking-location">Service location</Label>
+                <Label htmlFor="gigster-booking-location">{t('Service location')}</Label>
                 <LocationSelect id="gigster-booking-location" value={locationKey} onValueChange={setLocationKey} required />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="gigster-booking-landmark">Landmark (optional)</Label>
+                <Label htmlFor="gigster-booking-landmark">{t('Landmark (optional)')}</Label>
                 <Input id="gigster-booking-landmark" value={landmark} onChange={(event) => setLandmark(event.target.value)} />
               </div>
               <VenuePinField
@@ -155,9 +156,9 @@ export function BookGigsterModal({
                 onSaveAsHomeChange={setSaveAsHome}
               />
               <fieldset className="flex flex-col gap-2">
-                <legend className="text-sm font-semibold">When do you need it?</legend>
+                <legend className="text-sm font-semibold">{t('When do you need it?')}</legend>
                 <Select value={timing} onValueChange={(value) => setTiming(value as JobTiming)}>
-                  <SelectTrigger aria-label="When do you need it?" className="h-11 w-full rounded-xl">
+                  <SelectTrigger aria-label={t('When do you need it?')} className="h-11 w-full rounded-xl">
                     <SelectValue>{TIMING_LABELS[timing]}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -174,15 +175,15 @@ export function BookGigsterModal({
                 ) : null}
               </fieldset>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="gigster-booking-duration">Estimated duration (optional)</Label>
+                <Label htmlFor="gigster-booking-duration">{t('Estimated duration (optional)')}</Label>
                 <Input id="gigster-booking-duration" value={duration} onChange={(event) => setDuration(event.target.value.slice(0, 40))} />
               </div>
               <div className="flex items-center gap-2">
-                <span id="gigster-booking-negotiable-label" className="text-sm font-medium">Open to price negotiation</span>
+                <span id="gigster-booking-negotiable-label" className="text-sm font-medium">{t('Open to price negotiation')}</span>
                 <ToggleSwitch aria-labelledby="gigster-booking-negotiable-label" checked={isNegotiable} onChange={setIsNegotiable} />
               </div>
               <fieldset className="flex flex-col gap-2">
-                <legend className="text-sm font-semibold">Payment method</legend>
+                <legend className="text-sm font-semibold">{t('Payment method')}</legend>
                 <div className="flex gap-2">
                   {PAYMENT_METHODS.map((method) => (
                     <button
@@ -196,23 +197,23 @@ export function BookGigsterModal({
                     </button>
                   ))}
                 </div>
-                {paymentMethods.length === 0 ? <p className="text-xs text-destructive">Choose at least one payment method.</p> : null}
+                {paymentMethods.length === 0 ? <p className="text-xs text-destructive">{t('Choose at least one payment method.')}</p> : null}
               </fieldset>
               <p className="text-xs text-muted-foreground">
-                This direct booking is visible only to you, {gigster.fullName}, and admins.
+                {t('This direct booking is visible only to you, {0}, and admins.', gigster.fullName)}
               </p>
             </div>
             <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || paymentMethods.length === 0 || selected.length === 0}>
                 {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-                Send direct booking request
+                {t('Send direct booking request')}
               </Button>
             </div>
           </form>
         ) : (
           <div className="space-y-4 p-5 text-center">
-            <p className="text-sm text-muted-foreground">Log in to book this gigster.</p>
-            <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants(), 'w-full')}>Log in to continue</Link>
+            <p className="text-sm text-muted-foreground">{t('Log in to book this gigster.')}</p>
+            <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants(), 'w-full')}>{t('Log in to continue')}</Link>
           </div>
         )}
       </BottomSheetModal>

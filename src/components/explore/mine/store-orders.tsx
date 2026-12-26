@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { useEffect, useState } from 'react'
@@ -19,20 +20,20 @@ import type { MerchantOrderDTO, MerchantOrderStatus, WorkplaceDTO } from '@/type
 import { BrandLoader } from '@/components/brand-loader'
 
 const STATUS_LABELS: Record<MerchantOrderStatus, string> = {
-  PENDING_MERCHANT: 'Waiting for you',
-  SEARCHING_RIDER: 'Finding a rider',
-  PENDING_PAYMENT: 'Waiting for client payment',
-  PREPARING: 'Preparing',
-  READY_FOR_PICKUP: 'Ready for rider pickup',
-  PICKED_UP: 'Rider picked up',
-  DELIVERED: 'Delivered',
-  REJECTED_BY_MERCHANT: 'Declined',
-  CANCELLED: 'Cancelled',
-  EXPIRED: 'Expired',
+  PENDING_MERCHANT: t('Waiting for you'),
+  SEARCHING_RIDER: t('Finding a rider'),
+  PENDING_PAYMENT: t('Waiting for client payment'),
+  PREPARING: t('Preparing'),
+  READY_FOR_PICKUP: t('Ready for rider pickup'),
+  PICKED_UP: t('Rider picked up'),
+  DELIVERED: t('Delivered'),
+  REJECTED_BY_MERCHANT: t('Declined'),
+  CANCELLED: t('Cancelled'),
+  EXPIRED: t('Expired'),
 }
 
 /** Ticks every second so the reply countdown stays honest. */
-export function Countdown({ deadline, label = 'Reply within' }: { deadline: string | null; label?: string }) {
+export function Countdown({ deadline, label = t('Reply within') }: { deadline: string | null; label?: string }) {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000)
@@ -40,7 +41,7 @@ export function Countdown({ deadline, label = 'Reply within' }: { deadline: stri
   }, [])
   const left = secondsLeft(deadline, now)
   if (!deadline) return null
-  if (left <= 0) return <p className="text-xs font-semibold text-destructive">The reply window has closed.</p>
+  if (left <= 0) return <p className="text-xs font-semibold text-destructive">{t('The reply window has closed.')}</p>
   return (
     <p className="text-xs font-semibold text-warning-ink">
       {label} {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
@@ -69,7 +70,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
       setReason('')
       await onChanged()
     } catch (cause) {
-      toast.error('Could not update the order', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+      toast.error(t('Could not update the order'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
       setBusy(false)
     }
@@ -79,9 +80,9 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
     <li className="space-y-2 rounded-2xl border border-border bg-card p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-bold text-muted-foreground">Order #{order.id}</p>
-          <p className="font-semibold">{order.clientName || 'Customer'}</p>
-          <p className="truncate text-xs text-muted-foreground">Deliver to {order.dropoffLabel ?? `${order.barangay}, ${order.city}`}</p>
+          <p className="text-xs font-bold text-muted-foreground">{t('Order #{0}', order.id)}</p>
+          <p className="font-semibold">{order.clientName || t('Customer')}</p>
+          <p className="truncate text-xs text-muted-foreground">{t('Deliver to {0}', order.dropoffLabel ?? `${order.barangay}, ${order.city}`)}</p>
         </div>
         <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">{STATUS_LABELS[order.status]}</span>
       </div>
@@ -92,20 +93,20 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
         ))}
       </ul>
       <div className="space-y-0.5 text-sm">
-        <p className="flex justify-between"><span>Item subtotal</span><span>{formatPeso(order.itemSubtotal)}</span></p>
+        <p className="flex justify-between"><span>{t('Item subtotal')}</span><span>{formatPeso(order.itemSubtotal)}</span></p>
         {order.serviceFee > 0 ? (
-          <p className="flex justify-between"><span>Service fee ({order.feePercent ?? 10}%)</span><span>{formatPeso(order.serviceFee)}</span></p>
+          <p className="flex justify-between"><span>{t('Service fee ({0}%)', order.feePercent ?? 10)}</span><span>{formatPeso(order.serviceFee)}</span></p>
         ) : null}
-        <p className="flex justify-between"><span>Delivery fee</span><span>{formatPeso(order.deliveryFee)}</span></p>
-        <p className="flex justify-between font-bold"><span>{closed ? 'Order total' : cod ? 'The rider pays you at pickup' : 'You receive from the customer'}</span><span>{formatPeso(closed ? order.totalPayable : storeReceives(order))}</span></p>
+        <p className="flex justify-between"><span>{t('Delivery fee')}</span><span>{formatPeso(order.deliveryFee)}</span></p>
+        <p className="flex justify-between font-bold"><span>{closed ? t('Order total') : cod ? t('The rider pays you at pickup') : t('You receive from the customer')}</span><span>{formatPeso(closed ? order.totalPayable : storeReceives(order))}</span></p>
         {order.serviceFee > 0 && !closed ? (
           <p className="text-xs text-muted-foreground">
-            Service fee ({order.feePercent ?? 10}%) {formatPeso(order.serviceFee)} — deducted from {staff ? "the owner's" : 'your'} GigCoins on delivery
+            {t('Service fee ({0}%) {1} — deducted from {2} GigCoins on delivery', order.feePercent ?? 10, formatPeso(order.serviceFee), staff ? t('the owner\'s') : t('your'))}
           </p>
         ) : null}
       </div>
       {cod && !closed ? (
-        <p className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold">{`COD · Get ${formatPeso(storeReceives(order))} cash from the rider. The rider keeps the ${formatPeso(order.deliveryFee)} delivery fee.`}</p>
+        <p className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold">{t('COD · Get {0} cash from the rider. The rider keeps the {1} delivery fee.', formatPeso(storeReceives(order)), formatPeso(order.deliveryFee))}</p>
       ) : null}
 
       {!closed ? (
@@ -118,39 +119,39 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
         <>
           <Countdown deadline={order.merchantDeadline} />
           <div className="flex gap-2">
-            <Button className="flex-1 font-bold" disabled={busy} onClick={() => void run(() => api.merchantOrders.confirm(order.id), 'Order confirmed')}>
-              {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}Confirm
+            <Button className="flex-1 font-bold" disabled={busy} onClick={() => void run(() => api.merchantOrders.confirm(order.id), t('Order confirmed'))}>
+              {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}{t('Confirm')}
             </Button>
-            <Button className="flex-1" variant="outline" disabled={busy} onClick={() => setDeclineOpen(true)}>Reject</Button>
+            <Button className="flex-1" variant="outline" disabled={busy} onClick={() => setDeclineOpen(true)}>{t('Reject')}</Button>
           </div>
         </>
       ) : null}
 
-      {order.status === 'SEARCHING_RIDER' ? <p className="text-sm text-muted-foreground">Finding a rider. Do not prepare yet.</p> : null}
+      {order.status === 'SEARCHING_RIDER' ? <p className="text-sm text-muted-foreground">{t('Finding a rider. Do not prepare yet.')}</p> : null}
       {order.status === 'PENDING_PAYMENT' ? (
         <div className="space-y-2">
           <p className="text-sm font-semibold">
-            {order.paymentSubmittedAt ? staff ? 'Client says they paid the owner' : 'Client says they paid you' : "Waiting for the client's payment"}
+            {order.paymentSubmittedAt ? staff ? t('Client says they paid the owner') : t('Client says they paid you') : t('Waiting for the client\'s payment')}
           </p>
-          {order.referenceNumber ? <p className="text-xs text-muted-foreground">GCash ref {order.referenceNumber}</p> : null}
+          {order.referenceNumber ? <p className="text-xs text-muted-foreground">{t('GCash ref {0}', order.referenceNumber)}</p> : null}
           {order.proofUrl ? (
-            <img src={order.proofUrl} alt="Payment proof" className="w-full rounded-lg border border-border object-contain" />
+            <img src={order.proofUrl} alt={t('Payment proof')} className="w-full rounded-lg border border-border object-contain" />
           ) : null}
           {staff && !staff.canConfirmPayments ? (order.paymentSubmittedAt ? <p className="text-sm text-muted-foreground">{ASK_OWNER}</p> : null) : <div className="grid grid-cols-2 gap-2">
             <Button
               className="h-10 font-bold"
               disabled={busy || !order.paymentSubmittedAt}
-              onClick={() => void run(() => api.merchantOrders.confirmPayment(order.id), 'Payment confirmed')}
+              onClick={() => void run(() => api.merchantOrders.confirmPayment(order.id), t('Payment confirmed'))}
             >
-              Payment received
+              {t('Payment received')}
             </Button>
             <Button
               variant="outline"
               className="h-10"
               disabled={busy || !order.paymentSubmittedAt}
-              onClick={() => void run(() => api.merchantOrders.notReceived(order.id), 'Marked as not received')}
+              onClick={() => void run(() => api.merchantOrders.notReceived(order.id), t('Marked as not received'))}
             >
-              Not received
+              {t('Not received')}
             </Button>
           </div>}
         </div>
@@ -158,9 +159,9 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
 
       {order.status === 'PREPARING' ? (
         <div className="space-y-1">
-          <p className="text-sm font-semibold">{cod ? 'Rider accepted — start preparing' : 'Payment received — start preparing'}</p>
-          <Button className="w-full font-bold" disabled={busy} onClick={() => void run(() => api.merchantOrders.ready(order.id), 'Marked ready for rider pickup')}>
-            Ready for rider pickup
+          <p className="text-sm font-semibold">{cod ? t('Rider accepted — start preparing') : t('Payment received — start preparing')}</p>
+          <Button className="w-full font-bold" disabled={busy} onClick={() => void run(() => api.merchantOrders.ready(order.id), t('Marked ready for rider pickup'))}>
+            {t('Ready for rider pickup')}
           </Button>
         </div>
       ) : null}
@@ -170,28 +171,28 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
           {!cod && !order.riderFeePaidAt ? (
             <>
               <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-semibold">
-                Hand {formatPeso(order.deliveryFee)} to the rider
+                {t('Hand {0} to the rider', formatPeso(order.deliveryFee))}
               </p>
               <Button
                 className="h-10 w-full font-bold"
                 disabled={busy}
-                onClick={() => void run(() => api.merchantOrders.riderFeePaid(order.id), 'Delivery fee handed over')}
+                onClick={() => void run(() => api.merchantOrders.riderFeePaid(order.id), t('Delivery fee handed over'))}
               >
-                Handed to the rider
+                {t('Handed to the rider')}
               </Button>
             </>
           ) : null}
           {pickupReady(order) ? (
             <>
-              <p className="text-sm text-muted-foreground">{cod ? `When the rider has paid you ${formatPeso(storeReceives(order))} and has the order, show them your code.` : 'When the rider has the order, show them your code.'}</p>
+              <p className="text-sm text-muted-foreground">{cod ? t('When the rider has paid you {0} and has the order, show them your code.', formatPeso(storeReceives(order))) : t('When the rider has the order, show them your code.')}</p>
               <CodeButton side="show" kind="PICKUP" id={order.id} />
             </>
           ) : null}
-          {dispute ? null : <NotThereButton label="The rider did not come" who="rider" onReport={() => api.merchantOrders.notThere(order.id)} />}
+          {dispute ? null : <NotThereButton label={t('The rider did not come')} who={t('rider')} onReport={() => api.merchantOrders.notThere(order.id)} />}
         </div>
       ) : null}
       {dispute ? <p role="alert" className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{dispute}</p> : null}
-      {order.status === 'PICKED_UP' ? <p className="text-sm text-muted-foreground">Pickup confirmed. The client now shows the rider a new code.</p> : null}
+      {order.status === 'PICKED_UP' ? <p className="text-sm text-muted-foreground">{t('Pickup confirmed. The client now shows the rider a new code.')}</p> : null}
 
       {showMap && order.rider ? (
         <RiderLiveMap
@@ -206,27 +207,27 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
 
       {order.rider ? (
         <p className="text-xs text-muted-foreground">
-          Rider: {order.rider.name}{order.rider.plateNumber ? ` · ${order.rider.plateNumber}` : ''}{order.rider.idVerified ? ' · ID verified' : ''}
+          {t('Rider: {0}{1}{2}', order.rider.name, order.rider.plateNumber ? ` · ${order.rider.plateNumber}` : '', order.rider.idVerified ? ' ' + t('· ID verified') : '')}
         </p>
       ) : null}
       {order.storeChatThreadId ? (
-        <Link to={`/messages/${order.storeChatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>Message the customer</Link>
+        <Link to={`/messages/${order.storeChatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>{t('Message the customer')}</Link>
       ) : null}
       {closed && order.declineReason ? <p className="text-xs text-muted-foreground">{order.declineReason}</p> : null}
 
       <Dialog open={declineOpen} onOpenChange={setDeclineOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Reject this order?</DialogTitle>
-            <DialogDescription>The client has not paid anyone yet. Tell them why.</DialogDescription>
+            <DialogTitle>{t('Reject this order?')}</DialogTitle>
+            <DialogDescription>{t('The client has not paid anyone yet. Tell them why.')}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`reject-${order.id}`}>Reason</Label>
+            <Label htmlFor={`reject-${order.id}`}>{t('Reason')}</Label>
             <Textarea id={`reject-${order.id}`} value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} className="min-h-20" />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeclineOpen(false)}>Keep</Button>
-            <Button variant="destructive" disabled={!reason.trim() || busy} onClick={() => void run(() => api.merchantOrders.reject(order.id, reason.trim()), 'Order rejected')}>Reject order</Button>
+            <Button variant="outline" onClick={() => setDeclineOpen(false)}>{t('Keep')}</Button>
+            <Button variant="destructive" disabled={!reason.trim() || busy} onClick={() => void run(() => api.merchantOrders.reject(order.id, reason.trim()), t('Order rejected'))}>{t('Reject order')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -240,7 +241,7 @@ export function StoreOrders({ staff }: { staff?: WorkplaceDTO }) {
   const refreshAll = useRefreshAll()
   const orders = data?.content ?? []
   if (isLoading) return <div className="flex justify-center py-12" role="status"><BrandLoader /></div>
-  if (orders.length === 0) return <p className="py-12 text-center text-sm text-muted-foreground">No orders yet. New orders appear here for you to confirm.</p>
+  if (orders.length === 0) return <p className="py-12 text-center text-sm text-muted-foreground">{t('No orders yet. New orders appear here for you to confirm.')}</p>
   return (
     <ul className="space-y-3">
       {orders.map((order) => <OrderRow key={order.id} order={order} staff={staff} onChanged={async () => { await mutate(); await refreshAll() }} />)}

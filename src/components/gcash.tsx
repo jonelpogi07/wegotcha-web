@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useRef, useState, type ReactNode } from 'react'
 import { Check, Copy, Loader2, Paperclip } from 'lucide-react'
 import { toast } from 'sonner'
@@ -24,7 +25,7 @@ export function GcashDetails({ account, fallbackName, label }: { account: GcashA
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      toast.error('Could not copy the number')
+      toast.error(t('Could not copy the number'))
     }
   }
 
@@ -38,7 +39,7 @@ export function GcashDetails({ account, fallbackName, label }: { account: GcashA
           <button
             type="button"
             onClick={() => void copyNumber()}
-            aria-label="Copy GCash number"
+            aria-label={t('Copy GCash number')}
             className="flex size-11 items-center justify-center rounded border border-input hover:bg-secondary"
           >
             {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
@@ -87,9 +88,9 @@ export function GcashPaySheet({
     setUploading(true)
     try {
       setProofUrl(await uploadOrderProof(file))
-      toast.success('Proof uploaded')
+      toast.success(t('Proof uploaded'))
     } catch (cause) {
-      toast.error('Could not upload proof', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+      toast.error(t('Could not upload proof'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
       setUploading(false)
       event.target.value = ''
@@ -99,11 +100,11 @@ export function GcashPaySheet({
   async function submit() {
     const ref = reference.trim()
     if (!ref) {
-      toast.error('Enter your GCash reference number')
+      toast.error(t('Enter your GCash reference number'))
       return
     }
     if (!proofUrl) {
-      toast.error('Attach a screenshot of your payment')
+      toast.error(t('Attach a screenshot of your payment'))
       return
     }
     setSubmitting(true)
@@ -111,7 +112,7 @@ export function GcashPaySheet({
       await onSubmit({ referenceNumber: ref, proofUrl })
       onClose()
     } catch (cause) {
-      toast.error('Could not send your payment', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+      toast.error(t('Could not send your payment'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
       setSubmitting(false)
     }
@@ -131,18 +132,18 @@ export function GcashPaySheet({
         )}
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="gcash-pay-ref">GCash reference number</Label>
+          <Label htmlFor="gcash-pay-ref">{t('GCash reference number')}</Label>
           <Input
             id="gcash-pay-ref"
             value={reference}
             onChange={(event) => setReference(event.target.value)}
-            placeholder="From your GCash receipt"
+            placeholder={t('From your GCash receipt')}
             maxLength={100}
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label>Payment proof</Label>
+          <Label>{t('Payment proof')}</Label>
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
@@ -150,7 +151,7 @@ export function GcashPaySheet({
             className="flex min-h-11 w-fit items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm hover:bg-secondary disabled:opacity-50"
           >
             {uploading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Paperclip className="size-4" aria-hidden="true" />}
-            {proofUrl ? 'Proof attached · change' : 'Attach screenshot'}
+            {proofUrl ? t('Proof attached · change') : t('Attach screenshot')}
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(event) => void pickProof(event)} />
         </div>

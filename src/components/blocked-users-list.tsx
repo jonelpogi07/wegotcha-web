@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useState } from 'react'
 import { Loader2, UserX } from 'lucide-react'
 import { toast } from 'sonner'
@@ -31,9 +32,9 @@ export function BlockedUsersList() {
     try {
       await api.blocks.unblock(id)
       setUsers((current) => (current ?? []).filter((u) => u.id !== id))
-      toast.success('User unblocked')
+      toast.success(t('User unblocked'))
     } catch (e) {
-      toast.error('Could not unblock', { description: e instanceof Error ? e.message : undefined })
+      toast.error(t('Could not unblock'), { description: e instanceof Error ? e.message : undefined })
     } finally {
       setBusyId(null)
     }
@@ -43,7 +44,7 @@ export function BlockedUsersList() {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        Loading blocked users…
+        {t('Loading blocked users…')}
       </p>
     )
   }
@@ -52,7 +53,7 @@ export function BlockedUsersList() {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <UserX className="size-4" aria-hidden="true" />
-        You have not blocked anyone.
+        {t('You have not blocked anyone.')}
       </p>
     )
   }
@@ -62,7 +63,7 @@ export function BlockedUsersList() {
       {users.map((u) => (
         <li key={u.id} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
           <UserAvatar user={u} className="size-8 text-xs" />
-          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{u.fullName || 'User'}</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold">{u.fullName || t('User')}</span>
           <Button
             type="button"
             variant="outline"
@@ -70,7 +71,7 @@ export function BlockedUsersList() {
             onClick={() => unblock(u.id)}
             disabled={busyId === u.id}
           >
-            Unblock
+            {t('Unblock')}
           </Button>
         </li>
       ))}

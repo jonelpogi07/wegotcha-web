@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Label } from '@/components/ui/label'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -61,12 +62,12 @@ export function ScheduledDateTime({
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id} className="text-sm font-medium">
-        Date and time
+        {t('Date and time')}
       </Label>
       <div className="grid min-w-0 grid-cols-1 sm:grid-cols-3 gap-2">
         <div className="flex min-w-0 flex-col gap-1">
           <Label htmlFor={`${id}-date`} className="text-[11px] text-muted-foreground">
-            Date
+            {t('Date')}
           </Label>
           <DatePicker
             id={`${id}-date`}
@@ -81,7 +82,7 @@ export function ScheduledDateTime({
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <Label htmlFor={`${id}-hour`} className="text-[11px] text-muted-foreground">
-            Hour
+            {t('Hour')}
           </Label>
           <Select
             value={hour}
@@ -94,7 +95,7 @@ export function ScheduledDateTime({
                 'h-9 min-w-0 gap-1 rounded-2xl px-2 text-sm',
                 'border-border bg-card',
               )}
-              aria-label="Hour"
+              aria-label={t('Hour')}
             >
               <SelectValue className="min-w-0 truncate" />
             </SelectTrigger>
@@ -110,7 +111,7 @@ export function ScheduledDateTime({
                     disabled={isMinHour}
                     className={isMinHour ? 'text-muted-foreground/50' : undefined}
                   >
-                    {labelHour} {hour24 < 12 ? 'AM' : 'PM'}
+                    {labelHour} {hour24 < 12 ? t('AM') : t('PM')}
                   </SelectItem>
                 )
               })}
@@ -119,7 +120,7 @@ export function ScheduledDateTime({
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <Label htmlFor={`${id}-minute`} className="text-[11px] text-muted-foreground">
-            Minute
+            {t('Minute')}
           </Label>
           <Select
             value={minute}
@@ -132,7 +133,7 @@ export function ScheduledDateTime({
                 'h-9 min-w-0 gap-1 rounded-2xl px-2 text-sm',
                 'border-border bg-card',
               )}
-              aria-label="Minute"
+              aria-label={t('Minute')}
             >
               <SelectValue className="min-w-0 truncate" />
             </SelectTrigger>

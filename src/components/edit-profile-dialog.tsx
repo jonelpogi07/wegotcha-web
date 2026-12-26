@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useSWRConfig } from 'swr'
@@ -90,7 +91,7 @@ export function EditProfileDialog({
       setProfileImage(await uploadProfileImage(file))
       e.target.value = ''
     } catch {
-      toast.error('Upload failed')
+      toast.error(t('Upload failed'))
     }
   }
 
@@ -98,7 +99,7 @@ export function EditProfileDialog({
     e.preventDefault()
     const trimmedFirstName = firstName.trim()
     if (!trimmedFirstName) {
-      setFirstNameError('First name is required')
+      setFirstNameError(t('First name is required'))
       return
     }
     setFirstNameError(null)
@@ -117,11 +118,11 @@ export function EditProfileDialog({
       })
       // Re-fetch GET /users/me so the view reflects the persisted state immediately.
       await mutate([ME_KEY, tokenStorage.get()])
-      toast.success('Profile updated', { description: 'Your changes are now visible to posters and applicants.' })
+      toast.success(t('Profile updated'), { description: t('Your changes are now visible to posters and applicants.') })
       onOpenChange(false)
     } catch (err) {
-      toast.error('Could not save profile', {
-        description: err instanceof Error ? err.message : 'Please check your details and try again.',
+      toast.error(t('Could not save profile'), {
+        description: err instanceof Error ? err.message : t('Please check your details and try again.'),
       })
     } finally {
       setSaving(false)
@@ -133,8 +134,8 @@ export function EditProfileDialog({
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <form onSubmit={save} className="flex min-w-0 max-w-full flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>Edit profile</DialogTitle>
-            <DialogDescription>This is what posters see when you send a pitch.</DialogDescription>
+            <DialogTitle>{t('Edit profile')}</DialogTitle>
+            <DialogDescription>{t('This is what posters see when you send a pitch.')}</DialogDescription>
           </DialogHeader>
 
           <div className="flex items-center gap-3">
@@ -151,7 +152,7 @@ export function EditProfileDialog({
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickImage} />
               <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
                 <Camera aria-hidden="true" />
-                Change photo
+                {t('Change photo')}
               </Button>
               {profileImage ? (
                 <button
@@ -159,7 +160,7 @@ export function EditProfileDialog({
                   onClick={() => setProfileImage(null)}
                   className="text-left text-xs text-destructive hover:underline"
                 >
-                  Remove photo
+                  {t('Remove photo')}
                 </button>
               ) : null}
             </div>
@@ -167,7 +168,7 @@ export function EditProfileDialog({
 
           <div className="grid min-w-0 max-w-full grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5 min-w-0 w-full">
-              <Label htmlFor="ep-firstName">First name</Label>
+              <Label htmlFor="ep-firstName">{t('First name')}</Label>
               <Input
                 id="ep-firstName"
                 value={firstName}
@@ -187,7 +188,7 @@ export function EditProfileDialog({
               )}
             </div>
             <div className="flex flex-col gap-1.5 min-w-0 w-full">
-              <Label htmlFor="ep-lastName">Last name</Label>
+              <Label htmlFor="ep-lastName">{t('Last name')}</Label>
               <Input
                 id="ep-lastName"
                 value={lastName}
@@ -200,13 +201,13 @@ export function EditProfileDialog({
           </div>
 
           <div className="flex flex-col gap-1.5 min-w-0 w-full">
-            <Label htmlFor="ep-email">Email</Label>
+            <Label htmlFor="ep-email">{t('Email')}</Label>
             <Input id="ep-email" value={user.email ?? ''} disabled readOnly />
-            <p className="text-xs text-muted-foreground">Email is tied to your account and cannot be changed here.</p>
+            <p className="text-xs text-muted-foreground">{t('Email is tied to your account and cannot be changed here.')}</p>
           </div>
 
           <div className="flex flex-col gap-1.5 min-w-0 w-full">
-            <Label htmlFor="ep-phone">Phone</Label>
+            <Label htmlFor="ep-phone">{t('Phone')}</Label>
             <Input
               id="ep-phone"
               type="tel"
@@ -214,17 +215,17 @@ export function EditProfileDialog({
               disabled
               readOnly
               className="w-full bg-muted text-muted-foreground"
-              placeholder="Not added yet"
+              placeholder={t('Not added yet')}
             />
             {user.phoneVerified ? (
-              <p className="text-xs text-muted-foreground">Your number is verified. Contact support to change it.</p>
+              <p className="text-xs text-muted-foreground">{t('Your number is verified. Contact support to change it.')}</p>
             ) : (
-              <Link to="/verify-phone" className="w-fit text-xs font-semibold underline">{user.phone ? 'Change or verify my number' : 'Add my number'}</Link>
+              <Link to="/verify-phone" className="w-fit text-xs font-semibold underline">{user.phone ? t('Change or verify my number') : t('Add my number')}</Link>
             )}
           </div>
 
           <div className="flex flex-col gap-1.5 min-w-0 w-full">
-            <Label htmlFor="ep-location">Barangay / City</Label>
+            <Label htmlFor="ep-location">{t('Barangay / City')}</Label>
             <LocationSelect
               id="ep-location"
               value={`${barangay}|${city}`}
@@ -233,49 +234,49 @@ export function EditProfileDialog({
                 setBarangay(b)
                 setCity(c)
               }}
-              ariaLabel="Barangay / City"
+              ariaLabel={t('Barangay / City')}
               className="h-11"
             />
           </div>
 
           <div className="flex flex-col gap-1.5 min-w-0 w-full">
-            <Label htmlFor="ep-bio">Short bio</Label>
+            <Label htmlFor="ep-bio">{t('Short bio')}</Label>
             <Textarea
               id="ep-bio"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               rows={3}
-              placeholder="Ano ang mga kaya mong gawin?"
+              placeholder={t('Ano ang mga kaya mong gawin?')}
               className="w-full min-w-0 max-w-full text-sm break-words whitespace-pre-wrap [overflow-wrap:anywhere]"
             />
           </div>
 
           <fieldset className="flex flex-col gap-2 rounded-lg border border-border p-3">
             <legend className="px-1 text-xs font-medium text-muted-foreground">
-              Social (set during verification)
+              {t('Social (set during verification)')}
             </legend>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="ep-viber" className="text-xs text-muted-foreground">
-                Viber
+                {t('Viber')}
               </Label>
               <Input id="ep-viber" value={user.viberNumber ?? ''} disabled readOnly />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="ep-messenger" className="text-xs text-muted-foreground">
-                Messenger
+                {t('Messenger')}
               </Label>
               <Input id="ep-messenger" value={user.messengerUsername ?? ''} disabled readOnly />
             </div>
           </fieldset>
 
           <p className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
-            Skills come from your gigster services. Add or edit them in Profile, then My gigster work.
+            {t('Skills come from your gigster services. Add or edit them in Profile, then My gigster work.')}
           </p>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1.5 text-sm font-medium">Preferred rate type</legend>
-            <p className="text-xs text-muted-foreground">How you prefer to be paid — shown as a tag, no amounts.</p>
-            <div className="flex flex-nowrap gap-1.5" role="group" aria-label="Preferred rate type">
+            <legend className="mb-1.5 text-sm font-medium">{t('Preferred rate type')}</legend>
+            <p className="text-xs text-muted-foreground">{t('How you prefer to be paid — shown as a tag, no amounts.')}</p>
+            <div className="flex flex-nowrap gap-1.5" role="group" aria-label={t('Preferred rate type')}>
               {RATE_TYPE_OPTIONS.map((value) => {
                 const active = rateType === value
                 return (
@@ -300,8 +301,8 @@ export function EditProfileDialog({
 
           <div className="flex items-center justify-between gap-2 rounded-lg border border-border p-3">
             <span className="flex flex-col">
-              <span id="profile-negotiable-label" className="text-sm font-medium">Negotiable rate</span>
-              <span className="text-xs text-muted-foreground">Let posters know your rate can be discussed.</span>
+              <span id="profile-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
+              <span className="text-xs text-muted-foreground">{t('Let posters know your rate can be discussed.')}</span>
             </span>
             <ToggleSwitch
               aria-labelledby="profile-negotiable-label"
@@ -314,7 +315,7 @@ export function EditProfileDialog({
             <div className="flex items-center justify-between gap-2">
               <legend className="mb-0 flex items-center gap-1.5 text-sm font-medium">
                 <Calendar className="size-3.5" aria-hidden="true" />
-                Working days
+                {t('Working days')}
               </legend>
               <button
                 type="button"
@@ -327,11 +328,11 @@ export function EditProfileDialog({
                 )}
                 aria-pressed={anytimeActive}
               >
-                Anytime
+                {t('Anytime')}
               </button>
             </div>
-            <p className="text-xs text-muted-foreground">Select the days you're available for gigs</p>
-            <div className="flex flex-nowrap gap-1" role="group" aria-label="Working days">
+            <p className="text-xs text-muted-foreground">{t('Select the days you\'re available for gigs')}</p>
+            <div className="flex flex-nowrap gap-1" role="group" aria-label={t('Working days')}>
               {WEEKDAYS.map((day) => {
                 const active = availableDays.includes(day)
                 return (
@@ -358,12 +359,12 @@ export function EditProfileDialog({
             </div>
           </fieldset>
 
-          {memberSince ? <p className="text-xs text-muted-foreground">Member since {memberSince}</p> : null}
+          {memberSince ? <p className="text-xs text-muted-foreground">{t('Member since {0}', memberSince)}</p> : null}
 
           <DialogFooter>
             <Button type="submit" className="h-11 w-full min-h-[44px]" disabled={saving}>
               {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-              Save changes
+              {t('Save changes')}
             </Button>
           </DialogFooter>
         </form>

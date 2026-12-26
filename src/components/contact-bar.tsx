@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { MessageCircle, MessageSquareText, Phone, Smartphone } from 'lucide-react'
 import { toE164 } from '@/lib/format'
 import type { ContactInfoDTO } from '@/types'
@@ -7,16 +8,16 @@ export const NO_CONTACT: ContactInfoDTO = { phoneNumber: '', viberNumber: null, 
 export function ContactBar({ contact, name }: { contact: ContactInfoDTO; name: string }) {
   const e164 = contact.phoneNumber ? toE164(contact.phoneNumber) : null
   const actions = [
-    e164 && { label: 'Call', href: `tel:${e164}`, icon: Phone, className: 'bg-success text-white' },
+    e164 && { label: t('Call'), href: `tel:${e164}`, icon: Phone, className: 'bg-success text-white' },
     e164 && { label: 'SMS', href: `sms:${e164}`, icon: MessageSquareText, className: 'bg-foreground text-background' },
     contact.viberNumber && {
-      label: 'Viber',
+      label: t('Viber'),
       href: `viber://chat?number=${encodeURIComponent(toE164(contact.viberNumber))}`,
       icon: Smartphone,
       className: 'bg-[#7360F2] text-white',
     },
     contact.messengerUsername && {
-      label: 'Messenger',
+      label: t('Messenger'),
       href: `https://m.me/${contact.messengerUsername}`,
       icon: MessageCircle,
       className: 'bg-[#0866FF] text-white',
@@ -24,13 +25,13 @@ export function ContactBar({ contact, name }: { contact: ContactInfoDTO; name: s
   ].filter(Boolean) as { label: string; href: string; icon: typeof Phone; className: string }[]
 
   if (actions.length === 0) {
-    return <p className="text-xs text-muted-foreground">{`${name.split(' ')[0]} has not saved a contact number. Use Message here in the app.`}</p>
+    return <p className="text-xs text-muted-foreground">{t('{0} has not saved a contact number. Use Message here in the app.', name.split(' ')[0])}</p>
   }
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-success/30 bg-success-soft p-3">
       <p className="text-xs font-semibold text-success-ink">
-        {`Coordinate with ${name.split(' ')[0]}`}
+        {t('Coordinate with {0}', name.split(' ')[0])}
         {contact.phoneNumber ? <span className="font-normal">{` · ${contact.phoneNumber}`}</span> : null}
       </p>
       <div className="grid grid-cols-4 gap-2">

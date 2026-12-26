@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
@@ -73,7 +74,7 @@ export function AppealModal({
     if (open) autoResize()
   }, [open, reason])
 
-  const reasonError = reason.trim() === '' ? 'An appeal reason is required.' : null
+  const reasonError = reason.trim() === '' ? t('An appeal reason is required.') : null
 
   function addFiles(files: FileList | null) {
     if (!files) return
@@ -82,7 +83,7 @@ export function AppealModal({
       const file = files[i]
       if (evidence.length + added.length >= MAX_EVIDENCE_FILES) break
       if (file.size > MAX_EVIDENCE_SIZE_MB * 1024 * 1024) {
-        toast.error(`"${file.name}" exceeds the ${MAX_EVIDENCE_SIZE_MB} MB limit.`)
+        toast.error(t('"{0}" exceeds the {1} MB limit.', file.name, MAX_EVIDENCE_SIZE_MB))
         continue
       }
       const duplicate =
@@ -128,11 +129,11 @@ export function AppealModal({
         return { id: e.id, name: e.name, type: e.type, size: e.size, url: e.url }
       })
       await api.appeals.submit(reportId, { reason, evidence: finalEvidence })
-      toast.success('Appeal submitted', { description: 'Your appeal is now under review.' })
+      toast.success(t('Appeal submitted'), { description: t('Your appeal is now under review.') })
       onOpenChange(false)
       onSuccess?.()
     } catch (e) {
-      toast.error('Could not submit appeal', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not submit appeal'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setSubmitting(false)
     }
@@ -144,22 +145,22 @@ export function AppealModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Appeal Report</DialogTitle>
+          <DialogTitle>{t('Appeal Report')}</DialogTitle>
           <DialogDescription>
-            Share why the report should be reviewed. You may attach screenshots or PDFs as evidence.
+            {t('Share why the report should be reviewed. You may attach screenshots or PDFs as evidence.')}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={(e) => { e.preventDefault(); submit() }} className="flex flex-col gap-4 mt-4">
           <div className="flex flex-col gap-2">
             <label className="text-sm font-semibold text-foreground">
-              Appeal reason <span className="text-destructive">*</span>
+              {t('Appeal reason')}{' '}<span className="text-destructive">*</span>
             </label>
             <Textarea
               ref={textareaRef}
               className="min-h-[120px] text-sm"
               rows={5}
-              placeholder="Explain why the report should be overturned..."
+              placeholder={t('Explain why the report should be overturned...')}
               value={reason}
               showCount={false}
               onChange={(e) => setReason(e.target.value.slice(0, 500))}
@@ -173,9 +174,9 @@ export function AppealModal({
 
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <label className="shrink-0 text-sm font-semibold text-foreground">Evidence (optional)</label>
+              <label className="shrink-0 text-sm font-semibold text-foreground">{t('Evidence (optional)')}</label>
               <span className="min-w-0 truncate text-right text-xs text-muted-foreground">
-                {evidence.length}/{MAX_EVIDENCE_FILES} &mdash; image/*, .pdf &mdash; up to {MAX_EVIDENCE_SIZE_MB} MB each
+                {evidence.length}/{MAX_EVIDENCE_FILES}{' '}{t('— image/*, .pdf — up to')}{' '}{MAX_EVIDENCE_SIZE_MB}{' '}{t('MB each')}
               </span>
             </div>
             <button
@@ -191,7 +192,7 @@ export function AppealModal({
             >
               <span className="flex min-w-0 items-center gap-1 truncate">
                 <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4"></path></svg>
-                {evidence.length === 0 ? 'Add evidence' : 'Add more evidence'}
+                {evidence.length === 0 ? t('Add evidence') : t('Add more evidence')}
               </span>
               <input
                 ref={fileInputRef}
@@ -211,19 +212,19 @@ export function AppealModal({
                         <img src={file.previewUrl || file.url} alt={file.name} className="h-full w-full object-cover" />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground text-[10px]">
-                          PDF
+                          {t('PDF')}
                         </div>
                       )}
                     </div>
                     <div className="min-w-0 flex-1 overflow-hidden">
                       <div className="truncate text-xs font-medium">{file.name}</div>
                       <div className="truncate text-[10px] text-muted-foreground">
-                        {(file.size / 1024).toFixed(1)} KB &middot; {file.type || 'application/pdf'}
+                        {t('{0} KB · {1}', (file.size / 1024).toFixed(1), file.type || 'application/pdf')}
                       </div>
                     </div>
                     <button
                       type="button"
-                      aria-label={`Remove ${file.name}`}
+                      aria-label={t('Remove {0}', file.name)}
                       onClick={() => removeEvidence(file.id)}
                       className="shrink-0 rounded p-1 text-muted-foreground hover:text-destructive"
                     >
@@ -237,10 +238,10 @@ export function AppealModal({
 
           <DialogFooter className="mt-2 flex-row gap-2">
             <Button type="button" variant="outline" className="flex-1" onClick={() => onOpenChange(false)} disabled={submitting}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button type="submit" className="flex-1" disabled={submitting || Boolean(reasonError)}>
-              {submitting ? 'Submitting...' : 'Submit Appeal'}
+              {submitting ? t('Submitting...') : t('Submit Appeal')}
             </Button>
           </DialogFooter>
         </form>

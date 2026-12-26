@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, BedDouble, MapPin, Minus, Plus, Users } from 'lucide-react'
@@ -36,7 +37,7 @@ function Gallery({ photos, label, ratio, onOpen }: { photos: string[]; label: st
       >
         {photos.map((photo, i) => (
           <li key={photo} className={cn('w-full shrink-0 snap-center bg-secondary', ratio)}>
-            <button type="button" aria-label={`View ${label} photo ${i + 1} of ${photos.length}`}
+            <button type="button" aria-label={t('View {0} photo {1} of {2}', label, i + 1, photos.length)}
               onClick={() => onOpen(i)} className="size-full cursor-zoom-in">
               <img src={photo} alt="" loading={i === 0 ? 'eager' : 'lazy'} className="size-full object-cover" />
             </button>
@@ -68,21 +69,21 @@ export function PropertyDetailPage() {
     propertyId,
     dated ? { checkIn, checkOut } : undefined,
   )
-  useDocumentTitle(property ? property.name : 'Property')
+  useDocumentTitle(property ? property.name : t('Property'))
   const handleBack = useGoBack('/explore?tab=properties')
 
   if (!Number.isFinite(propertyId)) {
     return <Navigate to="/explore?tab=properties" replace />
   }
   if (isLoading && !property) {
-    return <div className="flex flex-1 items-center justify-center" role="status"><BrandLoader /><span className="sr-only">Loading property</span></div>
+    return <div className="flex flex-1 items-center justify-center" role="status"><BrandLoader /><span className="sr-only">{t('Loading property')}</span></div>
   }
   if (error || !property) {
     return (
       <>
-        <PageHeader title="Property not found" action={<Link to="/explore?tab=properties" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>Explore</Link>} />
+        <PageHeader title={t('Property not found')} action={<Link to="/explore?tab=properties" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('Explore')}</Link>} />
         <p role="alert" className="m-4 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
-          {error?.message ?? 'This property may have been removed.'}
+          {error?.message ?? t('This property may have been removed.')}
         </p>
       </>
     )
@@ -104,7 +105,7 @@ export function PropertyDetailPage() {
           <>
             <ShareButton path={`/properties/${property.id}`} name={property.name} />
             <SaveButton kind="PROPERTY" id={property.id} name={property.name} />
-            <Button variant="ghost" size="icon-sm" aria-label="Back" onClick={handleBack} className="ml-2">
+            <Button variant="ghost" size="icon-sm" aria-label={t('Back')} onClick={handleBack} className="ml-2">
               <ArrowLeft aria-hidden="true" />
             </Button>
           </>
@@ -140,33 +141,33 @@ export function PropertyDetailPage() {
 
           <dl className="grid grid-cols-2 divide-x divide-border rounded-2xl border border-border bg-card">
             <div className="px-4 py-3">
-              <dt className="text-xs text-muted-foreground">Check-in from</dt>
-              <dd className="text-sm font-bold">{checkInTime ?? 'Any time'}</dd>
+              <dt className="text-xs text-muted-foreground">{t('Check-in from')}</dt>
+              <dd className="text-sm font-bold">{checkInTime ?? t('Any time')}</dd>
             </div>
             <div className="px-4 py-3">
-              <dt className="text-xs text-muted-foreground">Check-out by</dt>
-              <dd className="text-sm font-bold">{checkOutTime ?? 'Any time'}</dd>
+              <dt className="text-xs text-muted-foreground">{t('Check-out by')}</dt>
+              <dd className="text-sm font-bold">{checkOutTime ?? t('Any time')}</dd>
             </div>
           </dl>
           {property.downpaymentPercent ? (
             <div className="rounded-2xl border border-border bg-card px-4 py-3">
-              <p className="text-sm font-bold">{property.downpaymentPercent}% downpayment holds your dates</p>
-              <p className="text-xs text-muted-foreground">Send it to the host by GCash after they accept. Pay the rest at the property.</p>
+              <p className="text-sm font-bold">{t('{0}% downpayment holds your dates', property.downpaymentPercent)}</p>
+              <p className="text-xs text-muted-foreground">{t('Send it to the host by GCash after they accept. Pay the rest at the property.')}</p>
             </div>
           ) : null}
 
           <section aria-labelledby="your-stay" className="space-y-3">
-            <h2 id="your-stay" className="text-lg font-extrabold">Your stay</h2>
+            <h2 id="your-stay" className="text-lg font-extrabold">{t('Your stay')}</h2>
             {calendarRoom ? (
               <StayCalendar rooms={rooms} room={calendarRoom} onRoom={setRoomId} checkIn={checkIn} checkOut={checkOut} today={today}
                 onChange={(pick) => { setRoomId(calendarRoom.id); setDates(pick) }} />
             ) : null}
             <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2">
-              <span className="text-sm font-semibold">Guests</span>
+              <span className="text-sm font-semibold">{t('Guests')}</span>
               <div className="flex items-center gap-3">
-                <Button variant="outline" size="icon-sm" aria-label="Fewer guests" disabled={guests <= 1}
+                <Button variant="outline" size="icon-sm" aria-label={t('Fewer guests')} disabled={guests <= 1}
                   onClick={() => { setGuestsDraft(null); setGuests((g) => Math.max(1, g - 1)) }}><Minus aria-hidden="true" /></Button>
-                <input type="text" inputMode="numeric" aria-label="Number of guests" value={guestsDraft ?? String(guests)}
+                <input type="text" inputMode="numeric" aria-label={t('Number of guests')} value={guestsDraft ?? String(guests)}
                   onChange={(e) => {
                     // Let the field go empty while typing; only a real number >= 1 is committed.
                     const digits = e.target.value.replace(/\D/g, '').slice(0, 3)
@@ -176,16 +177,16 @@ export function PropertyDetailPage() {
                   onFocus={(e) => e.target.select()}
                   onBlur={() => setGuestsDraft(null)}
                   className="h-9 w-12 rounded-lg border border-border bg-background text-center text-sm font-bold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-                <Button variant="outline" size="icon-sm" aria-label="More guests"
+                <Button variant="outline" size="icon-sm" aria-label={t('More guests')}
                   onClick={() => { setGuestsDraft(null); setGuests((g) => g + 1) }}><Plus aria-hidden="true" /></Button>
               </div>
             </div>
           </section>
 
           <section aria-labelledby="rooms-heading" className="space-y-3">
-            <h2 id="rooms-heading" className="text-lg font-extrabold">Rooms</h2>
+            <h2 id="rooms-heading" className="text-lg font-extrabold">{t('Rooms')}</h2>
             {rooms.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No rooms are available right now.</p>
+              <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('No rooms are available right now.')}</p>
             ) : (
               <ul className="space-y-4">
                 {rooms.map((room) => {
@@ -204,22 +205,22 @@ export function PropertyDetailPage() {
                             <h3 className="text-base leading-snug font-extrabold">{room.name}</h3>
                             <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                               <Users className="size-3.5" aria-hidden="true" />
-                              Up to {room.maxGuests} guests
+                              {t('Up to {0} guests', room.maxGuests)}
                             </p>
                           </div>
                           <p className="shrink-0 text-right">
                             <span className="text-lg font-extrabold tabular-nums">{formatPeso(room.pricePerNight)}</span>
-                            <span className="block text-[11px] text-muted-foreground">per night</span>
+                            <span className="block text-[11px] text-muted-foreground">{t('per night')}</span>
                           </p>
                         </div>
                         {room.description ? <p className="line-clamp-2 text-sm text-muted-foreground">{room.description}</p> : null}
                         <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
                           <span className={cn('text-xs font-medium', soldOut ? 'text-destructive' : room.freeUnits == null ? 'text-muted-foreground' : 'text-success-ink')}>
-                            {room.freeUnits == null ? 'Add dates to see availability' : soldOut ? 'Sold out' : `${room.freeUnits} left`}
+                            {room.freeUnits == null ? t('Add dates to see availability') : soldOut ? t('Sold out') : t('{0} left', room.freeUnits)}
                           </span>
                           <Button size="sm" className="font-bold" disabled={!dated || soldOut || tooSmall}
                             onClick={() => setBooking(room)}>
-                            {tooSmall ? 'Too many guests' : 'Book'}
+                            {tooSmall ? t('Too many guests') : t('Book')}
                           </Button>
                         </div>
                       </div>

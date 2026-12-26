@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { serviceBookingTotal } from '@/lib/service-booking'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -66,15 +67,15 @@ export function BookServiceModal({
     event.preventDefault()
     if (!user || paymentMethods.length === 0 || selected.length === 0) return
     if (timing === 'SCHEDULED' && !scheduledAt) {
-      toast.error('Pick a date and time.')
+      toast.error(t('Pick a date and time.'))
       return
     }
     if (!venue) {
-      toast.error('Set where the service should happen.')
+      toast.error(t('Set where the service should happen.'))
       return
     }
     if (!locationKey) {
-      toast.error('Choose a place first.')
+      toast.error(t('Choose a place first.'))
       return
     }
     if (!(await ensurePhone())) return
@@ -99,8 +100,8 @@ export function BookServiceModal({
       onClose()
       navigate(`/jobs/${job.id}`)
     } catch (error) {
-      toast.error('Could not book service', {
-        description: error instanceof Error ? error.message : 'Please review your details and try again.',
+      toast.error(t('Could not book service'), {
+        description: error instanceof Error ? error.message : t('Please review your details and try again.'),
       })
     } finally {
       setSubmitting(false)
@@ -109,11 +110,11 @@ export function BookServiceModal({
 
   return (
     <>
-      <BottomSheetModal isOpen={open} onClose={onClose} title="Book a service">
+      <BottomSheetModal isOpen={open} onClose={onClose} title={t('Book a service')}>
         {user ? (
           <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
-              <section className="rounded-2xl bg-secondary p-3" aria-label="Booking summary">
+              <section className="rounded-2xl bg-secondary p-3" aria-label={t('Booking summary')}>
                 <h3 className="font-bold">{provider.name}</h3>
                 <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
                   {selected.map((item) => (
@@ -123,18 +124,18 @@ export function BookServiceModal({
                   ))}
                 </ul>
                 <p className="mt-3 flex justify-between border-t border-border pt-2 text-xs text-muted-foreground">
-                  <span>Service fee ({feePercent}%)</span><span>₱{price.fee.toFixed(2)}</span>
+                  <span>{t('Service fee ({0}%)', feePercent)}</span><span>₱{price.fee.toFixed(2)}</span>
                 </p>
                 <p className="mt-1 flex justify-between font-extrabold">
-                  <span>You pay the provider</span><span>₱{price.total.toFixed(2)}</span>
+                  <span>{t('You pay the provider')}</span><span>₱{price.total.toFixed(2)}</span>
                 </p>
               </section>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="service-booking-location">Service location</Label>
+                <Label htmlFor="service-booking-location">{t('Service location')}</Label>
                 <LocationSelect id="service-booking-location" value={locationKey} onValueChange={setLocationKey} required />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="service-booking-landmark">Landmark (optional)</Label>
+                <Label htmlFor="service-booking-landmark">{t('Landmark (optional)')}</Label>
                 <Input id="service-booking-landmark" value={landmark} onChange={(event) => setLandmark(event.target.value)} />
               </div>
               <VenuePinField
@@ -146,9 +147,9 @@ export function BookServiceModal({
                 onSaveAsHomeChange={setSaveAsHome}
               />
               <fieldset className="flex flex-col gap-2">
-                <legend className="text-sm font-semibold">When do you need it?</legend>
+                <legend className="text-sm font-semibold">{t('When do you need it?')}</legend>
                 <Select value={timing} onValueChange={(value) => setTiming(value as JobTiming)}>
-                  <SelectTrigger aria-label="When do you need it?" className="h-11 w-full rounded-xl">
+                  <SelectTrigger aria-label={t('When do you need it?')} className="h-11 w-full rounded-xl">
                     <SelectValue>{TIMING_LABELS[timing]}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -165,11 +166,11 @@ export function BookServiceModal({
                 ) : null}
               </fieldset>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="service-booking-duration">Estimated duration (optional)</Label>
+                <Label htmlFor="service-booking-duration">{t('Estimated duration (optional)')}</Label>
                 <Input id="service-booking-duration" value={duration} onChange={(event) => setDuration(event.target.value.slice(0, 40))} />
               </div>
               <fieldset className="flex flex-col gap-2">
-                <legend className="text-sm font-semibold">Payment method</legend>
+                <legend className="text-sm font-semibold">{t('Payment method')}</legend>
                 <div className="flex gap-2">
                   {PAYMENT_METHODS.map((method) => (
                     <button
@@ -183,21 +184,21 @@ export function BookServiceModal({
                     </button>
                   ))}
                 </div>
-                {paymentMethods.length === 0 ? <p className="text-xs text-destructive">Choose at least one payment method.</p> : null}
+                {paymentMethods.length === 0 ? <p className="text-xs text-destructive">{t('Choose at least one payment method.')}</p> : null}
               </fieldset>
-              <p className="text-xs text-muted-foreground">This direct request is visible only to you, your selected service provider, and admins. Booking is free. The provider pays the system fee when the job is completed.</p>
+              <p className="text-xs text-muted-foreground">{t('This direct request is visible only to you, your selected service provider, and admins. Booking is free. The provider pays the system fee when the job is completed.')}</p>
             </div>
             <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || paymentMethods.length === 0 || selected.length === 0}>
                 {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-                Send direct booking request
+                {t('Send direct booking request')}
               </Button>
             </div>
           </form>
         ) : (
           <div className="space-y-4 p-5 text-center">
-            <p className="text-sm text-muted-foreground">Log in to request this service.</p>
-            <Link to={loginHref(`/services/${provider.id}`)} className={cn(buttonVariants(), 'w-full')}>Log in to continue</Link>
+            <p className="text-sm text-muted-foreground">{t('Log in to request this service.')}</p>
+            <Link to={loginHref(`/services/${provider.id}`)} className={cn(buttonVariants(), 'w-full')}>{t('Log in to continue')}</Link>
           </div>
         )}
       </BottomSheetModal>

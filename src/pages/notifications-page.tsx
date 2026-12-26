@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useSWRConfig } from 'swr'
@@ -47,7 +48,7 @@ const TYPE_ICONS: Record<string, React.ElementType> = {
 }
 
 export function NotificationsPage() {
-  useDocumentTitle('Notifications')
+  useDocumentTitle(t('Notifications'))
   const navigate = useNavigate()
   const { mutate: mutateGlobal } = useSWRConfig()
   const list = useNotifications()
@@ -87,17 +88,17 @@ export function NotificationsPage() {
   return (
     <>
       <PageHeader
-        title="Notifications"
+        title={t('Notifications')}
         action={
           hasUnread ? (
             <Button variant="ghost" size="sm" onClick={markAllRead}>
               <CheckCheck className="size-4" aria-hidden="true" />
-              Mark all read
+              {t('Mark all read')}
             </Button>
           ) : null
         }
       />
-      <RequireAuth title="Log in to see your notifications">
+      <RequireAuth title={t('Log in to see your notifications')}>
         <PushOptIn />
         <NotificationList list={list} onOpen={open} />
       </RequireAuth>
@@ -143,8 +144,8 @@ function PushOptIn() {
     else
       setMessage(
         result === 'denied'
-          ? 'Notifications are blocked. You can allow them in your browser settings.'
-          : `Phone notifications couldn't be turned on. ${lastPushError}`,
+          ? t('Notifications are blocked. You can allow them in your browser settings.')
+          : t('Phone notifications couldn\'t be turned on. {0}', lastPushError),
       )
   }
 
@@ -166,9 +167,9 @@ function PushOptIn() {
       </span>
       <div className="min-w-0 flex-1">
         <h2 id="push-optin-title" className="text-sm font-bold">
-          Get notified on your phone
+          {t('Get notified on your phone')}
         </h2>
-        <p className="mt-0.5 text-sm text-muted-foreground">Hear about new applications, offers and orders even when the app is closed.</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">{t('Hear about new applications, offers and orders even when the app is closed.')}</p>
         <p role="status" className="mt-1 text-sm font-medium empty:hidden">
           {message}
         </p>
@@ -176,11 +177,11 @@ function PushOptIn() {
           {message ? null : (
             <Button size="sm" onClick={() => void turnOn()} disabled={busy}>
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-              Turn on
+              {t('Turn on')}
             </Button>
           )}
           <Button size="sm" variant="ghost" onClick={dismiss}>
-            {message ? 'Dismiss' : 'Not now'}
+            {message ? t('Dismiss') : t('Not now')}
           </Button>
         </div>
       </div>
@@ -201,7 +202,7 @@ function NotificationList({
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-12" role="status">
         <BrandLoader />
-        <span className="text-xs font-medium text-muted-foreground">Loading notifications…</span>
+        <span className="text-xs font-medium text-muted-foreground">{t('Loading notifications…')}</span>
       </div>
     )
   }
@@ -209,9 +210,9 @@ function NotificationList({
   if (error && !data) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 px-8 py-12 text-center" role="alert">
-        <p className="text-lg font-bold">Could not load notifications</p>
-        <p className="text-sm text-muted-foreground">{error instanceof Error ? error.message : 'Please try again.'}</p>
-        <Button onClick={() => void list.mutate()}>Retry</Button>
+        <p className="text-lg font-bold">{t('Could not load notifications')}</p>
+        <p className="text-sm text-muted-foreground">{error instanceof Error ? error.message : t('Please try again.')}</p>
+        <Button onClick={() => void list.mutate()}>{t('Retry')}</Button>
       </div>
     )
   }
@@ -222,8 +223,8 @@ function NotificationList({
         <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-muted-foreground">
           <Bell className="size-6" aria-hidden="true" />
         </span>
-        <p className="text-[15px] font-semibold">No notifications yet</p>
-        <p className="text-sm text-pretty text-muted-foreground">Updates on your gigs, offers and orders show up here.</p>
+        <p className="text-[15px] font-semibold">{t('No notifications yet')}</p>
+        <p className="text-sm text-pretty text-muted-foreground">{t('Updates on your gigs, offers and orders show up here.')}</p>
       </div>
     )
   }
@@ -241,7 +242,7 @@ function NotificationList({
         <div className="flex justify-center px-4 pt-4">
           <Button variant="outline" onClick={loadMore} disabled={isLoadingMore}>
             {isLoadingMore ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-            Load more
+            {t('Load more')}
           </Button>
         </div>
       ) : null}
@@ -270,7 +271,7 @@ function NotificationRow({ notification: n, onOpen }: { notification: Notificati
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <p className={cn('truncate text-sm', unread ? 'font-extrabold' : 'font-semibold')}>
-            {unread ? <span className="sr-only">Unread: </span> : null}
+            {unread ? <span className="sr-only">{t('Unread:')}{' '}</span> : null}
             {n.title}
           </p>
           <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground">

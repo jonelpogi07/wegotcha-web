@@ -1,6 +1,7 @@
+import { t } from '@/lib/t'
 import { useEffect } from 'react'
 
-const DEFAULT_TITLE = 'For everything you need, wegotcha!'
+const DEFAULT_TITLE = t('For everything you need, wegotcha!')
 
 export function useDocumentTitle(title: string | null | undefined) {
   useEffect(() => {

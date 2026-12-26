@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react'
@@ -99,11 +100,11 @@ function ZoomableImage({ src, alt, onSwipe }: { src: string; alt: string; onSwip
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
       />
       <div className="absolute right-3 bottom-3 flex items-center gap-1 rounded-full bg-black/60 p-1" onPointerDown={(e) => e.stopPropagation()}>
-        <button type="button" aria-label="Zoom out" disabled={view.scale <= 1} onClick={() => zoomBy(1 / 1.6)}
+        <button type="button" aria-label={t('Zoom out')} disabled={view.scale <= 1} onClick={() => zoomBy(1 / 1.6)}
           className="rounded-full p-2 text-white hover:bg-white/15 disabled:opacity-30">
           <ZoomOut className="size-5" aria-hidden="true" />
         </button>
-        <button type="button" aria-label="Zoom in" disabled={view.scale >= MAX_ZOOM} onClick={() => zoomBy(1.6)}
+        <button type="button" aria-label={t('Zoom in')} disabled={view.scale >= MAX_ZOOM} onClick={() => zoomBy(1.6)}
           className="rounded-full p-2 text-white hover:bg-white/15 disabled:opacity-30">
           <ZoomIn className="size-5" aria-hidden="true" />
         </button>
@@ -198,7 +199,7 @@ export function PhotoLightbox({
   if (!open || index === null) return null
 
   const current = items[index]
-  const label = current.name?.trim() || `Photo ${index + 1}`
+  const label = current.name?.trim() || t('Photo {0}', index + 1)
 
   if (immersive && isImageItem(current)) {
     return createPortal(
@@ -207,14 +208,14 @@ export function PhotoLightbox({
           ref={panelRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Photo preview"
+          aria-label={t('Photo preview')}
           className="flex size-full flex-col bg-black text-white"
         >
           <div className="flex shrink-0 items-center justify-between gap-2 p-3">
             <div className="min-w-0 flex-1 truncate text-sm font-medium">{label}</div>
             <div className="flex shrink-0 items-center gap-2 text-sm text-white/70">
               {count > 1 && <span className="whitespace-nowrap tabular-nums" aria-live="polite">{index + 1} / {count}</span>}
-              <button ref={closeRef} type="button" onClick={onClose} aria-label="Close preview"
+              <button ref={closeRef} type="button" onClick={onClose} aria-label={t('Close preview')}
                 className="rounded-full p-2 text-white hover:bg-white/15 transition-colors">
                 <X className="size-5" aria-hidden="true" />
               </button>
@@ -224,11 +225,11 @@ export function PhotoLightbox({
             onSwipe={(dir) => (dir < 0 ? goPrev() : goNext())} />
           {count > 1 && (
             <div className="flex shrink-0 items-center justify-between gap-2 p-3">
-              <button type="button" onClick={goPrev} disabled={index <= 0} aria-label="Previous photo"
+              <button type="button" onClick={goPrev} disabled={index <= 0} aria-label={t('Previous photo')}
                 className="rounded-full p-2.5 text-white hover:bg-white/15 disabled:opacity-30 transition-colors">
                 <ChevronLeft className="size-6" aria-hidden="true" />
               </button>
-              <button type="button" onClick={goNext} disabled={index >= count - 1} aria-label="Next photo"
+              <button type="button" onClick={goNext} disabled={index >= count - 1} aria-label={t('Next photo')}
                 className="rounded-full p-2.5 text-white hover:bg-white/15 disabled:opacity-30 transition-colors">
                 <ChevronRight className="size-6" aria-hidden="true" />
               </button>
@@ -251,7 +252,7 @@ export function PhotoLightbox({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Photo preview"
+        aria-label={t('Photo preview')}
         className="relative z-10 flex flex-col w-full max-w-md w-[92vw] max-h-[680px] h-[76dvh] items-center rounded-2xl border border-background bg-background shadow-2xl"
         onClick={(event) => event.stopPropagation()}
       >
@@ -268,7 +269,7 @@ export function PhotoLightbox({
               type="button"
               onClick={onClose}
               className="shrink-0 rounded-full p-1.5 text-foreground/60 hover:text-foreground hover:bg-secondary transition-colors"
-              aria-label="Close preview"
+              aria-label={t('Close preview')}
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -284,7 +285,7 @@ export function PhotoLightbox({
             />
           ) : (
             <div className="flex flex-col items-center gap-3 text-xs text-muted-foreground">
-              <div className="size-24 shrink-0 rounded-xl border border-border flex items-center justify-center bg-secondary/50">PDF</div>
+              <div className="size-24 shrink-0 rounded-xl border border-border flex items-center justify-center bg-secondary/50">{t('PDF')}</div>
               <p className="min-w-0 truncate max-w-[400px]" title={label}>
                 {label}
               </p>
@@ -294,7 +295,7 @@ export function PhotoLightbox({
                 rel="noopener noreferrer"
                 className="text-sm underline underline-offset-4 text-foreground hover:underline"
               >
-                Open file
+                {t('Open file')}
               </a>
             </div>
           )}
@@ -306,7 +307,7 @@ export function PhotoLightbox({
               variant="ghost"
               size="icon"
               onClick={goPrev}
-              aria-label="Previous photo"
+              aria-label={t('Previous photo')}
               disabled={index <= 0}
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -318,7 +319,7 @@ export function PhotoLightbox({
               variant="ghost"
               size="icon"
               onClick={goNext}
-              aria-label="Next photo"
+              aria-label={t('Next photo')}
               disabled={index >= count - 1}
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />

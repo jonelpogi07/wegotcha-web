@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useCallback, useState, type ReactNode } from 'react'
 import { useSWRConfig } from 'swr'
 import { Loader2 } from 'lucide-react'
@@ -29,7 +30,7 @@ export function PhoneForm({ initial = '', onSaved }: { initial?: string; onSaved
       await mutate<UserDTO>([ME_KEY, tokenStorage.get()], (me) => me && { ...me, phone: check.phone }, { revalidate: false })
       onSaved(check)
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Please try again.')
+      setError(cause instanceof Error ? cause.message : t('Please try again.'))
     } finally {
       setSaving(false)
     }
@@ -37,7 +38,7 @@ export function PhoneForm({ initial = '', onSaved }: { initial?: string; onSaved
 
   return (
     <form onSubmit={save} noValidate className="flex flex-col gap-3">
-      <Label htmlFor="my-phone">Mobile number</Label>
+      <Label htmlFor="my-phone">{t('Mobile number')}</Label>
       <Input
         id="my-phone"
         type="tel"
@@ -52,10 +53,10 @@ export function PhoneForm({ initial = '', onSaved }: { initial?: string; onSaved
         className="h-12"
       />
       {error ? <p role="alert" className="text-sm font-medium text-destructive">{error}</p> : null}
-      <p id="my-phone-note" className="text-xs text-muted-foreground">We only share it with the other person in your order, booking or gig.</p>
+      <p id="my-phone-note" className="text-xs text-muted-foreground">{t('We only share it with the other person in your order, booking or gig.')}</p>
       <Button type="submit" className="h-12 w-full font-bold" disabled={saving}>
         {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-        Save number
+        {t('Save number')}
       </Button>
     </form>
   )
@@ -80,7 +81,7 @@ export function usePhoneGate(): { ensurePhone: () => Promise<boolean>; phoneGate
   return {
     ensurePhone,
     phoneGate: (
-      <BottomSheetModal isOpen={answer !== null} onClose={() => finish(false)} title="What's your mobile number?">
+      <BottomSheetModal isOpen={answer !== null} onClose={() => finish(false)} title={t('What\'s your mobile number?')}>
         <div className="overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <PhoneForm onSaved={() => finish(true)} />
         </div>

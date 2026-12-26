@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
@@ -66,9 +67,9 @@ import {
 } from '@/components/feature-tutorial-modal'
 
 const STEPS = [
-  { id: 'details', label: 'Details', icon: FileText },
-  { id: 'pay-location', label: 'Pay & location', icon: MapPin },
-  { id: 'review', label: 'Review', icon: Check },
+  { id: 'details', label: t('Details'), icon: FileText },
+  { id: 'pay-location', label: t('Pay & location'), icon: MapPin },
+  { id: 'review', label: t('Review'), icon: Check },
 ] as const
 
 type StepId = (typeof STEPS)[number]['id']
@@ -157,7 +158,7 @@ export function PostJobModalContent() {
   const amountNum = amount.trim() === '' ? NaN : Number(amount)
   // Admin-configurable floor (System Settings → Gig Settings), default ₱20.
   const minGigAmount = systemSettings?.minGigRate ?? 20
-  const amountRequiredMessage = `Please enter a rate or budget (minimum ₱${minGigAmount}) before continuing.`
+  const amountRequiredMessage = t('Please enter a rate or budget (minimum ₱{0}) before continuing.', minGigAmount)
 
   const nowManila = new Date()
   const manilaParts = getManilaDateTimeParts(nowManila)
@@ -165,15 +166,15 @@ export function PostJobModalContent() {
   const minDateTimeLocal = `${manilaParts.year}-${pad(manilaParts.month)}-${pad(manilaParts.day)}T${pad(manilaParts.hour)}:${pad(manilaParts.minute)}`
 
   const errors = {
-    location: !locationKey ? 'Choose your barangay.' : null,
-    venue: venue === undefined ? 'Choose where the work happens, or pick No fixed place.' : null,
-    title: title.trim().length < 5 ? 'Give your gig a short, clear title.' : null,
-    category: !category ? 'Pick a category.' : null,
-    description: description.trim().length === 0 ? 'Tell people what you need done.' : null,
+    location: !locationKey ? t('Choose your barangay.') : null,
+    venue: venue === undefined ? t('Choose where the work happens, or pick No fixed place.') : null,
+    title: title.trim().length < 5 ? t('Give your gig a short, clear title.') : null,
+    category: !category ? t('Pick a category.') : null,
+    description: description.trim().length === 0 ? t('Tell people what you need done.') : null,
     amount: Number.isNaN(amountNum) || amountNum < minGigAmount ? amountRequiredMessage : null,
-    payment: paymentMethods.length === 0 ? 'Choose at least one payment method.' : null,
-    schedule: timing === 'SCHEDULED' && !scheduledAt ? 'Pick a date and time.' : null,
-    pastDate: timing === 'SCHEDULED' && scheduledAt && scheduledAt < minDateTimeLocal ? 'Cannot schedule a gig in the past.' : null,
+    payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
+    schedule: timing === 'SCHEDULED' && !scheduledAt ? t('Pick a date and time.') : null,
+    pastDate: timing === 'SCHEDULED' && scheduledAt && scheduledAt < minDateTimeLocal ? t('Cannot schedule a gig in the past.') : null,
   }
   const hasErrors = Object.values(errors).some(Boolean)
   const currentStepIndex = STEPS.findIndex((s) => s.id === currentStep)
@@ -253,11 +254,11 @@ export function PostJobModalContent() {
     if (files.length === 0) return
     const remaining = MAX_IMAGES - images.length
     if (remaining <= 0) {
-      toast.error(`Maximum ${MAX_IMAGES} photos allowed.`)
+      toast.error(t('Maximum {0} photos allowed.', MAX_IMAGES))
       return
     }
     if (files.length > remaining) {
-      toast.error(`Only ${MAX_IMAGES} photos allowed. Extra files were skipped.`)
+      toast.error(t('Only {0} photos allowed. Extra files were skipped.', MAX_IMAGES))
     }
     const selected = files.slice(0, remaining)
     const next = [...images]
@@ -302,7 +303,7 @@ export function PostJobModalContent() {
       setNearbyGigstersCount(response.count)
       setConfirmationStep('confirm')
     } catch (err) {
-      setSearchError(err instanceof Error ? err.message : 'Failed to search for nearby gigsters.')
+      setSearchError(err instanceof Error ? err.message : t('Failed to search for nearby gigsters.'))
       setConfirmationStep('confirm')
     }
   }, [ensurePhone])
@@ -315,16 +316,16 @@ export function PostJobModalContent() {
       const imageUrls = await resolveImageUrls()
       const job = await api.jobs.create({ ...pendingJobData, images: imageUrls })
       const nearbyMessage = nearbyGigstersCount > 0
-        ? 'Nearby part-timers have been notified.'
-        : 'Your gig is live on Explore for part-timers to discover.'
-      toast.success('Gig posted', { description: nearbyMessage })
+        ? t('Nearby part-timers have been notified.')
+        : t('Your gig is live on Explore for part-timers to discover.')
+      toast.success(t('Gig posted'), { description: nearbyMessage })
       await saveHomePin(venue ?? null, saveAsHome)
       await refreshAll()
       closeModal()
       navigate(`/jobs/${job.id}`)
     } catch (err) {
-      toast.error('Could not post gig', {
-        description: err instanceof Error ? err.message : 'Please review your details and try again.',
+      toast.error(t('Could not post gig'), {
+        description: err instanceof Error ? err.message : t('Please review your details and try again.'),
       })
       setConfirmationStep('confirm')
     } finally {
@@ -371,9 +372,9 @@ export function PostJobModalContent() {
   function validateCurrentStep(): boolean {
     if (currentStep === 'details') {
       const stepErrors = {
-        title: title.trim().length < 5 ? 'Give your gig a short, clear title.' : null,
-        category: !category ? 'Pick a category.' : null,
-        description: description.trim().length === 0 ? 'Tell people what you need done.' : null,
+        title: title.trim().length < 5 ? t('Give your gig a short, clear title.') : null,
+        category: !category ? t('Pick a category.') : null,
+        description: description.trim().length === 0 ? t('Tell people what you need done.') : null,
       }
       const stepHasErrors = Object.values(stepErrors).some(Boolean)
       if (stepHasErrors) {
@@ -393,9 +394,9 @@ export function PostJobModalContent() {
         location: errors.location,
         venue: errors.venue,
         amount: Number.isNaN(amountNum) || amountNum < minGigAmount ? amountRequiredMessage : null,
-        payment: paymentMethods.length === 0 ? 'Choose at least one payment method.' : null,
-        schedule: timing === 'SCHEDULED' && !scheduledAt ? 'Pick a date and time.' : null,
-        pastDate: timing === 'SCHEDULED' && scheduledAt && scheduledAt < minDateTimeLocal ? 'Cannot schedule a gig in the past.' : null,
+        payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
+        schedule: timing === 'SCHEDULED' && !scheduledAt ? t('Pick a date and time.') : null,
+        pastDate: timing === 'SCHEDULED' && scheduledAt && scheduledAt < minDateTimeLocal ? t('Cannot schedule a gig in the past.') : null,
       }
       const stepHasErrors = Object.values(stepErrors).some(Boolean)
       if (stepHasErrors) {
@@ -516,7 +517,7 @@ export function PostJobModalContent() {
   }
 
   return (
-    <RequireAuth title="Log in to post a gig">
+    <RequireAuth title={t('Log in to post a gig')}>
       <div className="flex flex-col min-h-0 flex-1">
       <ProgressStepper currentStep={currentStep} />
 
@@ -617,7 +618,7 @@ export function PostJobModalContent() {
                 className="flex-1"
               >
                 <ChevronLeft className="size-3.5 mr-1.5" aria-hidden="true" />
-                Back
+                {t('Back')}
               </Button>
             )}
             <Button
@@ -629,7 +630,7 @@ export function PostJobModalContent() {
               disabled={!canContinue}
               className="flex-1"
             >
-              {currentStepIndex === STEPS.length - 2 ? 'Review' : 'Continue'}
+              {currentStepIndex === STEPS.length - 2 ? t('Review') : t('Continue')}
               <ChevronLeft className="size-3.5 ml-1.5 -rotate-180" aria-hidden="true" />
             </Button>
           </div>
@@ -643,7 +644,7 @@ export function PostJobModalContent() {
               className="flex-1"
             >
               <ChevronLeft className="size-3.5 mr-1.5" aria-hidden="true" />
-              Back
+              {t('Back')}
             </Button>
             <Button
               type="button"
@@ -652,7 +653,7 @@ export function PostJobModalContent() {
               disabled={isFormDisabled}
             >
               <Check aria-hidden="true" />
-              Publish gig
+              {t('Publish gig')}
             </Button>
           </div>
         )}
@@ -665,10 +666,10 @@ export function PostJobModalContent() {
               <>
                 <DialogTitle className="flex items-center gap-2">
                   <Search className="size-5 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
-                  Searching for gigsters
+                  {t('Searching for gigsters')}
                 </DialogTitle>
                 <DialogDescription>
-                  Looking for active nearby gigsters in your area...
+                  {t('Looking for active nearby gigsters in your area...')}
                 </DialogDescription>
               </>
             )}
@@ -680,24 +681,24 @@ export function PostJobModalContent() {
                   ) : (
                     <CheckCircle2 className="size-5 text-success" aria-hidden="true" />
                   )}
-                  {searchError ? 'Search completed with issues' : nearbyGigstersCount > 0
-                    ? `Found ${nearbyGigstersCount} gigster${nearbyGigstersCount !== 1 ? 's' : ''} in ${pendingJobData?.barangay ?? 'your barangay'}`
-                    : `No gigsters in ${pendingJobData?.barangay ?? 'your barangay'} yet`}
+                  {searchError ? t('Search completed with issues') : nearbyGigstersCount > 0
+                    ? t('Found {0} gigster{1} in {2}', nearbyGigstersCount, nearbyGigstersCount !== 1 ? 's' : '', pendingJobData?.barangay ?? t('your barangay'))
+                    : t('No gigsters in {0} yet', pendingJobData?.barangay ?? t('your barangay'))}
                 </DialogTitle>
                 <DialogDescription className="space-y-2">
                   {searchError ? (
                     <>
                       <span className="text-destructive">{searchError}</span>
                       <br />
-                      <span className="text-muted-foreground">You can still post your gig, but notifications may not reach nearby gigsters.</span>
+                      <span className="text-muted-foreground">{t('You can still post your gig, but notifications may not reach nearby gigsters.')}</span>
                     </>
                   ) : nearbyGigstersCount > 0 ? (
-                    <span className="block text-muted-foreground">We'll notify matching gigsters in your area once posted.</span>
+                    <span className="block text-muted-foreground">{t('We\'ll notify matching gigsters in your area once posted.')}</span>
                   ) : (
-                    <span className="block text-muted-foreground">You can still post; gigsters will find it on Explore.</span>
+                    <span className="block text-muted-foreground">{t('You can still post; gigsters will find it on Explore.')}</span>
                   )}
                   <span className="block rounded-xl border border-border bg-muted/50 p-3 text-sm font-medium">
-                    Publishing is free (0 GigCoins), and so is screening applicants.
+                    {t('Publishing is free (0 GigCoins), and so is screening applicants.')}
                   </span>
                 </DialogDescription>
               </>
@@ -706,10 +707,10 @@ export function PostJobModalContent() {
               <>
                 <DialogTitle className="flex items-center gap-2">
                   <Loader2 className="size-5 animate-spin text-[var(--accent-ink)]" aria-hidden="true" />
-                  Publishing your gig
+                  {t('Publishing your gig')}
                 </DialogTitle>
                 <DialogDescription>
-                  Uploading photos and creating your gig...
+                  {t('Uploading photos and creating your gig...')}
                 </DialogDescription>
               </>
             )}
@@ -724,14 +725,14 @@ export function PostJobModalContent() {
                 className="flex-1 whitespace-nowrap"
               >
                 <X className="size-3.5 mr-1.5" aria-hidden="true" />
-                Cancel Post
+                {t('Cancel Post')}
               </Button>
               <Button
                 onClick={handleConfirmPost}
                 disabled={isUploading}
                 className="flex-1 whitespace-nowrap"
               >
-                Post
+                {t('Post')}
               </Button>
             </DialogFooter>
           )}
@@ -844,15 +845,15 @@ function StepDetails({
     <div className="space-y-4">
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="title">What do you need done?</Label>
+          <Label htmlFor="title">{t('What do you need done?')}</Label>
           <div className="flex items-center gap-2">
             {isPolishingVoiceText ? (
               <span role="status" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                 <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-                Polishing text…
+                {t('Polishing text…')}
               </span>
             ) : voicePolishUnavailable ? (
-              <span role="status" className="text-[11px] text-muted-foreground">Using cleaned text</span>
+              <span role="status" className="text-[11px] text-muted-foreground">{t('Using cleaned text')}</span>
             ) : null}
             {canRevertVoiceText ? (
               <button
@@ -860,13 +861,13 @@ function StepDetails({
                 className="text-[11px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 onClick={onRevertVoiceText}
               >
-                Revert to raw voice text
+                {t('Revert to raw voice text')}
               </button>
             ) : null}
             <FeatureTutorialModal
               tutorialId="post-gig"
-              title="Posting a Gig"
-              description="A quick guide to creating and publishing your gig."
+              title={t('Posting a Gig')}
+              description={t('A quick guide to creating and publishing your gig.')}
               steps={POST_GIG_TUTORIAL_STEPS}
               autoShow
             />
@@ -879,19 +880,19 @@ function StepDetails({
             value={title}
             maxLength={500}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Magpa-deliver ng kape sa Upaya Cafe"
+            placeholder={t('e.g. Magpa-deliver ng kape sa Upaya Cafe')}
             className="h-11 bg-card pr-20"
             aria-invalid={showErrors && Boolean(errors.title)}
             disabled={isFormDisabled}
           />
           <FeatureTutorialModal
             tutorialId="voice-to-gig"
-            title="Voice-to-Gig"
-            description="Create a gig with your voice."
+            title={t('Voice-to-Gig')}
+            description={t('Create a gig with your voice.')}
             steps={VOICE_TO_GIG_TUTORIAL_STEPS}
             autoShow={autoShowVoiceTutorial}
             triggerLabel=""
-            triggerAriaLabel="How Voice-to-Gig works"
+            triggerAriaLabel={t('How Voice-to-Gig works')}
             triggerIcon={HelpCircle}
             triggerClassName="absolute top-1/2 right-11 z-10 h-9 w-9 min-h-[36px] min-w-[36px] -translate-y-1/2 rounded-lg border border-border bg-card p-0 text-muted-foreground hover:bg-muted hover:text-foreground"
           />
@@ -900,8 +901,8 @@ function StepDetails({
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Speak your gig details"
-              title="Speak your gig details"
+              aria-label={t('Speak your gig details')}
+              title={t('Speak your gig details')}
               onClick={onVoiceInput}
               disabled={isFormDisabled}
               className="absolute top-1/2 right-1 size-10 min-h-[40px] min-w-[40px] -translate-y-1/2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -910,7 +911,7 @@ function StepDetails({
             </Button>
           ) : (
             <p role="status" className="mt-1 text-xs text-muted-foreground">
-              Voice input isn&apos;t available in this browser.
+              {t('Voice input isn\'t available in this browser.')}
             </p>
           )}
         </div>
@@ -918,7 +919,7 @@ function StepDetails({
       </div>
 
       <fieldset ref={categoryRef} className="space-y-2">
-        <legend className="text-sm font-medium">Category</legend>
+        <legend className="text-sm font-medium">{t('Category')}</legend>
         <div className="grid grid-cols-2 gap-2">
           {GIG_CATEGORIES.map((c) => (
             <button
@@ -938,21 +939,21 @@ function StepDetails({
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="description">Details <span className="text-muted-foreground font-normal">(required)</span></Label>
+          <Label htmlFor="description">{t('Details')}{' '}<span className="text-muted-foreground font-normal">{t('(required)')}</span></Label>
           {isPolishingVoiceText ? (
             <span role="status" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
               <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-              Polishing text…
+              {t('Polishing text…')}
             </span>
           ) : voicePolishUnavailable ? (
-            <span role="status" className="text-[11px] text-muted-foreground">Using cleaned text</span>
+            <span role="status" className="text-[11px] text-muted-foreground">{t('Using cleaned text')}</span>
           ) : null}
         </div>
         <Textarea
           id="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Ano ang kailangan, gaano kalaki, may kailangan bang dalhin?"
+          placeholder={t('Ano ang kailangan, gaano kalaki, may kailangan bang dalhin?')}
           rows={4}
           className="bg-card"
           disabled={isFormDisabled}
@@ -961,31 +962,31 @@ function StepDetails({
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Gig photos</legend>
+        <legend className="text-sm font-medium">{t('Gig photos')}</legend>
         <p className="text-xs text-muted-foreground">
-          Up to {MAX_IMAGES} photos. These help nearby helpers see what the gig involves.
+          {t('Up to {0} photos. These help nearby helpers see what the gig involves.', MAX_IMAGES)}
         </p>
-        <div ref={imagesScrollRef} className="grid grid-cols-2 gap-3 w-full" role="region" aria-label="Gig photos">
+        <div ref={imagesScrollRef} className="grid grid-cols-2 gap-3 w-full" role="region" aria-label={t('Gig photos')}>
           {images.map((img, i) => (
             <div key={i} className="relative group aspect-square w-full rounded-xl overflow-hidden border border-border bg-secondary">
               <img
                 src={img.url}
-                alt={`Gig photo ${i + 1}`}
+                alt={t('Gig photo {0}', i + 1)}
                 className="object-cover w-full h-full"
               />
               {i === 0 && (
                 <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
-                  Cover
+                  {t('Cover')}
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => !isFormDisabled && removeImage(i)}
-                aria-label={`Remove photo ${i + 1}`}
+                aria-label={t('Remove photo {0}', i + 1)}
                 className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
                 disabled={isFormDisabled}
               >
-                <span className="sr-only">Remove</span>
+                <span className="sr-only">{t('Remove')}</span>
                 <span aria-hidden="true">×</span>
               </button>
             </div>
@@ -1009,7 +1010,7 @@ function StepDetails({
               >
                 <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />
                 <span className="text-xs text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors">
-                  Add photos
+                  {t('Add photos')}
                 </span>
               </button>
             </div>
@@ -1090,7 +1091,7 @@ function StepPayLocation({
   return (
     <div className="space-y-4">
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Compensation</legend>
+        <legend className="text-sm font-medium">{t('Compensation')}</legend>
         <div className="grid grid-cols-2 gap-2">
           {(['FIXED', 'HOURLY'] as const).map((t) => (
             <button
@@ -1106,7 +1107,7 @@ function StepPayLocation({
           ))}
         </div>
         <Label htmlFor="amount" className="sr-only">
-          Amount in pesos (required)
+          {t('Amount in pesos (required)')}
         </Label>
         <div className="relative">
           <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg font-bold text-muted-foreground">
@@ -1128,15 +1129,15 @@ function StepPayLocation({
             disabled={isFormDisabled}
           />
           <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted-foreground">
-            {compensationType === 'HOURLY' ? '/ hour' : 'total'}
+            {compensationType === 'HOURLY' ? '/ hour' : t('total')}
           </span>
         </div>
         {err('amount') ??
           (amount === '' ? (
-            <p className="text-xs text-muted-foreground">Required · minimum ₱{minGigAmount}</p>
+            <p className="text-xs text-muted-foreground">{t('Required · minimum ₱{0}', minGigAmount)}</p>
           ) : null)}
         <div className="flex items-center justify-between gap-3 pt-1">
-          <span id="post-negotiable-label" className="text-sm font-medium">Negotiable rate</span>
+          <span id="post-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
           <ToggleSwitch
             aria-labelledby="post-negotiable-label"
             checked={isNegotiable}
@@ -1145,12 +1146,12 @@ function StepPayLocation({
           />
         </div>
         <div className="text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1"><RefreshCw className="size-3.5" aria-hidden="true" />Open to counter-offers from Gigsters</span>
+          <span className="inline-flex items-center gap-1"><RefreshCw className="size-3.5" aria-hidden="true" />{t('Open to counter-offers from Gigsters')}</span>
         </div>
       </fieldset>
 
       <fieldset ref={paymentRef} className="space-y-2">
-        <legend className="text-sm font-medium">Payment method</legend>
+        <legend className="text-sm font-medium">{t('Payment method')}</legend>
         <div className="grid grid-cols-3 gap-2">
           {PAYMENT_METHODS.map((m) => (
             <button
@@ -1170,18 +1171,18 @@ function StepPayLocation({
 
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <Label htmlFor="location">Barangay / City</Label>
+          <Label htmlFor="location">{t('Barangay / City')}</Label>
           <LocationSelect
             id="location"
             value={locationKey}
             onValueChange={(value) => !isFormDisabled && setLocationKey(value)}
             className="h-11"
             disabled={isFormDisabled}
-            ariaLabel="Barangay / City"
+            ariaLabel={t('Barangay / City')}
           />
           {err('location')}
         </div>
-        <LandmarkInput id="landmark" label="Landmark" value={landmark} onChange={setLandmark} disabled={isFormDisabled} />
+        <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} disabled={isFormDisabled} />
         <VenuePinField
           kind="gig"
           allowBlank
@@ -1195,7 +1196,7 @@ function StepPayLocation({
       </div>
 
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">When?</legend>
+        <legend className="text-sm font-medium">{t('When?')}</legend>
         <div className="grid grid-cols-3 gap-2">
           {(['URGENT', 'SCHEDULED', 'FLEXIBLE'] as const).map((t) => (
             <button
@@ -1221,13 +1222,13 @@ function StepPayLocation({
           />
         ) : null}
         <Label htmlFor="duration" className="mt-2">
-          Estimated duration (optional)
+          {t('Estimated duration (optional)')}
         </Label>
         <Input
           id="duration"
           value={duration}
           onChange={(e) => setDuration(e.target.value)}
-          placeholder="e.g. 2-3 hours"
+          placeholder={t('e.g. 2-3 hours')}
           className="h-11 bg-card"
           disabled={isFormDisabled}
         />
@@ -1270,10 +1271,10 @@ function StepReview({
   const timingLabel = TIMING_LABELS[timing]
   const categoryLabel = CATEGORY_LABELS[category]
   const scheduleText = timing === 'URGENT'
-    ? 'Today, as soon as possible'
+    ? t('Today, as soon as possible')
     : timing === 'SCHEDULED' && scheduledAt
     ? formatSchedule({ timing, scheduledAt })
-    : 'Flexible schedule'
+    : t('Flexible schedule')
 
   return (
     <div className="space-y-4">
@@ -1299,29 +1300,29 @@ function StepReview({
             </div>
             {landmark && (
               <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-medium">Landmark: </span>{landmark}
+                <span className="font-medium">{t('Landmark:')}{' '}</span>{landmark}
               </p>
             )}
             {timing === 'SCHEDULED' && scheduledAt && (
               <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-medium">Scheduled: </span>{scheduleText}
+                <span className="font-medium">{t('Scheduled:')}{' '}</span>{scheduleText}
               </p>
             )}
             {duration && (
               <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-medium">Estimated duration: </span>{duration}
+                <span className="font-medium">{t('Estimated duration:')}{' '}</span>{duration}
               </p>
             )}
             {paymentMethods.length > 0 && (
               <p className="mt-2 text-sm text-muted-foreground">
-                <span className="font-medium">Payment: </span>{paymentMethods.map((m) => PAYMENT_LABELS[m]).join(', ')}
+                <span className="font-medium">{t('Payment:')}{' '}</span>{paymentMethods.map((m) => PAYMENT_LABELS[m]).join(', ')}
               </p>
             )}
             {isNegotiable && (
               <p className="mt-2 text-sm text-muted-foreground">
                 <span className="font-medium flex items-center gap-1">
                   <RefreshCw className="size-3.5" aria-hidden="true" />
-                  Negotiable rate
+                  {t('Negotiable rate')}
                 </span>
               </p>
             )}
@@ -1329,7 +1330,7 @@ function StepReview({
               <p className="mt-2 text-sm text-muted-foreground">
                 <span className="font-medium flex items-center gap-1">
                   <Image className="size-3.5" aria-hidden="true" />
-                  {images.length} photo{images.length !== 1 ? 's' : ''} attached
+                  {t('{0} photo{1} attached', images.length, images.length !== 1 ? 's' : '')}
                 </span>
               </p>
             )}
@@ -1338,9 +1339,9 @@ function StepReview({
       </div>
 
       <div className="rounded-2xl border border-border bg-card p-5">
-        <h3 className="text-lg font-bold text-foreground">Posting cost</h3>
+        <h3 className="text-lg font-bold text-foreground">{t('Posting cost')}</h3>
         <p className="mt-2 text-sm text-muted-foreground">
-          Free to publish (0 GigCoins), and screening applicants is free too. Nothing is charged to you when the gig is completed.
+          {t('Free to publish (0 GigCoins), and screening applicants is free too. Nothing is charged to you when the gig is completed.')}
         </p>
       </div>
     </div>
@@ -1359,10 +1360,10 @@ function formatPeso(amount: number) {
 }
 
 function formatSchedule(job: Pick<{ timing: JobTiming; scheduledAt: string | null }, 'timing' | 'scheduledAt'>) {
-  if (job.timing === 'URGENT') return 'Today, as soon as possible'
-  if (job.timing === 'FLEXIBLE' || !job.scheduledAt) return 'Flexible schedule'
+  if (job.timing === 'URGENT') return t('Today, as soon as possible')
+  if (job.timing === 'FLEXIBLE' || !job.scheduledAt) return t('Flexible schedule')
   const date = parseManilaDateTime(job.scheduledAt)
-  if (!date) return 'Flexible schedule'
+  if (!date) return t('Flexible schedule')
   const scheduleFormat = new Intl.DateTimeFormat('en-PH', {
     timeZone: 'Asia/Manila',
     weekday: 'short',

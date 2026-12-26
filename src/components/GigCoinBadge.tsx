@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect } from 'react'
 import { useSWRConfig } from 'swr'
 import { useNavigate, useLocation } from 'react-router'
@@ -41,11 +42,11 @@ export function GigCoinBadge({
   if (!user) return null
 
   const balanceText = showLabel
-    ? `${gigCoins} GigCoin${gigCoins !== 1 ? 's' : ''}`
+    ? t('{0} GigCoin{1}', gigCoins, gigCoins !== 1 ? 's' : '')
     : ''
 
   const compactText = showLabel
-    ? `${gigCoins} GC`
+    ? t('{0} GC', gigCoins)
     : ''
 
   return (
@@ -65,7 +66,7 @@ export function GigCoinBadge({
         'focus-visible:ring-[var(--accent-ring)]',
         className
       )}
-      aria-label={ariaLabel ?? (disabled ? `Current balance: ${gigCoins} GigCoins` : `Top up GigCoins. Current balance: ${gigCoins} GigCoins`)}
+      aria-label={ariaLabel ?? (disabled ? t('Current balance: {0} GigCoins', gigCoins) : t('Top up GigCoins. Current balance: {0} GigCoins', gigCoins))}
       aria-disabled={disabled}
     >
       <Coins className="size-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />

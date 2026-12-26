@@ -1,3 +1,4 @@
+import { t } from './t.ts'
 import { manilaDateKey } from './date-time.ts'
 
 export type DatePreset =
@@ -13,16 +14,16 @@ export type DatePreset =
   | 'CUSTOM_DATE'
 
 export const DATE_PRESET_LABELS: Record<DatePreset, string> = {
-  ALL_TIME: 'All time',
-  TODAY: 'Today',
-  YESTERDAY: 'Yesterday',
-  THIS_WEEK: 'This week',
-  LAST_7_DAYS: 'Last 7 days',
-  LAST_30_DAYS: 'Last 30 days',
-  THIS_MONTH: 'This month',
-  LAST_MONTH: 'Last month',
-  THIS_YEAR: 'This year',
-  CUSTOM_DATE: 'Custom date',
+  ALL_TIME: t('All time'),
+  TODAY: t('Today'),
+  YESTERDAY: t('Yesterday'),
+  THIS_WEEK: t('This week'),
+  LAST_7_DAYS: t('Last 7 days'),
+  LAST_30_DAYS: t('Last 30 days'),
+  THIS_MONTH: t('This month'),
+  LAST_MONTH: t('Last month'),
+  THIS_YEAR: t('This year'),
+  CUSTOM_DATE: t('Custom date'),
 }
 
 /** Inclusive Manila calendar days as YYYY-MM-DD; an omitted side is open-ended. */

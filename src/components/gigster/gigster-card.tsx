@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Link } from 'react-router'
 import { MapPin, UserRound } from 'lucide-react'
 import { loginHref } from '@/components/require-auth'
@@ -21,9 +22,9 @@ export function GigsterCard({
   const services = gigster.services ?? []
   const metaPills = [
     gigster.rateType ? RATE_TYPE_VIEW_LABELS[gigster.rateType] : null,
-    gigster.isNegotiable ? 'Negotiable' : null,
+    gigster.isNegotiable ? t('Negotiable') : null,
     gigster.availableDays?.length
-      ? gigster.availableDays.length >= WEEKDAYS.length ? 'Anytime' : gigster.availableDays.join(', ')
+      ? gigster.availableDays.length >= WEEKDAYS.length ? t('Anytime') : gigster.availableDays.join(', ')
       : null,
   ].filter((label): label is string => Boolean(label))
 
@@ -49,7 +50,7 @@ export function GigsterCard({
           ) : null}
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <RatingInline average={gigster.ratingAverage} count={gigster.ratingCount} />
-            <span>{plural(gigster.completedGigs, 'gig', 'gigs')} completed</span>
+            <span>{t('{0} completed', plural(gigster.completedGigs, 'gig', 'gigs'))}</span>
             {gigster.barangay ? (
               <span className="flex items-center gap-1">
                 <MapPin className="size-3 shrink-0" aria-hidden="true" />
@@ -107,7 +108,7 @@ export function GigsterCard({
         </div>
       ) : (
         <div className="mt-3 space-y-1.5">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Skills</p>
+          <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{t('Skills')}</p>
           {gigster.skills.length ? (
             <div className="flex flex-wrap gap-1.5">
               {gigster.skills.map((skill) => (
@@ -117,7 +118,7 @@ export function GigsterCard({
               ))}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">No services listed yet.</p>
+            <p className="text-xs text-muted-foreground">{t('No services listed yet.')}</p>
           )}
         </div>
       )}
@@ -129,7 +130,7 @@ export function GigsterCard({
             className="flex-1 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
             onClick={onOpen}
           >
-            Book
+            {t('Book')}
           </button>
         ) : null}
         {onInvite ? (
@@ -138,14 +139,14 @@ export function GigsterCard({
             className="flex-1 rounded-xl border border-border px-4 py-2 text-sm font-bold"
             onClick={onInvite}
           >
-            Invite to Gig
+            {t('Invite to Gig')}
           </button>
         ) : (
           <Link
             to={loginHref('/explore?tab=gigsters')}
             className="flex-1 rounded-xl border border-border px-4 py-2 text-center text-sm font-bold"
           >
-            Log in to Invite
+            {t('Log in to Invite')}
           </Link>
         )}
       </div>

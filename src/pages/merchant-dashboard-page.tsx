@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useAuth } from '@/lib/auth'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -55,7 +56,7 @@ export function MerchantDashboardPage() {
   const [moveBusy, setMoveBusy] = useState<Record<number, boolean>>({})
   const [pendingStock, setPendingStock] = useState<Record<number, boolean>>({})
   const [stockRequestId, setStockRequestId] = useState<Record<number, number>>({})
-  useDocumentTitle('Merchant Dashboard')
+  useDocumentTitle(t('Merchant Dashboard'))
 
   useEffect(() => {
     if (!merchant) return
@@ -86,11 +87,11 @@ export function MerchantDashboardPage() {
   async function saveStorefront(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (categories.length === 0) {
-      toast.error('Please select at least one category')
+      toast.error(t('Please select at least one category'))
       return
     }
     if (!locationKey) {
-      toast.error('Choose a place first.')
+      toast.error(t('Choose a place first.'))
       return
     }
     const [barangay, city] = locationKey.split('|')
@@ -119,10 +120,10 @@ export function MerchantDashboardPage() {
       setBannerFile(null)
       if (bannerInput.current) bannerInput.current.value = ''
       await mutate('/merchants/me')
-      toast.success(merchant ? 'Storefront updated' : 'Store created. Next, add your products.')
+      toast.success(merchant ? t('Storefront updated') : t('Store created. Next, add your products.'))
     } catch (saveError) {
-      toast.error('Could not save storefront', {
-        description: saveError instanceof Error ? saveError.message : 'Please review your details and try again.',
+      toast.error(t('Could not save storefront'), {
+        description: saveError instanceof Error ? saveError.message : t('Please review your details and try again.'),
       })
     } finally {
       setSaving(false)
@@ -130,15 +131,15 @@ export function MerchantDashboardPage() {
   }
 
   async function removeStorefront() {
-    if (!merchant || !window.confirm('Delete your merchant profile and all products?')) return
+    if (!merchant || !window.confirm(t('Delete your merchant profile and all products?'))) return
     try {
       await api.merchants.remove(merchant.id)
       await mutate('/merchants/me')
       setTab('storefront')
-      toast.success('Merchant profile deleted')
+      toast.success(t('Merchant profile deleted'))
     } catch (deleteError) {
-      toast.error('Could not delete storefront', {
-        description: deleteError instanceof Error ? deleteError.message : 'Please try again.',
+      toast.error(t('Could not delete storefront'), {
+        description: deleteError instanceof Error ? deleteError.message : t('Please try again.'),
       })
     }
   }
@@ -148,7 +149,7 @@ export function MerchantDashboardPage() {
     if (editingProductId) await api.merchants.updateProduct(merchant.id, editingProductId, request)
     else await api.merchants.addProduct(merchant.id, request)
     await mutate('/merchants/me')
-    toast.success(editingProductId ? 'Product updated' : 'Product added')
+    toast.success(editingProductId ? t('Product updated') : t('Product added'))
   }
 
   async function toggleStock(product: MerchantProductDTO) {
@@ -179,8 +180,8 @@ export function MerchantDashboardPage() {
       const latestId = stockRequestId[productId] ?? 0
       if (nextRequestId === latestId) {
         setPendingStock(prev => ({ ...prev, [productId]: currentConfirmedStock }))
-        toast.error('Could not update stock', {
-          description: stockError instanceof Error ? stockError.message : 'Please try again.',
+        toast.error(t('Could not update stock'), {
+          description: stockError instanceof Error ? stockError.message : t('Please try again.'),
         })
       }
     }
@@ -188,14 +189,14 @@ export function MerchantDashboardPage() {
   }
 
   async function deleteProduct(product: MerchantProductDTO) {
-    if (!merchant || !window.confirm(`Delete "${product.name}"?`)) return
+    if (!merchant || !window.confirm(t('Delete "{0}"?', product.name))) return
     try {
       await api.merchants.removeProduct(merchant.id, product.id)
       await mutate('/merchants/me')
-      toast.success('Product deleted')
+      toast.success(t('Product deleted'))
     } catch (deleteError) {
-      toast.error('Could not delete product', {
-        description: deleteError instanceof Error ? deleteError.message : 'Please try again.',
+      toast.error(t('Could not delete product'), {
+        description: deleteError instanceof Error ? deleteError.message : t('Please try again.'),
       })
     }
   }
@@ -222,8 +223,8 @@ export function MerchantDashboardPage() {
       }))
       await mutate('/merchants/me')
     } catch (moveError) {
-      toast.error('Could not reorder products', {
-        description: moveError instanceof Error ? moveError.message : 'Please try again.',
+      toast.error(t('Could not reorder products'), {
+        description: moveError instanceof Error ? moveError.message : t('Please try again.'),
       })
     } finally {
       setMoveBusy(prev => ({ ...prev, [product.id]: false }))
@@ -235,20 +236,20 @@ export function MerchantDashboardPage() {
   return (
     <>
       <PageHeader
-        title="Merchant Dashboard"
+        title={t('Merchant Dashboard')}
         action={
           <>
             <GigCoinBadge />
             {merchant ? (
               <>
                 <Link to="/merchant-orders" className="text-xs font-semibold text-[var(--accent-ink)] ml-2">
-                  Orders
+                  {t('Orders')}
                 </Link>
                 <Link to={staffPath('MERCHANT', merchant.id)} className="text-xs font-semibold text-[var(--accent-ink)] ml-2">
-                  Staff
+                  {t('Staff')}
                 </Link>
                 <Link to={`/merchants/${merchant.id}`} className="text-xs font-semibold text-[var(--accent-ink)] ml-2">
-                  View store
+                  {t('View store')}
                 </Link>
               </>
             ) : null}
@@ -260,37 +261,37 @@ export function MerchantDashboardPage() {
         {error ? <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error.message}</p> : null}
         {merchant && merchant.lat == null ? (
           <p role="status" className="rounded-xl border border-warning-border bg-warning-soft p-3 text-sm font-semibold text-warning-ink">
-            Add your store pin so customers can order
+            {t('Add your store pin so customers can order')}
           </p>
         ) : null}
         {merchant && !merchant.isVerified ? (
-          <p role="status" className="rounded-xl border border-border bg-secondary p-3 text-sm font-semibold">Pending verification. An admin will check your store.</p>
+          <p role="status" className="rounded-xl border border-border bg-secondary p-3 text-sm font-semibold">{t('Pending verification. An admin will check your store.')}</p>
         ) : null}
-        <div className="grid grid-cols-2 rounded-full bg-muted p-1" role="tablist" aria-label="Merchant dashboard">
-          <button type="button" role="tab" aria-selected={tab === 'storefront'} onClick={() => setTab('storefront')} className={`rounded-full py-2 text-xs font-bold ${tab === 'storefront' ? 'bg-background shadow' : 'text-muted-foreground'}`}>Storefront</button>
-          <button type="button" role="tab" aria-selected={tab === 'products'} disabled={!merchant} onClick={() => setTab('products')} className={`rounded-full py-2 text-xs font-bold ${tab === 'products' ? 'bg-background shadow' : 'text-muted-foreground'}`}>Products</button>
+        <div className="grid grid-cols-2 rounded-full bg-muted p-1" role="tablist" aria-label={t('Merchant dashboard')}>
+          <button type="button" role="tab" aria-selected={tab === 'storefront'} onClick={() => setTab('storefront')} className={`rounded-full py-2 text-xs font-bold ${tab === 'storefront' ? 'bg-background shadow' : 'text-muted-foreground'}`}>{t('Storefront')}</button>
+          <button type="button" role="tab" aria-selected={tab === 'products'} disabled={!merchant} onClick={() => setTab('products')} className={`rounded-full py-2 text-xs font-bold ${tab === 'products' ? 'bg-background shadow' : 'text-muted-foreground'}`}>{t('Products')}</button>
         </div>
 
         {tab === 'storefront' ? (
           <form onSubmit={saveStorefront} className="space-y-4 rounded-2xl border border-border bg-card p-4">
-            <h2 className="text-lg font-extrabold">{merchant ? 'Storefront details' : 'Create your merchant profile'}</h2>
+            <h2 className="text-lg font-extrabold">{merchant ? t('Storefront details') : t('Create your merchant profile')}</h2>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="merchant-name">Store name</Label>
+              <Label htmlFor="merchant-name">{t('Store name')}</Label>
               <Input id="merchant-name" value={name} onChange={(event) => setName(event.target.value)} required />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="merchant-tagline">Tagline</Label>
-              <Input id="merchant-tagline" value={tagline} onChange={(event) => setTagline(event.target.value)} placeholder="What makes your store special?" />
+              <Label htmlFor="merchant-tagline">{t('Tagline')}</Label>
+              <Input id="merchant-tagline" value={tagline} onChange={(event) => setTagline(event.target.value)} placeholder={t('What makes your store special?')} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label>Store banner</Label>
-              {bannerPreview || bannerImage ? <img src={bannerPreview || bannerImage} alt="Store banner preview" className="h-36 w-full rounded-xl object-cover" /> : null}
+              <Label>{t('Store banner')}</Label>
+              {bannerPreview || bannerImage ? <img src={bannerPreview || bannerImage} alt={t('Store banner preview')} className="h-36 w-full rounded-xl object-cover" /> : null}
               <input ref={bannerInput} type="file" accept="image/*" className="hidden" onChange={(event) => setBannerFile(event.target.files?.[0] ?? null)} />
-              <Button type="button" variant="outline" onClick={() => bannerInput.current?.click()}><Camera aria-hidden="true" />Choose image</Button>
+              <Button type="button" variant="outline" onClick={() => bannerInput.current?.click()}><Camera aria-hidden="true" />{t('Choose image')}</Button>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label id="merchant-categories-label" htmlFor="merchant-categories">Categories</Label>
-              <p id="merchant-categories-hint" className="text-xs text-muted-foreground">Select all that apply</p>
+              <Label id="merchant-categories-label" htmlFor="merchant-categories">{t('Categories')}</Label>
+              <p id="merchant-categories-hint" className="text-xs text-muted-foreground">{t('Select all that apply')}</p>
               <div 
                 id="merchant-categories" 
                 className="flex flex-wrap gap-2 min-h-[44px] p-2 rounded-xl border border-border bg-background"
@@ -315,7 +316,7 @@ export function MerchantDashboardPage() {
                           } else if (categories.length > 1) {
                             setCategories(categories.filter((category) => category !== item))
                           } else {
-                            toast.error('At least one category is required')
+                            toast.error(t('At least one category is required'))
                           }
                         }}
                       />
@@ -325,11 +326,11 @@ export function MerchantDashboardPage() {
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="merchant-location">Barangay / City</Label>
+              <Label htmlFor="merchant-location">{t('Barangay / City')}</Label>
               <LocationSelect id="merchant-location" value={locationKey} onValueChange={setLocationKey} required />
             </div>
             <LocationPinPicker
-              label="Store location"
+              label={t('Store location')}
               value={storePin}
               onChange={setStorePin}
               height={200}
@@ -337,7 +338,7 @@ export function MerchantDashboardPage() {
             <div className="grid grid-cols-2 gap-2">
               <StepperInput
                 id="merchant-prep-min"
-                label="Prep min"
+                label={t('Prep min')}
                 value={prepTimeMin}
                 onChange={(v) => {
                   const num = parseInt(v) || 0
@@ -354,7 +355,7 @@ export function MerchantDashboardPage() {
               />
               <StepperInput
                 id="merchant-prep-max"
-                label="Prep max"
+                label={t('Prep max')}
                 value={prepTimeMax}
                 onChange={(v) => {
                   const num = parseInt(v) || 0
@@ -372,9 +373,9 @@ export function MerchantDashboardPage() {
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 cursor-pointer" onClick={() => setOpen24Hours(!open24Hours)}>
-                <span className="text-sm font-semibold">Open 24 hours</span>
+                <span className="text-sm font-semibold">{t('Open 24 hours')}</span>
                 <ToggleSwitch
-                  aria-label="Open 24 hours"
+                  aria-label={t('Open 24 hours')}
                   checked={open24Hours}
                   onChange={setOpen24Hours}
                 />
@@ -382,27 +383,27 @@ export function MerchantDashboardPage() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="merchant-open-time">Opens at</Label>
+                <Label htmlFor="merchant-open-time">{t('Opens at')}</Label>
                 <Input id="merchant-open-time" type="time" value={openTime} onChange={(event) => setOpenTime(event.target.value)} disabled={open24Hours} required />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="merchant-close-time">Closes at</Label>
+                <Label htmlFor="merchant-close-time">{t('Closes at')}</Label>
                 <Input id="merchant-close-time" type="time" value={closeTime} onChange={(event) => setCloseTime(event.target.value)} disabled={open24Hours} required />
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
               {open24Hours
-                ? 'Customers can order any time. The switch below pauses the store at any time.'
-                : 'Customers can order between these times. The switch below pauses the store at any time.'}
+                ? t('Customers can order any time. The switch below pauses the store at any time.')
+                : t('Customers can order between these times. The switch below pauses the store at any time.')}
             </p>
 
-            <GcashStatus need="Customers cannot order until you add it. They pay you there." />
+            <GcashStatus need={t('Customers cannot order until you add it. They pay you there.')} />
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
-                <span className="text-sm font-semibold">Store is open</span>
+                <span className="text-sm font-semibold">{t('Store is open')}</span>
                 <ToggleSwitch
-                  aria-label="Store is open"
+                  aria-label={t('Store is open')}
                   checked={isOpen}
                   onChange={setIsOpen}
                 />
@@ -410,15 +411,15 @@ export function MerchantDashboardPage() {
             </div>
             <Button className="w-full font-bold" type="submit" disabled={saving}>
               {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-              {merchant ? 'Save storefront' : 'Create storefront'}
+              {merchant ? t('Save storefront') : t('Create storefront')}
             </Button>
-            {merchant ? <Button type="button" variant="destructive" className="w-full" onClick={removeStorefront}><Trash2 aria-hidden="true" />Delete storefront</Button> : null}
+            {merchant ? <Button type="button" variant="destructive" className="w-full" onClick={removeStorefront}><Trash2 aria-hidden="true" />{t('Delete storefront')}</Button> : null}
           </form>
         ) : merchant ? (
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold">Products</h2>
-              <Button size="sm" onClick={() => { setIsAdding(true); setEditingProductId(null); }}><Plus aria-hidden="true" />Add product</Button>
+              <h2 className="text-lg font-extrabold">{t('Products')}</h2>
+              <Button size="sm" onClick={() => { setIsAdding(true); setEditingProductId(null); }}><Plus aria-hidden="true" />{t('Add product')}</Button>
             </div>
             {isAdding && (
               <InlineProductForm
@@ -427,7 +428,7 @@ export function MerchantDashboardPage() {
                 onCancel={() => setIsAdding(false)}
               />
             )}
-            {merchant.products.length === 0 && !isAdding ? <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Add products to make your store discoverable.</p> : (
+            {merchant.products.length === 0 && !isAdding ? <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('Add products to make your store discoverable.')}</p> : (
               <ul className="space-y-2">
                 {[...merchant.products].sort((a, b) => a.sortOrder - b.sortOrder).map((product, index, list) => {
                   const isMoveBusy = moveBusy[product.id]
@@ -449,11 +450,11 @@ export function MerchantDashboardPage() {
                               {product.image ? <img src={product.image} alt="" className="size-14 rounded-lg object-cover" /> : <div className="size-14 rounded-lg bg-secondary" />}
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-bold">{product.name}</p>
-                                <p className="text-xs text-muted-foreground">₱{product.price} · {effectiveStock ? 'In stock' : 'Out of stock'}</p>
+                                <p className="text-xs text-muted-foreground">₱{product.price} · {effectiveStock ? t('In stock') : t('Out of stock')}</p>
                               </div>
                             </div>
                             <ToggleSwitch
-                              aria-label={`${product.name}: in stock`}
+                              aria-label={t('{0}: in stock', product.name)}
                               checked={effectiveStock}
                               onChange={() => void toggleStock(product)}
                             />
@@ -464,7 +465,7 @@ export function MerchantDashboardPage() {
                                 size="icon-sm"
                                 variant="outline"
                                 className="min-h-11 min-w-11"
-                                aria-label={`Move ${product.name} up`}
+                                aria-label={t('Move {0} up', product.name)}
                                 disabled={index === 0 || isMoveBusy}
                                 onClick={() => void moveProduct(product, -1)}
                               >
@@ -474,7 +475,7 @@ export function MerchantDashboardPage() {
                                 size="icon-sm"
                                 variant="outline"
                                 className="min-h-11 min-w-11"
-                                aria-label={`Move ${product.name} down`}
+                                aria-label={t('Move {0} down', product.name)}
                                 disabled={index === list.length - 1 || isMoveBusy}
                                 onClick={() => void moveProduct(product, 1)}
                               >
@@ -485,20 +486,20 @@ export function MerchantDashboardPage() {
                               <Button
                                 variant="outline"
                                 className="min-h-11 px-3 gap-1.5"
-                                aria-label={`Edit ${product.name}`}
+                                aria-label={t('Edit {0}', product.name)}
                                 onClick={() => setEditingProductId(product.id)}
                               >
                                 <Pencil className="size-3.5" aria-hidden="true" />
-                                <span className="text-xs font-medium">Edit</span>
+                                <span className="text-xs font-medium">{t('Edit')}</span>
                               </Button>
                               <Button
                                 variant="destructive"
                                 className="min-h-11 gap-1.5 border-destructive/25 bg-destructive/10 px-3 text-destructive hover:bg-destructive/20"
-                                aria-label={`Delete ${product.name}`}
+                                aria-label={t('Delete {0}', product.name)}
                                 onClick={() => void deleteProduct(product)}
                               >
                                 <Trash2 className="size-3.5" aria-hidden="true" />
-                                <span className="text-xs font-medium">Delete</span>
+                                <span className="text-xs font-medium">{t('Delete')}</span>
                               </Button>
                             </div>
                           </div>
@@ -553,8 +554,8 @@ function InlineProductForm({
       const uploaded = file ? await uploadMerchantProductImage(file) : product?.image ?? null
       await onSave({ name: name.trim(), description: description.trim() || null, image: uploaded, price: Number(price), inStock })
     } catch (error) {
-      toast.error('Could not save product', {
-        description: error instanceof Error ? error.message : 'Please try again.',
+      toast.error(t('Could not save product'), {
+        description: error instanceof Error ? error.message : t('Please try again.'),
       })
     } finally {
       setSaving(false)
@@ -569,15 +570,15 @@ function InlineProductForm({
 
   return (
     <form onSubmit={submit} className={formClassName}>
-      <div className="flex flex-col gap-1.5"><Label htmlFor="product-name">Name</Label><Input id="product-name" value={name} onChange={(event) => setName(event.target.value)} required autoFocus /></div>
-      <div className="flex flex-col gap-1.5"><Label htmlFor="product-description">Description</Label><Input id="product-description" value={description} onChange={(event) => setDescription(event.target.value)} /></div>
-      <div className="flex flex-col gap-1.5"><Label htmlFor="product-price">Price (₱)</Label><Input id="product-price" type="number" inputMode="decimal" min={0.01} step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} required className="appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" /></div>
+      <div className="flex flex-col gap-1.5"><Label htmlFor="product-name">{t('Name')}</Label><Input id="product-name" value={name} onChange={(event) => setName(event.target.value)} required autoFocus /></div>
+      <div className="flex flex-col gap-1.5"><Label htmlFor="product-description">{t('Description')}</Label><Input id="product-description" value={description} onChange={(event) => setDescription(event.target.value)} /></div>
+      <div className="flex flex-col gap-1.5"><Label htmlFor="product-price">{t('Price (₱)')}</Label><Input id="product-price" type="number" inputMode="decimal" min={0.01} step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} required className="appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" /></div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="product-photo">Product photo</Label>
+        <Label htmlFor="product-photo">{t('Product photo')}</Label>
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
         <div className="flex items-center gap-3">
           {preview ? (
-            <img src={preview} alt="Preview" className="h-16 w-16 rounded-lg object-cover border border-border" />
+            <img src={preview} alt={t('Preview')} className="h-16 w-16 rounded-lg object-cover border border-border" />
           ) : (
             <div className="h-16 w-16 rounded-lg bg-secondary border border-dashed border-border flex items-center justify-center">
               <Camera className="size-6 text-muted-foreground" aria-hidden="true" />
@@ -585,21 +586,21 @@ function InlineProductForm({
           )}
           <Button type="button" variant="outline" onClick={handlePhotoClick}>
             <Camera className="size-3.5" aria-hidden="true" />
-            Change photo
+            {t('Change photo')}
           </Button>
         </div>
       </div>
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">In stock</span>
+        <span className="text-sm font-medium">{t('In stock')}</span>
         <ToggleSwitch
-          aria-label="In stock"
+          aria-label={t('In stock')}
           checked={inStock}
           onChange={setInStock}
         />
       </div>
       <div className="flex gap-2">
-        <Button type="button" variant="outline" className="flex-1" onClick={onCancel} disabled={saving}>Cancel</Button>
-        <Button type="submit" className="flex-1" disabled={saving}>{saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}Save</Button>
+        <Button type="button" variant="outline" className="flex-1" onClick={onCancel} disabled={saving}>{t('Cancel')}</Button>
+        <Button type="submit" className="flex-1" disabled={saving}>{saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}{t('Save')}</Button>
       </div>
     </form>
   )

@@ -1,7 +1,8 @@
 // People a store, service or stay owner lets work there. The server decides what they may do. No `@/` imports: node --test cannot resolve the alias.
+import { t } from './t.ts'
 export type BusinessKind = 'MERCHANT' | 'SERVICE' | 'PROPERTY'
 
-export const KIND_LABELS: Record<BusinessKind, string> = { MERCHANT: 'Store', SERVICE: 'Services', PROPERTY: 'Stay' }
+export const KIND_LABELS: Record<BusinessKind, string> = { MERCHANT: t('Store'), SERVICE: t('Services'), PROPERTY: t('Stay') }
 
 export const businessKindOf = (param: string | undefined): BusinessKind | null => {
   const kind = param?.toUpperCase()
@@ -16,4 +17,4 @@ export const staffPath = (kind: BusinessKind, id: number) => `/staff/${kind.toLo
 /** Order and stay notes are written to the owner; staff read them about the owner. */
 export const ownersMoney = (text: string) => text.replace(/\byour (GCash|GigCoins)\b/g, "the owner's $1")
 
-export const ASK_OWNER = 'Ask the owner to check this payment. Only they can confirm it.'
+export const ASK_OWNER = t('Ask the owner to check this payment. Only they can confirm it.')

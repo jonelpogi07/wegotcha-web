@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
@@ -27,44 +28,44 @@ import { BrandLoader } from '@/components/brand-loader'
 
 /** Status headline for the client. */
 const CLIENT_STATUS_COPY: Record<string, string> = {
-  PENDING_MERCHANT: 'Waiting for the store',
-  SEARCHING_RIDER: 'Looking for a rider',
-  PENDING_PAYMENT: 'Pay the store',
-  PREPARING: 'Preparing your order',
-  READY_FOR_PICKUP: 'Ready for rider pickup',
-  PICKED_UP: 'Rider is on the way',
-  DELIVERED: 'Delivered',
-  REJECTED_BY_MERCHANT: 'The store declined your order',
-  CANCELLED: 'Order cancelled',
-  EXPIRED: 'Order expired',
+  PENDING_MERCHANT: t('Waiting for the store'),
+  SEARCHING_RIDER: t('Looking for a rider'),
+  PENDING_PAYMENT: t('Pay the store'),
+  PREPARING: t('Preparing your order'),
+  READY_FOR_PICKUP: t('Ready for rider pickup'),
+  PICKED_UP: t('Rider is on the way'),
+  DELIVERED: t('Delivered'),
+  REJECTED_BY_MERCHANT: t('The store declined your order'),
+  CANCELLED: t('Order cancelled'),
+  EXPIRED: t('Order expired'),
 }
 
 /** The same states seen by the store. */
 const STORE_STATUS_COPY: Record<string, string> = {
-  PENDING_MERCHANT: 'Waiting for your reply',
-  SEARCHING_RIDER: 'Finding a rider',
-  PENDING_PAYMENT: 'Waiting for the client to pay you',
-  PREPARING: 'Prepare the order',
-  READY_FOR_PICKUP: 'Ready for rider pickup',
-  PICKED_UP: 'Rider picked up the order',
-  DELIVERED: 'Delivered',
-  REJECTED_BY_MERCHANT: 'You declined the order',
-  CANCELLED: 'Order cancelled',
-  EXPIRED: 'Order expired',
+  PENDING_MERCHANT: t('Waiting for your reply'),
+  SEARCHING_RIDER: t('Finding a rider'),
+  PENDING_PAYMENT: t('Waiting for the client to pay you'),
+  PREPARING: t('Prepare the order'),
+  READY_FOR_PICKUP: t('Ready for rider pickup'),
+  PICKED_UP: t('Rider picked up the order'),
+  DELIVERED: t('Delivered'),
+  REJECTED_BY_MERCHANT: t('You declined the order'),
+  CANCELLED: t('Order cancelled'),
+  EXPIRED: t('Order expired'),
 }
 
 /** The same states seen by the rider holding the order. */
 const RIDER_STATUS_COPY: Record<string, string> = {
-  PENDING_MERCHANT: 'Waiting for the store to confirm',
-  SEARCHING_RIDER: 'Looking for a rider',
-  PENDING_PAYMENT: 'Waiting for the client to pay the store',
-  PREPARING: 'Store is preparing the order',
-  READY_FOR_PICKUP: 'Ready for rider pickup',
-  PICKED_UP: 'On the way to the client',
-  DELIVERED: 'Delivered',
-  REJECTED_BY_MERCHANT: 'The store declined the order',
-  CANCELLED: 'Order cancelled',
-  EXPIRED: 'Order expired',
+  PENDING_MERCHANT: t('Waiting for the store to confirm'),
+  SEARCHING_RIDER: t('Looking for a rider'),
+  PENDING_PAYMENT: t('Waiting for the client to pay the store'),
+  PREPARING: t('Store is preparing the order'),
+  READY_FOR_PICKUP: t('Ready for rider pickup'),
+  PICKED_UP: t('On the way to the client'),
+  DELIVERED: t('Delivered'),
+  REJECTED_BY_MERCHANT: t('The store declined the order'),
+  CANCELLED: t('Order cancelled'),
+  EXPIRED: t('Order expired'),
 }
 
 const STATUS_COPY_BY_VIEWER: Record<OrderViewer, Record<string, string>> = {
@@ -101,18 +102,18 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const [rating, setRating] = useState(false)
   const [rated, setRated] = useState({ store: false, rider: false })
 
-  useDocumentTitle(order ? `Order from ${order.merchantName}` : title)
+  useDocumentTitle(order ? t('Order from {0}', order.merchantName) : title)
 
   async function cancelOrder() {
     setCancelling(true)
     try {
       await api.merchantOrders.cancel(orderId)
-      toast.success('Order cancelled')
+      toast.success(t('Order cancelled'))
       setConfirmCancel(false)
       await mutate()
       await refreshAll()
     } catch (cause) {
-      toast.error('Could not cancel', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+      toast.error(t('Could not cancel'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
       setCancelling(false)
     }
@@ -124,12 +125,12 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
     try {
       const request = { reason, note: note.trim() || undefined }
       await api.merchantOrders.report(orderId, request)
-      toast.success('Report sent to admin')
+      toast.success(t('Report sent to admin'))
       setReportOpen(false)
       setReason(null)
       setNote('')
     } catch (cause) {
-      toast.error('Could not send report', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+      toast.error(t('Could not send report'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
       setReporting(false)
     }
@@ -143,20 +144,20 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
 
   async function submitRating() {
     if (stars < 1) {
-      toast.error('Pick a star rating first')
+      toast.error(t('Pick a star rating first'))
       return
     }
     setRating(true)
     try {
       const request = { rating: stars, comment: comment.trim() }
       await (ratingOpen === 'store' ? api.merchantOrders.rateStore(orderId, request) : api.merchantOrders.rate(orderId, request))
-      toast.success(`Thanks for rating ${ratingOpen === 'store' ? 'the store' : 'your rider'}`)
+      toast.success(t('Thanks for rating {0}', ratingOpen === 'store' ? t('the store') : t('your rider')))
       setRated((current) => ({ ...current, [ratingOpen ?? 'rider']: true }))
       setRatingOpen(null)
       await refreshAll()
     } catch (cause) {
       if (cause instanceof Error && cause.message.includes('already rated')) setRated((current) => ({ ...current, [ratingOpen ?? 'rider']: true }))
-      toast.error('Could not send your rating', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+      toast.error(t('Could not send your rating'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
       setRating(false)
     }
@@ -166,9 +167,9 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
 
   const header = (
     <header className="sticky top-0 z-30 flex h-[calc(4rem+env(safe-area-inset-top))] items-center gap-2 pt-[env(safe-area-inset-top)] border-b border-border bg-background/95 px-4 backdrop-blur">
-      <Button variant="ghost" size="sm" onClick={goBack} aria-label="Back"><ArrowLeft className="size-4" /></Button>
-      <h1 className="min-w-0 truncate text-lg font-extrabold">{isRiderView ? 'Delivery' : title}</h1>
-      {Number.isFinite(orderId) ? <span className="ml-auto shrink-0 text-xs font-bold text-muted-foreground">Order #{orderId}</span> : null}
+      <Button variant="ghost" size="sm" onClick={goBack} aria-label={t('Back')}><ArrowLeft className="size-4" /></Button>
+      <h1 className="min-w-0 truncate text-lg font-extrabold">{isRiderView ? t('Delivery') : title}</h1>
+      {Number.isFinite(orderId) ? <span className="ml-auto shrink-0 text-xs font-bold text-muted-foreground">{t('Order #{0}', orderId)}</span> : null}
     </header>
   )
 
@@ -178,8 +179,8 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
       <div>
         {header}
         <div className="p-6 text-center">
-          <p className="font-semibold">Order not found</p>
-          <Button className="mt-3" onClick={goBack}>Go back</Button>
+          <p className="font-semibold">{t('Order not found')}</p>
+          <Button className="mt-3" onClick={goBack}>{t('Go back')}</Button>
         </div>
       </div>
     )
@@ -210,15 +211,15 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
             {order.merchantName}
           </p>
           <p className="mt-1 text-xl font-extrabold">{statusCopy[order.status] ?? order.status}</p>
-          {order.status === 'PENDING_MERCHANT' && isClient ? <Countdown deadline={order.merchantDeadline} label="The store replies within" /> : null}
-          {order.status === 'SEARCHING_RIDER' && isClient ? <p className="mt-1 text-sm text-muted-foreground">Nearby riders see your order now.</p> : null}
+          {order.status === 'PENDING_MERCHANT' && isClient ? <Countdown deadline={order.merchantDeadline} label={t('The store replies within')} /> : null}
+          {order.status === 'SEARCHING_RIDER' && isClient ? <p className="mt-1 text-sm text-muted-foreground">{t('Nearby riders see your order now.')}</p> : null}
           {order.status === 'PENDING_PAYMENT' ? (
             <p className="mt-1 text-sm text-muted-foreground">
               {viewer === 'client'
-                ? (order.paymentSubmittedAt ? 'Your proof is with the store.' : `Pay the store within ${Math.floor(paymentLeft / 60)} min, or your rider is released.`)
+                ? (order.paymentSubmittedAt ? t('Your proof is with the store.') : t('Pay the store within {0} min, or your rider is released.', Math.floor(paymentLeft / 60)))
                 : viewer === 'store'
-                  ? (order.paymentSubmittedAt ? 'The client says they paid you. Check your GCash and confirm.' : `Waiting for the client to pay you. ${Math.floor(paymentLeft / 60)} min left.`)
-                  : (order.paymentSubmittedAt ? 'Client sent proof — waiting for the store to confirm.' : 'Waiting for the client to pay the store.')}
+                  ? (order.paymentSubmittedAt ? t('The client says they paid you. Check your GCash and confirm.') : t('Waiting for the client to pay you. {0} min left.', Math.floor(paymentLeft / 60)))
+                  : (order.paymentSubmittedAt ? t('Client sent proof — waiting for the store to confirm.') : t('Waiting for the client to pay the store.'))}
             </p>
           ) : null}
           {order.status === 'REJECTED_BY_MERCHANT' && order.declineReason ? <p className="mt-2 text-sm">{order.declineReason}</p> : null}
@@ -227,9 +228,9 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
         {dispute ? <p role="alert" className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{dispute}</p> : null}
         {isClient && order.status === 'PICKED_UP' ? (
           <div className="flex flex-col gap-2">
-            <p className="text-sm">When the rider hands you the order, show them your code.</p>
+            <p className="text-sm">{t('When the rider hands you the order, show them your code.')}</p>
             <CodeButton side="show" kind="DELIVERY" id={order.id} />
-            {order.flagReason === 'CLIENT_NOT_RECEIVED' ? null : <NotThereButton label="It did not arrive" who="rider" onReport={() => api.merchantOrders.notDelivered(orderId)} />}
+            {order.flagReason === 'CLIENT_NOT_RECEIVED' ? null : <NotThereButton label={t('It did not arrive')} who={t('rider')} onReport={() => api.merchantOrders.notDelivered(orderId)} />}
           </div>
         ) : null}
 
@@ -238,13 +239,13 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
             {order.status === 'DELIVERED' && !rated.store && !order.storeRated ? (
               <Button variant="outline" className="h-11 font-semibold" onClick={() => openRating('store')}>
                 <Star aria-hidden="true" />
-                Rate the store
+                {t('Rate the store')}
               </Button>
             ) : null}
             {order.status === 'DELIVERED' && order.rider && !rated.rider && !order.riderRated ? (
               <Button variant="outline" className="h-11 font-semibold" onClick={() => openRating('rider')}>
                 <Star aria-hidden="true" />
-                Rate your rider
+                {t('Rate your rider')}
               </Button>
             ) : null}
           </div>
@@ -258,19 +259,19 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
 
         {awaitingProof ? (
           <p role="status" className="rounded-xl border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
-            The store did not receive your payment. Send proof once more.
+            {t('The store did not receive your payment. Send proof once more.')}
           </p>
         ) : null}
 
         {isClient && order.status === 'PENDING_PAYMENT' && !cod && !order.paymentSubmittedAt ? (
           <Button className="h-11 w-full font-bold" onClick={() => setPaying(true)}>
-            Pay the store
+            {t('Pay the store')}
           </Button>
         ) : null}
 
         {isRiderView && !cod && order.status === 'READY_FOR_PICKUP' && !order.riderFeePaidAt ? (
           <p role="status" className="rounded-xl border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
-            Collect {formatPeso(order.deliveryFee)} from the store before you leave.
+            {t('Collect {0} from the store before you leave.', formatPeso(order.deliveryFee))}
           </p>
         ) : null}
 
@@ -282,7 +283,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <p className="text-sm font-semibold" role="status">{eta}</p>
         ) : null}
 
-        <section className="rounded-2xl bg-secondary p-4" aria-label="Order details">
+        <section className="rounded-2xl bg-secondary p-4" aria-label={t('Order details')}>
           <ul className="space-y-1 text-sm">
             {order.items.map((item) => (
               <li key={item.productId} className="flex justify-between gap-2">
@@ -293,47 +294,47 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           </ul>
           <div className="mt-3 space-y-1 border-t border-border pt-2 text-sm">
             <p className="flex justify-between">
-              <span>Item subtotal</span>
+              <span>{t('Item subtotal')}</span>
               <span>{formatPeso(order.itemSubtotal)}</span>
             </p>
             {order.serviceFee > 0 ? (
               <p className="flex justify-between">
-                <span>Service fee ({order.feePercent ?? 10}%)</span>
+                <span>{t('Service fee ({0}%)', order.feePercent ?? 10)}</span>
                 <span>{formatPeso(order.serviceFee)}</span>
               </p>
             ) : null}
             <p className="flex justify-between">
-              <span>{isRiderView ? 'Runner fee' : 'Delivery fee'}{order.distanceEstimated ? ' (estimated)' : ''}</span>
+              <span>{isRiderView ? t('Runner fee') : t('Delivery fee')}{order.distanceEstimated ? ' ' + t('(estimated)') : ''}</span>
               <span>{formatPeso(order.deliveryFee)}</span>
             </p>
             <p className="flex justify-between font-bold">
-              <span>{cod ? (isRiderView ? 'Collect from the client' : isClient ? 'Pay at the door' : 'The client pays the rider') : isRiderView ? 'Collect the delivery fee from the store' : 'Total payable to the store'}</span>
+              <span>{cod ? (isRiderView ? t('Collect from the client') : isClient ? t('Pay at the door') : t('The client pays the rider')) : isRiderView ? t('Collect the delivery fee from the store') : t('Total payable to the store')}</span>
               <span>{formatPeso(cod || !isRiderView ? order.totalPayable : order.deliveryFee)}</span>
             </p>
             {cod && !isClient && !closed ? (
               <p className="flex justify-between font-bold">
-                <span>{isRiderView ? 'Pay the store at pickup' : 'The rider pays you at pickup'}</span>
+                <span>{isRiderView ? t('Pay the store at pickup') : t('The rider pays you at pickup')}</span>
                 <span>{formatPeso(storeReceives(order))}</span>
               </p>
             ) : null}
             <p className="flex justify-between text-xs text-muted-foreground">
-              <span>{cod ? 'Cash on delivery' : isRiderView ? 'The store keeps the item money' : 'GCash to the store'}</span>
-              {order.referenceNumber ? <span>GCash ref no. {order.referenceNumber}</span> : null}
+              <span>{cod ? t('Cash on delivery') : isRiderView ? t('The store keeps the item money') : t('GCash to the store')}</span>
+              {order.referenceNumber ? <span>{t('GCash ref no. {0}', order.referenceNumber)}</span> : null}
             </p>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            Deliver to {order.dropoffLabel ?? `${order.barangay}, ${order.city}`} · {order.distanceKm.toFixed(1)} km
+            {t('Deliver to {0} · {1} km', order.dropoffLabel ?? `${order.barangay}, ${order.city}`, order.distanceKm.toFixed(1))}
           </p>
           {isRiderView ? (
             <div className="mt-2 space-y-2 text-sm">
-              <p>Client: <strong>{order.clientName}</strong></p>
+              <p>{t('Client:')}{' '}<strong>{order.clientName}</strong></p>
               {order.clientPhone ? <ContactBar contact={{ ...NO_CONTACT, phoneNumber: order.clientPhone }} name={order.clientName} /> : null}
             </div>
           ) : order.rider ? (
             <p className="mt-2 text-sm">
-              Rider: <strong>{order.rider.name}</strong>
-              {order.rider.plateNumber ? <span className="text-muted-foreground"> · Plate {order.rider.plateNumber}</span> : null}
-              {order.rider.idVerified ? <span className="font-semibold text-success-ink"> · ID verified</span> : null}
+              {t('Rider:')}{' '}<strong>{order.rider.name}</strong>
+              {order.rider.plateNumber ? <span className="text-muted-foreground">{' '}{t('· Plate {0}', order.rider.plateNumber)}</span> : null}
+              {order.rider.idVerified ? <span className="font-semibold text-success-ink">{' '}{t('· ID verified')}</span> : null}
             </p>
           ) : null}
         </section>
@@ -341,28 +342,28 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
         {isClient ? (
           <div className="flex flex-col gap-2">
             {order.status === 'DELIVERED' || closed ? (
-              <Link to={`/merchants/${order.merchantId}?again=${order.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 font-bold')}>Order again</Link>
+              <Link to={`/merchants/${order.merchantId}?again=${order.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 font-bold')}>{t('Order again')}</Link>
             ) : null}
             {order.storeChatThreadId ? (
               <Link to={`/messages/${order.storeChatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 font-bold')}>
                 <MessageCircle aria-hidden="true" />
-                Message the store
+                {t('Message the store')}
               </Link>
             ) : null}
             {order.chatThreadId ? (
               <Link to={`/messages/${order.chatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 font-bold')}>
                 <MessageCircle aria-hidden="true" />
-                Message your rider
+                {t('Message your rider')}
               </Link>
             ) : null}
             {canCancel ? (
               <Button variant="destructive" className="h-11 font-semibold" onClick={() => setConfirmCancel(true)} disabled={cancelling}>
-                Cancel order
+                {t('Cancel order')}
               </Button>
             ) : null}
             {order.canReportRider && order.rider ? (
               <Button variant="outline" className="h-11 font-semibold" onClick={() => setReportOpen(true)}>
-                Report rider
+                {t('Report rider')}
               </Button>
             ) : null}
           </div>
@@ -374,10 +375,10 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
       <ConfirmDialog
         open={confirmCancel}
         onOpenChange={setConfirmCancel}
-        title="Cancel this order?"
-        description="You have not paid anyone yet, so nothing is charged."
-        cancelLabel="Keep order"
-        confirmLabel="Cancel order"
+        title={t('Cancel this order?')}
+        description={t('You have not paid anyone yet, so nothing is charged.')}
+        cancelLabel={t('Keep order')}
+        confirmLabel={t('Cancel order')}
         intent="destructive"
         loading={cancelling}
         onConfirm={cancelOrder}
@@ -386,10 +387,10 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Report {order.rider?.name ?? 'your rider'}</DialogTitle>
-            <DialogDescription>Tell admin what went wrong. They can suspend the rider.</DialogDescription>
+            <DialogTitle>{t('Report {0}', order.rider?.name ?? t('your rider'))}</DialogTitle>
+            <DialogDescription>{t('Tell admin what went wrong. They can suspend the rider.')}</DialogDescription>
           </DialogHeader>
-          <div role="radiogroup" aria-label="Reason" className="flex flex-col gap-2">
+          <div role="radiogroup" aria-label={t('Reason')} className="flex flex-col gap-2">
             {TARGET_REPORT_REASONS.map((value) => (
               <button
                 key={value}
@@ -409,14 +410,14 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
             ))}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="order-report-note">What happened? (optional)</Label>
+            <Label htmlFor="order-report-note">{t('What happened? (optional)')}</Label>
             <Textarea id="order-report-note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={300} className="min-h-20" />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setReportOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setReportOpen(false)}>{t('Cancel')}</Button>
             <Button onClick={() => void reportRider()} disabled={!reason || reporting}>
               {reporting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-              Send report
+              {t('Send report')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -425,18 +426,18 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
       <Dialog open={ratingOpen != null} onOpenChange={(open) => !open && setRatingOpen(null)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Rate {ratingOpen === 'store' ? order.merchantName : order.rider?.name ?? 'your rider'}</DialogTitle>
-            <DialogDescription>Your rating helps other clients trust this {ratingOpen ?? 'rider'}.</DialogDescription>
+            <DialogTitle>{t('Rate {0}', ratingOpen === 'store' ? order.merchantName : order.rider?.name ?? t('your rider'))}</DialogTitle>
+            <DialogDescription>{t('Your rating helps other clients trust this {0}.', ratingOpen === 'store' ? t('store') : t('rider'))}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">
             <StarInput value={stars} onChange={setStars} />
-            <Textarea value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Anything to add? (optional)" maxLength={1000} className="min-h-20" />
+            <Textarea value={comment} onChange={(event) => setComment(event.target.value)} placeholder={t('Anything to add? (optional)')} maxLength={1000} className="min-h-20" />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRatingOpen(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setRatingOpen(null)}>{t('Cancel')}</Button>
             <Button onClick={() => void submitRating()} disabled={rating || stars < 1}>
               {rating ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-              Send rating
+              {t('Send rating')}
             </Button>
           </DialogFooter>
         </DialogContent>

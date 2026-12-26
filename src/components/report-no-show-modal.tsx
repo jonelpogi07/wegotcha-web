@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
@@ -49,7 +50,7 @@ export function ReportNoShowModal({
       onOpenChange(false)
       setNote('')
     } catch (e) {
-      toast.error('Could not submit report', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not submit report'), { description: e instanceof Error ? e.message : t('Please try again.') })
     }
   }
 
@@ -57,8 +58,8 @@ export function ReportNoShowModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Report Cancelled / No-Show</DialogTitle>
-          <DialogDescription>Select a reason and optionally add a note.</DialogDescription>
+          <DialogTitle>{t('Report Cancelled / No-Show')}</DialogTitle>
+          <DialogDescription>{t('Select a reason and optionally add a note.')}</DialogDescription>
         </DialogHeader>
         <div className="mt-4 flex flex-col gap-2" role="radiogroup">
           {reasons.map((r) => {
@@ -78,7 +79,7 @@ export function ReportNoShowModal({
               >
                 <span>{r}</span>
                 {selected ? (
-                  <span className="rounded-full bg-[var(--accent-primary)] px-2 py-0.5 text-[10px] font-bold text-[var(--accent-foreground)]">Selected</span>
+                  <span className="rounded-full bg-[var(--accent-primary)] px-2 py-0.5 text-[10px] font-bold text-[var(--accent-foreground)]">{t('Selected')}</span>
                 ) : null}
               </button>
             )
@@ -88,7 +89,7 @@ export function ReportNoShowModal({
           ref={textareaRef}
           className="mt-3 min-h-[110px] text-sm"
           rows={4}
-          placeholder="Optional note"
+          placeholder={t('Optional note')}
           value={note}
           showCount={false}
           onChange={(e) => {
@@ -102,10 +103,10 @@ export function ReportNoShowModal({
         </div>
         <DialogFooter className="mt-4 flex-row gap-2">
           <Button variant="outline" className="flex-1 min-h-[44px]" onClick={() => onOpenChange(false)} disabled={loading}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button className="min-h-[44px] flex-1 bg-destructive text-white hover:bg-destructive/90" onClick={submit} disabled={loading}>
-            {loading ? 'Submitting...' : 'Submit'}
+            {loading ? t('Submitting...') : t('Submit')}
           </Button>
         </DialogFooter>
       </DialogContent>

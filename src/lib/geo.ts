@@ -1,3 +1,4 @@
+import { t } from './t.ts'
 interface Point {
   lat: number
   lng: number
@@ -22,5 +23,5 @@ export function kmBetween(a: Point | null, b: Point | null): number | null {
 
 /** "1.1 km away"; "Under 0.1 km away" when the rounded distance is zero. */
 export function distanceLabel(km: number): string {
-  return km < 0.1 ? 'Under 0.1 km away' : `${km.toFixed(1)} km away`
+  return km < 0.1 ? t('Under 0.1 km away') : t('{0} km away', km.toFixed(1))
 }

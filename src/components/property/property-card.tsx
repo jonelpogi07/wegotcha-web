@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Link } from 'react-router'
 import { BedDouble, MapPin } from 'lucide-react'
 import type { PropertyDTO } from '@/types'
@@ -48,12 +49,12 @@ export function PropertyCard({ property, dates }: { property: PropertyDTO; dates
         <p className="mt-1.5 text-sm">
           {property.fromPrice != null ? (
             <>
-              <span className="text-xs text-muted-foreground">From </span>
+              <span className="text-xs text-muted-foreground">{t('From')}{' '}</span>
               <span className="text-lg font-extrabold tabular-nums text-success-ink">{formatPeso(property.fromPrice)}</span>
-              <span className="text-xs text-muted-foreground"> / night</span>
+              <span className="text-xs text-muted-foreground">{' '}{t('/ night')}</span>
             </>
           ) : (
-            <span className="text-xs font-medium text-muted-foreground">No rooms yet</span>
+            <span className="text-xs font-medium text-muted-foreground">{t('No rooms yet')}</span>
           )}
         </p>
       </div>

@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Minus, Plus, SlidersHorizontal, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -38,9 +39,9 @@ const MAX_GUESTS = 16
 const PRICE_MAX = 5000
 
 const SORTS: { value: PropertySort; label: string }[] = [
-  { value: 'RECOMMENDED', label: 'Recommended' },
-  { value: 'PRICE', label: 'Lowest price' },
-  { value: 'RATING', label: 'Top rated' },
+  { value: 'RECOMMENDED', label: t('Recommended') },
+  { value: 'PRICE', label: t('Lowest price') },
+  { value: 'RATING', label: t('Top rated') },
 ]
 
 const locationKey = (loc: LocationOption | null) => (loc ? `${loc.barangay}|${loc.city}` : '')
@@ -77,24 +78,24 @@ const shortDate = (key: string) => {
 export function PropertyActiveFilters({ filters, onChange }: { filters: PropertyFilters; onChange: (f: PropertyFilters) => void }) {
   const items: { key: string; label: string; clear: Partial<PropertyFilters> }[] = []
   if (datesSet(filters)) {
-    const label = filters.checkIn && filters.checkOut ? `${shortDate(filters.checkIn)} – ${shortDate(filters.checkOut)}` : filters.checkIn ? `From ${shortDate(filters.checkIn)}` : `Until ${shortDate(filters.checkOut)}`
+    const label = filters.checkIn && filters.checkOut ? `${shortDate(filters.checkIn)} – ${shortDate(filters.checkOut)}` : filters.checkIn ? t('From {0}', shortDate(filters.checkIn)) : t('Until {0}', shortDate(filters.checkOut))
     items.push({ key: 'dates', label, clear: { checkIn: '', checkOut: '' } })
   }
-  if (filters.guests > 1) items.push({ key: 'guests', label: `${filters.guests} guests`, clear: { guests: 1 } })
+  if (filters.guests > 1) items.push({ key: 'guests', label: t('{0} guests', filters.guests), clear: { guests: 1 } })
   if (filters.location) items.push({ key: 'location', label: filters.location.barangay, clear: { location: null } })
-  if (filters.maxPrice != null) items.push({ key: 'price', label: `Up to ${formatPeso(filters.maxPrice)}`, clear: { maxPrice: null } })
+  if (filters.maxPrice != null) items.push({ key: 'price', label: t('Up to {0}', formatPeso(filters.maxPrice)), clear: { maxPrice: null } })
   if (filters.sort !== 'RECOMMENDED') {
     items.push({ key: 'sort', label: SORTS.find((s) => s.value === filters.sort)!.label, clear: { sort: 'RECOMMENDED' } })
   }
   if (items.length === 0) return null
   return (
-    <ul className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4" aria-label="Active filters">
+    <ul className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4" aria-label={t('Active filters')}>
       {items.map((item) => (
         <li key={item.key} className="shrink-0">
           <button
             type="button"
             onClick={() => onChange({ ...filters, ...item.clear })}
-            aria-label={`Remove filter: ${item.label}`}
+            aria-label={t('Remove filter: {0}', item.label)}
             className="flex h-8 items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] pr-2 pl-3 text-xs font-semibold whitespace-nowrap text-[var(--accent-ink)] outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {item.label}
@@ -151,7 +152,7 @@ export function PropertyFilterButton({
           'relative flex size-11 shrink-0 items-center justify-center rounded-xl border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
           active ? 'border-[var(--accent-ink)] text-[var(--accent-ink)]' : 'border-border text-foreground',
         )}
-        aria-label={`Filters${active ? ` (${active} active)` : ''}`}
+        aria-label={t('Filters{0}', active ? ' ' + t('({0} active)', active) : '')}
       >
         <SlidersHorizontal className="size-5" aria-hidden="true" />
         {active ? (
@@ -164,12 +165,12 @@ export function PropertyFilterButton({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="mx-auto w-full max-w-md max-h-[85dvh] gap-0 overflow-hidden rounded-t-3xl p-0">
           <SheetHeader className="shrink-0 border-b border-border">
-            <SheetTitle>Filters</SheetTitle>
-            <SheetDescription>Narrow down places to stay by dates, guests and price.</SheetDescription>
+            <SheetTitle>{t('Filters')}</SheetTitle>
+            <SheetDescription>{t('Narrow down places to stay by dates, guests and price.')}</SheetDescription>
           </SheetHeader>
           <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-4 py-4">
             <div className="flex min-w-0 flex-col gap-3">
-              <label htmlFor="stay-filter-location" className="text-sm font-semibold">Location</label>
+              <label htmlFor="stay-filter-location" className="text-sm font-semibold">{t('Location')}</label>
               <LocationSelect
                 id="stay-filter-location"
                 value={locationKey(draft.location)}
@@ -178,14 +179,14 @@ export function PropertyFilterButton({
                   set({ location: LOCATIONS.find((o) => o.barangay === barangay && o.city === city) ?? null })
                 }}
                 includeAll
-                allLabel="Any location"
-                ariaLabel="Location"
+                allLabel={t('Any location')}
+                ariaLabel={t('Location')}
                 className="h-11 rounded-2xl"
               />
             </div>
 
             <div className="flex flex-col gap-3">
-              <span id="stay-type-label" className="text-sm font-semibold">Category</span>
+              <span id="stay-type-label" className="text-sm font-semibold">{t('Category')}</span>
               <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="stay-type-label">
                 {[undefined, ...PROPERTY_TYPES].map((type) => {
                   const selected = draft.type === type
@@ -203,7 +204,7 @@ export function PropertyFilterButton({
                           : 'border-border bg-card text-foreground',
                       )}
                     >
-                      {type ? PROPERTY_TYPE_LABELS[type] : 'All categories'}
+                      {type ? PROPERTY_TYPE_LABELS[type] : t('All categories')}
                     </button>
                   )
                 })}
@@ -212,54 +213,54 @@ export function PropertyFilterButton({
 
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold">Dates</span>
+                <span className="text-sm font-semibold">{t('Dates')}</span>
                 {datesSet(draft) ? (
                   <button
                     type="button"
                     onClick={() => set({ checkIn: '', checkOut: '' })}
                     className="shrink-0 rounded-full border border-border bg-card px-2 py-1 text-[11px] font-medium text-muted-foreground outline-none hover:border-foreground/30 focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
-                    Clear dates
+                    {t('Clear dates')}
                   </button>
                 ) : null}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <DatePicker
-                  aria-label="Check-in date"
+                  aria-label={t('Check-in date')}
                   value={draft.checkIn}
                   onChange={(next) =>
                     // A check-out on or before the new check-in is not a valid stay.
                     set({ checkIn: next, checkOut: next && draft.checkOut && draft.checkOut <= next ? '' : draft.checkOut })
                   }
-                  placeholder="Check-in"
+                  placeholder={t('Check-in')}
                   min={todayKey}
                   className="h-11 min-h-11 rounded-xl border-border"
                 />
                 <DatePicker
-                  aria-label="Check-out date"
+                  aria-label={t('Check-out date')}
                   value={draft.checkOut}
                   onChange={(next) => set({ checkOut: next })}
-                  placeholder="Check-out"
+                  placeholder={t('Check-out')}
                   min={draft.checkIn || todayKey}
                   className="h-11 min-h-11 rounded-xl border-border"
                 />
               </div>
               {datesSet(draft) && !(draft.checkIn && draft.checkOut) ? (
-                <p className="text-xs text-muted-foreground">Pick both dates to see only places with rooms free.</p>
+                <p className="text-xs text-muted-foreground">{t('Pick both dates to see only places with rooms free.')}</p>
               ) : null}
             </div>
 
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-col">
-                <span id="stay-guests-label" className="text-sm font-semibold">Guests</span>
-                <span className="text-xs text-muted-foreground">Rooms that sleep this many</span>
+                <span id="stay-guests-label" className="text-sm font-semibold">{t('Guests')}</span>
+                <span className="text-xs text-muted-foreground">{t('Rooms that sleep this many')}</span>
               </div>
               <div className="flex items-center gap-3" role="group" aria-labelledby="stay-guests-label">
                 <button
                   type="button"
                   onClick={() => set({ guests: Math.max(1, draft.guests - 1) })}
                   disabled={draft.guests <= 1}
-                  aria-label="Remove one guest"
+                  aria-label={t('Remove one guest')}
                   className={stepper}
                 >
                   <Minus className="size-5" aria-hidden="true" />
@@ -269,7 +270,7 @@ export function PropertyFilterButton({
                   type="button"
                   onClick={() => set({ guests: Math.min(MAX_GUESTS, draft.guests + 1) })}
                   disabled={draft.guests >= MAX_GUESTS}
-                  aria-label="Add one guest"
+                  aria-label={t('Add one guest')}
                   className={stepper}
                 >
                   <Plus className="size-5" aria-hidden="true" />
@@ -279,12 +280,12 @@ export function PropertyFilterButton({
 
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span id="stay-price-label" className="text-sm font-semibold">Max price per night</span>
-                <span className="text-sm font-bold text-success">{draft.maxPrice ? formatPeso(draft.maxPrice) : 'Any price'}</span>
+                <span id="stay-price-label" className="text-sm font-semibold">{t('Max price per night')}</span>
+                <span className="text-sm font-bold text-success">{draft.maxPrice ? formatPeso(draft.maxPrice) : t('Any price')}</span>
               </div>
               <Slider
                 aria-labelledby="stay-price-label"
-                aria-valuetext={draft.maxPrice ? formatPeso(draft.maxPrice) : 'Any price'}
+                aria-valuetext={draft.maxPrice ? formatPeso(draft.maxPrice) : t('Any price')}
                 min={0}
                 max={PRICE_MAX}
                 step={100}
@@ -294,11 +295,11 @@ export function PropertyFilterButton({
                   set({ maxPrice: price > 0 ? price : null })
                 }}
               />
-              <p className="text-xs text-muted-foreground">Slide to 0 for any price.</p>
+              <p className="text-xs text-muted-foreground">{t('Slide to 0 for any price.')}</p>
             </div>
 
             <div className="flex flex-col gap-3">
-              <span id="stay-sort-label" className="text-sm font-semibold">Sort by</span>
+              <span id="stay-sort-label" className="text-sm font-semibold">{t('Sort by')}</span>
               <div className="flex flex-wrap gap-2" role="group" aria-labelledby="stay-sort-label">
                 {SORTS.map((s) => (
                   <Chip key={s.value} active={draft.sort === s.value} onClick={() => set({ sort: s.value })}>
@@ -318,7 +319,7 @@ export function PropertyFilterButton({
                   setOpen(false)
                 }}
               >
-                Reset
+                {t('Reset')}
               </Button>
               <Button
                 className="h-11 font-bold"
@@ -327,7 +328,7 @@ export function PropertyFilterButton({
                   setOpen(false)
                 }}
               >
-                Show stays
+                {t('Show stays')}
               </Button>
             </div>
           </div>

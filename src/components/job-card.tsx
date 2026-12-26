@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Link, useNavigate } from 'react-router'
 import { MapPin, Users } from 'lucide-react'
 import { NegotiableBadge, PaymentPill, UrgencyBadge, UserBadge } from '@/components/badges'
@@ -39,7 +40,7 @@ export function JobCard({ job }: { job: JobPostDTO }) {
           )}
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-muted-foreground">
-              {job.sourceType === 'MERCHANT' ? 'Merchant order' : job.sourceType === 'SERVICE' ? 'Service booking' : CATEGORY_LABELS[job.category]}
+              {job.sourceType === 'MERCHANT' ? t('Merchant order') : job.sourceType === 'SERVICE' ? t('Service booking') : CATEGORY_LABELS[job.category]}
             </p>
             <h3 className="mt-0.5 line-clamp-2 text-pretty text-base leading-snug font-bold break-words text-foreground [overflow-wrap:anywhere] group-hover:text-[var(--accent-ink)]">
               {job.title}
@@ -76,7 +77,7 @@ export function JobCard({ job }: { job: JobPostDTO }) {
           {isOwner ? (
             <button
               type="button"
-              aria-label={`View applicants for ${job.title}`}
+              aria-label={t('View applicants for {0}', job.title)}
               onClick={(event) => {
                 event.preventDefault()
                 event.stopPropagation()
@@ -86,13 +87,13 @@ export function JobCard({ job }: { job: JobPostDTO }) {
             >
               <Users className="size-3.5" aria-hidden="true" />
               {job.applicantCount}
-              <span className="sr-only">applicants</span>
+              <span className="sr-only">{t('applicants')}</span>
             </button>
           ) : (
             <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
               <Users className="size-3.5" aria-hidden="true" />
               {job.applicantCount}
-              <span className="sr-only">applicants</span>
+              <span className="sr-only">{t('applicants')}</span>
             </span>
           )}
         </div>

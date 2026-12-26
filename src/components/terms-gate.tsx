@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Loader2 } from 'lucide-react'
@@ -40,7 +41,7 @@ export function TermsGate() {
       const updated = await api.users.acceptTerms(LEGAL_VERSION)
       await mutate([ME_KEY, tokenStorage.get()], updated, { revalidate: false })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save your acceptance. Try again.')
+      setError(e instanceof Error ? e.message : t('Could not save your acceptance. Try again.'))
     } finally {
       setSaving(false)
     }
@@ -50,11 +51,11 @@ export function TermsGate() {
     <Dialog open>
       <DialogContent showCloseButton={false}>
         <DialogHeader>
-          <DialogTitle>We updated our Terms and Privacy Policy</DialogTitle>
+          <DialogTitle>{t('We updated our Terms and Privacy Policy')}</DialogTitle>
           <DialogDescription>
-            Please read and accept the new version to keep using wegotcha. Links:{' '}
-            <Link to="/terms">Terms</Link>, <Link to="/privacy">Privacy</Link>,{' '}
-            <Link to="/guidelines">Guidelines</Link>, <Link to="/refunds">Refunds</Link>.
+            {t('Please read and accept the new version to keep using wegotcha. Links:')}{' '}
+            <Link to="/terms">{t('Terms')}</Link>, <Link to="/privacy">{t('Privacy')}</Link>,{' '}
+            <Link to="/guidelines">{t('Guidelines')}</Link>, <Link to="/refunds">{t('Refunds')}</Link>.
           </DialogDescription>
         </DialogHeader>
         {error ? (
@@ -64,11 +65,11 @@ export function TermsGate() {
         ) : null}
         <DialogFooter>
           <Button type="button" variant="outline" className="h-11" onClick={signOut} disabled={saving}>
-            Log out
+            {t('Log out')}
           </Button>
           <Button type="button" className="h-11 font-bold" onClick={accept} disabled={saving}>
             {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            I agree
+            {t('I agree')}
           </Button>
         </DialogFooter>
       </DialogContent>

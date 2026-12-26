@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Loader2, CheckCircle2 } from 'lucide-react'
@@ -62,15 +63,15 @@ export function RatingModal({
       try {
         await api.jobs.review(job.id, { rating, comment })
       } catch (e) {
-        toast.error(completed ? "Gig completed, but your rating didn't save" : 'Could not submit rating', {
-          description: e instanceof Error ? e.message : 'Please try again in a moment.',
+        toast.error(completed ? t('Gig completed, but your rating didn\'t save') : t('Could not submit rating'), {
+          description: e instanceof Error ? e.message : t('Please try again in a moment.'),
         })
         await refreshAll()
         return
       }
       setSubmitted(true)
-      toast.success(job.status === 'COMPLETED' ? 'Rating sent' : 'Gig completed', {
-        description: `Thanks for rating ${counterparty.fullName.split(' ')[0]}.`,
+      toast.success(job.status === 'COMPLETED' ? t('Rating sent') : t('Gig completed'), {
+        description: t('Thanks for rating {0}.', counterparty.fullName.split(' ')[0]),
       })
       onOpenChange(false)
       await refreshAll()
@@ -80,14 +81,14 @@ export function RatingModal({
   }
 
   const ratingLabel = hasRatedByMe
-    ? `You rated ${counterparty.fullName.split(' ')[0]}`
-    : `How was ${counterparty.fullName}?`
+    ? t('You rated {0}', counterparty.fullName.split(' ')[0])
+    : t('How was {0}?', counterparty.fullName)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>{hasRatedByMe ? 'Edit Rating' : job.status === 'COMPLETED' ? `Rate ${counterparty.fullName.split(' ')[0]}` : 'Mark Completed & Rate'}</DialogTitle>
+          <DialogTitle>{hasRatedByMe ? t('Edit Rating') : job.status === 'COMPLETED' ? t('Rate {0}', counterparty.fullName.split(' ')[0]) : t('Mark Completed & Rate')}</DialogTitle>
           <DialogDescription className="text-pretty">{job.title}</DialogDescription>
         </DialogHeader>
 
@@ -97,7 +98,7 @@ export function RatingModal({
           {hasRatedByMe && submitted ? (
             <div className="flex items-center gap-2 text-sm text-success-ink">
               <CheckCircle2 className="size-4" aria-hidden="true" />
-              Rated <Stars value={rating} />
+              {t('Rated')}{' '}<Stars value={rating} />
             </div>
           ) : (
             <StarInput value={rating} onChange={setRating} />
@@ -105,19 +106,19 @@ export function RatingModal({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="rating-comment">Review (optional)</Label>
+          <Label htmlFor="rating-comment">{t('Review (optional)')}</Label>
           <Textarea
             id="rating-comment"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="On time, maayos ang trabaho, would hire again..."
+            placeholder={t('On time, maayos ang trabaho, would hire again...')}
             rows={3}
           />
         </div>
 
         {hasRatedByMe && myReview && (
           <div className="rounded-lg bg-muted/50 p-3 text-sm">
-            <p className="font-medium text-muted-foreground">Your previous rating:</p>
+            <p className="font-medium text-muted-foreground">{t('Your previous rating:')}</p>
             <div className="flex items-center gap-2 mt-1">
               <Stars value={myReview.rating} />
               <span className="font-semibold">{myReview.rating} / 5</span>
@@ -135,7 +136,7 @@ export function RatingModal({
             onClick={submit}
           >
             {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            {hasRatedByMe ? 'Update Rating' : job.status === 'COMPLETED' ? 'Send rating' : 'Complete & Rate'}
+            {hasRatedByMe ? t('Update Rating') : job.status === 'COMPLETED' ? t('Send rating') : t('Complete & Rate')}
           </Button>
         </DialogFooter>
       </DialogContent>

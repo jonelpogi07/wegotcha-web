@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -23,13 +24,13 @@ export function WorkPage() {
   const kind = businessKindOf(params.kind)
   const { data, isLoading, error } = useWorkplaces()
   const work = data?.find((w) => w.kind === kind && w.businessId === Number(params.id))
-  useDocumentTitle(work?.name ?? 'Staff')
+  useDocumentTitle(work?.name ?? t('Staff'))
   return (
     <>
-      <PageHeader title={work?.name ?? 'Staff'} backTo="/profile/businesses" />
+      <PageHeader title={work?.name ?? t('Staff')} backTo="/profile/businesses" />
       {isLoading ? <Loading />
         : error ? <p role="alert" className="m-4 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{error.message}</p>
-          : !work ? <Empty title="You are not staff here" body="The owner may have removed you, or the business is closed." cta="My businesses" to="/profile/businesses" />
+          : !work ? <Empty title={t('You are not staff here')} body={t('The owner may have removed you, or the business is closed.')} cta={t('My businesses')} to="/profile/businesses" />
             : !work.active ? <div className="px-4 pt-4"><Invite invite={work} /></div>
               : <Work work={work} />}
     </>
@@ -49,25 +50,25 @@ function Work({ work }: { work: WorkplaceDTO }) {
       await navigate('/profile/businesses', { replace: true })
       await refreshAll()
     } catch (e) {
-      toast.error('Could not leave', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not leave'), { description: e instanceof Error ? e.message : t('Please try again.') })
       setBusy(false)
     }
   }
 
   return (
     <main className="flex flex-col pb-6">
-      <p className="px-4 pt-4 text-xs text-muted-foreground">You are staff here. {work.ownerName} owns it and sees what you do.</p>
+      <p className="px-4 pt-4 text-xs text-muted-foreground">{t('You are staff here. {0} owns it and sees what you do.', work.ownerName)}</p>
       {work.kind === 'MERCHANT' ? <StoreWork work={work} /> : null}
       {work.kind === 'PROPERTY' ? <><RoomDates propertyId={work.businessId} /><StaysTab side="owner" staff={work} /></> : null}
       {work.kind === 'SERVICE' ? <DirectRequests providerId={work.businessId} staff /> : null}
-      <Button variant="ghost" className="mx-4 text-muted-foreground" onClick={() => setLeaving(true)}>Stop working here</Button>
+      <Button variant="ghost" className="mx-4 text-muted-foreground" onClick={() => setLeaving(true)}>{t('Stop working here')}</Button>
       <ConfirmDialog
         open={leaving}
         onOpenChange={setLeaving}
-        title={`Stop working at ${work.name}?`}
-        description="You stop seeing its orders and bookings. The owner must invite you again to come back."
-        confirmLabel="Stop working here"
-        cancelLabel="Stay"
+        title={t('Stop working at {0}?', work.name)}
+        description={t('You stop seeing its orders and bookings. The owner must invite you again to come back.')}
+        confirmLabel={t('Stop working here')}
+        cancelLabel={t('Stay')}
         intent="destructive"
         loading={busy}
         onConfirm={leave}
@@ -88,7 +89,7 @@ function StoreWork({ work }: { work: WorkplaceDTO }) {
       toast.success(success)
       await Promise.all([mutate(), refreshWork()])
     } catch (e) {
-      toast.error('Could not save', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not save'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setBusy(false)
     }
@@ -97,20 +98,20 @@ function StoreWork({ work }: { work: WorkplaceDTO }) {
   return (
     <div className="flex flex-col gap-4 px-4 pt-4 pb-6">
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4">
-        <span id="store-open" className="text-sm font-semibold">Store is open</span>
+        <span id="store-open" className="text-sm font-semibold">{t('Store is open')}</span>
         <ToggleSwitch aria-labelledby="store-open" checked={work.open ?? false} disabled={busy}
-          onChange={(open) => void run(() => api.staff.setOpen(work.businessId, open), open ? 'Store opened' : 'Store closed')} />
+          onChange={(open) => void run(() => api.staff.setOpen(work.businessId, open), open ? t('Store opened') : t('Store closed'))} />
       </div>
       <StoreOrders staff={work} />
       {store?.products?.length ? (
         <section aria-labelledby="stock-heading" className="flex flex-col gap-2">
-          <h2 id="stock-heading" className="text-sm font-bold">In stock</h2>
+          <h2 id="stock-heading" className="text-sm font-bold">{t('In stock')}</h2>
           <ul className="divide-y divide-border rounded-2xl border border-border bg-card px-4">
             {store.products.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-3">
                 <span id={`stock-${p.id}`} className="min-w-0 truncate text-sm">{p.name}</span>
                 <ToggleSwitch aria-labelledby={`stock-${p.id}`} checked={p.inStock} disabled={busy}
-                  onChange={(inStock) => void run(() => api.merchants.setProductStock(work.businessId, p.id, inStock), inStock ? 'Back in stock' : 'Marked out of stock')} />
+                  onChange={(inStock) => void run(() => api.merchants.setProductStock(work.businessId, p.id, inStock), inStock ? t('Back in stock') : t('Marked out of stock'))} />
               </li>
             ))}
           </ul>
@@ -127,7 +128,7 @@ function RoomDates({ propertyId }: { propertyId: number }) {
   if (!property?.rooms.length) return null
   return (
     <section aria-labelledby="dates-heading" className="flex flex-col gap-2 px-4 pt-4">
-      <h2 id="dates-heading" className="text-sm font-bold">Block dates</h2>
+      <h2 id="dates-heading" className="text-sm font-bold">{t('Block dates')}</h2>
       <div className="flex flex-wrap gap-2">
         {property.rooms.map((r) => <Button key={r.id} variant={r.id === open ? 'default' : 'outline'} onClick={() => setOpen(r.id)}>{r.name}</Button>)}
       </div>

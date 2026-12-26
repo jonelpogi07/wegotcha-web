@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -22,7 +23,7 @@ export function LoginPage() {
   const redirect = params.get('redirect') || '/explore'
 
   const [mode, setMode] = useState<Mode>('login')
-  useDocumentTitle(mode === 'login' ? 'Log In' : mode === 'reset' ? 'New Password' : 'Sign Up')
+  useDocumentTitle(mode === 'login' ? t('Log In') : mode === 'reset' ? t('New Password') : t('Sign Up'))
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
@@ -41,12 +42,12 @@ export function LoginPage() {
     try {
       const res = await promise
       await signIn(res)
-      toast.success(`Welcome, ${res.user.firstName || res.user.fullName.split(' ')[0]}!`, {
-        description: 'You are signed in and ready to find or post gigs.',
+      toast.success(t('Welcome, {0}!', res.user.firstName || res.user.fullName.split(' ')[0]), {
+        description: t('You are signed in and ready to find or post gigs.'),
       })
       navigate(redirect, { replace: true })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.')
+      setError(e instanceof Error ? e.message : t('Something went wrong.'))
     } finally {
       setSubmitting(null)
     }
@@ -64,7 +65,7 @@ export function LoginPage() {
       setCodeSentTo(email.trim())
       setEmailCode('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.')
+      setError(e instanceof Error ? e.message : t('Something went wrong.'))
     } finally {
       setSubmitting(null)
     }
@@ -75,12 +76,12 @@ export function LoginPage() {
     setError(null)
     if (mode !== 'login') {
       if (mode === 'register' && !acceptedLegal) {
-        setError('Please confirm that you are 18 or older and agree to the Terms and Privacy Policy.')
+        setError(t('Please confirm that you are 18 or older and agree to the Terms and Privacy Policy.'))
         setSubmitting(null)
         return
       }
       if (password !== confirmPassword) {
-        setError('Passwords do not match.')
+        setError(t('Passwords do not match.'))
         setSubmitting(null)
         return
       }
@@ -89,7 +90,7 @@ export function LoginPage() {
         return
       }
       if (!/^\d{6}$/.test(emailCode)) {
-        setError('Enter the 6-digit code from your email.')
+        setError(t('Enter the 6-digit code from your email.'))
         return
       }
     }
@@ -118,24 +119,24 @@ export function LoginPage() {
         className="inline-flex w-fit items-center gap-1 rounded-md text-sm font-semibold text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Browse as guest
+        {t('Browse as guest')}
       </Link>
 
       <div className="mt-8 flex flex-col gap-2">
         <BrandLogo />
         <h1 className="mt-4 text-balance text-3xl leading-tight font-extrabold">
-          {mode === 'login' ? 'Raket sa kanto, kita agad.' : mode === 'reset' ? 'Set a new password.' : 'Gumawa ng account.'}
+          {mode === 'login' ? t('Raket sa kanto, kita agad.') : mode === 'reset' ? t('Set a new password.') : t('Gumawa ng account.')}
         </h1>
         <p className="text-sm text-muted-foreground">
           {mode === 'login'
-            ? 'Find side-hustles and helpers right in your barangay.'
+            ? t('Find side-hustles and helpers right in your barangay.')
             : mode === 'reset'
-            ? 'Type your email and a new password. We email you a code to confirm it is you.'
-            : 'Mag-post ng gig o mag-apply sa loob ng isang minuto.'}
+            ? t('Type your email and a new password. We email you a code to confirm it is you.')
+            : t('Mag-post ng gig o mag-apply sa loob ng isang minuto.')}
         </p>
       </div>
 
-      <div role="tablist" aria-label="Account" className="mt-6 grid grid-cols-2 rounded-xl bg-secondary p-1">
+      <div role="tablist" aria-label={t('Account')} className="mt-6 grid grid-cols-2 rounded-xl bg-secondary p-1">
         {(['login', 'register'] as const).map((m) => (
           <button
             key={m}
@@ -151,7 +152,7 @@ export function LoginPage() {
               mode === m && 'bg-card text-foreground shadow-sm',
             )}
           >
-            {m === 'login' ? 'Log in' : 'Sign up'}
+            {m === 'login' ? t('Log in') : t('Sign up')}
           </button>
         ))}
       </div>
@@ -160,7 +161,7 @@ export function LoginPage() {
         {mode === 'register' ? (
           <>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="firstName">First name</Label>
+              <Label htmlFor="firstName">{t('First name')}</Label>
               <Input
                 id="firstName"
                 autoComplete="given-name"
@@ -169,11 +170,11 @@ export function LoginPage() {
                 required
                 minLength={1}
                 className="h-11 bg-card"
-                placeholder="e.g. Juan"
+                placeholder={t('e.g. Juan')}
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="lastName">Last name</Label>
+              <Label htmlFor="lastName">{t('Last name')}</Label>
               <Input
                 id="lastName"
                 autoComplete="family-name"
@@ -182,14 +183,14 @@ export function LoginPage() {
                 required
                 minLength={1}
                 className="h-11 bg-card"
-                placeholder="e.g. Dela Cruz"
+                placeholder={t('e.g. Dela Cruz')}
               />
             </div>
           </>
         ) : null}
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t('Email')}</Label>
           <Input
             id="email"
             type="email"
@@ -203,7 +204,7 @@ export function LoginPage() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="password">{mode === 'reset' ? 'New password' : 'Password'}</Label>
+          <Label htmlFor="password">{mode === 'reset' ? t('New password') : t('Password')}</Label>
           <div className="relative">
             <Input
               id="password"
@@ -219,7 +220,7 @@ export function LoginPage() {
               type="button"
               onClick={() => setShowPassword((s) => !s)}
               className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? t('Hide password') : t('Show password')}
             >
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
@@ -235,14 +236,14 @@ export function LoginPage() {
               }}
               className="min-h-11 self-end text-sm font-semibold underline"
             >
-              Forgot password?
+              {t('Forgot password?')}
             </button>
           )}
         </div>
 
         {mode !== 'login' ? (
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="confirmPassword">Confirm password</Label>
+            <Label htmlFor="confirmPassword">{t('Confirm password')}</Label>
             <div className="relative">
               <Input
                 id="confirmPassword"
@@ -258,13 +259,13 @@ export function LoginPage() {
                 type="button"
                 onClick={() => setShowConfirmPassword((s) => !s)}
                 className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground"
-                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                aria-label={showConfirmPassword ? t('Hide password') : t('Show password')}
               >
                 {showConfirmPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
             {confirmPassword && password !== confirmPassword ? (
-              <p className="text-xs text-destructive">Passwords do not match.</p>
+              <p className="text-xs text-destructive">{t('Passwords do not match.')}</p>
             ) : null}
           </div>
         ) : null}
@@ -278,19 +279,18 @@ export function LoginPage() {
               required
             />
             <span>
-              I am 18 or older and I agree to the{' '}
-              <Link to="/terms" className="font-semibold text-foreground underline">Terms</Link> and{' '}
-              <Link to="/privacy" className="font-semibold text-foreground underline">Privacy Policy</Link>, and I
-              have read the{' '}
-              <Link to="/guidelines" className="font-semibold text-foreground underline">Guidelines</Link>.
+              {t('I am 18 or older and I agree to the')}{' '}
+              <Link to="/terms" className="font-semibold text-foreground underline">{t('Terms')}</Link>{' '}{t('and')}{' '}
+              <Link to="/privacy" className="font-semibold text-foreground underline">{t('Privacy Policy')}</Link>{t(', and I have read the')}{' '}
+              <Link to="/guidelines" className="font-semibold text-foreground underline">{t('Guidelines')}</Link>.
             </span>
           </label>
         ) : null}
         {waitingForCode ? (
           <div className="flex flex-col gap-1.5 rounded-xl border bg-card p-3">
-            <Label htmlFor="emailCode">Email code</Label>
+            <Label htmlFor="emailCode">{t('Email code')}</Label>
             <p role="status" className="text-sm break-words text-muted-foreground">
-              {mode === 'reset' ? `If ${codeSentTo} has an account, we sent it a 6-digit code.` : `We sent a 6-digit code to ${codeSentTo}.`} Check your spam folder too. It works for 15 minutes.
+              {t('{0} Check your spam folder too. It works for 15 minutes.', mode === 'reset' ? t('If {0} has an account, we sent it a 6-digit code.', codeSentTo) : t('We sent a 6-digit code to {0}.', codeSentTo))}
             </p>
             <Input
               id="emailCode"
@@ -308,7 +308,7 @@ export function LoginPage() {
               onClick={() => void sendCode()}
               className="min-h-11 self-start text-sm font-semibold underline disabled:opacity-60"
             >
-              {submitting === 'code' ? 'Sending...' : 'Send again'}
+              {submitting === 'code' ? t('Sending...') : t('Send again')}
             </button>
           </div>
         ) : null}
@@ -324,7 +324,7 @@ export function LoginPage() {
           disabled={submitting !== null || (mode === 'register' && !acceptedLegal)}
         >
           {submitting !== null ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-          {mode === 'login' ? 'Log in' : waitingForCode ? (mode === 'reset' ? 'Save new password' : 'Create account') : 'Send code to my email'}
+          {mode === 'login' ? t('Log in') : waitingForCode ? (mode === 'reset' ? t('Save new password') : t('Create account')) : t('Send code to my email')}
         </Button>
       </form>
 

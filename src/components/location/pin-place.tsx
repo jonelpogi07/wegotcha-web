@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useState } from 'react'
 import { Loader2, MapPin, Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
@@ -45,8 +46,8 @@ export function PinSearch({ onPick }: { onPick: (pin: Pin) => void }) {
       <Input
         value={text}
         onChange={(e) => { setText(e.target.value); if (!e.target.value.trim()) setQ('') }}
-        placeholder="Search a place, road or barangay, then press Enter"
-        aria-label="Search a place"
+        placeholder={t('Search a place, road or barangay, then press Enter')}
+        aria-label={t('Search a place')}
         className="pl-9"
         enterKeyHint="search"
         // Not a <form>: this box sits inside booking forms, and Enter must search, not submit them.
@@ -61,10 +62,10 @@ export function PinSearch({ onPick }: { onPick: (pin: Pin) => void }) {
         <ul className="absolute inset-x-0 top-full z-[1100] mt-1 max-h-64 overflow-y-auto rounded-xl border border-border bg-card shadow-float">
           {loading ? (
             <li className="flex items-center gap-2 px-3 py-3 text-sm text-muted-foreground" role="status">
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Searching…
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />{' '}{t('Searching…')}
             </li>
           ) : failed ? (
-            <li className="px-3 py-3 text-sm text-muted-foreground">Search isn't available right now. Tap the map instead.</li>
+            <li className="px-3 py-3 text-sm text-muted-foreground">{t('Search isn\'t available right now. Tap the map instead.')}</li>
           ) : data?.length ? (
             data.map((p, i) => (
               <li key={`${p.lat},${p.lng},${i}`}>
@@ -78,7 +79,7 @@ export function PinSearch({ onPick }: { onPick: (pin: Pin) => void }) {
               </li>
             ))
           ) : (
-            <li className="px-3 py-3 text-sm text-muted-foreground">No places found.</li>
+            <li className="px-3 py-3 text-sm text-muted-foreground">{t('No places found.')}</li>
           )}
         </ul>
       ) : null}
@@ -96,12 +97,12 @@ export function PinPlaceCard({ value }: { value: Pin | null }) {
   return (
     <div className="flex items-stretch gap-3 overflow-hidden rounded-2xl border border-border bg-card">
       {photo.data ? (
-        <img src={photo.data} alt="Street view near the pin" loading="lazy" className="h-24 w-28 shrink-0 object-cover" />
+        <img src={photo.data} alt={t('Street view near the pin')} loading="lazy" className="h-24 w-28 shrink-0 object-cover" />
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3 py-2.5">
         {place.loading ? (
           <span className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Finding this spot…
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />{' '}{t('Finding this spot…')}
           </span>
         ) : place.data ? (
           <>
@@ -109,7 +110,7 @@ export function PinPlaceCard({ value }: { value: Pin | null }) {
             {place.data.address ? <span className="text-xs text-muted-foreground">{place.data.address}</span> : null}
           </>
         ) : (
-          <span className="text-sm text-muted-foreground">No address found for this spot. Check the pin on the map.</span>
+          <span className="text-sm text-muted-foreground">{t('No address found for this spot. Check the pin on the map.')}</span>
         )}
       </div>
     </div>

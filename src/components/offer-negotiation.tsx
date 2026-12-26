@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ArrowRightLeft, CheckCircle2, Loader2, Undo2 } from 'lucide-react'
@@ -52,12 +53,12 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
   const roundsLeft = (app.maxOfferRounds ?? DEFAULT_MAX_ROUNDS) - (app.offerRound ?? 0)
   const other = viewer === 'POSTER' ? 'applicant' : 'poster'
   const pill = myTurn
-    ? viewer === 'POSTER' ? 'Awaiting your reply' : 'Counteroffer received'
-    : viewer === 'POSTER' ? 'Counter sent · Awaiting applicant' : "Awaiting poster's reply"
+    ? viewer === 'POSTER' ? t('Awaiting your reply') : t('Counteroffer received')
+    : viewer === 'POSTER' ? t('Counter sent · Awaiting applicant') : t('Awaiting poster\'s reply')
   // Offer 0 is the applicant's opening price; everything after it is a counteroffer.
   const label = offerId === 0
-    ? sentByMe ? 'Your offer' : 'Their offer'
-    : sentByMe ? 'Your counteroffer' : 'Their counteroffer'
+    ? sentByMe ? t('Your offer') : t('Their offer')
+    : sentByMe ? t('Your counteroffer') : t('Their counteroffer')
   const note = app.offerHistory?.[offerId]?.note
 
   async function run(kind: 'accept' | 'withdraw') {
@@ -65,20 +66,20 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
     try {
       if (kind === 'accept') {
         await api.applications.acceptOffer(app.id, offerId)
-        toast.success(viewer === 'POSTER' ? (booking ? 'Booking confirmed' : 'Price accepted') : "You're hired!", {
+        toast.success(viewer === 'POSTER' ? (booking ? t('Booking confirmed') : t('Price accepted')) : t('You\'re hired!'), {
           description: viewer === 'POSTER' && booking
-            ? `Hired at ${formatPay(amount, compensationType)}. The gig is now in progress.`
+            ? t('Hired at {0}. The gig is now in progress.', formatPay(amount, compensationType))
             : viewer === 'POSTER'
-            ? `Offer sent at ${formatPay(amount, compensationType)}. Your budget updates once they accept.`
-            : `You accepted ${formatPay(amount, compensationType)}. The gig is now in progress.`,
+            ? t('Offer sent at {0}. Your budget updates once they accept.', formatPay(amount, compensationType))
+            : t('You accepted {0}. The gig is now in progress.', formatPay(amount, compensationType)),
         })
       } else {
         await api.applications.withdrawOffer(app.id, offerId)
-        toast.success('Counteroffer withdrawn', { description: `The ${other}'s previous price is back on the table.` })
+        toast.success(t('Counteroffer withdrawn'), { description: t('The {0}\'s previous price is back on the table.', other) })
       }
     } catch (e) {
-      toast.error(kind === 'accept' ? 'Could not accept the price' : 'Could not withdraw the counteroffer', {
-        description: e instanceof Error ? e.message : 'Please try again.',
+      toast.error(kind === 'accept' ? t('Could not accept the price') : t('Could not withdraw the counteroffer'), {
+        description: e instanceof Error ? e.message : t('Please try again.'),
       })
     } finally {
       setBusy(null)
@@ -98,7 +99,7 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
           {pill}
         </span>
         <span className="text-[11px] text-muted-foreground">
-          {roundsLeft > 0 ? `${roundsLeft} counter${roundsLeft === 1 ? '' : 's'} left` : 'No counters left'}
+          {roundsLeft > 0 ? t('{0} counter{1} left', roundsLeft, roundsLeft === 1 ? '' : 's') : t('No counters left')}
         </span>
       </div>
       <OfferTrail app={app} viewer={viewer} budget={budget} />
@@ -112,14 +113,14 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
         <>
           <p className="text-[11px] text-muted-foreground">
             {viewer === 'POSTER' && booking
-              ? 'Accepting hires them at this price and starts the gig.'
+              ? t('Accepting hires them at this price and starts the gig.')
               : viewer === 'POSTER'
-              ? 'Accepting sends them an offer at this price. Your gig budget only changes once they accept it.'
-              : 'Accepting hires you at this price and starts the gig.'}
+              ? t('Accepting sends them an offer at this price. Your gig budget only changes once they accept it.')
+              : t('Accepting hires you at this price and starts the gig.')}
           </p>
           <Button className="h-10 text-xs font-bold sm:text-sm" onClick={() => run('accept')} disabled={busy != null}>
             {busy === 'accept' ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="size-4" aria-hidden="true" />}
-            {`Accept ${formatPay(amount, compensationType)}`}
+            {t('Accept {0}', formatPay(amount, compensationType))}
           </Button>
           {fixedPrice ? null : (
           <Button
@@ -129,14 +130,14 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
             disabled={busy != null || roundsLeft <= 0}
           >
             <ArrowRightLeft className="size-4" aria-hidden="true" />
-            {roundsLeft > 0 ? 'Counter Offer' : 'Counteroffer limit reached'}
+            {roundsLeft > 0 ? t('Counter Offer') : t('Counteroffer limit reached')}
           </Button>
           )}
         </>
       ) : sentByMe && viewer === 'POSTER' && offerId > 0 ? (
         <Button variant="outline" className="h-10 text-xs font-bold sm:text-sm" onClick={() => run('withdraw')} disabled={busy != null}>
           {busy === 'withdraw' ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Undo2 className="size-4" aria-hidden="true" />}
-          Withdraw Offer
+          {t('Withdraw Offer')}
         </Button>
       ) : null}
 
@@ -158,10 +159,10 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
 export function OfferTrail({ app, viewer, budget }: { app: ApplicationDTO; viewer: OfferParty; budget: number }) {
   const steps = (app.offerHistory ?? []).filter((e) => e.status !== 'WITHDRAWN')
   if (!steps.length) return null
-  const name = (by: OfferParty) => (by === viewer ? 'You' : by === 'POSTER' ? 'Poster' : 'Applicant')
+  const name = (by: OfferParty) => (by === viewer ? t('You') : by === 'POSTER' ? t('Poster') : t('Applicant'))
   return (
-    <p className="flex flex-wrap items-center gap-x-1 text-[11px] text-muted-foreground" aria-label="Price history">
-      <span>{`Posted ${formatPeso(budget)}`}</span>
+    <p className="flex flex-wrap items-center gap-x-1 text-[11px] text-muted-foreground" aria-label={t('Price history')}>
+      <span>{t('Posted {0}', formatPeso(budget))}</span>
       {steps.map((e, i) => (
         <span key={i} className={cn(i === steps.length - 1 && 'font-semibold text-foreground')}>
           {`→ ${name(e.senderRole)} ${formatPeso(e.amount)}`}
@@ -186,7 +187,7 @@ interface CounterOfferSheetProps {
   onSent: () => Promise<unknown> | void
 }
 
-export function CounterOfferSheet({ open, onClose, applicationId, offerId, budget, current, compensationType, submit, baseLabel = 'Gig base budget', onSent }: CounterOfferSheetProps) {
+export function CounterOfferSheet({ open, onClose, applicationId, offerId, budget, current, compensationType, submit, baseLabel = t('Gig base budget'), onSent }: CounterOfferSheetProps) {
   const [value, setValue] = useState('')
   const [note, setNote] = useState('')
   const [sending, setSending] = useState(false)
@@ -207,12 +208,12 @@ export function CounterOfferSheet({ open, onClose, applicationId, offerId, budge
     setSending(true)
     try {
       await (submit ? submit(amount, note.trim() || undefined) : api.applications.counterOffer(applicationId, offerId, amount, note.trim() || undefined))
-      toast.success('Counteroffer sent', { description: `${formatPay(amount, compensationType)} is now waiting for their reply.` })
+      toast.success(t('Counteroffer sent'), { description: t('{0} is now waiting for their reply.', formatPay(amount, compensationType)) })
       setValue('')
       setNote('')
       onClose()
     } catch (e) {
-      toast.error('Could not send counteroffer', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not send counteroffer'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setSending(false)
       await onSent()
@@ -220,14 +221,14 @@ export function CounterOfferSheet({ open, onClose, applicationId, offerId, budge
   }
 
   const chips: { label: string; to: number }[] = [
-    { label: 'Split the difference', to: (budget + current) / 2 },
+    { label: t('Split the difference'), to: (budget + current) / 2 },
     { label: '-₱25', to: base - 25 },
     { label: '+₱25', to: base + 25 },
-    { label: `Original Budget (${formatPeso(budget)})`, to: budget },
+    { label: t('Original Budget ({0})', formatPeso(budget)), to: budget },
   ]
 
   return (
-    <BottomSheetModal isOpen={open} onClose={close} title="Counter Offer">
+    <BottomSheetModal isOpen={open} onClose={close} title={t('Counter Offer')}>
       <form
         className="flex flex-col gap-4 overflow-y-auto p-4"
         onSubmit={(e) => {
@@ -241,13 +242,13 @@ export function CounterOfferSheet({ open, onClose, applicationId, offerId, budge
             <dd className="text-sm font-bold">{formatPay(budget, compensationType)}</dd>
           </div>
           <div className="rounded-lg bg-primary-soft px-3 py-2">
-            <dt className="text-[11px] text-muted-foreground">Current active offer</dt>
+            <dt className="text-[11px] text-muted-foreground">{t('Current active offer')}</dt>
             <dd className="text-sm font-bold text-[var(--accent-ink)]">{formatPay(current, compensationType)}</dd>
           </div>
         </dl>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="counter-amount" className="text-sm font-semibold">Your price</label>
+          <label htmlFor="counter-amount" className="text-sm font-semibold">{t('Your price')}</label>
           <div className="relative">
             <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted-foreground" aria-hidden="true">₱</span>
             <Input
@@ -265,7 +266,7 @@ export function CounterOfferSheet({ open, onClose, applicationId, offerId, budge
             />
           </div>
           {value !== '' && amount === current ? (
-            <p className="text-xs text-warning-ink">That is already the price on the table.</p>
+            <p className="text-xs text-warning-ink">{t('That is already the price on the table.')}</p>
           ) : null}
         </div>
 
@@ -284,14 +285,14 @@ export function CounterOfferSheet({ open, onClose, applicationId, offerId, budge
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="counter-note" className="text-sm font-semibold">
-            Note <span className="font-normal text-muted-foreground">(optional)</span>
+            {t('Note')}{' '}<span className="font-normal text-muted-foreground">{t('(optional)')}</span>
           </label>
           <Textarea
             id="counter-note"
             value={note}
             maxLength={NOTE_MAX}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="e.g. ₱225 if pickup only at McDo Anupul"
+            placeholder={t('e.g. ₱225 if pickup only at McDo Anupul')}
             rows={2}
           />
           <p className="text-right text-[11px] text-muted-foreground">{`${note.length}/${NOTE_MAX}`}</p>
@@ -299,7 +300,7 @@ export function CounterOfferSheet({ open, onClose, applicationId, offerId, budge
 
         <Button type="submit" className="h-12 w-full font-bold" disabled={!valid || sending}>
           {sending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-          {valid ? `Send Counteroffer (${formatPay(amount, compensationType)})` : 'Send Counteroffer'}
+          {valid ? t('Send Counteroffer ({0})', formatPay(amount, compensationType)) : t('Send Counteroffer')}
         </Button>
       </form>
     </BottomSheetModal>

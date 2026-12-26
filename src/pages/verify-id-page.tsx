@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useSWRConfig } from 'swr'
@@ -21,29 +22,29 @@ import { BrandLoader } from '@/components/brand-loader'
 export function VerifyIdPage() {
   const { data, error, isLoading, mutate } = useMyIdCheck()
   const { user } = useAuth()
-  useDocumentTitle('Verify your ID')
+  useDocumentTitle(t('Verify your ID'))
 
   return (
     <>
-      <PageHeader title="Verify your ID" backTo="/profile" />
+      <PageHeader title={t('Verify your ID')} backTo="/profile" />
       <main className="flex-1 space-y-4 px-4 py-4">
-        {isLoading ? <div role="status" className="flex justify-center py-12"><BrandLoader /><span className="sr-only">Loading</span></div> : null}
+        {isLoading ? <div role="status" className="flex justify-center py-12"><BrandLoader /><span className="sr-only">{t('Loading')}</span></div> : null}
         {error && !data ? (
           <div className="flex flex-col items-center gap-3 py-8">
-            <p role="alert" className="text-sm text-destructive">Could not load your ID check.</p>
-            <Button onClick={() => void mutate()}>Try again</Button>
+            <p role="alert" className="text-sm text-destructive">{t('Could not load your ID check.')}</p>
+            <Button onClick={() => void mutate()}>{t('Try again')}</Button>
           </div>
         ) : null}
         {data && data.status !== 'APPROVED' && user && !user.phoneVerified ? (
           <Link to="/verify-phone" className="block rounded-2xl border border-warning-border bg-warning-soft p-3 text-sm">
-            <span className="block font-bold">Verify your phone number too</span>
-            <span className="block text-xs">We can only approve your ID after your number is verified.</span>
+            <span className="block font-bold">{t('Verify your phone number too')}</span>
+            <span className="block text-xs">{t('We can only approve your ID after your number is verified.')}</span>
           </Link>
         ) : null}
-        {data?.status === 'APPROVED' ? <Status title="Your ID is verified" body="You can take gigs and deliveries, and open a store, service or property." /> : null}
-        {data?.status === 'PENDING' ? <Status title="Waiting for review" body="Usually reviewed within 24 hours. You can still book and order while you wait." /> : null}
-        {data?.status === 'REJECTED' ? <Status title="Please send your ID again" body={data.reason ?? 'It was not approved.'} /> : null}
-        {data?.status === 'NONE' ? <Status title="Verify your ID to start earning" body="Needed once, for gigs, deliveries, stores, services and stays. You do not need this to book or order." /> : null}
+        {data?.status === 'APPROVED' ? <Status title={t('Your ID is verified')} body={t('You can take gigs and deliveries, and open a store, service or property.')} /> : null}
+        {data?.status === 'PENDING' ? <Status title={t('Waiting for review')} body={t('Usually reviewed within 24 hours. You can still book and order while you wait.')} /> : null}
+        {data?.status === 'REJECTED' ? <Status title={t('Please send your ID again')} body={data.reason ?? t('It was not approved.')} /> : null}
+        {data?.status === 'NONE' ? <Status title={t('Verify your ID to start earning')} body={t('Needed once, for gigs, deliveries, stores, services and stays. You do not need this to book or order.')} /> : null}
         {user && (data?.status === 'NONE' || data?.status === 'REJECTED') ? <VerifyIdForm askPlace={!user.barangay} onSent={async () => { await mutate() }} /> : null}
       </main>
     </>
@@ -79,7 +80,7 @@ function VerifyIdForm({ askPlace, onSent }: { askPlace: boolean; onSent: () => P
       return
     }
     if (askPlace && !place) {
-      toast.error('Choose your barangay.')
+      toast.error(t('Choose your barangay.'))
       return
     }
     setSending(true)
@@ -89,11 +90,11 @@ function VerifyIdForm({ askPlace, onSent }: { askPlace: boolean; onSent: () => P
         await api.users.updateMe({ barangay, city })
       }
       await api.idCheck.submit({ idType, idNumber: idNumber.trim(), birthDate, consent, idPhoto, selfie })
-      toast.success('Sent. We will tell you when it is reviewed.')
+      toast.success(t('Sent. We will tell you when it is reviewed.'))
       if (askPlace) void mutateAll((key) => Array.isArray(key) && key[0] === ME_KEY)
       await onSent()
     } catch (cause) {
-      toast.error('Could not send your ID', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+      toast.error(t('Could not send your ID'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
       setSending(false)
     }
@@ -102,38 +103,38 @@ function VerifyIdForm({ askPlace, onSent }: { askPlace: boolean; onSent: () => P
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="id-type">ID type</Label>
+        <Label htmlFor="id-type">{t('ID type')}</Label>
         <select id="id-type" value={idType} onChange={(e) => setIdType(e.target.value as IdType)} className="h-11 rounded-xl border border-border bg-background px-3 text-sm">
-          <option value="" disabled>Choose your ID</option>
+          <option value="" disabled>{t('Choose your ID')}</option>
           {(Object.keys(ID_TYPE_LABELS) as IdType[]).map((type) => <option key={type} value={type}>{ID_TYPE_LABELS[type]}</option>)}
         </select>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="id-number">ID number</Label>
+        <Label htmlFor="id-number">{t('ID number')}</Label>
         <Input id="id-number" value={idNumber} onChange={(e) => setIdNumber(e.target.value)} maxLength={40} autoComplete="off" className="h-11" />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="id-birth-date">Birth date</Label>
+        <Label htmlFor="id-birth-date">{t('Birth date')}</Label>
         <Input id="id-birth-date" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="h-11" />
       </div>
       {askPlace ? (
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="id-place">Barangay / City</Label>
+          <Label htmlFor="id-place">{t('Barangay / City')}</Label>
           <LocationSelect id="id-place" value={place} onValueChange={setPlace} required />
         </div>
       ) : null}
-      <PhotoField id="id-photo" label="Photo of your ID" hint="The whole card, with every word easy to read." capture="environment" file={idPhoto} onChange={setIdPhoto} />
-      <PhotoField id="id-selfie" label="Selfie holding your ID" hint="Take it now. Your face and the ID must both be clear. No filters or edits." capture="user" file={selfie} onChange={setSelfie} />
+      <PhotoField id="id-photo" label={t('Photo of your ID')} hint={t('The whole card, with every word easy to read.')} capture="environment" file={idPhoto} onChange={setIdPhoto} />
+      <PhotoField id="id-selfie" label={t('Selfie holding your ID')} hint={t('Take it now. Your face and the ID must both be clear. No filters or edits.')} capture="user" file={selfie} onChange={setSelfie} />
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-5 shrink-0" />
         <span>
-          I agree that an admin checks my ID and selfie. The photos are deleted after the check. See the{' '}
-          <Link to="/privacy" className="font-semibold underline">Privacy Policy</Link>.
+          {t('I agree that an admin checks my ID and selfie. The photos are deleted after the check. See the')}{' '}
+          <Link to="/privacy" className="font-semibold underline">{t('Privacy Policy')}</Link>.
         </span>
       </label>
       <Button type="submit" className="h-11 w-full font-bold" disabled={sending}>
         {sending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-        {sending ? 'Sending…' : 'Send for review'}
+        {sending ? t('Sending…') : t('Send for review')}
       </Button>
     </form>
   )
@@ -158,7 +159,7 @@ function PhotoField({ id, label, hint, capture, file, onChange }: {
       assertImageSize(ready)
       onChange(ready)
     } catch (cause) {
-      toast.error('Could not use that photo', { description: cause instanceof Error ? cause.message : 'Please try another one.' })
+      toast.error(t('Could not use that photo'), { description: cause instanceof Error ? cause.message : t('Please try another one.') })
     } finally {
       setBusy(false)
     }
@@ -171,7 +172,7 @@ function PhotoField({ id, label, hint, capture, file, onChange }: {
       {/* capture opens the camera on phones; a computer still shows its file picker. */}
       <label htmlFor={id} className="flex h-11 w-fit cursor-pointer items-center gap-2 rounded-xl border border-border px-4 text-sm font-semibold focus-within:ring-2 focus-within:ring-ring">
         {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Camera className="size-4" aria-hidden="true" />}
-        {file ? 'Photo added. Take again' : 'Take photo'}
+        {file ? t('Photo added. Take again') : t('Take photo')}
         <span className="sr-only">: {label}</span>
         <input id={id} type="file" accept="image/*" capture={capture} className="sr-only" onChange={(e) => void pick(e.target.files?.[0])} />
       </label>

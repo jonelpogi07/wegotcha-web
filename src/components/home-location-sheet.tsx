@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useState } from 'react'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
@@ -41,11 +42,11 @@ export function HomeLocationSheet() {
       await api.users.updateMyLocation({ lat: pin.lat, lng: pin.lng })
       await mutate([ME_KEY, tokenStorage.get()])
       await refreshAll() // service distances are measured on the server
-      toast.success('Home location saved')
+      toast.success(t('Home location saved'))
       setOpen(false)
     } catch (error) {
-      toast.error('Could not save your home location', {
-        description: error instanceof Error ? error.message : 'Please try again.',
+      toast.error(t('Could not save your home location'), {
+        description: error instanceof Error ? error.message : t('Please try again.'),
       })
     } finally {
       setSaving(false)
@@ -57,21 +58,21 @@ export function HomeLocationSheet() {
   }
 
   return (
-    <BottomSheetModal isOpen={open} onClose={later} title="Set your home location">
+    <BottomSheetModal isOpen={open} onClose={later} title={t('Set your home location')}>
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4">
           <p className="text-sm text-muted-foreground">
-            Set your home location. wegotcha uses it for deliveries. Only you can see it.
+            {t('Set your home location. wegotcha uses it for deliveries. Only you can see it.')}
           </p>
           <LocationPinPicker value={pin} onChange={setPin} height={200} />
         </div>
         <div className="flex shrink-0 gap-2 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button type="button" variant="outline" className="flex-1" onClick={later}>
-            Later
+            {t('Later')}
           </Button>
           <Button type="button" className="flex-1" disabled={!pin || saving} onClick={() => void save()}>
             {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            Save
+            {t('Save')}
           </Button>
         </div>
       </div>

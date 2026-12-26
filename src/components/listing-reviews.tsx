@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import useSWR from 'swr'
 import { BrandLoader } from '@/components/brand-loader'
 import { Stars } from '@/components/rating'
@@ -9,10 +10,10 @@ export function ListingReviews({ kind, id }: { kind: 'merchants' | 'serviceProvi
   const { data, error } = useSWR([`/${kind}/:id/reviews`, id], () => api[kind].reviews(id))
   return (
     <section aria-labelledby="listing-reviews" className="flex flex-col gap-3">
-      <h2 id="listing-reviews" className="text-lg font-extrabold">Customer ratings</h2>
-      {error && !data ? <p className="text-xs text-muted-foreground">Could not load ratings.</p>
-        : !data ? <BrandLoader label="Loading ratings" />
-        : data.content.length === 0 ? <p className="text-xs text-muted-foreground">No ratings yet.</p>
+      <h2 id="listing-reviews" className="text-lg font-extrabold">{t('Customer ratings')}</h2>
+      {error && !data ? <p className="text-xs text-muted-foreground">{t('Could not load ratings.')}</p>
+        : !data ? <BrandLoader label={t('Loading ratings')} />
+        : data.content.length === 0 ? <p className="text-xs text-muted-foreground">{t('No ratings yet.')}</p>
         : (
           <ul className="flex flex-col gap-3">
             {data.content.map((r) => (

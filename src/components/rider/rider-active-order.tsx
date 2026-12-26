@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { useState } from 'react'
@@ -29,7 +30,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
       toast.success(success)
       await onChanged()
     } catch (cause) {
-      toast.error('Could not update the order', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+      toast.error(t('Could not update the order'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
       setBusy(false)
     }
@@ -53,13 +54,13 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
   const wazeUrl = `https://waze.com/ul?ll=${toClient ? client : store}&navigate=yes`
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3" aria-label="Active order">
+    <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3" aria-label={t('Active order')}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Delivery · Order #{order.id}</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t('Delivery · Order #{0}', order.id)}</p>
           <p className="truncate font-semibold">{order.dropoffLabel ?? `${order.barangay}, ${order.city}`}</p>
           <p className="truncate text-xs text-muted-foreground">
-            {order.rider ? `${cod ? 'COD' : 'Paid to store'} · ${formatPeso(order.totalPayable)}` : order.status}
+            {order.rider ? `${cod ? t('COD') : t('Paid to store')} · ${formatPeso(order.totalPayable)}` : order.status}
           </p>
         </div>
         <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">{statusLabel}</span>
@@ -77,12 +78,12 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         <div className="flex flex-col gap-2 rounded-xl bg-secondary p-3">
           <p className="text-sm font-semibold">
             {order.paymentSubmittedAt
-              ? 'Client paid the store — waiting for the store to confirm'
-              : 'Waiting for the client to pay the store'}
+              ? t('Client paid the store — waiting for the store to confirm')
+              : t('Waiting for the client to pay the store')}
           </p>
           {!order.paymentSubmittedAt ? (
             <Button variant="ghost" className="h-9 text-destructive" disabled={busy} onClick={() => setConfirmDrop(true)}>
-              Drop order
+              {t('Drop order')}
             </Button>
           ) : null}
         </div>
@@ -92,13 +93,13 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         <div className="flex flex-col gap-2">
           {cod ? (
             <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-semibold">
-              {`Pay the store ${formatPeso(storeReceives(order))} cash before you enter the store's code. You collect ${formatPeso(order.totalPayable)} from the client and keep the ${formatPeso(order.deliveryFee)} delivery fee.`}
+              {t('Pay the store {0} cash before you enter the store\'s code. You collect {1} from the client and keep the {2} delivery fee.', formatPeso(storeReceives(order)), formatPeso(order.totalPayable), formatPeso(order.deliveryFee))}
             </p>
           ) : (
             <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-semibold">
               {order.riderFeePaidAt
-                ? `Delivery fee received · ${formatPeso(order.deliveryFee)}`
-                : `Collect ${formatPeso(order.deliveryFee)} from the store`}
+                ? t('Delivery fee received · {0}', formatPeso(order.deliveryFee))
+                : t('Collect {0} from the store', formatPeso(order.deliveryFee))}
             </p>
           )}
           <CodeButton
@@ -106,26 +107,26 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
             kind="PICKUP"
             id={job.id}
             disabled={!pickupReady(order)}
-            label={cod ? `Enter the store's code · Paid ${formatPeso(storeReceives(order))}` : undefined}
+            label={cod ? t('Enter the store\'s code · Paid {0}', formatPeso(storeReceives(order))) : undefined}
           />
           {!pickupReady(order) ? (
             <Button
               variant="outline"
               className="h-10"
               disabled={busy}
-              onClick={() => void run(() => api.merchantOrders.riderFeeReport(job.id), 'Reported to admin')}
+              onClick={() => void run(() => api.merchantOrders.riderFeeReport(job.id), t('Reported to admin'))}
             >
-              Store did not pay
+              {t('Store did not pay')}
             </Button>
           ) : null}
         </div>
       ) : null}
 
-      {status === 'PICKED_UP' ? <CodeButton side="enter" kind="DELIVERY" id={job.id} label={cod ? `Collect ${formatPeso(order.totalPayable)}, then enter the client's code` : undefined} /> : null}
+      {status === 'PICKED_UP' ? <CodeButton side="enter" kind="DELIVERY" id={job.id} label={cod ? t('Collect {0}, then enter the client\'s code', formatPeso(order.totalPayable)) : undefined} /> : null}
       {dispute ? <p role="status" className="rounded-xl bg-secondary px-3 py-2 text-sm">{dispute}</p> : status === 'READY_FOR_PICKUP' || status === 'PICKED_UP' ? (
         <NotThereButton
-          label={toClient ? 'The client is not here' : 'The store is not here'}
-          who={toClient ? 'client' : 'store'}
+          label={toClient ? t('The client is not here') : t('The store is not here')}
+          who={toClient ? t('client') : t('store')}
           onReport={() => api.merchantOrders.notThere(job.id)}
         />
       ) : null}
@@ -133,14 +134,14 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
       <div className="flex flex-col gap-1">
         <p className="text-xs font-semibold text-muted-foreground">
           <Navigation className="mr-1 inline size-3" aria-hidden="true" />
-          {toClient ? 'Navigate to the client' : 'Google Maps: you → store → client · Waze: you → store'}
+          {toClient ? t('Navigate to the client') : t('Google Maps: you → store → client · Waze: you → store')}
         </p>
         <div className="grid grid-cols-2 gap-2">
           <a href={googleUrl} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 font-bold')}>
-            Google Maps
+            {t('Google Maps')}
           </a>
           <a href={wazeUrl} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 font-bold')}>
-            Waze
+            {t('Waze')}
           </a>
         </div>
       </div>
@@ -148,25 +149,25 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
       {order.chatThreadId ? (
         <Link to={`/messages/${order.chatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-10 font-bold')}>
           <MessageCircle aria-hidden="true" />
-          Message your client
+          {t('Message your client')}
         </Link>
       ) : null}
 
       <Link to={`/orders/${job.id}`} className="text-center text-xs font-semibold text-[var(--accent-ink)]">
-        Open the order
+        {t('Open the order')}
       </Link>
       <ConfirmDialog
         open={confirmDrop}
         onOpenChange={setConfirmDrop}
-        title="Drop this order?"
-        description="The client has not paid yet. The order goes back to other riders."
-        cancelLabel="Keep order"
-        confirmLabel="Drop order"
+        title={t('Drop this order?')}
+        description={t('The client has not paid yet. The order goes back to other riders.')}
+        cancelLabel={t('Keep order')}
+        confirmLabel={t('Drop order')}
         intent="destructive"
         loading={busy}
         onConfirm={async () => {
           setConfirmDrop(false)
-          await run(() => api.merchantOrders.drop(job.id), 'Order dropped')
+          await run(() => api.merchantOrders.drop(job.id), t('Order dropped'))
         }}
       />
     </section>

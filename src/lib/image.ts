@@ -1,3 +1,4 @@
+import { t } from './t.ts'
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024
 export const MAX_IMAGE_MB = 8
 
@@ -20,7 +21,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error('Unsupported or corrupt image.'))
+    img.onerror = () => reject(new Error(t('Unsupported or corrupt image.')))
     img.src = src
   })
 }
@@ -28,20 +29,20 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 /** Throws unless the picked file is an image the phone can decode at all. */
 export function assertSourceImage(file: File): void {
   if (!file.type.startsWith('image/')) {
-    throw new Error(`"${file.name}" is not a supported image.`)
+    throw new Error(t('"{0}" is not a supported image.', file.name))
   }
   if (file.size > MAX_SOURCE_BYTES) {
-    throw new Error(`"${file.name}" is too large. Please choose an image under 40 MB.`)
+    throw new Error(t('"{0}" is too large. Please choose an image under 40 MB.', file.name))
   }
 }
 
 /** Throws unless the final file fits the backend's 8 MB limit. */
 export function assertImageSize(file: File): void {
   if (file.size > MAX_IMAGE_BYTES) {
-    throw new Error(`"${file.name}" is too large. Please choose an image under ${MAX_IMAGE_MB} MB.`)
+    throw new Error(t('"{0}" is too large. Please choose an image under {1} MB.', file.name, MAX_IMAGE_MB))
   }
   if (!file.type.startsWith('image/')) {
-    throw new Error(`"${file.name}" is not a supported image.`)
+    throw new Error(t('"{0}" is not a supported image.', file.name))
   }
 }
 
@@ -74,7 +75,7 @@ async function decodeImage(file: File): Promise<{
     }
   } catch {
     URL.revokeObjectURL(url)
-    throw new Error(`"${file.name}" isn't a supported format. Please use JPG, PNG or WebP.`)
+    throw new Error(t('"{0}" isn\'t a supported format. Please use JPG, PNG or WebP.', file.name))
   }
 }
 
@@ -105,16 +106,16 @@ export async function toUploadableImage(file: File): Promise<File> {
     canvas.width = targetWidth
     canvas.height = targetHeight
     const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error(`Could not convert "${file.name}".`)
+    if (!ctx) throw new Error(t('Could not convert "{0}".', file.name))
     ctx.fillStyle = '#ffffff' // PNG transparency would turn black in a JPEG.
     ctx.fillRect(0, 0, targetWidth, targetHeight)
     ctx.drawImage(source, 0, 0, targetWidth, targetHeight)
 
     let blob = await canvasToJpeg(canvas, 0.85)
-    if (!blob) throw new Error(`Could not convert "${file.name}".`)
+    if (!blob) throw new Error(t('Could not convert "{0}".', file.name))
     // A second try at a lower quality keeps a busy photo under the backend limit.
     if (blob.size > MAX_IMAGE_BYTES) blob = (await canvasToJpeg(canvas, 0.7)) ?? blob
-    if (blob.size > MAX_IMAGE_BYTES) throw new Error(`"${file.name}" is too large. Please choose a smaller image.`)
+    if (blob.size > MAX_IMAGE_BYTES) throw new Error(t('"{0}" is too large. Please choose a smaller image.', file.name))
 
     return new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' })
   } finally {
@@ -126,7 +127,7 @@ function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(new Error(`Could not read "${file.name}".`))
+    reader.onerror = () => reject(new Error(t('Could not read "{0}".', file.name)))
     reader.readAsDataURL(file)
   })
 }

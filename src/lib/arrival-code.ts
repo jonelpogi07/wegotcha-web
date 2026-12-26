@@ -1,4 +1,5 @@
 // Shared rules and wording for the QR/PIN two people use when they meet. No `@/` imports: node --test cannot resolve the alias.
+import { t } from './t.ts'
 export type ArrivalKind = 'GIG' | 'PICKUP' | 'DELIVERY' | 'STAY'
 
 /** What the QR holds. The server checks only the PIN; kind and id let the scanner refuse someone else's code. */
@@ -12,24 +13,24 @@ export function pinFromQr(text: string, kind: ArrivalKind, id: number): string |
 }
 
 export const SHOW_COPY: Record<ArrivalKind, { button: string; note: string }> = {
-  GIG: { button: 'Show arrival code', note: 'Only show this when you are together. After it is used, nobody can report a no-show.' },
-  PICKUP: { button: 'Show pickup code', note: 'Only show this when the rider is with you and has the order.' },
-  DELIVERY: { button: 'Show delivery code', note: 'Show this only once you have your order. It marks the order as delivered.' },
-  STAY: { button: 'Show check-in code', note: 'Only show this when you are with the host at the property.' },
+  GIG: { button: t('Show arrival code'), note: t('Only show this when you are together. After it is used, nobody can report a no-show.') },
+  PICKUP: { button: t('Show pickup code'), note: t('Only show this when the rider is with you and has the order.') },
+  DELIVERY: { button: t('Show delivery code'), note: t('Show this only once you have your order. It marks the order as delivered.') },
+  STAY: { button: t('Show check-in code'), note: t('Only show this when you are with the host at the property.') },
 }
 
 export const ENTER_COPY: Record<ArrivalKind, { button: string; note: string }> = {
-  GIG: { button: "Enter the client's code", note: 'Ask the client to open their arrival code when you are together.' },
-  PICKUP: { button: "Enter the store's code", note: 'Ask the store to open the pickup code when you have the order.' },
-  DELIVERY: { button: "Enter the client's code", note: 'Hand over the order, then ask the client to tap Show delivery code. It is a new code, not the one from the store.' },
-  STAY: { button: "Enter the guest's code", note: 'Ask the guest to open the check-in code when they arrive.' },
+  GIG: { button: t('Enter the client\'s code'), note: t('Ask the client to open their arrival code when you are together.') },
+  PICKUP: { button: t('Enter the store\'s code'), note: t('Ask the store to open the pickup code when you have the order.') },
+  DELIVERY: { button: t('Enter the client\'s code'), note: t('Hand over the order, then ask the client to tap Show delivery code. It is a new code, not the one from the store.') },
+  STAY: { button: t('Enter the guest\'s code'), note: t('Ask the guest to open the check-in code when they arrive.') },
 }
 
 const DISPUTE_LINES: Record<string, string> = {
-  CLIENT_NOT_RECEIVED: 'The client says the order did not arrive. Admin will check it.',
-  STORE_NOT_THERE: 'The rider says the store was not there. Admin will check it.',
-  RIDER_NOT_THERE: 'The store says the rider did not come. Admin will check it.',
-  CLIENT_NOT_THERE: 'The rider says the client was not there. Admin will check it.',
+  CLIENT_NOT_RECEIVED: t('The client says the order did not arrive. Admin will check it.'),
+  STORE_NOT_THERE: t('The rider says the store was not there. Admin will check it.'),
+  RIDER_NOT_THERE: t('The store says the rider did not come. Admin will check it.'),
+  CLIENT_NOT_THERE: t('The rider says the client was not there. Admin will check it.'),
 }
 
 /** What was reported about an order still on its way, or null when nobody reported anything. */

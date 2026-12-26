@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { BrandLoader } from '@/components/brand-loader'
@@ -24,11 +25,11 @@ import { ApiError } from '@/services/token'
 import type { AppealStatus, ChatMessageDTO, ChatThreadDTO } from '@/types'
 
 const LOOKUP_TIMEOUT_MS = 10_000
-const CLOSED_NOTE = 'This conversation closed 6 hours after it ended.'
+const CLOSED_NOTE = t('This conversation closed 6 hours after it ended.')
 
 export function ChatPage() {
   return (
-    <RequireAuth title="Log in to chat">
+    <RequireAuth title={t('Log in to chat')}>
       <ChatConversation />
     </RequireAuth>
   )
@@ -79,7 +80,7 @@ function ChatConversation() {
   useEffect(() => {
     if (!Number.isFinite(parsedId)) {
       setThreadExists(false)
-      setLookupError('Invalid conversation.')
+      setLookupError(t('Invalid conversation.'))
       return
     }
     if (thread) return
@@ -92,7 +93,7 @@ function ChatConversation() {
       if (!cancelled && !settled && checking) {
         settled = true
         setChecking(false)
-        setLookupError('The conversation is taking too long to load. Please try again.')
+        setLookupError(t('The conversation is taking too long to load. Please try again.'))
       }
     }, LOOKUP_TIMEOUT_MS)
 
@@ -114,7 +115,7 @@ function ChatConversation() {
           clearTimeout(timer)
           setChecking(false)
           setThreadExists(false)
-          setLookupError(err instanceof Error ? err.message : 'Could not load the conversation.')
+          setLookupError(err instanceof Error ? err.message : t('Could not load the conversation.'))
         }
       }
     })()
@@ -167,7 +168,7 @@ function ChatConversation() {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
         <BrandLoader />
-        <span className="sr-only">Loading conversation</span>
+        <span className="sr-only">{t('Loading conversation')}</span>
       </div>
     )
   }
@@ -177,7 +178,7 @@ function ChatConversation() {
       return (
         <div className="flex flex-1 items-center justify-center" role="status">
           <BrandLoader />
-          <span className="sr-only">Loading conversation</span>
+          <span className="sr-only">{t('Loading conversation')}</span>
         </div>
       )
     }
@@ -185,21 +186,21 @@ function ChatConversation() {
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
         {lookupError ? (
           <>
-            <p className="text-lg font-bold">Could not load conversation</p>
+            <p className="text-lg font-bold">{t('Could not load conversation')}</p>
             <p className="text-sm text-muted-foreground">{lookupError}</p>
             <div className="flex gap-2">
-              <Button onClick={retry}>Retry</Button>
+              <Button onClick={retry}>{t('Retry')}</Button>
               <Link to="/messages" className="text-sm font-semibold text-[var(--accent-ink)] underline-offset-4 hover:underline">
-                Back to inbox
+                {t('Back to inbox')}
               </Link>
             </div>
           </>
         ) : (
           <>
-            <p className="text-lg font-bold">Conversation not found</p>
-            <p className="text-sm text-muted-foreground">It may have been removed or is no longer available.</p>
+            <p className="text-lg font-bold">{t('Conversation not found')}</p>
+            <p className="text-sm text-muted-foreground">{t('It may have been removed or is no longer available.')}</p>
             <Link to="/messages" className="text-sm font-semibold text-[var(--accent-ink)] underline-offset-4 hover:underline">
-              Back to inbox
+              {t('Back to inbox')}
             </Link>
           </>
         )}
@@ -225,8 +226,8 @@ function ChatConversation() {
         toast.error(err.message || CLOSED_NOTE)
         return
       }
-      toast.error('Could not send message', {
-        description: err instanceof Error ? err.message : 'Check your connection and try again.',
+      toast.error(t('Could not send message'), {
+        description: err instanceof Error ? err.message : t('Check your connection and try again.'),
       })
     } finally {
       setSending(false)
@@ -238,13 +239,13 @@ function ChatConversation() {
     setReporting(true)
     try {
       await api.chat.report(thread.id, { reason, note: note || undefined })
-      toast.success('Report submitted', {
-        description: 'Thank you. Our team will review the conversation.',
+      toast.success(t('Report submitted'), {
+        description: t('Thank you. Our team will review the conversation.'),
       })
       setReportOpen(false)
     } catch (err) {
-      toast.error('Could not submit report', {
-        description: err instanceof Error ? err.message : 'Please try again.',
+      toast.error(t('Could not submit report'), {
+        description: err instanceof Error ? err.message : t('Please try again.'),
       })
     } finally {
       setReporting(false)
@@ -272,7 +273,7 @@ function ChatConversation() {
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Button variant="ghost" size="icon-lg" onClick={goBack}>
               <ArrowLeft aria-hidden="true" />
-              <span className="sr-only">Back</span>
+              <span className="sr-only">{t('Back')}</span>
             </Button>
             {isSystemThread ? (
               <>
@@ -280,21 +281,21 @@ function ChatConversation() {
                   <AlertCircle className="size-5" aria-hidden="true" />
                 </span>
                 <p className="min-w-0 flex-1 truncate text-sm font-bold">
-                  {thread.jobTitle ? `Dispute · ${thread.jobTitle}` : 'Dispute'}
+                  {thread.jobTitle ? t('Dispute · {0}', thread.jobTitle) : t('Dispute')}
                 </p>
               </>
             ) : (
               <>
                 <UserAvatar user={thread.otherUser} className="size-9" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold">{thread.otherUser.fullName?.trim() || 'System Notification'}</p>
+                  <p className="truncate text-sm font-bold">{thread.otherUser.fullName?.trim() || t('System Notification')}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {thread.otherUser.idVerified ? 'ID verified' : thread.otherUser.phoneVerified ? 'Phone verified' : 'wegotcha member'}
+                    {thread.otherUser.idVerified ? t('ID verified') : thread.otherUser.phoneVerified ? t('Phone verified') : t('wegotcha member')}
                   </p>
                 </div>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-soft px-2 py-1 text-[10px] font-bold text-success-ink">
                   <span className="size-1.5 animate-pulse rounded-full bg-success" aria-hidden="true" />
-                  Live
+                  {t('Live')}
                 </span>
               </>
             )}
@@ -303,8 +304,8 @@ function ChatConversation() {
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Quick Report"
-                title="Quick Report"
+                aria-label={t('Quick Report')}
+                title={t('Quick Report')}
                 className="shrink-0 text-warning-ink hover:bg-warning-soft"
                 onClick={() => setReportOpen(true)}
               >
@@ -317,7 +318,7 @@ function ChatConversation() {
         <div className="flex items-center gap-2 px-4 pb-2">
           {isStayThread ? (
             <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--accent-ink)]">
-              {isStoreThread(thread.id) ? 'Store' : isOrderThread(thread.id) ? 'Delivery' : 'Stay'}
+              {isStoreThread(thread.id) ? t('Store') : isOrderThread(thread.id) ? t('Delivery') : t('Stay')}
             </span>
           ) : thread.jobStatus === 'CANCELLED' ? (
             <ApplicationStatusBadge status="CANCELLED" />
@@ -339,7 +340,7 @@ function ChatConversation() {
         {!isSystemThread && !isSafetyNoticeDismissed ? (
           <div
             role="note"
-            aria-label="Safety and privacy notice"
+            aria-label={t('Safety and privacy notice')}
             className="mx-4 mb-3 rounded-2xl border border-warning-border bg-warning-soft px-3 py-2.5 text-xs text-foreground shadow-card"
           >
             <div className="flex items-start gap-2">
@@ -347,14 +348,14 @@ function ChatConversation() {
               <div className="min-w-0 flex-1">
                 <p className="leading-relaxed">
                   {isStayThread
-                    ? `Keep ${isOrderThread(thread.id) ? 'order' : 'stay'} plans and changes in wegotcha, so there is a record if something goes wrong.`
+                    ? t('Keep {0} plans and changes in wegotcha, so there is a record if something goes wrong.', isOrderThread(thread.id) ? t('order') : t('stay'))
                     : isAccepted
-                    ? 'Gig accepted — verified contact details are now shared. Keep agreements and updates in wegotcha for dispute protection.'
-                    : 'Safety tip: Keep chats here for now. Once a gig is accepted, wegotcha automatically shares your contact details with your match—any personal info shared before acceptance is at your own discretion.'}
+                    ? t('Gig accepted — verified contact details are now shared. Keep agreements and updates in wegotcha for dispute protection.')
+                    : t('Safety tip: Keep chats here for now. Once a gig is accepted, wegotcha automatically shares your contact details with your match—any personal info shared before acceptance is at your own discretion.')}
                 </p>
                 {!isAccepted ? (
                   <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                    Personal information you choose to share before acceptance is outside wegotcha&apos;s responsibility.
+                    {t('Personal information you choose to share before acceptance is outside wegotcha\'s responsibility.')}
                   </p>
                 ) : null}
               </div>
@@ -362,7 +363,7 @@ function ChatConversation() {
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Dismiss safety notice"
+                aria-label={t('Dismiss safety notice')}
                 className="-mr-1 -mt-1 shrink-0 text-muted-foreground hover:text-foreground"
                 onClick={() =>
                   setDismissedSafetyNoticeKeys((current) => new Set(current).add(safetyNoticeKey))
@@ -380,26 +381,26 @@ function ChatConversation() {
           <div className="mb-4 rounded-xl border border-warning-border bg-warning-soft px-3 py-2 text-xs font-medium text-warning-ink">
             {thread.applicationStatus === 'INVITED'
               ? user?.id === thread.posterId
-                ? 'Messaging opens once they accept.'
-                : 'Open the gig above to accept or decline.'
+                ? t('Messaging opens once they accept.')
+                : t('Open the gig above to accept or decline.')
               : user && user.id === thread.posterId
-              ? 'Screen the applicants of this gig for free in Explore → Gigs → Posted to message them.'
-              : 'Waiting for the client to screen your application to unlock messaging.'}
+              ? t('Screen the applicants of this gig for free in Explore → Gigs → Posted to message them.')
+              : t('Waiting for the client to screen your application to unlock messaging.')}
           </div>
         ) : null}
         {messagesLoading && !messages ? (
           <div className="flex justify-center py-12" role="status">
             <BrandLoader />
-            <span className="sr-only">Loading messages</span>
+            <span className="sr-only">{t('Loading messages')}</span>
           </div>
         ) : !messages?.length ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-primary-soft text-[var(--accent-ink)]">
               <MessageCircle className="size-6" aria-hidden="true" />
             </span>
-            <p className="font-semibold">Start the conversation</p>
+            <p className="font-semibold">{t('Start the conversation')}</p>
             <p className="text-sm text-muted-foreground">
-              {`Coordinate the details of "${thread.jobTitle}" with ${firstName}.`}
+              {t('Coordinate the details of "{0}" with {1}.', thread.jobTitle, firstName)}
             </p>
           </div>
         ) : (
@@ -427,7 +428,7 @@ function ChatConversation() {
                     Number(messageData(message).appellantId) === (user?.id ?? -1) ? (
                       <AppealNotice key={message.id} message={message} />
                     ) : (
-                      <SystemNotice key={message.id} message={{ ...message, body: 'An appeal was filed within the 24-hour window. An admin will review both sides before finalizing any GigCoin refund.' }} />
+                      <SystemNotice key={message.id} message={{ ...message, body: t('An appeal was filed within the 24-hour window. An admin will review both sides before finalizing any GigCoin refund.') }} />
                     )
                   ) : message.type === 'system' ? (
                     <SystemNotice key={message.id} message={message} />
@@ -443,7 +444,7 @@ function ChatConversation() {
 
        {isSystemThread ? (
          <div className="shrink-0 border-t border-border bg-card px-4 py-3 text-center text-xs text-muted-foreground">
-           System notifications are automated. Use the Appeal button above if you need to dispute a report.
+           {t('System notifications are automated. Use the Appeal button above if you need to dispute a report.')}
          </div>
        ) : isClosed ? (
          <div className="shrink-0 border-t border-border bg-card px-4 py-3 text-center text-xs text-muted-foreground">
@@ -458,8 +459,8 @@ function ChatConversation() {
            <Input
              value={draft}
              onChange={(e) => setDraft(e.target.value)}
-             placeholder={`Message ${firstName}...`}
-             aria-label="Message"
+             placeholder={t('Message {0}...', firstName)}
+             aria-label={t('Message')}
              autoComplete="off"
              disabled={isLocked}
              className="h-11 flex-1 rounded-full border-transparent bg-secondary px-4 text-base focus-visible:border-ring disabled:opacity-50"
@@ -469,7 +470,7 @@ function ChatConversation() {
              size="icon-lg"
              className="size-11 shrink-0 rounded-full"
              disabled={isLocked || !draft.trim() || sending}
-             aria-label="Send message"
+             aria-label={t('Send message')}
            >
              {sending ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Send aria-hidden="true" />}
            </Button>
@@ -498,13 +499,14 @@ function ChatConversation() {
   )
 }
 
+/** The server accepts these exact English values; only the label is translated. */
 const CHAT_REPORT_REASONS = [
-  'Data farming / Asking for personal info',
-  'Off-platform contact or payment request',
-  'Scam / Fake gig',
-  'Harassment / Abusive behavior',
-  'Other',
-] as const
+  { value: 'Data farming / Asking for personal info', label: t('Data farming / Asking for personal info') },
+  { value: 'Off-platform contact or payment request', label: t('Off-platform contact or payment request') },
+  { value: 'Scam / Fake gig', label: t('Scam / Fake gig') },
+  { value: 'Harassment / Abusive behavior', label: t('Harassment / Abusive behavior') },
+  { value: 'Other', label: t('Other') },
+]
 
 function QuickReportSheet({
   open,
@@ -517,12 +519,12 @@ function QuickReportSheet({
   loading: boolean
   onSubmitReport: (reason: string, note: string) => Promise<void>
 }) {
-  const [reason, setReason] = useState<(typeof CHAT_REPORT_REASONS)[number]>(CHAT_REPORT_REASONS[0])
+  const [reason, setReason] = useState(CHAT_REPORT_REASONS[0].value)
   const [details, setDetails] = useState('')
 
   useEffect(() => {
     if (open) {
-      setReason(CHAT_REPORT_REASONS[0])
+      setReason(CHAT_REPORT_REASONS[0].value)
       setDetails('')
     }
   }, [open])
@@ -540,15 +542,15 @@ function QuickReportSheet({
         className="mx-auto max-h-[85dvh] w-full max-w-md overflow-y-auto border-x border-warning-border bg-warning-soft pt-[max(1rem,env(safe-area-inset-top))] dark:bg-surface-sunken"
       >
         <SheetHeader>
-          <SheetTitle className="text-foreground">Report this conversation</SheetTitle>
+          <SheetTitle className="text-foreground">{t('Report this conversation')}</SheetTitle>
           <SheetDescription className="text-muted-foreground">
-            Choose the reason that best fits. We&apos;ll include a recent text-only excerpt for review.
+            {t('Choose the reason that best fits. We\'ll include a recent text-only excerpt for review.')}
           </SheetDescription>
         </SheetHeader>
         <form onSubmit={submit} className="flex flex-col gap-4 px-5 pb-5">
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-semibold">What happened?</legend>
-            {CHAT_REPORT_REASONS.map((option) => (
+            <legend className="mb-1 text-sm font-semibold">{t('What happened?')}</legend>
+            {CHAT_REPORT_REASONS.map(({ value: option, label }) => (
               <label
                 key={option}
                 className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground has-[:checked]:border-warning has-[:checked]:bg-warning-soft"
@@ -561,13 +563,13 @@ function QuickReportSheet({
                   onChange={() => setReason(option)}
                   className="mt-0.5 accent-[var(--warning)]"
                 />
-                <span>{option}</span>
+                <span>{label}</span>
               </label>
             ))}
           </fieldset>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="chat-report-details" className="text-sm font-semibold">
-              Details (optional)
+              {t('Details (optional)')}
             </label>
             <Textarea
               id="chat-report-details"
@@ -578,18 +580,18 @@ function QuickReportSheet({
                 event.currentTarget.style.height = `${event.currentTarget.scrollHeight}px`
               }}
               showCount={false}
-              placeholder="Add any context that may help our review."
+              placeholder={t('Add any context that may help our review.')}
               className="min-h-20 max-h-40 resize-y overflow-y-auto rounded-xl border-border bg-card"
             />
             <span className="text-right text-[11px] text-muted-foreground">{details.length}/500</span>
           </div>
           <SheetFooter className="flex-row justify-end p-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button type="submit" className="bg-destructive text-white hover:bg-destructive/90" disabled={loading || !reason}>
               {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <ShieldAlert aria-hidden="true" />}
-              Submit Report
+              {t('Submit Report')}
             </Button>
           </SheetFooter>
         </form>
@@ -619,7 +621,7 @@ function Bubble({ message, mine }: { message: ChatMessageDTO; mine: boolean }) {
       </div>
       <span className="mt-1 px-1 text-[10px] text-muted-foreground">
         {formatClock(message.createdAt)}
-        {mine ? (message.readAt ? ' · Read' : ' · Sent') : ''}
+        {mine ? (message.readAt ? ' ' + t('· Read') : ' ' + t('· Sent')) : ''}
       </span>
     </div>
   )
@@ -653,7 +655,7 @@ function ReportNotice({
   appealed?: boolean
 }) {
   const data = messageData(message)
-  const reporterRole = (data.reporterRole ?? 'User') as string
+  const reporterRole = (data.reporterRole ?? t('User')) as string
   const status = (data.status ?? 'PENDING') as string
   const appealStatus = (data.appealStatus ?? null) as AppealStatus | null
   const deadline = (data.appealDeadline ?? null) as string | null
@@ -675,43 +677,43 @@ function ReportNotice({
        <div className="flex items-start gap-2">
          <AlertCircle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
          <div className="min-w-0 flex-1">
-                       <span className="mb-1 inline-flex items-center rounded-full bg-warning/20 px-2 py-0.5 text-[10px] font-bold text-warning-ink">System Notification</span>
+                       <span className="mb-1 inline-flex items-center rounded-full bg-warning/20 px-2 py-0.5 text-[10px] font-bold text-warning-ink">{t('System Notification')}</span>
            <p className="font-semibold leading-snug">{message.body}</p>
           <p className="mt-1 text-xs text-warning-ink">
-            <span className="font-bold">Reported by:</span> {reporterRole} &nbsp;·&nbsp;
-            <span className="font-bold">Gig:</span> {thread.jobTitle}
+            <span className="font-bold">{t('Reported by:')}</span> {reporterRole} &nbsp;·&nbsp;
+            <span className="font-bold">{t('Gig:')}</span> {thread.jobTitle}
           </p>
           {(data.note as string) && (
             <p className="mt-1 text-xs text-warning-ink">
-              <span className="font-bold">Note:</span> {String(data.note)}
+              <span className="font-bold">{t('Note:')}</span> {String(data.note)}
             </p>
           )}
           <p className="mt-1 text-xs text-warning-ink">
-            <span className="font-bold">Status:</span>{' '}
+            <span className="font-bold">{t('Status:')}</span>{' '}
             {status === 'REFUNDED'
-              ? 'Refunded'
+              ? t('Refunded')
               : status === 'RESOLVED'
-              ? 'Resolved'
+              ? t('Resolved')
               : status === 'REJECTED'
-              ? 'Rejected'
+              ? t('Rejected')
               : appealUnderReview
-              ? 'Appealed — Under Review'
-              : 'Pending'}
+              ? t('Appealed — Under Review')
+              : t('Pending')}
             &nbsp;·&nbsp;
-            <span className="font-bold">Appeal window:</span>{' '}
-            {windowStatus === 'open' ? `Open — closes ${deadline ? formatClock(deadline) : ''}` : 'Closed'}
+            <span className="font-bold">{t('Appeal window:')}</span>{' '}
+            {windowStatus === 'open' ? t('Open — closes {0}', deadline ? formatClock(deadline) : '') : t('Closed')}
           </p>
         </div>
       </div>
        {canAppeal ? (
                    <Button onClick={() => onAppeal(Number(data.reportId))} className="mt-2 h-9 rounded-lg bg-foreground px-3 text-xs font-bold text-background hover:bg-foreground/90">
-           Appeal
+           {t('Appeal')}
          </Button>
        ) : appealUnderReview ? (
                    <span className="mt-2 inline-flex items-center rounded-lg bg-warning/20 px-3 py-1.5 text-xs font-bold text-warning-ink">
            {me === Number(data.targetUserId)
-             ? '✓ Appeal Submitted — Under Review'
-             : `${reporterRole === 'Client' ? 'Gigster' : 'Client'} Appealed — Under Review${reporterRole === 'Client' ? ' (Refund on Hold)' : ''}`}
+             ? t('✓ Appeal Submitted — Under Review')
+             : t('{0} Appealed — Under Review{1}', reporterRole === 'Client' ? t('Gigster') : t('Client'), reporterRole === 'Client' ? ' ' + t('(Refund on Hold)') : '')}
          </span>
        ) : null}
     </div>
@@ -723,20 +725,20 @@ function AppealNotice({ message }: { message: ChatMessageDTO }) {
   const appealStatus = (data.appealStatus ?? 'PENDING') as AppealStatus
   const statusLabel =
     appealStatus === 'APPROVED'
-      ? 'Approved — Upheld'
+      ? t('Approved — Upheld')
       : appealStatus === 'REJECTED'
-      ? 'Rejected — Denied'
-      : 'Under Review'
+      ? t('Rejected — Denied')
+      : t('Under Review')
   return (
     <div className="rounded-xl border border-info-border bg-info-soft px-3.5 py-3 text-sm shadow-card">
       <p className="font-semibold leading-snug">{message.body}</p>
       {(data.reason as string) && (
         <p className="mt-1 text-xs text-info-ink">
-          <span className="font-bold">Reason:</span> {String(data.reason)}
+          <span className="font-bold">{t('Reason:')}</span> {String(data.reason)}
         </p>
       )}
       <p className="mt-1 text-xs text-info-ink">
-        <span className="font-bold">Status:</span> {statusLabel}
+        <span className="font-bold">{t('Status:')}</span> {statusLabel}
       </p>
     </div>
   )

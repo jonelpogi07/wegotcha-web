@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Link } from 'react-router'
 import { MapPin, Store } from 'lucide-react'
 import type { MerchantDTO } from '@/types'
@@ -31,7 +32,7 @@ export function MerchantCard({ merchant }: { merchant: MerchantDTO }) {
               <span className="truncate">{merchant.name}</span>
               {merchant.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
             </h3>
-            <p className="truncate text-sm text-muted-foreground">{merchant.tagline || 'Local neighborhood store'}</p>
+            <p className="truncate text-sm text-muted-foreground">{merchant.tagline || t('Local neighborhood store')}</p>
           </div>
           <RatingInline average={merchant.ratingAverage} count={merchant.ratingCount} />
         </div>
@@ -40,15 +41,15 @@ export function MerchantCard({ merchant }: { merchant: MerchantDTO }) {
             <MapPin className="size-3 shrink-0" aria-hidden="true" />
             {merchant.barangay}, {merchant.city.split(',')[0]}
           </span>
-          <span className="shrink-0">{merchant.prepTimeMin}–{merchant.prepTimeMax} min</span>
+          <span className="shrink-0">{t('{0}–{1} min', merchant.prepTimeMin, merchant.prepTimeMax)}</span>
         </div>
         <DistanceLine target={merchant.lat != null && merchant.lng != null ? { lat: merchant.lat, lng: merchant.lng } : null} />
         <div className="flex items-center justify-between text-xs">
           <span className={cn('font-bold', merchant.acceptingOrders ? 'text-success-ink' : 'text-muted-foreground')}>
-            {merchant.acceptingOrders ? 'OPEN' : merchant.canReceivePayment === false ? 'NOT TAKING ORDERS YET' : 'CLOSED'}
+            {merchant.acceptingOrders ? t('OPEN') : merchant.canReceivePayment === false ? t('NOT TAKING ORDERS YET') : t('CLOSED')}
           </span>
           <span className={cn('font-semibold', merchant.lat == null && 'text-warning-ink')}>
-            {merchant.lat == null ? 'Store location not set' : merchant.open24Hours ? 'Open 24 hours' : `${merchant.openTime}–${merchant.closeTime}`}
+            {merchant.lat == null ? t('Store location not set') : merchant.open24Hours ? t('Open 24 hours') : `${merchant.openTime}–${merchant.closeTime}`}
           </span>
         </div>
       </div>

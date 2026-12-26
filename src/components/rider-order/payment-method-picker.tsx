@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect } from 'react'
 import { Banknote, Smartphone } from 'lucide-react'
 import { codBadgeText } from '@/lib/rider-order'
@@ -14,7 +15,7 @@ export function PaymentMethodPicker({
   value: RiderPaymentMethod
   onChange: (method: RiderPaymentMethod) => void
 }) {
-  const codBadge = cod ? codBadgeText(cod) : 'Checking COD…'
+  const codBadge = cod ? codBadgeText(cod) : t('Checking COD…')
   const codDisabled = codBadge !== null
   // The total can grow past the cap after COD was picked; fall back to GCash.
   useEffect(() => {
@@ -23,7 +24,7 @@ export function PaymentMethodPicker({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="text-sm font-semibold">Payment method</legend>
+      <legend className="text-sm font-semibold">{t('Payment method')}</legend>
       <div className="grid gap-2">
         <button
           type="button"
@@ -36,8 +37,8 @@ export function PaymentMethodPicker({
         >
           <Smartphone className="mt-0.5 size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-bold">GCash to the store</span>
-            <span className="text-xs text-muted-foreground">After the store confirms, pay them with a reference and proof.</span>
+            <span className="text-sm font-bold">{t('GCash to the store')}</span>
+            <span className="text-xs text-muted-foreground">{t('After the store confirms, pay them with a reference and proof.')}</span>
           </span>
         </button>
 
@@ -53,8 +54,8 @@ export function PaymentMethodPicker({
         >
           <Banknote className="mt-0.5 size-4 shrink-0 text-success-ink" aria-hidden="true" />
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-bold">Cash on delivery</span>
-            <span className="text-xs text-muted-foreground">{codBadge ?? 'Pay the rider when your order arrives.'}</span>
+            <span className="text-sm font-bold">{t('Cash on delivery')}</span>
+            <span className="text-xs text-muted-foreground">{codBadge ?? t('Pay the rider when your order arrives.')}</span>
           </span>
         </button>
       </div>

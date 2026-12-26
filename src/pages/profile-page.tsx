@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Camera, ChevronRight, LogOut, MapPin, ShieldAlert } from 'lucide-react'
@@ -23,11 +24,11 @@ import { tokenStorage } from '@/services/token'
 import type { UserDTO } from '@/types'
 
 export function ProfilePage() {
-  useDocumentTitle('Profile')
+  useDocumentTitle(t('Profile'))
   return (
     <>
-      <PageHeader title="Profile" action={<GigCoinBadge />} />
-      <RequireAuth title="Log in to view your profile">
+      <PageHeader title={t('Profile')} action={<GigCoinBadge />} />
+      <RequireAuth title={t('Log in to view your profile')}>
         <ProfileContent />
       </RequireAuth>
     </>
@@ -56,10 +57,10 @@ function ProfileContent() {
       const profileImage = await uploadProfileImage(file)
       await api.users.updateMe({ profileImage })
       await mutate([ME_KEY, tokenStorage.get()])
-      toast.success('Profile photo updated')
+      toast.success(t('Profile photo updated'))
     } catch (err) {
-      toast.error('Could not update photo', {
-        description: err instanceof Error ? err.message : 'Please try again.',
+      toast.error(t('Could not update photo'), {
+        description: err instanceof Error ? err.message : t('Please try again.'),
       })
     } finally {
       setUploading(false)
@@ -69,18 +70,18 @@ function ProfileContent() {
 
   const admin = user.role === 'ADMIN'
   const address = formatLocation(user.barangay, user.city)
-  const businesses = [merchant?.name, serviceProvider?.name, ...(properties ?? []).map((p) => p.name), rider ? 'Rider' : null].filter((n): n is string => Boolean(n))
+  const businesses = [merchant?.name, serviceProvider?.name, ...(properties ?? []).map((p) => p.name), rider ? t('Rider') : null].filter((n): n is string => Boolean(n))
 
   return (
     <div className="flex flex-col gap-3 px-4 pt-3 pb-4">
-      <section aria-label="Your profile" className="rounded-2xl border border-border bg-card">
+      <section aria-label={t('Your profile')} className="rounded-2xl border border-border bg-card">
         <div className="flex items-start gap-3 p-4 pb-3">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
             className="relative shrink-0 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
-            aria-label="Change profile picture"
+            aria-label={t('Change profile picture')}
           >
             <UserAvatar user={user} className="size-16 text-2xl" />
             <span className="absolute -right-0.5 -bottom-0.5 rounded-full bg-primary p-1.5 text-primary-foreground ring-2 ring-card">
@@ -99,8 +100,8 @@ function ProfileContent() {
             ) : null}
           </div>
 
-          <Button variant="outline" className="h-11 shrink-0 px-4" onClick={() => setEditing(true)} aria-label="Edit profile">
-            Edit
+          <Button variant="outline" className="h-11 shrink-0 px-4" onClick={() => setEditing(true)} aria-label={t('Edit profile')}>
+            {t('Edit')}
           </Button>
         </div>
         <div className="flex flex-wrap gap-1.5 px-4 pb-3 empty:hidden">
@@ -110,7 +111,7 @@ function ProfileContent() {
           ) : admin ? null : (
             <Link to="/verify-phone" className="relative inline-flex min-h-8 items-center gap-1 rounded-full bg-secondary px-3 py-0.5 text-xs font-semibold text-foreground underline after:absolute after:-inset-1.5 after:content-['']">
               <ShieldAlert className="size-3.5 shrink-0" aria-hidden="true" />
-              {user.phone ? 'Phone not verified. Verify now' : 'Add your mobile number'}
+              {user.phone ? t('Phone not verified. Verify now') : t('Add your mobile number')}
             </Link>
           )}
         </div>
@@ -119,7 +120,7 @@ function ProfileContent() {
 
       {admin ? null : <IdCheckNote />}
 
-      <nav aria-label="Profile menu">
+      <nav aria-label={t('Profile menu')}>
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {profileMenu({ admin, businesses }).map((row) => (
             <li key={row.id}>
@@ -142,7 +143,7 @@ function ProfileContent() {
         onClick={() => setConfirmLogout(true)}
       >
         <LogOut aria-hidden="true" />
-        Log out
+        {t('Log out')}
       </Button>
 
       {editing ? <EditProfileDialog user={user} open={editing} onOpenChange={setEditing} /> : null}
@@ -150,10 +151,10 @@ function ProfileContent() {
         open={confirmLogout}
         onOpenChange={setConfirmLogout}
         intent="destructive"
-        title="Log out of wegotcha?"
-        description="You can sign back in anytime with your email and password."
-        confirmLabel="Log out"
-        cancelLabel="Stay signed in"
+        title={t('Log out of wegotcha?')}
+        description={t('You can sign back in anytime with your email and password.')}
+        confirmLabel={t('Log out')}
+        cancelLabel={t('Stay signed in')}
         onConfirm={() => {
           setConfirmLogout(false)
           signOut()
@@ -165,9 +166,9 @@ function ProfileContent() {
 
 function Stats({ user }: { user: UserDTO }) {
   const items = [
-    { label: 'Rating', value: user.ratingCount ? user.ratingAverage.toFixed(1) : '—' },
-    { label: 'Reviews', value: String(user.ratingCount ?? 0) },
-    { label: 'Gigs done', value: String(user.completedGigs ?? 0) },
+    { label: t('Rating'), value: user.ratingCount ? user.ratingAverage.toFixed(1) : '—' },
+    { label: t('Reviews'), value: String(user.ratingCount ?? 0) },
+    { label: t('Gigs done'), value: String(user.completedGigs ?? 0) },
   ]
   return (
     <dl className="grid grid-cols-3 divide-x divide-border border-t border-border py-2.5">

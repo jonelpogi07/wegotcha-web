@@ -1,3 +1,4 @@
+import '@/lib/language'
 import '@/lib/old-domain-redirect'
 import '@/lib/migrate-storage'
 import { StrictMode } from 'react'

@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { isServiceBookingOfMe } from '@/lib/explore-pills'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -29,11 +30,11 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
     setResponding({ id: application.id, accept })
     try {
       await api.applications.respondToInvitation(application.id, accept)
-      toast.success(accept ? 'Service request accepted' : 'Service request declined')
+      toast.success(accept ? t('Service request accepted') : t('Service request declined'))
       await refreshAll()
     } catch (error) {
-      toast.error(accept ? 'Could not accept request' : 'Could not decline request', {
-        description: error instanceof Error ? error.message : 'Please try again.',
+      toast.error(accept ? t('Could not accept request') : t('Could not decline request'), {
+        description: error instanceof Error ? error.message : t('Please try again.'),
       })
     } finally {
       setResponding(null)
@@ -44,10 +45,10 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
     setCompleting(true)
     try {
       await api.jobs.complete(jobId)
-      toast.success('Booking completed')
+      toast.success(t('Booking completed'))
       await refreshAll()
     } catch (error) {
-      toast.error('Could not complete the booking', { description: error instanceof Error ? error.message : 'Please try again.' })
+      toast.error(t('Could not complete the booking'), { description: error instanceof Error ? error.message : t('Please try again.') })
     } finally {
       setCompleting(false)
     }
@@ -58,8 +59,8 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
     return <p role="alert" className="m-4 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{error.message}</p>
   }
   if (requests.length === 0) {
-    if (staff) return <Empty title="No bookings yet" body="New bookings appear here for you to answer." cta="My businesses" to="/profile/businesses" />
-    return <Empty title="No direct requests yet" body="Clients who book your service packages will appear here." cta="Explore services" to="/explore" />
+    if (staff) return <Empty title={t('No bookings yet')} body={t('New bookings appear here for you to answer.')} cta={t('My businesses')} to="/profile/businesses" />
+    return <Empty title={t('No direct requests yet')} body={t('Clients who book your service packages will appear here.')} cta={t('Explore services')} to="/explore" />
   }
 
   return (
@@ -74,12 +75,12 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
                 <div className="min-w-0">
                   <Link to={`/jobs/${job.id}`} className="font-bold hover:text-[var(--accent-ink)]">{job.title}</Link>
                   <p className="mt-1 text-xs text-muted-foreground">{[job.landmark, job.barangay, job.city].filter(Boolean).join(', ')}</p>
-                  <p className="mt-1 text-xs">Booked by {job.poster.fullName} · {formatSchedule(job)}</p>
+                  <p className="mt-1 text-xs">{t('Booked by {0} · {1}', job.poster.fullName, formatSchedule(job))}</p>
                 </div>
                 <ApplicationStatusBadge status={shownStatus(application.status, job.status)} />
               </div>
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="text-muted-foreground">Service rate</span>
+                <span className="text-muted-foreground">{t('Service rate')}</span>
                 <strong>{formatPay(job.serviceFee ?? job.amount, job.compensationType)}</strong>
               </div>
               {job.orderItems?.length ? (
@@ -91,21 +92,21 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="destructive" onClick={() => void respond(application, false)} disabled={responding?.id === application.id}>
                     {responding?.id === application.id && !responding.accept ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X aria-hidden="true" />}
-                    Decline
+                    {t('Decline')}
                   </Button>
                   <Button onClick={() => void respond(application, true)} disabled={responding?.id === application.id}>
                     {responding?.id === application.id && responding.accept ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}
-                    Accept
+                    {t('Accept')}
                   </Button>
                 </div>
               ) : null}
               {application.status === 'ACCEPTED' && awaitingArrival(job) ? <CodeButton side="enter" kind="GIG" id={job.id} /> : null}
               {staff && application.status === 'ACCEPTED' && job.status === 'IN_PROGRESS' && job.arrivedAt ? (
-                <Button disabled={completing} onClick={() => void complete(job.id)}>Mark as completed</Button>
+                <Button disabled={completing} onClick={() => void complete(job.id)}>{t('Mark as completed')}</Button>
               ) : null}
               {canChat(application.status) ? (
                 <Link to={`/messages/${application.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
-                  <MessageCircle aria-hidden="true" /> Message client
+                  <MessageCircle aria-hidden="true" />{' '}{t('Message client')}
                 </Link>
               ) : null}
             </article>

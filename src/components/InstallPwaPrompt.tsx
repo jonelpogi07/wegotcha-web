@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useState } from 'react'
 import { Download, Share, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -92,20 +93,20 @@ export function InstallPwaPrompt() {
           {showIos ? <Share className="size-4" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-foreground">Install wegotcha</p>
+          <p className="text-sm font-bold text-foreground">{t('Install wegotcha')}</p>
           {showIos ? (
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              Tap the <span className="font-semibold text-foreground">Share</span> button, then{' '}
-              <span className="font-semibold text-foreground">“Add to Home Screen”</span> to install wegotcha.
+              {t('Tap the')}{' '}<span className="font-semibold text-foreground">{t('Share')}</span>{' '}{t('button, then')}{' '}
+              <span className="font-semibold text-foreground">{t('“Add to Home Screen”')}</span>{' '}{t('to install wegotcha.')}
             </p>
           ) : (
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              Add wegotcha to your home screen for a faster, full-screen experience.
+              {t('Add wegotcha to your home screen for a faster, full-screen experience.')}
             </p>
           )}
           {!showIos ? (
             <Button size="sm" className="mt-2 h-8 rounded-full px-4" onClick={() => void install()}>
-              Install
+              {t('Install')}
             </Button>
           ) : null}
         </div>
@@ -113,7 +114,7 @@ export function InstallPwaPrompt() {
           type="button"
           onClick={dismiss}
           className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          aria-label="Dismiss install prompt"
+          aria-label={t('Dismiss install prompt')}
         >
           <X className="size-4" aria-hidden="true" />
         </button>

@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
 import { ME_KEY, useAuth } from '@/lib/auth'
@@ -16,7 +17,7 @@ export function useSaveHomePin() {
       await api.users.updateMyLocation({ lat: pin.lat, lng: pin.lng })
       await mutate([ME_KEY, tokenStorage.get()])
     } catch {
-      toast.error('Could not save your home pin', { description: 'You can set it later in Profile.' })
+      toast.error(t('Could not save your home pin'), { description: t('You can set it later in Profile.') })
     }
   }
 }

@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { LayoutGrid, SlidersHorizontal } from 'lucide-react'
@@ -22,7 +23,7 @@ export function CategoryPills({
   const [open, setOpen] = useState(false)
   const rowRef = useRef<HTMLDivElement>(null)
   const items: { key: JobCategory | undefined; label: string }[] = [
-    { key: undefined, label: 'All' },
+    { key: undefined, label: t('All') },
     ...GIG_CATEGORIES.map((c) => ({ key: c, label: CATEGORY_LABELS[c] })),
   ]
 
@@ -44,7 +45,7 @@ export function CategoryPills({
           ref={rowRef}
           className="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 py-1 pr-8"
           role="group"
-          aria-label="Categories"
+          aria-label={t('Categories')}
         >
           {items.map(({ key, label }) => {
             const active = value === key
@@ -76,14 +77,14 @@ export function CategoryPills({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="All categories"
+        aria-label={t('All categories')}
         className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background hover:text-foreground"
       >
         <LayoutGrid className="size-4" aria-hidden="true" />
       </button>
 
       {createPortal(
-        <BottomSheetModal isOpen={open} onClose={() => setOpen(false)} title="All Categories">
+        <BottomSheetModal isOpen={open} onClose={() => setOpen(false)} title={t('All Categories')}>
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-4">
           <button
             type="button"
@@ -96,7 +97,7 @@ export function CategoryPills({
                 : 'border-border bg-card text-foreground',
             )}
           >
-            All categories
+            {t('All categories')}
           </button>
           <div className="grid grid-cols-2 gap-2">
             {GIG_CATEGORIES.map((c) => {
@@ -249,7 +250,7 @@ export function FilterButton({
           'relative flex size-11 shrink-0 items-center justify-center rounded-xl border bg-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
           activeCount ? 'border-[var(--accent-ink)] text-[var(--accent-ink)]' : 'border-border text-foreground',
         )}
-        aria-label={`Filters${activeCount ? ` (${activeCount} active)` : ''}`}
+        aria-label={t('Filters{0}', activeCount ? ' ' + t('({0} active)', activeCount) : '')}
       >
         <SlidersHorizontal className="size-5" aria-hidden="true" />
         {activeCount ? (
@@ -262,28 +263,28 @@ export function FilterButton({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="bottom" className="mx-auto w-full max-w-md max-h-[85dvh] gap-0 overflow-hidden rounded-t-3xl p-0">
           <SheetHeader className="shrink-0 border-b border-border">
-            <SheetTitle>Filters</SheetTitle>
+            <SheetTitle>{t('Filters')}</SheetTitle>
             <SheetDescription>
               {mode === 'gigsters'
-                ? 'Narrow down gigsters by availability.'
+                ? t('Narrow down gigsters by availability.')
                 : mode === 'catalog'
-                  ? 'Narrow down catalogs by location.'
-                  : 'Narrow down gigs by pay and schedule.'}
+                  ? t('Narrow down catalogs by location.')
+                  : t('Narrow down gigs by pay and schedule.')}
             </SheetDescription>
           </SheetHeader>
           <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-4 py-4">
             {onLocationChange ? (
               <div className="flex min-w-0 flex-col gap-3">
                 <label htmlFor="filter-location" className="text-sm font-semibold">
-                  Location
+                  {t('Location')}
                 </label>
                 <LocationSelect
                   id="filter-location"
                   value={selectedLocation}
                   onValueChange={setSelectedLocation}
                   includeAll
-                  allLabel="Any location"
-                  ariaLabel="Location"
+                  allLabel={t('Any location')}
+                  ariaLabel={t('Location')}
                   className="h-11 rounded-2xl"
                 />
               </div>
@@ -291,7 +292,7 @@ export function FilterButton({
             {mode !== 'catalog' && onCategoryChange ? (
               <div className="flex flex-col gap-3">
                 <span id="filter-category-label" className="text-sm font-semibold">
-                  Category
+                  {t('Category')}
                 </span>
                 <div className="grid grid-cols-2 gap-2" role="group" aria-labelledby="filter-category-label">
                   <button
@@ -305,7 +306,7 @@ export function FilterButton({
                         : 'border-border bg-card text-foreground',
                     )}
                   >
-                    All categories
+                    {t('All categories')}
                   </button>
                   {GIG_CATEGORIES.map((c) => {
                     const active = selectedCategory === c
@@ -333,16 +334,16 @@ export function FilterButton({
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <span id="pay-label" className="text-sm font-semibold">
-                    Minimum pay
+                    {t('Minimum pay')}
                   </span>
                   <span className="text-sm font-bold text-success">
-                    {minPay > 0 ? `${formatPeso(minPay)}+` : 'Any amount'}
+                    {minPay > 0 ? `${formatPeso(minPay)}+` : t('Any amount')}
                   </span>
                 </div>
                 <Slider
                   aria-labelledby="pay-label"
-                  aria-label="Minimum pay filter"
-                  aria-valuetext={minPay > 0 ? `${formatPeso(minPay)}` : 'Any amount'}
+                  aria-label={t('Minimum pay filter')}
+                  aria-valuetext={minPay > 0 ? `${formatPeso(minPay)}` : t('Any amount')}
                   min={0}
                   max={PAY_MAX}
                   step={50}
@@ -356,7 +357,7 @@ export function FilterButton({
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2">
                     <span id="schedule-label" className="text-sm font-semibold">
-                      Schedule
+                      {t('Schedule')}
                     </span>
                     <button
                       type="button"
@@ -369,7 +370,7 @@ export function FilterButton({
                       )}
                       aria-pressed={anytimeActive}
                     >
-                      Any time
+                      {t('Any time')}
                     </button>
                   </div>
                   <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="schedule-label">
@@ -409,7 +410,7 @@ export function FilterButton({
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2">
                     <span id="compensation-label" className="text-sm font-semibold">
-                      Rate type
+                      {t('Rate type')}
                     </span>
                     <button
                       type="button"
@@ -422,7 +423,7 @@ export function FilterButton({
                       )}
                       aria-pressed={compensationAnyActive}
                     >
-                      Any
+                      {t('Any')}
                     </button>
                   </div>
 <div className="flex flex-nowrap gap-1" role="group" aria-labelledby="compensation-label">
@@ -449,8 +450,8 @@ export function FilterButton({
                   </div>
 <div className="flex items-center justify-between gap-3">
                         <div className="flex flex-col">
-                          <span id="negotiable-filter-label" className="text-sm font-medium text-foreground">Negotiable rate</span>
-                          <span className="text-xs text-muted-foreground">Show only gigs open to counter-offers</span>
+                          <span id="negotiable-filter-label" className="text-sm font-medium text-foreground">{t('Negotiable rate')}</span>
+                          <span className="text-xs text-muted-foreground">{t('Show only gigs open to counter-offers')}</span>
                         </div>
                         <ToggleSwitch
                           aria-labelledby="negotiable-filter-label"
@@ -465,7 +466,7 @@ export function FilterButton({
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
                 <span id="days-label" className="text-sm font-semibold">
-                  Available days
+                  {t('Available days')}
                 </span>
               <button
                 type="button"
@@ -478,7 +479,7 @@ export function FilterButton({
                 )}
                 aria-pressed={selectedDays.length === 0}
               >
-                Anytime
+                {t('Anytime')}
               </button>
             </div>
             <div className="flex flex-nowrap gap-1" role="group" aria-labelledby="days-label">
@@ -508,7 +509,7 @@ export function FilterButton({
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
                 <span id="rate-type-label" className="text-sm font-semibold">
-                  Rate type
+                  {t('Rate type')}
                 </span>
                 <button
                   type="button"
@@ -521,7 +522,7 @@ export function FilterButton({
                   )}
                   aria-pressed={rateTypeAnyActive}
                 >
-                  Any
+                  {t('Any')}
                 </button>
               </div>
               <div className="flex flex-nowrap gap-1" role="group" aria-labelledby="rate-type-label">
@@ -574,10 +575,10 @@ export function FilterButton({
                   if (onLocationChange) onLocationChange(null)
                 }}
               >
-                Reset
+                {t('Reset')}
               </Button>
               <Button className="h-11 font-bold" onClick={apply}>
-                {mode === 'gigsters' ? 'Show gigsters' : mode === 'catalog' ? 'Show results' : 'Show gigs'}
+                {mode === 'gigsters' ? t('Show gigsters') : mode === 'catalog' ? t('Show results') : t('Show gigs')}
               </Button>
             </div>
           </div>

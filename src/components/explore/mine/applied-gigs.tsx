@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { CodeButton } from '@/components/arrival-code'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -46,18 +47,18 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
       : filter === 'PENDING'
         ? apps.filter((a) => a.status === 'PENDING' || a.status === 'INVITED')
         : apps.filter((a) => a.status === filter)
-  const cancelTargetTitle = useMemo(() => cancelTarget?.job?.title ?? 'this gig', [cancelTarget])
+  const cancelTargetTitle = useMemo(() => cancelTarget?.job?.title ?? t('this gig'), [cancelTarget])
   const isWithdrawing = cancelTarget?.status === 'ACCEPTED'
   const isDecliningCounter = cancelTarget != null && isMyTurn(cancelTarget, 'APPLICANT')
   // While negotiating, cancelling means declining their counteroffer or withdrawing your own price.
   const withdrawLabel = (app: ApplicationDTO) =>
-    !isNegotiating(app) ? 'Cancel' : isMyTurn(app, 'APPLICANT') ? 'Decline' : 'Withdraw Application'
+    !isNegotiating(app) ? t('Cancel') : isMyTurn(app, 'APPLICANT') ? t('Decline') : t('Withdraw Application')
 
   useCrossTabRevalidation(refreshAll)
 
   if (isLoading) return <Loading />
   if (apps.length === 0) {
-    return <Empty title={emptyTitle} body={emptyBody} cta="Explore gigs" to="/explore" />
+    return <Empty title={emptyTitle} body={emptyBody} cta={t('Explore gigs')} to="/explore" />
   }
 
   async function cancel() {
@@ -65,17 +66,17 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
     setCancellingId(cancelTarget.id)
     try {
       await api.applications.cancel(cancelTarget.id)
-      toast.success('Application cancelled', {
-        description: `Your pitch for "${cancelTargetTitle}" has been withdrawn.`,
+      toast.success(t('Application cancelled'), {
+        description: t('Your pitch for "{0}" has been withdrawn.', cancelTargetTitle),
         action: {
-          label: 'Explore gigs',
+          label: t('Explore gigs'),
           onClick: () => navigate('/explore'),
         },
       })
       setCancelTarget(null)
       await refreshAll()
     } catch (e) {
-      toast.error('Could not cancel application', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not cancel application'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setCancellingId(null)
     }
@@ -85,15 +86,15 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
     setResponding({ id: app.id, accept })
     try {
       await api.applications.respondToInvitation(app.id, accept)
-      toast.success(accept ? 'Accepted' : 'Declined', {
+      toast.success(accept ? t('Accepted') : t('Declined'), {
         description: accept
-          ? 'The client has been notified. Contact details unlock once you are hired.'
-          : 'You have been removed from this gig.',
+          ? t('The client has been notified. Contact details unlock once you are hired.')
+          : t('You have been removed from this gig.'),
       })
       await refreshAll()
     } catch (e) {
-      toast.error(accept ? 'Could not accept invitation' : 'Could not decline invitation', {
-        description: e instanceof Error ? e.message : 'Please try again.',
+      toast.error(accept ? t('Could not accept invitation') : t('Could not decline invitation'), {
+        description: e instanceof Error ? e.message : t('Please try again.'),
       })
     } finally {
       setResponding(null)
@@ -103,29 +104,29 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
   return (
     <div className="flex flex-col gap-4 px-4 pt-4 pb-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wide">Filter by status</h2>
+        <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wide">{t('Filter by status')}</h2>
         <Select
           value={filter}
           onValueChange={(v) => setFilter((v as 'ALL' | ApplicationStatus) ?? 'ALL')}
         >
           <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="All" />
+            <SelectValue placeholder={t('All')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All</SelectItem>
-            <SelectItem value="INVITED">Invited</SelectItem>
-            <SelectItem value="PENDING">Pending</SelectItem>
-            <SelectItem value="SCREENING">Screening</SelectItem>
-            <SelectItem value="ACCEPTED">Accepted</SelectItem>
-            <SelectItem value="REJECTED">Declined</SelectItem>
-            <SelectItem value="CANCELLED">Cancelled</SelectItem>
+            <SelectItem value="ALL">{t('All')}</SelectItem>
+            <SelectItem value="INVITED">{t('Invited')}</SelectItem>
+            <SelectItem value="PENDING">{t('Pending')}</SelectItem>
+            <SelectItem value="SCREENING">{t('Screening')}</SelectItem>
+            <SelectItem value="ACCEPTED">{t('Accepted')}</SelectItem>
+            <SelectItem value="REJECTED">{t('Declined')}</SelectItem>
+            <SelectItem value="CANCELLED">{t('Cancelled')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
       <ul className="flex flex-col gap-3">
         {filteredApps.length === 0 ? (
           <li className="rounded-2xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
-            No {filter !== 'ALL' ? APPLICATION_STATUS_LABELS[filter as ApplicationStatus].toLowerCase() : 'applications'}.
+            {t('No {0}.', filter !== 'ALL' ? APPLICATION_STATUS_LABELS[filter as ApplicationStatus].toLowerCase() : t('applications'))}
           </li>
         ) : null}
         {filteredApps.map((app) => {
@@ -138,7 +139,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
             <article className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
               <div className="flex items-center justify-between gap-2">
                 <ApplicationStatusBadge status={shownStatus(app.status, app.job?.status)} />
-                <span className="text-xs text-muted-foreground">{`${direct ? 'Booked' : 'Sent'} ${timeAgo(app.createdAt)}`}</span>
+                <span className="text-xs text-muted-foreground">{`${direct ? t('Booked') : t('Sent')} ${timeAgo(app.createdAt)}`}</span>
               </div>
               {app.job ? (
                 <>
@@ -150,7 +151,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                     </div>
                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <UserAvatar user={app.job.poster} className="size-5 text-[9px]" />
-                    <span className="truncate">{app.job.poster?.fullName ?? 'Client'}</span>
+                    <span className="truncate">{app.job.poster?.fullName ?? t('Client')}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-bold text-success-ink">{formatPay(app.job.amount, app.job.compensationType)}</span>
                   </div>
@@ -171,36 +172,36 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                 />
               ) : app.quoteAmount ? (
                 <p className="text-xs font-semibold text-muted-foreground">
-                  {`${app.offerStatus === 'ACCEPTED' ? 'Agreed price' : app.offerBy === 'POSTER' ? "Client's price" : 'Your price'}: ${formatPay(app.quoteAmount, app.job?.compensationType ?? 'FIXED')}`}
+                  {`${app.offerStatus === 'ACCEPTED' ? t('Agreed price') : app.offerBy === 'POSTER' ? t('Client\'s price') : t('Your price')}: ${formatPay(app.quoteAmount, app.job?.compensationType ?? 'FIXED')}`}
                 </p>
               ) : null}
                {contactShared(app.status) && app.job ? (
                  app.job.status === 'COMPLETED' ? (
                    <p className="flex items-center gap-1.5 text-sm font-semibold text-success-ink">
                      <Star className="size-4 fill-amber-400 text-amber-400" aria-hidden="true" />
-                     {direct ? 'Booking' : 'Gig'} completed. Great work!
+                     {t('{0} completed. Great work!', direct ? t('Booking') : t('Gig'))}
                    </p>
                  ) : (
-                   <ContactBar contact={app.posterContact ?? NO_CONTACT} name={app.job.poster?.fullName ?? 'Client'} />
+                   <ContactBar contact={app.posterContact ?? NO_CONTACT} name={app.job.poster?.fullName ?? t('Client')} />
                  )
                ) : answering ? (
                  <>
                    <p className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
-                     {direct ? `${app.job?.poster?.fullName ?? 'A client'} booked you.` : app.status === 'OFFERED' ? 'The client offered you this gig.' : 'The client invited you to apply.'}
+                     {direct ? t('{0} booked you.', app.job?.poster?.fullName ?? t('A client')) : app.status === 'OFFERED' ? t('The client offered you this gig.') : t('The client invited you to apply.')}
                    </p>
                    <p className="text-xs text-muted-foreground">
                      {direct
-                       ? 'Accept to take this booking. Contact numbers and the exact place show after you accept.'
+                       ? t('Accept to take this booking. Contact numbers and the exact place show after you accept.')
                        : app.status === 'OFFERED'
-                       ? 'Accept the offer to take the gig. Contact numbers and the exact place show once you both accept.'
-                       : 'Accept the invitation and your application goes to their screening.'}
+                       ? t('Accept the offer to take the gig. Contact numbers and the exact place show once you both accept.')
+                       : t('Accept the invitation and your application goes to their screening.')}
                    </p>
                    {app.job && needsHiringFee(app.job) ? <LowBalanceNote /> : null}
                  </>
                ) : !open ? null : app.status === 'PENDING' ? (
-                 <p className="text-xs text-muted-foreground">🔒 Messaging unlocks when the client screens you. Contact numbers and the exact place show once you both accept.</p>
+                 <p className="text-xs text-muted-foreground">{t('🔒 Messaging unlocks when the client screens you. Contact numbers and the exact place show once you both accept.')}</p>
                ) : app.status === 'SCREENING' ? (
-                 <p className="text-xs text-muted-foreground">You can message the client. Contact numbers and the exact place show once you both accept.</p>
+                 <p className="text-xs text-muted-foreground">{t('You can message the client. Contact numbers and the exact place show once you both accept.')}</p>
                ) : null}
                <div className="flex flex-col gap-2">
                  {answering ? (
@@ -216,7 +217,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                        ) : (
                          <X className="size-4" />
                        )}
-                       Decline
+                       {t('Decline')}
                      </Button>
                      {isBooking(app) && isNegotiating(app) ? null : (
                      <Button
@@ -229,7 +230,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                        ) : (
                          <UserCheck className="size-4" />
                        )}
-                       {direct ? 'Accept booking' : app.status === 'OFFERED' ? 'Accept Offer' : 'Accept Invitation'}
+                       {direct ? t('Accept booking') : app.status === 'OFFERED' ? t('Accept Offer') : t('Accept Invitation')}
                      </Button>
                      )}
                    </div>
@@ -237,7 +238,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                  {isBooking(app) && app.job?.isNegotiable && !isNegotiating(app) && app.job?.status === 'OPEN' ? (
                    <Button variant="outline" className="h-10 w-full font-bold" onClick={() => setCounterTarget(app)} disabled={responding?.id === app.id}>
                      <ArrowRightLeft className="size-4" aria-hidden="true" />
-                     Counter Offer
+                     {t('Counter Offer')}
                    </Button>
                  ) : null}
 {app.job && app.status === 'ACCEPTED' && awaitingArrival(app.job) ? <CodeButton side="enter" kind="GIG" id={app.job.id} /> : null}
@@ -245,7 +246,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                     <>
                       <Link to={`/messages/${app.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full font-bold')}>
                         <MessageCircle aria-hidden="true" />
-                        {app.job ? `Message ${(app.job.poster?.fullName ?? 'Client').split(' ')[0]}` : 'Message client'}
+                        {app.job ? t('Message {0}', (app.job.poster?.fullName ?? t('Client')).split(' ')[0]) : t('Message client')}
                       </Link>
                       {app.job?.status !== 'COMPLETED' && app.job?.status !== 'CANCELLED' ? (
                         <Button
@@ -255,7 +256,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                           disabled={cancellingId === app.id}
                         >
                           {cancellingId === app.id ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X className="size-4" />}
-                          {app.status === 'ACCEPTED' ? 'Withdraw from Gig' : withdrawLabel(app)}
+                          {app.status === 'ACCEPTED' ? t('Withdraw from Gig') : withdrawLabel(app)}
                         </Button>
                       ) : null}
                     </>
@@ -265,7 +266,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
                     app.job?.status !== 'COMPLETED' &&
                     (app.job?.status === 'CANCELLED' || (app.status === 'ACCEPTED' && (!app.job || awaitingArrival(app.job)))) ? (
                     <Button variant="destructive" className="h-10 w-full font-bold" onClick={() => setReportTarget(app)}>
-                      {app.job?.status === 'CANCELLED' ? 'Report Client Cancelled / No-Show' : 'Report Cancelled / Client No-Show'}
+                      {app.job?.status === 'CANCELLED' ? t('Report Client Cancelled / No-Show') : t('Report Cancelled / Client No-Show')}
                     </Button>
                   ) : null}
                   {app.status === 'PENDING' && open && (
@@ -303,14 +304,14 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
       <ReportNoShowModal
         open={reportTarget != null}
         onOpenChange={(o) => !o && setReportTarget(null)}
-        reasons={['Client Cancelled', 'Client No-Show']}
+        reasons={[t('Client Cancelled'), t('Client No-Show')]}
         loading={reporting}
         onSubmit={async (_reason, _note) => {
           if (!reportTarget) return
           setReporting(true)
           try {
             await api.applications.reportNoShow(reportTarget.id)
-            toast.success('Report submitted')
+            toast.success(t('Report submitted'))
             setReportTarget(null)
             await refreshAll()
           } finally {
@@ -322,14 +323,14 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
         open={cancelTarget != null}
         onOpenChange={(open) => !open && setCancelTarget(null)}
         intent="destructive"
-        title={isWithdrawing ? 'Withdraw from gig?' : isDecliningCounter ? 'Decline their counteroffer?' : 'Cancel your application?'}
+        title={isWithdrawing ? t('Withdraw from gig?') : isDecliningCounter ? t('Decline their counteroffer?') : t('Cancel your application?')}
         description={isWithdrawing
-          ? `This cancels "${cancelTargetTitle}" and tells the client, who can report it.`
+          ? t('This cancels "{0}" and tells the client, who can report it.', cancelTargetTitle)
           : isDecliningCounter
-            ? `This declines the price and withdraws your pitch for "${cancelTargetTitle}". To keep talking, send a counteroffer instead.`
-            : `Your pitch for "${cancelTargetTitle}" will be withdrawn. You can apply again later if the gig is still open.`}
-        confirmLabel={isWithdrawing ? 'Withdraw from gig' : isDecliningCounter ? 'Decline & withdraw' : 'Cancel application'}
-        cancelLabel={isWithdrawing ? 'Keep it' : 'Keep application'}
+            ? t('This declines the price and withdraws your pitch for "{0}". To keep talking, send a counteroffer instead.', cancelTargetTitle)
+            : t('Your pitch for "{0}" will be withdrawn. You can apply again later if the gig is still open.', cancelTargetTitle)}
+        confirmLabel={isWithdrawing ? t('Withdraw from gig') : isDecliningCounter ? t('Decline & withdraw') : t('Cancel application')}
+        cancelLabel={isWithdrawing ? t('Keep it') : t('Keep application')}
         loading={cancellingId != null}
         onConfirm={cancel}
       />

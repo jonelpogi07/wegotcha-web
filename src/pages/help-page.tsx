@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Link } from 'react-router'
 import { MessageCircleQuestion } from 'lucide-react'
 import { LegalPage, LegalSection } from '@/components/legal/legal-page'
@@ -8,12 +9,12 @@ import { cn } from '@/lib/utils'
 
 export function HelpPage() {
   return (
-    <LegalPage title="Help">
+    <LegalPage title={t('Help')}>
       <Link to="/help/ask" className={cn(buttonVariants({ size: 'lg' }), 'h-12 w-full')}>
         <MessageCircleQuestion aria-hidden="true" />
-        Ask wegotcha
+        {t('Ask wegotcha')}
       </Link>
-      <LegalSection heading="Frequently asked questions">
+      <LegalSection heading={t('Frequently asked questions')}>
         <div className="flex flex-col gap-2">
           {HELP_FAQ.map((item) => (
             <details key={item.id} className="rounded-xl border border-border bg-card px-3 py-2">
@@ -23,11 +24,10 @@ export function HelpPage() {
           ))}
         </div>
       </LegalSection>
-      <LegalSection heading="Still need help?">
+      <LegalSection heading={t('Still need help?')}>
         <p>
-          Email{' '}
-          <a className="font-semibold underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with your account
-          email and the gig or order number.
+          {t('Email')}{' '}
+          <a className="font-semibold underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>{' '}{t('with your account email and the gig or order number.')}
         </p>
       </LegalSection>
     </LegalPage>

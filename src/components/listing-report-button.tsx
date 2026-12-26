@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Flag } from 'lucide-react'
 import { ReportTargetSheet, type ReportTarget } from '@/components/report-target-sheet'
@@ -33,7 +34,7 @@ export function ReportListingButton({
         )}
       >
         <Flag className="size-3.5" aria-hidden="true" />
-        Report this listing
+        {t('Report this listing')}
       </button>
       <ReportTargetSheet open={open} onClose={() => setOpen(false)} target={target} />
     </>

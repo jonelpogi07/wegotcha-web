@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,8 +18,8 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Keep',
+  confirmLabel = t('Confirm'),
+  cancelLabel = t('Keep'),
   intent = 'default',
   loading = false,
   onConfirm,

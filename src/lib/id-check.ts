@@ -1,13 +1,14 @@
+import { t } from './t.ts'
 import type { IdType } from '../types/index.ts'
 
 export const ID_TYPE_LABELS: Record<IdType, string> = {
-  NATIONAL_ID: 'National ID',
-  DRIVERS_LICENSE: "Driver's license",
-  PASSPORT: 'Passport',
+  NATIONAL_ID: t('National ID'),
+  DRIVERS_LICENSE: t('Driver\'s license'),
+  PASSPORT: t('Passport'),
   UMID: 'UMID',
-  POSTAL_ID: 'Postal ID',
-  PRC_ID: 'PRC ID',
-  VOTERS_ID: "Voter's ID",
+  POSTAL_ID: t('Postal ID'),
+  PRC_ID: t('PRC ID'),
+  VOTERS_ID: t('Voter\'s ID'),
 }
 
 export type IdCheckFields = {
@@ -27,12 +28,12 @@ export function ageOn(birthDate: string, today: string): number {
 
 /** Same rules as the server. Returns the first problem, or null when it can be sent. */
 export function idCheckError(f: IdCheckFields, today: string): string | null {
-  if (!f.idType) return 'Choose your ID type'
-  if (f.idNumber.replace(/[^a-z0-9]/gi, '').length < 5) return 'Enter the ID number as it is on your ID'
-  if (!f.birthDate) return 'Enter your birth date'
-  if (ageOn(f.birthDate, today) < 18) return 'You must be 18 or older to earn on wegotcha.'
-  if (!f.hasIdPhoto) return 'Add a photo of your ID'
-  if (!f.hasSelfie) return 'Add a selfie holding your ID'
-  if (!f.consent) return 'Agree to the ID check first'
+  if (!f.idType) return t('Choose your ID type')
+  if (f.idNumber.replace(/[^a-z0-9]/gi, '').length < 5) return t('Enter the ID number as it is on your ID')
+  if (!f.birthDate) return t('Enter your birth date')
+  if (ageOn(f.birthDate, today) < 18) return t('You must be 18 or older to earn on wegotcha.')
+  if (!f.hasIdPhoto) return t('Add a photo of your ID')
+  if (!f.hasSelfie) return t('Add a selfie holding your ID')
+  if (!f.consent) return t('Agree to the ID check first')
   return null
 }

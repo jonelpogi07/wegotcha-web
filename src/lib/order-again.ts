@@ -1,3 +1,4 @@
+import { t } from './t.ts'
 type Item = { productId: number; productName: string; quantity: number; notes?: string | null }
 type Product = { id: number; inStock: boolean }
 
@@ -13,6 +14,6 @@ export function refillBasket(items: Item[], products: Product[]) {
 }
 
 export function refillNote(missing: string[]): string {
-  const base = 'Filled from your old order at today\'s prices. Check it before you order.'
-  return missing.length ? `${base} Not available now: ${missing.join(', ')}.` : base
+  const base = t('Filled from your old order at today\'s prices. Check it before you order.')
+  return missing.length ? t('{0} Not available now: {1}.', base, missing.join(', ')) : base
 }

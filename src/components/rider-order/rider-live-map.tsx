@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useState } from 'react'
 import L from 'leaflet'
 import { MapContainer, Marker, Polyline, useMap } from 'react-leaflet'
@@ -28,9 +29,9 @@ const STORE_GLYPH = `<path d="M3 9.5 4.5 4.5h15L21 9.5"/><path d="M4.5 9.5V20h15
 const CLIENT_GLYPH = `<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>`
 const RIDER_GLYPH = `<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17v-3.5l-3-3 4-3 2 3h2"/>`
 
-const storeIcon = pinIcon('var(--primary)', 'Store', STORE_GLYPH)
-const clientIcon = pinIcon('var(--success)', 'Client', CLIENT_GLYPH)
-const riderIcon = pinIcon('var(--accent-ink)', 'Rider', RIDER_GLYPH)
+const storeIcon = pinIcon('var(--primary)', t('Store'), STORE_GLYPH)
+const clientIcon = pinIcon('var(--success)', t('Client'), CLIENT_GLYPH)
+const riderIcon = pinIcon('var(--accent-ink)', t('Rider'), RIDER_GLYPH)
 
 function FitBounds({ points }: { points: [number, number][] }) {
   const map = useMap()
@@ -110,8 +111,8 @@ export function RiderLiveMap({
       {rider ? (
         <p className="text-xs text-muted-foreground">
           {locationFreshness(rider.updatedAt, now) === 'stale'
-            ? "Rider's location isn't updating"
-            : `Updated ${ageSeconds} s ago`}
+            ? t('Rider\'s location isn\'t updating')
+            : t('Updated {0} s ago', ageSeconds)}
         </p>
       ) : null}
     </div>

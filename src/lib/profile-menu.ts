@@ -1,3 +1,4 @@
+import { t } from './t.ts'
 export type ProfilePageId = 'businesses' | 'saved' | 'invite' | 'earnings' | 'work' | 'gcash' | 'reviews' | 'contact' | 'settings' | 'account' | 'help'
 
 export interface ProfileMenuRow {
@@ -12,22 +13,22 @@ export interface ProfileMenuRow {
 export function profileMenu({ admin, businesses = [] }: { admin: boolean; businesses?: string[] }): ProfileMenuRow[] {
   if (admin) {
     return [
-      { id: 'contact', title: 'Contact', detail: '' },
-      { id: 'settings', title: 'Settings', detail: 'Theme, alerts' },
-      { id: 'account', title: 'Account and security', detail: 'Password' },
+      { id: 'contact', title: t('Contact'), detail: '' },
+      { id: 'settings', title: t('Settings'), detail: t('Theme, alerts') },
+      { id: 'account', title: t('Account and security'), detail: t('Password') },
     ]
   }
   return [
-    { id: 'businesses', title: 'My businesses', detail: businesses.join(', ') || 'Store, services, stays, rider' },
-    { id: 'saved', title: 'Saved places', detail: 'Stores, services, stays' },
-    { id: 'invite', title: 'Invites and promo codes', detail: 'Free GigCoins' },
-    { id: 'earnings', title: 'Earnings and schedule', detail: 'Your ledger' },
-    { id: 'work', title: 'My gigster work', detail: 'Skills, days, rates' },
-    { id: 'gcash', title: 'GCash account', detail: 'Where people pay you' },
-    { id: 'reviews', title: 'Reviews', detail: '' },
-    { id: 'contact', title: 'Contact and home location', detail: '' },
-    { id: 'settings', title: 'Settings', detail: 'Theme, alerts' },
-    { id: 'account', title: 'Account and security', detail: 'Password, data' },
-    { id: 'help', title: 'Ask wegotcha', detail: 'Help with any question', to: '/help/ask' },
+    { id: 'businesses', title: t('My businesses'), detail: businesses.join(', ') || t('Store, services, stays, rider') },
+    { id: 'saved', title: t('Saved places'), detail: t('Stores, services, stays') },
+    { id: 'invite', title: t('Invites and promo codes'), detail: t('Free GigCoins') },
+    { id: 'earnings', title: t('Earnings and schedule'), detail: t('Your ledger') },
+    { id: 'work', title: t('My gigster work'), detail: t('Skills, days, rates') },
+    { id: 'gcash', title: t('GCash account'), detail: t('Where people pay you') },
+    { id: 'reviews', title: t('Reviews'), detail: '' },
+    { id: 'contact', title: t('Contact and home location'), detail: '' },
+    { id: 'settings', title: t('Settings'), detail: t('Theme, alerts') },
+    { id: 'account', title: t('Account and security'), detail: t('Password, data') },
+    { id: 'help', title: t('Ask wegotcha'), detail: t('Help with any question'), to: '/help/ask' },
   ]
 }

@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { countOffersAwaitingMe } from '@/lib/explore-pills'
 import { useEffect, useRef } from 'react'
@@ -26,16 +27,16 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/explore', label: 'Explore', icon: Compass },
-  { to: '/notifications', label: 'Alerts', icon: Bell },
-  { to: '/post-job', label: 'Post Gig', icon: Plus, isCenter: true },
-  { to: '/messages', label: 'Inbox', icon: MessageCircle },
-  { to: '/profile', label: 'Profile', icon: UserRound },
+  { to: '/explore', label: t('Explore'), icon: Compass },
+  { to: '/notifications', label: t('Alerts'), icon: Bell },
+  { to: '/post-job', label: t('Post Gig'), icon: Plus, isCenter: true },
+  { to: '/messages', label: t('Inbox'), icon: MessageCircle },
+  { to: '/profile', label: t('Profile'), icon: UserRound },
 ]
 
-const ADMIN_ITEM = { to: '/admin', label: 'Admin', icon: Shield }
+const ADMIN_ITEM = { to: '/admin', label: t('Admin'), icon: Shield }
 const ADMIN_NAV_ITEMS: NavItem[] = [
-  { to: '/profile', label: 'Profile', icon: UserRound },
+  { to: '/profile', label: t('Profile'), icon: UserRound },
   ADMIN_ITEM,
 ]
 
@@ -109,7 +110,7 @@ function PostJobModal() {
     <BottomSheetModal
       isOpen={isOpen}
       onClose={close}
-      title="Post a gig"
+      title={t('Post a gig')}
       className="h-[86dvh] max-h-[86dvh]"
     >
       <PostJobModalContent />
@@ -209,7 +210,7 @@ function BottomNav() {
   if (isAdmin) {
     return (
       <nav
-        aria-label="Primary"
+        aria-label={t('Primary')}
         className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md border-t border-border/80 bg-card/90 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] overflow-visible sm:absolute"
       >
         <ul className="grid grid-cols-2 items-end">
@@ -252,7 +253,7 @@ function BottomNav() {
 
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t('Primary')}
       className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md border-t border-border/80 bg-card/90 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] overflow-visible sm:absolute"
     >
       <ul className="grid grid-cols-5 items-end">
@@ -319,7 +320,7 @@ function BottomNav() {
 function BackButton({ fallback }: { fallback: string }) {
   const goBack = useGoBack(fallback)
   return (
-    <button type="button" onClick={goBack} aria-label="Back" className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+    <button type="button" onClick={goBack} aria-label={t('Back')} className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
       <ArrowLeft className="size-5" aria-hidden="true" />
     </button>
   )

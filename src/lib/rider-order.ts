@@ -1,4 +1,5 @@
 // Pure helpers for Delivery rider orders. No React/DOM imports so node can run the check.
+import { t } from './t.ts'
 import { parseManilaDateTime } from './date-time.ts'
 import type { CodStatusDTO, MerchantOrderStatus } from '@/types'
 
@@ -11,13 +12,13 @@ export type OrderViewer = 'client' | 'store' | 'rider'
 
 /** Ordered happy path for Delivery orders paid online (client point of view). */
 export const DELIVERY_STEPS: OrderStep<MerchantOrderStatus>[] = [
-  { status: 'PENDING_MERCHANT', label: 'Waiting for the store' },
-  { status: 'SEARCHING_RIDER', label: 'Finding a rider' },
-  { status: 'PENDING_PAYMENT', label: 'Pay the store' },
-  { status: 'PREPARING', label: 'Preparing your order' },
-  { status: 'READY_FOR_PICKUP', label: 'Ready for rider pickup' },
-  { status: 'PICKED_UP', label: 'Rider is on the way' },
-  { status: 'DELIVERED', label: 'Delivered' },
+  { status: 'PENDING_MERCHANT', label: t('Waiting for the store') },
+  { status: 'SEARCHING_RIDER', label: t('Finding a rider') },
+  { status: 'PENDING_PAYMENT', label: t('Pay the store') },
+  { status: 'PREPARING', label: t('Preparing your order') },
+  { status: 'READY_FOR_PICKUP', label: t('Ready for rider pickup') },
+  { status: 'PICKED_UP', label: t('Rider is on the way') },
+  { status: 'DELIVERED', label: t('Delivered') },
 ]
 /** COD orders skip the payment step. */
 export const DELIVERY_STEPS_COD = DELIVERY_STEPS.filter((s) => s.status !== 'PENDING_PAYMENT')
@@ -26,15 +27,15 @@ export const DELIVERY_STEPS_COD = DELIVERY_STEPS.filter((s) => s.status !== 'PEN
 const ROLE_STEP_LABELS: Record<OrderViewer, Partial<Record<MerchantOrderStatus, string>>> = {
   client: {},
   store: {
-    PENDING_MERCHANT: 'Confirm the order',
-    PENDING_PAYMENT: 'Waiting for the client to pay',
-    PREPARING: 'Prepare the order',
-    PICKED_UP: 'Rider picked up the order',
+    PENDING_MERCHANT: t('Confirm the order'),
+    PENDING_PAYMENT: t('Waiting for the client to pay'),
+    PREPARING: t('Prepare the order'),
+    PICKED_UP: t('Rider picked up the order'),
   },
   rider: {
-    PENDING_PAYMENT: 'Waiting for the client to pay the store',
-    PREPARING: 'Store is preparing the order',
-    PICKED_UP: 'On the way to the client',
+    PENDING_PAYMENT: t('Waiting for the client to pay the store'),
+    PREPARING: t('Store is preparing the order'),
+    PICKED_UP: t('On the way to the client'),
   },
 }
 
@@ -58,8 +59,8 @@ export function formatPeso(n: number): string {
 
 /** Why COD is unavailable, or null when the client can pick it. */
 export function codBadgeText(c: CodStatusDTO): string | null {
-  if (!c.unlocked) return `Complete ${c.unlockAt - c.deliveredCount} more paid orders to unlock COD`
-  if (!c.withinCap) return `COD is available for orders up to ${formatPeso(c.maxTotal)}`
+  if (!c.unlocked) return t('Complete {0} more paid orders to unlock COD', c.unlockAt - c.deliveredCount)
+  if (!c.withinCap) return t('COD is available for orders up to {0}', formatPeso(c.maxTotal))
   return null
 }
 
@@ -105,8 +106,8 @@ export function riderFeeOwed(order: { paymentMethod: string; riderFeePaidAt: str
 export function etaLabel(viewer: 'client' | 'store', status: string, minutes: number | null | undefined): string | null {
   if (minutes == null) return null
   const n = `${Math.max(1, Math.round(minutes))} min`
-  if (status === 'PICKED_UP') return viewer === 'client' ? `About ${n} away` : `About ${n} to the client`
-  return viewer === 'client' ? `Rider is about ${n} from your door` : `Delivery in about ${n}`
+  if (status === 'PICKED_UP') return viewer === 'client' ? t('About {0} away', n) : t('About {0} to the client', n)
+  return viewer === 'client' ? t('Rider is about {0} from your door', n) : t('Delivery in about {0}', n)
 }
 
 const CLOSED_STATUSES = ['CANCELLED', 'EXPIRED', 'REJECTED_BY_MERCHANT']

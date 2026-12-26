@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -43,22 +44,22 @@ export function ReportTargetSheet({
         reason,
         note: note.trim() || undefined,
       })
-      toast.success('Report sent', { description: 'An admin will review it.' })
+      toast.success(t('Report sent'), { description: t('An admin will review it.') })
       setReason(null)
       setNote('')
       onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not send the report. Try again.')
+      setError(e instanceof Error ? e.message : t('Could not send the report. Try again.'))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <BottomSheetModal isOpen={open} onClose={onClose} title={target.title ? `Report ${target.title}` : 'Report'}>
+    <BottomSheetModal isOpen={open} onClose={onClose} title={target.title ? t('Report {0}', target.title) : t('Report')}>
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
-        <p className="text-sm text-muted-foreground">Pick the reason. An admin reviews every report.</p>
-        <div role="radiogroup" aria-label="Reason" className="flex flex-col gap-2">
+        <p className="text-sm text-muted-foreground">{t('Pick the reason. An admin reviews every report.')}</p>
+        <div role="radiogroup" aria-label={t('Reason')} className="flex flex-col gap-2">
           {TARGET_REPORT_REASONS.map((value) => (
             <button
               key={value}
@@ -78,14 +79,14 @@ export function ReportTargetSheet({
           ))}
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="report-note">What happened? (optional)</Label>
+          <Label htmlFor="report-note">{t('What happened? (optional)')}</Label>
           <Textarea
             id="report-note"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={300}
             rows={3}
-            placeholder="Short note for the admin"
+            placeholder={t('Short note for the admin')}
           />
         </div>
         {error ? (
@@ -95,7 +96,7 @@ export function ReportTargetSheet({
         ) : null}
         <Button className="h-12 w-full font-bold" onClick={submit} disabled={!reason || loading}>
           {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-          Send report
+          {t('Send report')}
         </Button>
       </div>
     </BottomSheetModal>

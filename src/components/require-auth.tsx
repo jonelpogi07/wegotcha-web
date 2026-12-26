@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Link, Navigate, useLocation as useRouterLocation } from 'react-router'
 import { LockKeyhole } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
@@ -17,7 +18,7 @@ export function RequireAuth({ children, title }: { children: React.ReactNode; ti
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
         <BrandLoader />
-        <span className="sr-only">Loading</span>
+        <span className="sr-only">{t('Loading')}</span>
       </div>
     )
   }
@@ -31,14 +32,14 @@ export function RequireAuth({ children, title }: { children: React.ReactNode; ti
         <div>
           <h1 className="text-xl font-extrabold">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Log in to post gigs, send pitches, and manage your applicants.
+            {t('Log in to post gigs, send pitches, and manage your applicants.')}
           </p>
         </div>
         <Link to={loginHref(pathname)} className={cn(buttonVariants({ size: 'lg' }), 'h-11 w-full max-w-xs')}>
-          Log in or sign up
+          {t('Log in or sign up')}
         </Link>
         <Link to="/explore" className="text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline">
-          Keep browsing gigs
+          {t('Keep browsing gigs')}
         </Link>
       </div>
     )
@@ -63,7 +64,7 @@ export function AdminOnly({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
         <BrandLoader />
-        <span className="sr-only">Loading</span>
+        <span className="sr-only">{t('Loading')}</span>
       </div>
     )
   }
@@ -82,7 +83,7 @@ export function NonAdminOnly({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex flex-1 items-center justify-center" role="status">
         <BrandLoader />
-        <span className="sr-only">Loading</span>
+        <span className="sr-only">{t('Loading')}</span>
       </div>
     )
   }

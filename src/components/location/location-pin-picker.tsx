@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import { MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet'
@@ -53,7 +54,7 @@ export function useLocate(onLocate: (lat: number, lng: number) => void) {
   function locate() {
     setLocationError(null)
     if (!navigator.geolocation) {
-      setLocationError('Location is not available on this device — drag the pin instead.')
+      setLocationError(t('Location is not available on this device — drag the pin instead.'))
       return
     }
     setLocating(true)
@@ -66,8 +67,8 @@ export function useLocate(onLocate: (lat: number, lng: number) => void) {
         setLocating(false)
         setLocationError(
           error.code === error.PERMISSION_DENIED
-            ? 'Location permission denied — drag the pin to set it instead.'
-            : 'Could not get your location — drag the pin instead.',
+            ? t('Location permission denied — drag the pin to set it instead.')
+            : t('Could not get your location — drag the pin instead.'),
         )
       },
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 },
@@ -135,12 +136,12 @@ export function LocationPinPicker({
       <div className="flex items-center justify-between gap-2">
         <Button type="button" variant="outline" size="sm" onClick={useCurrentLocation} disabled={locating}>
           {locating ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Crosshair aria-hidden="true" />}
-          Use my current location
+          {t('Use my current location')}
         </Button>
         {value ? (
-          <span className="text-[11px] text-muted-foreground">Pin set. Tap the map to move it</span>
+          <span className="text-[11px] text-muted-foreground">{t('Pin set. Tap the map to move it')}</span>
         ) : (
-          <span className="text-[11px] text-muted-foreground">Tap the map to drop a pin</span>
+          <span className="text-[11px] text-muted-foreground">{t('Tap the map to drop a pin')}</span>
         )}
       </div>
       {locationError ? (
@@ -152,8 +153,8 @@ export function LocationPinPicker({
         <Input
           value={value?.label ?? ''}
           maxLength={255}
-          placeholder="Landmark or short label (e.g. Bamban public market)"
-          aria-label="Pin label"
+          placeholder={t('Landmark or short label (e.g. Bamban public market)')}
+          aria-label={t('Pin label')}
           onChange={(event) => {
             if (!value) return
             onChange({ ...value, label: event.target.value })

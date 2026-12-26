@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Link } from 'react-router'
 import { MapPin, Wrench } from 'lucide-react'
 import type { ServiceProviderDTO } from '@/types'
@@ -27,7 +28,7 @@ export function ServiceCard({ provider }: { provider: ServiceProviderDTO }) {
           {provider.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
         </div>
         <h3 className="truncate font-extrabold">{provider.name}</h3>
-        <p className="truncate text-xs text-muted-foreground">{provider.bio || 'Local home service professional'}</p>
+        <p className="truncate text-xs text-muted-foreground">{provider.bio || t('Local home service professional')}</p>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
           <RatingInline average={provider.ratingAverage} count={provider.ratingCount} />
           {provider.responseTimeEstimate ? <span>{provider.responseTimeEstimate}</span> : null}
@@ -39,9 +40,9 @@ export function ServiceCard({ provider }: { provider: ServiceProviderDTO }) {
         </div>
         <div className="mt-1 flex items-center justify-between gap-2 text-xs">
           <span className={cn('font-bold', provider.isAvailable ? 'text-success-ink' : 'text-muted-foreground')}>
-            {provider.isAvailable ? 'AVAILABLE' : 'UNAVAILABLE'}
+            {provider.isAvailable ? t('AVAILABLE') : t('UNAVAILABLE')}
           </span>
-          <span className="font-semibold">From ₱{provider.startingRate}</span>
+          <span className="font-semibold">{t('From ₱{0}', provider.startingRate)}</span>
         </div>
       </div>
     </div>

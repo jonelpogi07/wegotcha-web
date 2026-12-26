@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Loader2 } from 'lucide-react'
@@ -31,11 +32,11 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
     setError(null)
     try {
       await api.users.deleteAccount(password, forfeit)
-      toast.success('Your account was deleted')
+      toast.success(t('Your account was deleted'))
       signOut()
       navigate('/login', { replace: true })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not delete your account. Try again.')
+      setError(e instanceof Error ? e.message : t('Could not delete your account. Try again.'))
     } finally {
       setLoading(false)
     }
@@ -45,15 +46,13 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
     <Dialog open={open} onOpenChange={(next) => !loading && onOpenChange(next)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete your account?</DialogTitle>
+          <DialogTitle>{t('Delete your account?')}</DialogTitle>
           <DialogDescription>
-            This cannot be undone. Your photo, bio, phone, email, home pin and devices are erased, and the account
-            is disabled. The name shown on old gigs, orders and reports becomes "Deleted user". GigCoin and safety
-            records stay.
+            {t('This cannot be undone. Your photo, bio, phone, email, home pin and devices are erased, and the account is disabled. The name shown on old gigs, orders and reports becomes "Deleted user". GigCoin and safety records stay.')}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="delete-password">Type your password to confirm</Label>
+          <Label htmlFor="delete-password">{t('Type your password to confirm')}</Label>
           <Input
             id="delete-password"
             type="password"
@@ -72,7 +71,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
               className="mt-0.5 size-4 shrink-0 accent-[var(--accent-primary)]"
             />
             <span>
-              I give up my {coins} GigCoins. GigCoins cannot be refunded or cashed out.
+              {t('I give up my {0} GigCoins. GigCoins cannot be refunded or cashed out.', coins)}
             </span>
           </label>
         ) : null}
@@ -83,7 +82,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
         ) : null}
         <DialogFooter>
           <Button type="button" variant="outline" className="h-11" onClick={() => onOpenChange(false)} disabled={loading}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button
             type="button"
@@ -93,7 +92,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
             disabled={loading || password.length === 0 || (coins > 0 && !forfeit)}
           >
             {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-            Delete account
+            {t('Delete account')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { CodeButton } from '@/components/arrival-code'
 import { awaitingArrival, cancelGigNote, declinedLine, isDirectBooking, isServiceBooking, noShowRefundNote } from '@/lib/service-booking'
 import { useCallback, useState } from 'react'
@@ -58,7 +59,7 @@ export function PostedGigs({ include, emptyTitle, emptyBody, showOrders = false 
     return (
       <>
         {showOrders ? <div className="px-4 pt-4"><MyOrders /></div> : null}
-        <Empty title={emptyTitle} body={emptyBody} cta="Post a gig" onClick={() => openPostJob()} />
+        <Empty title={emptyTitle} body={emptyBody} cta={t('Post a gig')} onClick={() => openPostJob()} />
       </>
     )
   }
@@ -66,38 +67,38 @@ export function PostedGigs({ include, emptyTitle, emptyBody, showOrders = false 
 
   if (filter !== 'ALL' && filteredJobs.length === 0) {
     const statusMessages: Record<string, string> = {
-      OPEN: 'No open gigs',
-      IN_PROGRESS: 'No in-progress gigs',
-      COMPLETED: 'No completed gigs',
-      CANCELLED: 'No cancelled gigs',
+      OPEN: t('No open gigs'),
+      IN_PROGRESS: t('No in-progress gigs'),
+      COMPLETED: t('No completed gigs'),
+      CANCELLED: t('No cancelled gigs'),
     }
     return (
       <div className="flex flex-col gap-5 px-4 pt-4 pb-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wide">Filter by status</h2>
+          <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wide">{t('Filter by status')}</h2>
           <Select
             value={filter}
             onValueChange={(v) => setFilter((v as 'ALL' | 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED') ?? 'ALL')}
           >
             <SelectTrigger className="w-[160px]">
-              <SelectValue placeholder="All" />
+              <SelectValue placeholder={t('All')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">All</SelectItem>
-              <SelectItem value="OPEN">Open</SelectItem>
-              <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-              <SelectItem value="COMPLETED">Completed</SelectItem>
-              <SelectItem value="CANCELLED">Cancelled</SelectItem>
+              <SelectItem value="ALL">{t('All')}</SelectItem>
+              <SelectItem value="OPEN">{t('Open')}</SelectItem>
+              <SelectItem value="IN_PROGRESS">{t('In Progress')}</SelectItem>
+              <SelectItem value="COMPLETED">{t('Completed')}</SelectItem>
+              <SelectItem value="CANCELLED">{t('Cancelled')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="mx-4 mt-4 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
           <p className="font-semibold">{statusMessages[filter]}</p>
           <p className="text-sm text-muted-foreground">
-            {filter === 'OPEN' && 'Your open gigs will appear here.'}
-            {filter === 'IN_PROGRESS' && 'Gigs you\'re currently working on will appear here.'}
-            {filter === 'COMPLETED' && 'Your completed gigs will appear here.'}
-            {filter === 'CANCELLED' && 'Cancelled gigs will appear here.'}
+            {filter === 'OPEN' && t('Your open gigs will appear here.')}
+            {filter === 'IN_PROGRESS' && t('Gigs you\'re currently working on will appear here.')}
+            {filter === 'COMPLETED' && t('Your completed gigs will appear here.')}
+            {filter === 'CANCELLED' && t('Cancelled gigs will appear here.')}
           </p>
         </div>
       </div>
@@ -105,30 +106,30 @@ export function PostedGigs({ include, emptyTitle, emptyBody, showOrders = false 
   }
 
   const groups = [
-    { label: 'Open', items: filteredJobs.filter((j) => j.status === 'OPEN') },
-    { label: 'In Progress', items: filteredJobs.filter((j) => j.status === 'IN_PROGRESS') },
-    { label: 'Completed', items: filteredJobs.filter((j) => j.status === 'COMPLETED') },
-    { label: 'Cancelled', items: filteredJobs.filter((j) => j.status === 'CANCELLED') },
+    { label: t('Open'), items: filteredJobs.filter((j) => j.status === 'OPEN') },
+    { label: t('In Progress'), items: filteredJobs.filter((j) => j.status === 'IN_PROGRESS') },
+    { label: t('Completed'), items: filteredJobs.filter((j) => j.status === 'COMPLETED') },
+    { label: t('Cancelled'), items: filteredJobs.filter((j) => j.status === 'CANCELLED') },
   ].filter((g) => g.items.length)
 
   return (
     <div className="flex flex-col gap-5 px-4 pt-4 pb-6">
       {showOrders ? <MyOrders /> : null}
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wide">Filter by status</h2>
+        <h2 className="text-sm font-bold text-muted-foreground uppercase tracking-wide">{t('Filter by status')}</h2>
         <Select
           value={filter}
           onValueChange={(v) => setFilter((v as 'ALL' | 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED') ?? 'ALL')}
         >
           <SelectTrigger className="w-[160px]">
-            <SelectValue placeholder="All" />
+            <SelectValue placeholder={t('All')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All</SelectItem>
-            <SelectItem value="OPEN">Open</SelectItem>
-            <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-            <SelectItem value="COMPLETED">Completed</SelectItem>
-            <SelectItem value="CANCELLED">Cancelled</SelectItem>
+            <SelectItem value="ALL">{t('All')}</SelectItem>
+            <SelectItem value="OPEN">{t('Open')}</SelectItem>
+            <SelectItem value="IN_PROGRESS">{t('In Progress')}</SelectItem>
+            <SelectItem value="COMPLETED">{t('Completed')}</SelectItem>
+            <SelectItem value="CANCELLED">{t('Cancelled')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -171,7 +172,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   const { user } = useAuth()
   const isDirectService = isServiceBooking(job)
   const isDirect = isDirectBooking(job)
-  const worker = isDirectService ? 'Provider' : 'Gigster'
+  const worker = isDirectService ? t('Provider') : t('Gigster')
   const screeningUnlocked = isDirect || Boolean(job.isScreened)
   const { data: applicationsPage, isLoading } = useJobApplications(
     job.id,
@@ -212,15 +213,15 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
     try {
       const updated = await api.jobs.cancel(job.id)
       const refunded = Boolean(updated.gigCoinRefunded)
-      toast.success(isDirect ? 'Booking cancelled' : 'Gig cancelled', {
+      toast.success(isDirect ? t('Booking cancelled') : t('Gig cancelled'), {
         description: refunded
-          ? 'The applicable GigCoin refund has been returned to your balance.'
+          ? t('The applicable GigCoin refund has been returned to your balance.')
           : cancelGigNote(job),
       })
       setConfirmCancel(false)
       await refreshAll()
     } catch (e) {
-      toast.error('Could not cancel gig', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not cancel gig'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setCancelling(false)
     }
@@ -231,12 +232,12 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
     try {
       await api.jobs.screen(job.id)
       if (!isExpanded) onToggle()
-      toast.success('Applicants shown', {
-        description: 'You can now review applicants. Screening is free.',
+      toast.success(t('Applicants shown'), {
+        description: t('You can now review applicants. Screening is free.'),
       })
       await refreshAll()
     } catch (e) {
-      toast.error('Could not unlock screening', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not unlock screening'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setUnlockingScreening(false)
     }
@@ -251,7 +252,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
         disabled={cancelling}
       >
         <X className="size-4" />
-        {isDirectService ? 'Cancel booking' : 'Cancel Gig'}
+        {isDirectService ? t('Cancel booking') : t('Cancel Gig')}
       </Button>
       <p className="text-xs leading-relaxed text-muted-foreground">{cancelGigNote(job)}</p>
     </div>
@@ -267,9 +268,9 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
         {job.status === 'CANCELLED' && (
           <p className="text-xs text-muted-foreground">
             {declinedLine(job) ?? (job.gigCoinRefunded
-              ? '1 GigCoin refunded to your balance.'
+              ? t('1 GigCoin refunded to your balance.')
               : job.reportId
-                ? `Reported · appeal window ${reportWindowOpen ? 'open' : 'closed'}`
+                ? t('Reported · appeal window {0}', reportWindowOpen ? t('open') : t('closed'))
                 : '')}
           </p>
         )}
@@ -281,9 +282,9 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
             <Link
               to={`/jobs/${job.id}/edit`}
               className="text-xs font-medium text-muted-foreground hover:text-[var(--accent-ink)] underline underline-offset-4"
-              aria-label={`Edit ${job.title}`}
+              aria-label={t('Edit {0}', job.title)}
             >
-              Edit
+              {t('Edit')}
             </Link>
           )}
         </div>
@@ -307,12 +308,12 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
       >
         <span>
           {isDirect ? worker : job.status === 'OPEN'
-            ? `${applicantCount} applicant${applicantCount === 1 ? '' : 's'}`
+            ? t('{0} applicant{1}', applicantCount, applicantCount === 1 ? '' : 's')
             : inProgress
-              ? 'Accepted applicant'
-              : 'Applicants'}
+              ? t('Accepted applicant')
+              : t('Applicants')}
           {job.status === 'OPEN' && !isDirect && applicantCount > 0 ? (
-            <span className="ml-2 rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground">Review</span>
+            <span className="ml-2 rounded-full bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground">{t('Review')}</span>
           ) : null}
         </span>
         <ChevronDown className={cn('size-4 transition-transform', isExpanded && 'rotate-180')} aria-hidden="true" />
@@ -321,14 +322,14 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
       {job.status === 'OPEN' && !isDirect && !job.isScreened && applicantCount > 0 ? (
         <div className="flex items-center justify-between gap-3 border-t border-border bg-primary-soft/40 px-4 py-3">
           <div className="min-w-0">
-            <p className="text-sm font-semibold">See who applied</p>
+            <p className="text-sm font-semibold">{t('See who applied')}</p>
             <p className="text-xs text-muted-foreground">
-              Free. Shows names, photos and pitches.
+              {t('Free. Shows names, photos and pitches.')}
             </p>
           </div>
           <Button className="shrink-0" disabled={unlockingScreening} onClick={() => void unlockScreening()}>
             {unlockingScreening ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-            Show applicants
+            {t('Show applicants')}
           </Button>
         </div>
       ) : null}
@@ -340,18 +341,18 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
           ) : !applications.length ? (
             <p className="py-4 text-center text-sm text-muted-foreground">
               {job.status === 'CANCELLED'
-                ? 'No pitches received — this gig has been cancelled.'
-                : 'No pitches yet. Urgent gigs usually get pitches within the hour.'}
+                ? t('No pitches received — this gig has been cancelled.')
+                : t('No pitches yet. Urgent gigs usually get pitches within the hour.')}
             </p>
           ) : visibleApps.length === 0 ? (
             <p className="py-4 text-center text-sm text-muted-foreground">
-              {inProgress ? 'No accepted applicant for this gig yet.' : 'No active applicants for this gig.'}
+              {inProgress ? t('No accepted applicant for this gig yet.') : t('No active applicants for this gig.')}
             </p>
 ) : (
             <>
               {!screeningUnlocked ? (
                 <p className="text-xs text-muted-foreground">
-                  Tap Show applicants to see names, photos and pitches.
+                  {t('Tap Show applicants to see names, photos and pitches.')}
                 </p>
               ) : null}
               {visibleApps.map((app) => (
@@ -360,18 +361,18 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                {accepted && awaitingArrival(job) ? (
                  <>
                    <CodeButton side="show" kind="GIG" id={job.id} />
-                   <p className="text-xs text-muted-foreground">Show it when your {worker.toLowerCase()} arrives. You can complete the gig after that.</p>
+                   <p className="text-xs text-muted-foreground">{t('Show it when your {0} arrives. You can complete the gig after that.', worker.toLowerCase())}</p>
                  </>
                ) : null}
                {accepted && inProgress && job.arrivedAt ? (
                  <Button className="h-11 bg-success font-bold hover:bg-success/90" onClick={() => setReviewOpen(true)}>
                    <CheckCircle2 aria-hidden="true" />
-                   Mark Completed &amp; Rate
+                   {t('Mark Completed & Rate')}
                  </Button>
                ) : null}
                {canReport && awaitingArrival(job) ? (
                  <Button variant="destructive" className="h-10 font-semibold" onClick={() => setReportOpen(true)}>
-                   Report Cancelled / {worker} No-Show
+                   {t('Report Cancelled / {0} No-Show', worker)}
                  </Button>
                ) : null}
                {canReport && awaitingArrival(job) ? (
@@ -381,7 +382,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                ) : null}
                {canReport && job.status === 'CANCELLED' && !job.reportId ? (
                  <Button variant="destructive" className="h-10 font-semibold" onClick={() => setReportOpen(true)}>
-                   Report {worker} Cancelled
+                   {t('Report {0} Cancelled', worker)}
                  </Button>
                ) : null}
                {canReport && job.status === 'CANCELLED' && !job.reportId ? (
@@ -391,7 +392,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                ) : null}
                 {job.reportId && !job.reportedByMe ? (
                   <p className="text-xs text-muted-foreground">
-                    A report is already open for this gig. Follow it in your messages.
+                    {t('A report is already open for this gig. Follow it in your messages.')}
                   </p>
                 ) : null}
             </>
@@ -425,18 +426,18 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
        ) : null}<ReportNoShowModal
           open={reportOpen}
           onOpenChange={setReportOpen}
-          reasons={[`${worker} Cancelled`, `${worker} No-Show`]}
+          reasons={[t('{0} Cancelled', worker), `${worker} No-Show`]}
           loading={reporting}
 onSubmit={async (_reason, _note) => {
             setReporting(true)
             try {
               await api.jobs.reportNoShow(job.id)
-              toast.success('Report submitted')
+              toast.success(t('Report submitted'))
               setReportOpen(false)
               await refreshAll()
             } catch (cause) {
-              toast.error('Could not submit report', {
-                description: cause instanceof Error ? cause.message : 'Please try again.',
+              toast.error(t('Could not submit report'), {
+                description: cause instanceof Error ? cause.message : t('Please try again.'),
               })
             } finally {
               setReporting(false)
@@ -447,10 +448,10 @@ onSubmit={async (_reason, _note) => {
         open={confirmCancel}
         onOpenChange={setConfirmCancel}
         intent="destructive"
-        title={isDirect ? 'Cancel this booking?' : 'Cancel this gig?'}
-        description={isDirect ? `The ${worker.toLowerCase()} will be told. ${cancelGigNote(job)} This cannot be undone.` : 'This will stop new pitches and notify applicants. This action cannot be undone.'}
-        confirmLabel={isDirect ? 'Yes, cancel booking' : 'Yes, cancel gig'}
-        cancelLabel={isDirect ? 'Keep booking' : 'Keep gig'}
+        title={isDirect ? t('Cancel this booking?') : t('Cancel this gig?')}
+        description={isDirect ? t('The {0} will be told. {1} This cannot be undone.', worker.toLowerCase(), cancelGigNote(job)) : t('This will stop new pitches and notify applicants. This action cannot be undone.')}
+        confirmLabel={isDirect ? t('Yes, cancel booking') : t('Yes, cancel gig')}
+        cancelLabel={isDirect ? t('Keep booking') : t('Keep gig')}
         loading={cancelling}
         onConfirm={cancel}
       />

@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -30,7 +31,7 @@ export function StayCalendar({ rooms, room, onRoom, checkIn, checkOut, today, on
   return (
     <div className="space-y-3 rounded-2xl border border-border bg-card p-3">
       {rooms.length > 1 ? (
-        <div role="group" aria-label="Room" className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t('Room')} className="flex flex-wrap gap-2">
           {rooms.map((r) => (
             <button key={r.id} type="button" aria-pressed={r.id === room.id} onClick={() => onRoom(r.id)}
               className={cn('min-h-11 max-w-full truncate rounded-full border px-4 text-sm font-semibold', r.id === room.id ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground')}>
@@ -41,11 +42,11 @@ export function StayCalendar({ rooms, room, onRoom, checkIn, checkOut, today, on
       ) : null}
 
       <div className="flex items-center justify-between">
-        <Button type="button" variant="ghost" size="icon" className="size-11" aria-label="Previous month" disabled={month <= today.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, -1))}>
+        <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={t('Previous month')} disabled={month <= today.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, -1))}>
           <ChevronLeft aria-hidden="true" />
         </Button>
         <h3 aria-live="polite" className="text-base font-bold">{monthName.format(new Date(`${month}-01T00:00:00Z`))}</h3>
-        <Button type="button" variant="ghost" size="icon" className="size-11" aria-label="Next month" disabled={month >= addDays(today, MAX_ADVANCE_DAYS).slice(0, 7)} onClick={() => setMonth(shiftMonth(month, 1))}>
+        <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={t('Next month')} disabled={month >= addDays(today, MAX_ADVANCE_DAYS).slice(0, 7)} onClick={() => setMonth(shiftMonth(month, 1))}>
           <ChevronRight aria-hidden="true" />
         </Button>
       </div>
@@ -74,15 +75,15 @@ export function StayCalendar({ rooms, room, onRoom, checkIn, checkOut, today, on
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="rounded bg-secondary px-1.5 py-0.5 line-through">12</span>Booked</span>
-        {checkIn ? <button type="button" onClick={() => onChange({ checkIn: '', checkOut: '' })} className="min-h-11 px-2 font-semibold text-foreground underline">Clear dates</button> : null}
+        <span className="flex items-center gap-1.5"><span aria-hidden="true" className="rounded bg-secondary px-1.5 py-0.5 line-through">12</span>{t('Booked')}</span>
+        {checkIn ? <button type="button" onClick={() => onChange({ checkIn: '', checkOut: '' })} className="min-h-11 px-2 font-semibold text-foreground underline">{t('Clear dates')}</button> : null}
       </div>
 
       {clash ? (
-        <p role="alert" className="text-sm font-semibold text-destructive">{room.name} is booked on some of those dates. Pick other dates{rooms.length > 1 ? ' or another room' : ''}.</p>
+        <p role="alert" className="text-sm font-semibold text-destructive">{room.name}{' '}{t('is booked on some of those dates. Pick other dates')}{rooms.length > 1 ? ' ' + t('or another room') : ''}.</p>
       ) : (
         <p aria-live="polite" className="text-sm font-semibold">
-          {!checkIn ? 'Tap your check-in day.' : !checkOut ? 'Now tap your check-out day.'
+          {!checkIn ? t('Tap your check-in day.') : !checkOut ? t('Now tap your check-out day.')
             : `${formatStayDates(checkIn, checkOut)} · ${formatNights(checkIn, checkOut)} · ${formatPeso(room.pricePerNight * nightsBetween(checkIn, checkOut))}`}
         </p>
       )}

@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import qrcode from 'qrcode-generator'
 import { toast } from 'sonner'
@@ -51,15 +52,15 @@ export function ShowCodeDialog({ kind, id, open, onClose }: DialogProps) {
         {data ? (
           <div className="flex flex-col items-center gap-2">
             <img src={image} alt="QR code" className="w-56 rounded-xl bg-white" />
-            <p className="text-4xl font-extrabold tracking-[0.3em]" aria-label={`PIN ${data.pin.split('').join(' ')}`}>{data.pin}</p>
-            <p className="text-sm text-muted-foreground">They scan the QR or type the PIN.</p>
+            <p className="text-4xl font-extrabold tracking-[0.3em]" aria-label={t('PIN {0}', data.pin.split('').join(' '))}>{data.pin}</p>
+            <p className="text-sm text-muted-foreground">{t('They scan the QR or type the PIN.')}</p>
           </div>
         ) : error ? (
           <div className="flex flex-col gap-2">
-            <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : 'Could not load the code.'}</p>
-            <Button onClick={() => void mutate()}>Try again</Button>
+            <p role="alert" className="text-sm text-destructive">{error instanceof Error ? error.message : t('Could not load the code.')}</p>
+            <Button onClick={() => void mutate()}>{t('Try again')}</Button>
           </div>
-        ) : <BrandLoader className="mx-auto" label="Loading" />}
+        ) : <BrandLoader className="mx-auto" label={t('Loading')} />}
       </DialogContent>
     </Dialog>
   )
@@ -95,11 +96,11 @@ function EnterCode({ kind, id, onClose }: Meeting & { onClose: () => void }) {
     setError(null)
     try {
       await api.arrivalCodes.enter(kind, id, pin)
-      toast.success('Code accepted')
+      toast.success(t('Code accepted'))
       onClose()
       await refreshAll().catch(() => {})
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Please try again.')
+      setError(e instanceof Error ? e.message : t('Please try again.'))
     } finally {
       lock.current = false
       setPending(false)
@@ -108,10 +109,10 @@ function EnterCode({ kind, id, onClose }: Meeting & { onClose: () => void }) {
 
   return (
     <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
-      <Label htmlFor="arrival-pin">4-digit PIN</Label>
+      <Label htmlFor="arrival-pin">{t('4-digit PIN')}</Label>
       <Input id="arrival-pin" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" autoComplete="off" autoFocus className="h-14 text-center text-2xl font-bold tracking-[0.3em]" />
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-      <Button type="submit" className="h-11 font-bold" disabled={pending || pin.length !== 4}>{pending ? 'Checking...' : 'Confirm'}</Button>
+      <Button type="submit" className="h-11 font-bold" disabled={pending || pin.length !== 4}>{pending ? t('Checking...') : t('Confirm')}</Button>
     </form>
   )
 }
@@ -140,11 +141,11 @@ export function NotThereButton({ label, who, onReport }: { label: string; who: s
     setSaving(true)
     try {
       await onReport()
-      toast.success('Admin was told')
+      toast.success(t('Admin was told'))
       setOpen(false)
       await refreshAll()
     } catch (e) {
-      toast.error('Could not send the report', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not send the report'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setSaving(false)
     }
@@ -157,9 +158,9 @@ export function NotThereButton({ label, who, onReport }: { label: string; who: s
         open={open}
         onOpenChange={setOpen}
         title={`${label}?`}
-        description={`Admin will be told and will check. Try messaging the ${who} first.`}
-        cancelLabel="Go back"
-        confirmLabel="Tell admin"
+        description={t('Admin will be told and will check. Try messaging the {0} first.', who)}
+        cancelLabel={t('Go back')}
+        confirmLabel={t('Tell admin')}
         intent="destructive"
         loading={saving}
         onConfirm={report}

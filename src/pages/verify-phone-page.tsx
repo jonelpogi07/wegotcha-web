@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useSWRConfig } from 'swr'
@@ -19,7 +20,7 @@ export function VerifyPhonePage() {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(false)
-  useDocumentTitle('Verify your number')
+  useDocumentTitle(t('Verify your number'))
 
   const showNumberForm = data && data.status !== 'VERIFIED' && (editing || !data.phone)
 
@@ -31,7 +32,7 @@ export function VerifyPhonePage() {
       setCode('')
       if (next.status === 'VERIFIED') void mutateAll((key) => Array.isArray(key) && key[0] === '/users/me')
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : 'Please try again.')
+      toast.error(cause instanceof Error ? cause.message : t('Please try again.'))
       await mutate()
     } finally {
       setBusy(false)
@@ -40,10 +41,10 @@ export function VerifyPhonePage() {
 
   return (
     <>
-      <PageHeader title="Verify your number" backTo="/profile" />
+      <PageHeader title={t('Verify your number')} backTo="/profile" />
       <main className="flex-1 space-y-4 px-4 py-4">
-        {isLoading ? <div role="status" className="flex justify-center py-12"><BrandLoader /><span className="sr-only">Loading</span></div> : null}
-        {error && !data ? <Button onClick={() => void mutate()}>Could not load. Try again</Button> : null}
+        {isLoading ? <div role="status" className="flex justify-center py-12"><BrandLoader /><span className="sr-only">{t('Loading')}</span></div> : null}
+        {error && !data ? <Button onClick={() => void mutate()}>{t('Could not load. Try again')}</Button> : null}
         {showNumberForm ? (
           <PhoneForm
             initial={data.phone ?? ''}
@@ -57,33 +58,33 @@ export function VerifyPhonePage() {
         {data && !showNumberForm ? (
           <div role="status" className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4">
             <p className="text-sm font-bold">
-              {{ NONE: 'We will text you a 6-digit code', REQUESTED: 'Your code is on its way', SENT: 'Check your text messages', VERIFIED: 'Your number is verified' }[data.status]}
+              {{ NONE: t('We will text you a 6-digit code'), REQUESTED: t('Your code is on its way'), SENT: t('Check your text messages'), VERIFIED: t('Your number is verified') }[data.status]}
             </p>
             <p className="text-sm text-muted-foreground">
               {{
-                NONE: `It goes to ${data.phone}. A person sends it, so it can take a few hours.`,
-                REQUESTED: `We will text ${data.phone} and alert you here. You can keep using wegotcha.`,
-                SENT: `We sent a code to ${data.phone}. It works for 24 hours.`,
-                VERIFIED: 'Other people now see the verified badge on your profile.',
+                NONE: t('It goes to {0}. A person sends it, so it can take a few hours.', data.phone),
+                REQUESTED: t('We will text {0} and alert you here. You can keep using wegotcha.', data.phone),
+                SENT: t('We sent a code to {0}. It works for 24 hours.', data.phone),
+                VERIFIED: t('Other people now see the verified badge on your profile.'),
               }[data.status]}
             </p>
           </div>
         ) : null}
         {data?.status === 'NONE' && !showNumberForm ? (
-          <Button className="h-11 w-full font-bold" disabled={busy} onClick={() => void run(() => api.phoneCheck.request())}>Send me a code</Button>
+          <Button className="h-11 w-full font-bold" disabled={busy} onClick={() => void run(() => api.phoneCheck.request())}>{t('Send me a code')}</Button>
         ) : null}
         {data?.status === 'SENT' && !showNumberForm ? (
           <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void run(() => api.phoneCheck.confirm(code)) }}>
-            <Label htmlFor="phone-code">6-digit code</Label>
+            <Label htmlFor="phone-code">{t('6-digit code')}</Label>
             <Input id="phone-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" className="h-12 text-center text-xl tracking-widest" />
-            <p className="text-xs text-muted-foreground">Never share this code. wegotcha will not call to ask for it.</p>
-            <Button type="submit" className="h-11 w-full font-bold" disabled={busy || code.length !== 6}>Verify</Button>
-            <Button type="button" variant="ghost" disabled={busy} onClick={() => void run(() => api.phoneCheck.request())}>I did not get it. Send a new code</Button>
+            <p className="text-xs text-muted-foreground">{t('Never share this code. wegotcha will not call to ask for it.')}</p>
+            <Button type="submit" className="h-11 w-full font-bold" disabled={busy || code.length !== 6}>{t('Verify')}</Button>
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => void run(() => api.phoneCheck.request())}>{t('I did not get it. Send a new code')}</Button>
           </form>
         ) : null}
         {data && data.status !== 'VERIFIED' && data.phone ? (
           <Button variant="ghost" className="h-11 w-full" disabled={busy} onClick={() => setEditing(!editing)}>
-            {editing ? 'Keep my number' : 'Wrong number? Change it'}
+            {editing ? t('Keep my number') : t('Wrong number? Change it')}
           </Button>
         ) : null}
       </main>

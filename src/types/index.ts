@@ -4,6 +4,7 @@
  * Dates are ISO-8601 strings (LocalDateTime / Instant).
  */
 
+import { t } from '@/lib/t'
 import type { BusinessKind } from '../lib/staff'
 
 /** Canonical category/skill set for gigs, gigsters and gigster services. */
@@ -1468,9 +1469,9 @@ export interface AdminReportSearchParams {
 export type TopupStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
 
 export const TOPUP_STATUS_LABELS: Record<TopupStatus, string> = {
-  PENDING: 'Pending',
-  APPROVED: 'Approved',
-  REJECTED: 'Rejected',
+  PENDING: t('Pending'),
+  APPROVED: t('Approved'),
+  REJECTED: t('Rejected'),
 }
 
 export const TOPUP_STATUS_TONES: Record<TopupStatus, 'gray' | 'green' | 'blue' | 'amber' | 'red'> = {

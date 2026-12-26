@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Link } from 'react-router'
 import { AlertCircle, Inbox, MessageCircle } from 'lucide-react'
 import { PageHeader } from '@/components/layout/app-shell'
@@ -15,19 +16,19 @@ import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { BrandLoader } from '@/components/brand-loader'
 
 export function MessagesPage() {
-  useDocumentTitle('Inbox')
+  useDocumentTitle(t('Inbox'))
   return (
     <>
       <PageHeader
-        title="Inbox"
+        title={t('Inbox')}
         action={
           <>
             <GigCoinBadge />
-            <span className="text-xs text-muted-foreground hidden sm:inline ml-2">Chat with clients and jobseekers</span>
+            <span className="text-xs text-muted-foreground hidden sm:inline ml-2">{t('Chat with clients and jobseekers')}</span>
           </>
         }
       />
-      <RequireAuth title="Log in to see your messages">
+      <RequireAuth title={t('Log in to see your messages')}>
         <ThreadList />
       </RequireAuth>
     </>
@@ -53,7 +54,7 @@ function ThreadList() {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-12" role="status">
         <BrandLoader />
-        <span className="text-xs font-medium text-muted-foreground">Loading conversations…</span>
+        <span className="text-xs font-medium text-muted-foreground">{t('Loading conversations…')}</span>
       </div>
     )
   }
@@ -64,12 +65,12 @@ function ThreadList() {
         <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-muted-foreground">
           <MessageCircle className="size-6" aria-hidden="true" />
         </span>
-        <p className="text-[15px] font-semibold">No conversations yet</p>
+        <p className="text-[15px] font-semibold">{t('No conversations yet')}</p>
         <p className="text-sm text-pretty text-muted-foreground">
-          Chats appear here once you start talking or negotiating a price.
+          {t('Chats appear here once you start talking or negotiating a price.')}
         </p>
         <Link to="/explore" className="mt-2 text-sm font-semibold text-[var(--accent-ink)] underline-offset-4 hover:underline">
-          Explore gigs
+          {t('Explore gigs')}
         </Link>
       </div>
     )
@@ -88,7 +89,7 @@ function ThreadList() {
 
 function ThreadRow({ thread }: { thread: ChatThreadDTO }) {
   const unread = thread.unreadCount > 0
-  const preview = thread.lastMessage ?? 'Say hi and coordinate the details.'
+  const preview = thread.lastMessage ?? t('Say hi and coordinate the details.')
   const isSystem = Boolean(thread.hasReportNotice)
 
   return (
@@ -106,7 +107,7 @@ function ThreadRow({ thread }: { thread: ChatThreadDTO }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <p className={cn('truncate text-sm', unread ? 'font-extrabold' : 'font-bold')}>
-            {isSystem ? (thread.jobTitle ? `Dispute · ${thread.jobTitle}` : 'Dispute') : thread.otherUser.fullName}
+            {isSystem ? (thread.jobTitle ? t('Dispute · {0}', thread.jobTitle) : t('Dispute')) : thread.otherUser.fullName}
           </p>
           <span className="shrink-0 text-[11px] text-muted-foreground">
             {thread.lastMessageAt ? timeAgo(thread.lastMessageAt) : ''}

@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { AppShell } from '@/components/layout/app-shell'
 import { AdminOnly, NonAdminOnly, RedirectIfAuthed, RequireAuth } from '@/components/require-auth'
@@ -55,7 +56,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
     element: <AppShell />,
     children: [
       { index: true, element: <Navigate to="/explore" replace /> },
-      { path: '/orders/:id', element: <RequireAuth title="Log in to see your order"><MerchantOrderPage /></RequireAuth> },
+      { path: '/orders/:id', element: <RequireAuth title={t('Log in to see your order')}><MerchantOrderPage /></RequireAuth> },
       { path: '/rider', element: <Navigate to="/explore?tab=orders" replace /> },
       { path: '/merchants/:id', element: <NonAdminOnly><MerchantDetailPage /></NonAdminOnly> },
       { path: '/services/:id', element: <NonAdminOnly><ServiceDetailPage /></NonAdminOnly> },
@@ -63,7 +64,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       {
         path: '/merchant-orders',
         element: (
-          <RequireAuth title="Log in to see your store orders">
+          <RequireAuth title={t('Log in to see your store orders')}>
             <NonAdminOnly>
               <MerchantOrdersPage />
             </NonAdminOnly>
@@ -73,7 +74,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       {
         path: '/merchant-dashboard',
         element: (
-          <RequireAuth title="Log in to manage your merchant profile">
+          <RequireAuth title={t('Log in to manage your merchant profile')}>
             <NonAdminOnly>
               <MerchantDashboardPage />
             </NonAdminOnly>
@@ -83,7 +84,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       {
         path: '/service-dashboard',
         element: (
-          <RequireAuth title="Log in to manage your service profile">
+          <RequireAuth title={t('Log in to manage your service profile')}>
             <NonAdminOnly>
               <ServiceDashboardPage />
             </NonAdminOnly>
@@ -93,7 +94,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       {
         path: '/staff/:kind/:id',
         element: (
-          <RequireAuth title="Log in to manage your staff">
+          <RequireAuth title={t('Log in to manage your staff')}>
             <NonAdminOnly>
               <StaffPage />
             </NonAdminOnly>
@@ -103,7 +104,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       {
         path: '/work/:kind/:id',
         element: (
-          <RequireAuth title="Log in to see your work">
+          <RequireAuth title={t('Log in to see your work')}>
             <NonAdminOnly>
               <WorkPage />
             </NonAdminOnly>
@@ -113,7 +114,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       {
         path: '/rider-dashboard',
         element: (
-          <RequireAuth title="Log in to become a Partner Rider">
+          <RequireAuth title={t('Log in to become a Partner Rider')}>
             <NonAdminOnly>
               <RiderDashboardPage />
             </NonAdminOnly>
@@ -123,7 +124,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       {
         path: '/verify-phone',
         element: (
-          <RequireAuth title="Log in to verify your number">
+          <RequireAuth title={t('Log in to verify your number')}>
             <NonAdminOnly>
               <VerifyPhonePage />
             </NonAdminOnly>
@@ -133,7 +134,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       {
         path: '/verify-id',
         element: (
-          <RequireAuth title="Log in to verify your ID">
+          <RequireAuth title={t('Log in to verify your ID')}>
             <NonAdminOnly>
               <VerifyIdPage />
             </NonAdminOnly>
@@ -143,7 +144,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       {
         path: '/property-dashboard',
         element: (
-          <RequireAuth title="Log in to manage your properties">
+          <RequireAuth title={t('Log in to manage your properties')}>
             <NonAdminOnly>
               <PropertyDashboardPage />
             </NonAdminOnly>
@@ -175,11 +176,11 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       { path: '/profile', element: <ProfilePage /> },
       { path: '/invite/:code', element: <InviteLink /> },
       { path: '/profile/:section', element: <ProfileSectionPage /> },
-      { path: '/top-up', element: <RequireAuth title="Log in to top up"><NonAdminOnly><TopUpPage /></NonAdminOnly></RequireAuth> },
+      { path: '/top-up', element: <RequireAuth title={t('Log in to top up')}><NonAdminOnly><TopUpPage /></NonAdminOnly></RequireAuth> },
       {
         path: '/admin',
         element: (
-          <RequireAuth title="Admin access required">
+          <RequireAuth title={t('Admin access required')}>
             <AdminOnly>
               <AdminPage />
             </AdminOnly>

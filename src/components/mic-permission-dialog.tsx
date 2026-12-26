@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Mic } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,15 +15,15 @@ function permissionSteps() {
   const ua = navigator.userAgent
   const steps: string[] = []
   if (/android/i.test(ua)) {
-    steps.push('In Chrome, tap the ⋮ menu → Settings → Site settings → Microphone → allow this site.')
+    steps.push(t('In Chrome, tap the ⋮ menu → Settings → Site settings → Microphone → allow this site.'))
   } else if (/iphone|ipad|ipod/i.test(ua)) {
-    steps.push('In Safari, tap "aA" in the address bar → Website Settings → Microphone → Allow.')
+    steps.push(t('In Safari, tap "aA" in the address bar → Website Settings → Microphone → Allow.'))
   } else {
-    steps.push('Click the lock/tune icon left of the address bar → Site settings → Microphone → Allow.')
+    steps.push(t('Click the lock/tune icon left of the address bar → Site settings → Microphone → Allow.'))
   }
-  steps.push('Then allow the browser itself: phone Settings → Apps → Chrome/Safari → Permissions → Microphone.')
-  steps.push('Opened this from Messenger, Facebook or another app? Open the site in Chrome/Safari instead — app browsers block the mic.')
-  steps.push('Already allowed? Reload the page once; an older version of the site blocked the microphone.')
+  steps.push(t('Then allow the browser itself: phone Settings → Apps → Chrome/Safari → Permissions → Microphone.'))
+  steps.push(t('Opened this from Messenger, Facebook or another app? Open the site in Chrome/Safari instead — app browsers block the mic.'))
+  steps.push(t('Already allowed? Reload the page once; an older version of the site blocked the microphone.'))
   return steps
 }
 
@@ -41,10 +42,10 @@ export function MicPermissionDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Mic className="size-5" aria-hidden="true" />
-            Allow the microphone
+            {t('Allow the microphone')}
           </DialogTitle>
           <DialogDescription>
-            Your browser is blocking voice input for this site. Allow the microphone once, then try again.
+            {t('Your browser is blocking voice input for this site. Allow the microphone once, then try again.')}
           </DialogDescription>
         </DialogHeader>
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm leading-snug text-foreground">
@@ -60,7 +61,7 @@ export function MicPermissionDialog({
               onRetry()
             }}
           >
-            Try again
+            {t('Try again')}
           </Button>
         </DialogFooter>
       </DialogContent>

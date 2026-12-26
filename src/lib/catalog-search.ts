@@ -1,3 +1,4 @@
+import { t } from './t.ts'
 // Search ranking, the same file in the app and the website. No `@/` imports: node --test cannot resolve the alias.
 
 /** Lower case without accents; symbols stay. */
@@ -157,7 +158,7 @@ export function filterAndRankSearchResults<T>(
 }
 
 export function getSearchNotice(mode: SearchMode, query: string, availableLabel: string) {
-  if (mode === 'closest') return `Showing closest matches for "${query.trim()}"`
-  if (mode === 'fallback') return `No exact matches for "${query.trim()}" — showing available ${availableLabel}`
+  if (mode === 'closest') return t('Showing closest matches for "{0}"', query.trim())
+  if (mode === 'fallback') return t('No exact matches for "{0}" — showing available {1}', query.trim(), availableLabel)
   return null
 }

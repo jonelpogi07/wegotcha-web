@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useState } from 'react'
 import { api } from '@/services/api'
 
@@ -16,7 +17,7 @@ export function useRiderLocation(active: boolean) {
 
   useEffect(() => {
     if (!active || typeof navigator === 'undefined' || !navigator.geolocation) {
-      setPosition((current) => (active ? { ...current, error: 'This browser cannot share your location.' } : current))
+      setPosition((current) => (active ? { ...current, error: t('This browser cannot share your location.') } : current))
       return
     }
 
@@ -38,8 +39,8 @@ export function useRiderLocation(active: boolean) {
       },
       (cause) => {
         const message = cause.code === cause.PERMISSION_DENIED
-          ? 'Allow location access so clients can see you coming.'
-          : 'We could not read your location.'
+          ? t('Allow location access so clients can see you coming.')
+          : t('We could not read your location.')
         setPosition({ lat: null, lng: null, error: message })
       },
       { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },

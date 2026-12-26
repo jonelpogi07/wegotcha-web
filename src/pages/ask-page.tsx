@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Loader2, Send } from 'lucide-react'
@@ -56,11 +57,11 @@ export function AskPage() {
     setError(null)
     try {
       await messageSupport(message)
-      add({ from: 'me', text: message }, { from: 'note', text: 'Sent. An admin will answer by email.' })
+      add({ from: 'me', text: message }, { from: 'note', text: t('Sent. An admin will answer by email.') })
       setToSupport(false)
       setText('')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not send your message. Please try again.')
+      setError(e instanceof Error ? e.message : t('Could not send your message. Please try again.'))
     } finally {
       setBusy(false)
     }
@@ -83,12 +84,12 @@ export function AskPage() {
 
   return (
     <>
-      <PageHeader title="Ask wegotcha" backTo="/help" />
+      <PageHeader title={t('Ask wegotcha')} backTo="/help" />
       <div className="flex min-h-0 flex-1 flex-col">
-        <div role="log" aria-label="Questions and answers" className="no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
+        <div role="log" aria-label={t('Questions and answers')} className="no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
           <Bubble>
-            <p>Hi! Type a question in English or Tagalog. I answer from the wegotcha Help page.</p>
-            <p className="mt-1 text-xs text-muted-foreground">Do not type passwords, codes or GCash details. An AI service may sort your question.</p>
+            <p>{t('Hi! Type a question in English or Tagalog. I answer from the wegotcha Help page.')}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t('Do not type passwords, codes or GCash details. An AI service may sort your question.')}</p>
             {entries.length === 0 ? <Choices ids={STARTERS} onPick={(id) => add({ from: 'me', text: topic(id)!.question }, { from: 'help', question: topic(id)!.question, ids: [id], sure: true })} /> : null}
           </Bubble>
           {entries.map((entry, i) =>
@@ -100,21 +101,21 @@ export function AskPage() {
               <Bubble key={i}>
                 <Reply entry={entry} onPick={(id) => add({ from: 'me', text: topic(id)!.question }, { from: 'help', question: entry.question, ids: [id], sure: true })} />
                 {canMessage ? (
-                  <button type="button" onClick={() => startSupport(entry.question)} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold underline">Message support</button>
+                  <button type="button" onClick={() => startSupport(entry.question)} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold underline">{t('Message support')}</button>
                 ) : (
-                  <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Help with wegotcha')}`} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold underline">Email support</a>
+                  <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('Help with wegotcha'))}`} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold underline">{t('Email support')}</a>
                 )}
               </Bubble>
             ),
           )}
-          {busy && !toSupport ? <Bubble><p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden="true" />Looking for the answer…</p></Bubble> : null}
+          {busy && !toSupport ? <Bubble><p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden="true" />{t('Looking for the answer…')}</p></Bubble> : null}
           <div ref={end} />
         </div>
         <form onSubmit={submit} className="shrink-0 border-t border-border bg-card px-3 py-3">
           {toSupport ? (
             <div className="mb-2 flex items-center justify-between gap-3 px-1 text-xs text-muted-foreground">
-              <span>Tell support what happened. An admin answers by email.</span>
-              <button type="button" className="min-h-8 font-semibold text-foreground underline" onClick={() => { setToSupport(false); setText(''); setError(null) }}>Cancel</button>
+              <span>{t('Tell support what happened. An admin answers by email.')}</span>
+              <button type="button" className="min-h-8 font-semibold text-foreground underline" onClick={() => { setToSupport(false); setText(''); setError(null) }}>{t('Cancel')}</button>
             </div>
           ) : null}
           {error ? <p role="alert" className="mb-2 px-1 text-xs text-destructive">{error}</p> : null}
@@ -124,12 +125,12 @@ export function AskPage() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={500}
-              placeholder={toSupport ? 'Your message to support' : 'Type your question'}
-              aria-label={toSupport ? 'Your message to support' : 'Your question'}
+              placeholder={toSupport ? t('Your message to support') : t('Type your question')}
+              aria-label={toSupport ? t('Your message to support') : t('Your question')}
               autoComplete="off"
               className="h-11 flex-1 rounded-full border-transparent bg-secondary px-4 text-base focus-visible:border-ring"
             />
-            <Button type="submit" size="icon-lg" className="size-11 shrink-0 rounded-full" disabled={busy || !text.trim()} aria-label={toSupport ? 'Send to support' : 'Ask'}>
+            <Button type="submit" size="icon-lg" className="size-11 shrink-0 rounded-full" disabled={busy || !text.trim()} aria-label={toSupport ? t('Send to support') : t('Ask')}>
               <Send aria-hidden="true" />
             </Button>
           </div>
@@ -155,10 +156,10 @@ function Reply({ entry, onPick }: { entry: Extract<Entry, { from: 'help' }>; onP
       </>
     )
   }
-  if (entry.ids.length === 0) return <p>Sorry, I do not know that one. Try other words, or send your question to support.</p>
+  if (entry.ids.length === 0) return <p>{t('Sorry, I do not know that one. Try other words, or send your question to support.')}</p>
   return (
     <>
-      <p>Is it one of these?</p>
+      <p>{t('Is it one of these?')}</p>
       <Choices ids={entry.ids} onPick={onPick} />
     </>
   )

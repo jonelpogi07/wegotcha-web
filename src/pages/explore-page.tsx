@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
@@ -103,14 +104,14 @@ function getVoiceSearchRecognitionConstructor() {
 
 function getVoiceSearchErrorMessage(error: string) {
   if (error === 'not-allowed' || error === 'service-not-allowed') {
-    return 'Microphone access was blocked. Allow microphone access in your browser settings, then try voice search again.'
+    return t('Microphone access was blocked. Allow microphone access in your browser settings, then try voice search again.')
   }
   if (error === 'audio-capture') {
-    return 'We could not access a microphone. Check your device and permissions, then try again.'
+    return t('We could not access a microphone. Check your device and permissions, then try again.')
   }
-  if (error === 'no-speech') return 'We did not catch any speech. Try again when you are ready.'
-  if (error === 'network') return 'Voice search needs an internet connection. Check your connection and try again.'
-  return 'Voice search could not start. Please try typing your search instead.'
+  if (error === 'no-speech') return t('We did not catch any speech. Try again when you are ready.')
+  if (error === 'network') return t('Voice search needs an internet connection. Check your connection and try again.')
+  return t('Voice search could not start. Please try typing your search instead.')
 }
 
 function normalizeVoiceSearchQuery(results: VoiceSearchResultsLike) {
@@ -152,9 +153,9 @@ function startsInHorizontalScroller(target: Element | null, boundary: Element) {
 }
 
 const GIGSTER_SORT_OPTIONS: { value: 'recommended' | 'rating' | 'completed'; label: string }[] = [
-  { value: 'recommended', label: 'Recommended' },
-  { value: 'rating', label: 'Highest Rating' },
-  { value: 'completed', label: 'Most Gigs Completed' },
+  { value: 'recommended', label: t('Recommended') },
+  { value: 'rating', label: t('Highest Rating') },
+  { value: 'completed', label: t('Most Gigs Completed') },
 ]
 
 function getTodayDateKey() {
@@ -179,7 +180,7 @@ function CatalogCategoryPills<Category extends string>({
   const isSelected = (cat: Category) => selectedValues.includes(cat)
   
   return (
-    <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="Categories">
+    <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1" role="group" aria-label={t('Categories')}>
       <button
         type="button"
         aria-pressed={selectedValues.length === 0}
@@ -191,7 +192,7 @@ function CatalogCategoryPills<Category extends string>({
             : 'border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground',
         )}
       >
-        All
+        {t('All')}
       </button>
       {categories.map((category) => (
         <button
@@ -377,7 +378,7 @@ export function ExplorePage() {
   const refreshFeeds = useRefreshFeeds()
   useBrowseRevalidate()
 
-  useDocumentTitle('Explore')
+  useDocumentTitle(t('Explore'))
 
   function clearVoiceSearchSilenceTimeout() {
     if (voiceSearchSilenceTimeoutRef.current !== null) {
@@ -393,7 +394,7 @@ export function ExplorePage() {
     voiceSearchStopRequestedRef.current = true
     if (dueToSilence && !voiceSearchSilenceNoticeShownRef.current) {
       voiceSearchSilenceNoticeShownRef.current = true
-      toast.info('Voice search stopped after 5 seconds of silence.')
+      toast.info(t('Voice search stopped after 5 seconds of silence.'))
     }
     recognition.stop()
   }
@@ -424,7 +425,7 @@ export function ExplorePage() {
 
     const Recognition = getVoiceSearchRecognitionConstructor()
     if (!Recognition) {
-      const message = 'Voice search is not supported in this browser. You can still type your search.'
+      const message = t('Voice search is not supported in this browser. You can still type your search.')
       setVoiceSearchError(message)
       toast.error(message)
       return
@@ -440,8 +441,8 @@ export function ExplorePage() {
         const blocked = error instanceof DOMException
           && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError' || error.name === 'SecurityError')
         const message = blocked
-          ? 'Microphone access is blocked. Follow the steps to allow it, then try again.'
-          : 'We could not access a microphone. Check your device, then try again.'
+          ? t('Microphone access is blocked. Follow the steps to allow it, then try again.')
+          : t('We could not access a microphone. Check your device, then try again.')
         setVoiceSearchError(message)
         setMicBlocked(blocked)
         toast.error(message)
@@ -479,7 +480,7 @@ export function ExplorePage() {
       if (event.error === 'no-speech') {
         if (!voiceSearchSilenceNoticeShownRef.current) {
           voiceSearchSilenceNoticeShownRef.current = true
-          toast.info('Voice search stopped after 5 seconds of silence.')
+          toast.info(t('Voice search stopped after 5 seconds of silence.'))
         }
         return
       }
@@ -562,8 +563,8 @@ export function ExplorePage() {
       setMoreGigs((current) => mergeSearchResults(current, next.content))
       setMoreGigsPages((current) => current + 1)
     } catch (cause) {
-      toast.error('Could not load more gigs', {
-        description: cause instanceof Error ? cause.message : 'Please try again.',
+      toast.error(t('Could not load more gigs'), {
+        description: cause instanceof Error ? cause.message : t('Please try again.'),
       })
     } finally {
       setLoadingMoreGigs(false)
@@ -866,12 +867,12 @@ setAppsByGig(map)
     }), [gigsterSearchResults.items, filters, searchQuery, gigsterSort, GLOBAL_MEAN_RATING])
 
   const exploreTabs: { id: ExploreTab; label: string; Icon: typeof Briefcase }[] = ([
-    { id: 'gigs', label: 'Gigs', Icon: Briefcase },
-    { id: 'gigsters', label: 'Gigsters', Icon: Users },
-    { id: 'orders', label: 'Orders', Icon: Package },
-    { id: 'merchant', label: 'Merchant', Icon: Store },
-    { id: 'services', label: 'Services', Icon: Wrench },
-    { id: 'properties', label: 'Properties', Icon: Home },
+    { id: 'gigs', label: t('Gigs'), Icon: Briefcase },
+    { id: 'gigsters', label: t('Gigsters'), Icon: Users },
+    { id: 'orders', label: t('Orders'), Icon: Package },
+    { id: 'merchant', label: t('Merchant'), Icon: Store },
+    { id: 'services', label: t('Services'), Icon: Wrench },
+    { id: 'properties', label: t('Properties'), Icon: Home },
   ] satisfies { id: ExploreTab; label: string; Icon: typeof Briefcase }[]).filter(({ id }) =>
     (id !== 'merchant' || systemSettings?.merchantsEnabled !== false) &&
     (id !== 'services' || systemSettings?.servicesEnabled !== false) &&
@@ -893,11 +894,11 @@ setAppsByGig(map)
         skills: inviteTargetGigster.skills as JobCategory[],
         phone: undefined,
       })
-      toast.success(`Invitation sent to ${inviteTargetGigster.fullName}!`)
+      toast.success(t('Invitation sent to {0}!', inviteTargetGigster.fullName))
       setInviteTargetGigster(null)
       await refreshAll()
     } catch (e) {
-      toast.error('Could not send invitation', { description: e instanceof Error ? e.message : 'Please try again.' })
+      toast.error(t('Could not send invitation'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
       setInvitingGigId(null)
     }
@@ -1129,7 +1130,7 @@ setAppsByGig(map)
         <div className="flex h-12 shrink-0 items-center justify-between gap-2">
           <Link
             to="/explore"
-            aria-label="wegotcha home"
+            aria-label={t('wegotcha home')}
             className="shrink-0 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <BrandLogo size="sm" />
@@ -1138,7 +1139,7 @@ setAppsByGig(map)
             {user ? (
               <>
                 <GigCoinBadge showLabel={true} className="min-w-0" />
-                <Link to="/profile" aria-label="Your profile" className="shrink-0 rounded-full">
+                <Link to="/profile" aria-label={t('Your profile')} className="shrink-0 rounded-full">
                   <UserAvatar user={user} />
                 </Link>
               </>
@@ -1147,7 +1148,7 @@ setAppsByGig(map)
                 to="/login"
                 className="shrink-0 rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background hover:bg-foreground/90"
               >
-                Log in
+                {t('Log in')}
               </Link>
             )}
           </div>
@@ -1161,7 +1162,7 @@ setAppsByGig(map)
                 applySearchQuery(query, tab, true)
               }}
             >
-              <label htmlFor="explore-search" className="sr-only">Search gigs</label>
+              <label htmlFor="explore-search" className="sr-only">{t('Search gigs')}</label>
               <Search
                 className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
@@ -1177,23 +1178,23 @@ setAppsByGig(map)
                   applySearchQuery(e.target.value, tab)
                 }}
                 placeholder={
-                  isVoiceSearching ? 'Listening...' :
-                  tab === 'gigs' ? 'Search linis, tutor, raket...' :
-                  tab === 'gigsters' ? 'Search gigsters...' :
-                  tab === 'merchant' ? 'Search stores and products...' :
-                  tab === 'properties' ? 'Search places to stay...' :
-                  tab === 'orders' ? 'Search stores or addresses...' : 'Search service providers...'
+                  isVoiceSearching ? t('Listening...') :
+                  tab === 'gigs' ? t('Search linis, tutor, raket...') :
+                  tab === 'gigsters' ? t('Search gigsters...') :
+                  tab === 'merchant' ? t('Search stores and products...') :
+                  tab === 'properties' ? t('Search places to stay...') :
+                  tab === 'orders' ? t('Search stores or addresses...') : t('Search service providers...')
                 }
                 className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-card pl-10 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />
               <FeatureTutorialModal
                 tutorialId="voice-search"
-                title="Voice Search"
-                description="Find local results by speaking naturally."
+                title={t('Voice Search')}
+                description={t('Find local results by speaking naturally.')}
                 steps={VOICE_SEARCH_TUTORIAL_STEPS}
                 autoShow
                 triggerLabel=""
-                triggerAriaLabel="How voice search works"
+                triggerAriaLabel={t('How voice search works')}
                 triggerIcon={HelpCircle}
                 triggerClassName="absolute top-1/2 right-11 z-10 h-9 w-9 min-h-[36px] min-w-[36px] -translate-y-1/2 rounded-lg border border-border bg-card p-0 text-muted-foreground hover:bg-muted hover:text-foreground"
               />
@@ -1203,7 +1204,7 @@ setAppsByGig(map)
                     type="button"
                     variant="ghost"
                     size="icon-lg"
-                    aria-label="Clear search"
+                    aria-label={t('Clear search')}
                     className="min-h-[36px] min-w-[36px] shrink-0 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                     onClick={() => applySearchQuery('', tab)}
                   >
@@ -1214,10 +1215,10 @@ setAppsByGig(map)
                   type="button"
                   variant="ghost"
                   size="icon-lg"
-                  aria-label={isVoiceSearching ? 'Stop voice search' : 'Start voice search'}
+                  aria-label={isVoiceSearching ? t('Stop voice search') : t('Start voice search')}
                   aria-pressed={isVoiceSearching}
                   aria-describedby="explore-voice-search-status"
-                  title={isVoiceSearching ? 'Stop voice search' : voiceSearchError ?? 'Start voice search'}
+                  title={isVoiceSearching ? t('Stop voice search') : voiceSearchError ?? t('Start voice search')}
                   className={cn(
                     'relative min-h-[36px] min-w-[36px] rounded-lg',
                     isVoiceSearching
@@ -1238,7 +1239,7 @@ setAppsByGig(map)
                 </Button>
               </div>
               <span id="explore-voice-search-status" className="sr-only" role="status" aria-live="polite">
-                {isVoiceSearching ? 'Listening for a search query' : voiceSearchError ?? ''}
+                {isVoiceSearching ? t('Listening for a search query') : voiceSearchError ?? ''}
               </span>
               <MicPermissionDialog open={micBlocked} onOpenChange={setMicBlocked} onRetry={() => void toggleVoiceSearch()} />
             </form>
@@ -1371,7 +1372,7 @@ setAppsByGig(map)
             aria-live="polite"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 animate-pulse bg-primary/70"
           >
-            <span className="sr-only">Updating…</span>
+            <span className="sr-only">{t('Updating…')}</span>
           </span>
         ) : null}
       </header>
@@ -1438,14 +1439,14 @@ setAppsByGig(map)
           <div className="flex items-center justify-between gap-2">
             <h2 id="feed-heading" className="shrink-0 text-[15px] font-bold whitespace-nowrap tracking-tight">
               {gigsLoading
-                ? 'Finding gigs...'
+                ? t('Finding gigs...')
                 : jobs.length === 1
-                  ? '1 gig'
-                  : `${jobs.length} gigs`}
+                  ? t('1 gig')
+                  : t('{0} gigs', jobs.length)}
             </h2>
             {urgentCount > 0 ? (
               <span className="inline-flex items-center whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-[var(--accent-ink)]">
-                {`⚡ ${urgentCount} urgent today`}
+                {t('⚡ {0} urgent today', urgentCount)}
               </span>
             ) : null}
           </div>
@@ -1469,8 +1470,8 @@ setAppsByGig(map)
           ) : jobs.length === 0 ? (
             gigsError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
-              <p className="font-semibold">No gigs match yet</p>
-              <p className="text-sm text-muted-foreground">Try another category or barangay, or post your own.</p>
+              <p className="font-semibold">{t('No gigs match yet')}</p>
+              <p className="text-sm text-muted-foreground">{t('Try another category or barangay, or post your own.')}</p>
             </div>
           ) : (
             <>
@@ -1488,7 +1489,7 @@ setAppsByGig(map)
                   onClick={() => void loadMoreGigs()}
                   disabled={loadingMoreGigs}
                 >
-                  {loadingMoreGigs ? 'Loading…' : 'Load more gigs'}
+                  {loadingMoreGigs ? t('Loading…') : t('Load more gigs')}
                 </Button>
               ) : null}
             </>
@@ -1499,17 +1500,17 @@ setAppsByGig(map)
           <div className="flex min-w-0 items-center justify-between gap-3">
             <h2 id="gigsters-heading" className="min-w-0 flex-1 truncate text-base font-extrabold">
               {gigstersLoading
-                ? 'Finding gigsters...'
+                ? t('Finding gigsters...')
                 : filteredGigsters.length === 1
-                ? '1 gigster'
-                : `${filteredGigsters.length} gigsters`}
+                ? t('1 gigster')
+                : t('{0} gigsters', filteredGigsters.length)}
             </h2>
             <Select
               items={GIGSTER_SORT_OPTIONS}
               value={gigsterSort}
               onValueChange={(value) => setGigsterSort((value as 'recommended' | 'rating' | 'completed') ?? 'recommended')}
             >
-              <SelectTrigger aria-label="Sort gigsters" className="h-10 max-w-[58vw] shrink-0 rounded-2xl px-3 text-xs font-medium">
+              <SelectTrigger aria-label={t('Sort gigsters')} className="h-10 max-w-[58vw] shrink-0 rounded-2xl px-3 text-xs font-medium">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">
@@ -1530,14 +1531,14 @@ setAppsByGig(map)
             </p>
           )}
           {gigstersLoading ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">Looking for available gigsters…</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">{t('Looking for available gigsters…')}</p>
           ) : filteredGigsters.length === 0 ? (
             gigstersError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
               {/* Filters can hide every gigster the barangay search found; say which one it is. */}
-              <p className="font-semibold">{gigsters.length > 0 ? 'No gigsters match your filters' : 'No gigsters in this barangay yet'}</p>
+              <p className="font-semibold">{gigsters.length > 0 ? t('No gigsters match your filters') : t('No gigsters in this barangay yet')}</p>
               <p className="text-sm text-muted-foreground">
-                {gigsters.length > 0 ? 'Clear a filter or change the category.' : 'Try another barangay or category, or check back later.'}
+                {gigsters.length > 0 ? t('Clear a filter or change the category.') : t('Try another barangay or category, or check back later.')}
               </p>
             </div>
           ) : (
@@ -1559,7 +1560,7 @@ setAppsByGig(map)
       ) : tab === 'merchant' ? (
         <section aria-labelledby="merchant-heading" className="flex flex-col gap-3 px-4 pt-4">
           <h2 id="merchant-heading" className="text-base font-extrabold">
-            {merchantsLoading ? 'Finding stores...' : `${merchants.length} stores nearby`}
+            {merchantsLoading ? t('Finding stores...') : t('{0} stores nearby', merchants.length)}
           </h2>
           {merchantsNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
@@ -1579,8 +1580,8 @@ setAppsByGig(map)
           ) : merchants.length === 0 ? (
             merchantsError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <Store className="size-8 text-muted-foreground" aria-hidden="true" />
-              <p className="font-semibold">No stores match yet</p>
-              <p className="text-sm text-muted-foreground">Try another category or location.</p>
+              <p className="font-semibold">{t('No stores match yet')}</p>
+              <p className="text-sm text-muted-foreground">{t('Try another category or location.')}</p>
             </div>
           ) : (
             <ul className="flex flex-col gap-3 pb-4">
@@ -1594,10 +1595,10 @@ setAppsByGig(map)
         <section aria-labelledby="properties-heading" className="flex flex-col gap-3 px-4 pt-4">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="properties-heading" className="text-base font-extrabold">
-              {propertiesLoading ? 'Finding stays...' : `${visibleProperties.length} place${visibleProperties.length === 1 ? '' : 's'} to stay`}
+              {propertiesLoading ? t('Finding stays...') : t('{0} place{1} to stay', visibleProperties.length, visibleProperties.length === 1 ? '' : 's')}
             </h2>
             {!propertiesLoading && visibleProperties.length > 0 && propertyFilters.checkIn && propertyFilters.checkOut ? (
-              <span className="text-xs text-muted-foreground">Rooms free for your dates</span>
+              <span className="text-xs text-muted-foreground">{t('Rooms free for your dates')}</span>
             ) : null}
           </div>
           <PropertyActiveFilters filters={propertyFilters} onChange={setPropertyFilters} />
@@ -1619,10 +1620,10 @@ setAppsByGig(map)
           ) : visibleProperties.length === 0 ? (
             propertiesError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <BedDouble className="size-8 text-muted-foreground" aria-hidden="true" />
-              <p className="font-semibold">No places to stay match yet</p>
-              <p className="text-sm text-muted-foreground">Try another category, different dates or a higher price.</p>
+              <p className="font-semibold">{t('No places to stay match yet')}</p>
+              <p className="text-sm text-muted-foreground">{t('Try another category, different dates or a higher price.')}</p>
               <Button variant="outline" size="sm" className="mt-2" onClick={() => setPropertyFilters(DEFAULT_PROPERTY_FILTERS)}>
-                Clear filters
+                {t('Clear filters')}
               </Button>
             </div>
           ) : (
@@ -1638,7 +1639,7 @@ setAppsByGig(map)
       ) : (
         <section aria-labelledby="services-heading" className="flex flex-col gap-3 px-4 pt-4">
           <h2 id="services-heading" className="text-base font-extrabold">
-            {servicesLoading ? 'Finding providers...' : `${providers.length} service providers nearby`}
+            {servicesLoading ? t('Finding providers...') : t('{0} service providers nearby', providers.length)}
           </h2>
           {servicesNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
@@ -1659,8 +1660,8 @@ setAppsByGig(map)
           ) : providers.length === 0 ? (
             servicesError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <Wrench className="size-8 text-muted-foreground" aria-hidden="true" />
-              <p className="font-semibold">No service providers match yet</p>
-              <p className="text-sm text-muted-foreground">Try another category or location.</p>
+              <p className="font-semibold">{t('No service providers match yet')}</p>
+              <p className="text-sm text-muted-foreground">{t('Try another category or location.')}</p>
             </div>
           ) : (
             <ul className="flex flex-col gap-3 pb-4">
@@ -1690,20 +1691,20 @@ setAppsByGig(map)
           <div className="w-full max-w-md rounded-2xl bg-card p-5 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 id="invite-modal-title" className="text-lg font-bold">
-                Invite {inviteTargetGigster.fullName} to a Gig
+                {t('Invite {0} to a Gig', inviteTargetGigster.fullName)}
               </h2>
               <button
                 type="button"
                 className="text-muted-foreground hover:text-foreground"
                 onClick={() => setInviteTargetGigster(null)}
-                aria-label="Close modal"
+                aria-label={t('Close modal')}
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
             </div>
             {openGigs.length === 0 ? (
               <div className="mt-4 flex flex-col items-center gap-3 text-center text-sm text-muted-foreground">
-                <p>You don&apos;t have any open gigs to invite this gigster to.</p>
+                <p>{t('You don\'t have any open gigs to invite this gigster to.')}</p>
                 <Button
                   className="mt-2"
                   onClick={() => {
@@ -1711,7 +1712,7 @@ setAppsByGig(map)
                     openPostJob()
                   }}
                 >
-                  Post a Gig
+                  {t('Post a Gig')}
                 </Button>
               </div>
             ) : (
@@ -1730,8 +1731,8 @@ setAppsByGig(map)
                   const already = !!match
                   const badge = match
                     ? match.status.toLowerCase() === 'invited'
-                      ? 'Already Invited'
-                      : 'Already Applied'
+                      ? t('Already Invited')
+                      : t('Already Applied')
                     : null
                   return (
                     <li key={gig.id}>
@@ -1761,7 +1762,7 @@ setAppsByGig(map)
                             {invitingGigId === gig.id && (
                               <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)]">
                                 <span className="size-3.5 animate-spin rounded-full border-2 border-[var(--accent-ink)] border-t-transparent" aria-hidden="true" />
-                                Inviting...
+                                {t('Inviting...')}
                               </span>
                             )}
                           </div>

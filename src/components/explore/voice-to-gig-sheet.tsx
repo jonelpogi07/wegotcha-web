@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Mic, RotateCcw, Square, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -577,40 +578,40 @@ function getLiveCueBlocks(transcript: string) {
   const paymentCues = getPaymentCues(cleanTranscript)
   const dayPaymentDetected = dayCues.length > 0 || paymentCues.length > 0
   const budgetHint = budgetAmount !== undefined
-    ? `Budget: ₱${Math.floor(budgetAmount).toLocaleString('en-US')}${negotiable ? ' · Negotiable' : ''}`
-    : negotiable ? 'Budget: Negotiable' : 'Budget: 1500'
+    ? t('Budget: ₱{0}{1}', Math.floor(budgetAmount).toLocaleString('en-US'), negotiable ? ' ' + t('· Negotiable') : '')
+    : negotiable ? t('Budget: Negotiable') : t('Budget: 1500')
   const locationLines = [
     {
-      hint: locationCue ? `Location/address: ${locationCue}` : locationDetected ? 'Location/address: address mentioned' : 'Location/address: San Roque, Bamban',
+      hint: locationCue ? t('Location/address: {0}', locationCue) : locationDetected ? t('Location/address: address mentioned') : t('Location/address: San Roque, Bamban'),
       active: locationDetected,
     },
     {
-      hint: landmark ? `Landmark: ${landmark}` : 'Landmark: near ...',
+      hint: landmark ? t('Landmark: {0}', landmark) : t('Landmark: near ...'),
       active: landmarkDetected,
     },
   ]
   const dayPaymentLines = [
     {
-      hint: dayCues.length > 0 ? `Day: ${dayCues.join(', ')}` : 'Day: Today, Urgent, December 17, 2026',
+      hint: dayCues.length > 0 ? t('Day: {0}', dayCues.join(', ')) : t('Day: Today, Urgent, December 17, 2026'),
       active: dayCues.length > 0,
     },
     {
-      hint: paymentCues.length > 0 ? `Payment: ${paymentCues.join(', ')}` : 'Payment: Cash, GCash, Maya',
+      hint: paymentCues.length > 0 ? t('Payment: {0}', paymentCues.join(', ')) : t('Payment: Cash, GCash, Maya'),
       active: paymentCues.length > 0,
     },
   ]
 
   return [
     {
-      label: 'Details',
+      label: t('Details'),
       hint: detailsDetected && detailsSummary
-        ? `I need: ${detailsSummary.slice(0, 72)}${detailsSummary.length > 72 ? '…' : ''}`
-        : 'I need: details',
+        ? t('I need: {0}{1}', detailsSummary.slice(0, 72), detailsSummary.length > 72 ? '…' : '')
+        : t('I need: details'),
       active: detailsDetected,
     },
-    { label: 'Budget', hint: budgetHint, active: budgetDetected },
-    { label: 'Location / Address', lines: locationLines, active: locationDetected || landmarkDetected },
-    { label: 'Day & Payment', lines: dayPaymentLines, active: dayPaymentDetected },
+    { label: t('Budget'), hint: budgetHint, active: budgetDetected },
+    { label: t('Location / Address'), lines: locationLines, active: locationDetected || landmarkDetected },
+    { label: t('Day & Payment'), lines: dayPaymentLines, active: dayPaymentDetected },
   ]
 }
 
@@ -644,18 +645,18 @@ function buildDraft(transcript: string, preserveTranscript = false): PostJobModa
 
 function getRecognitionErrorMessage(error: string) {
   if (error === 'not-allowed' || error === 'service-not-allowed') {
-    return 'Microphone access was blocked. Allow microphone access in your browser settings, then try again.'
+    return t('Microphone access was blocked. Allow microphone access in your browser settings, then try again.')
   }
   if (error === 'audio-capture') {
-    return 'We could not access a microphone. Check your device and permissions, then try again.'
+    return t('We could not access a microphone. Check your device and permissions, then try again.')
   }
   if (error === 'no-speech') {
-    return 'We did not catch any speech. Try again when you are ready.'
+    return t('We did not catch any speech. Try again when you are ready.')
   }
   if (error === 'network') {
-    return 'Speech recognition needs an internet connection. Check your connection and try again.'
+    return t('Speech recognition needs an internet connection. Check your connection and try again.')
   }
-  return 'Voice input could not start. Please try again or type your gig details.'
+  return t('Voice input could not start. Please try again or type your gig details.')
 }
 
 export function VoiceToGigSheet({
@@ -728,7 +729,7 @@ export function VoiceToGigSheet({
     if (recognitionRef.current) return
     const Recognition = getSpeechRecognitionConstructor()
     if (!Recognition) {
-      const message = 'Voice input is not supported in this browser. You can still type your gig details.'
+      const message = t('Voice input is not supported in this browser. You can still type your gig details.')
       setSpeechError(message)
       toast.error(message)
       return
@@ -744,11 +745,11 @@ export function VoiceToGigSheet({
         const blocked = error instanceof DOMException
           && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError' || error.name === 'SecurityError')
         const message = blocked
-          ? 'Microphone access is blocked. Follow the steps to allow it, then try again.'
-          : 'We could not access a microphone. Check your device, then try again.'
+          ? t('Microphone access is blocked. Follow the steps to allow it, then try again.')
+          : t('We could not access a microphone. Check your device, then try again.')
         setSpeechError(message)
         setMicBlocked(blocked)
-        toast.error('Voice input unavailable', { description: message })
+        toast.error(t('Voice input unavailable'), { description: message })
         return
       }
     }
@@ -812,7 +813,7 @@ export function VoiceToGigSheet({
       }
       const message = getRecognitionErrorMessage(event.error)
       setSpeechError(message)
-      toast.error('Voice input unavailable', { description: message })
+      toast.error(t('Voice input unavailable'), { description: message })
     }
     recognition.onend = () => {
       if (recognitionRef.current !== recognition) return
@@ -840,9 +841,9 @@ export function VoiceToGigSheet({
       setIsListening(false)
       const message = error instanceof DOMException && error.name === 'NotAllowedError'
         ? getRecognitionErrorMessage('not-allowed')
-        : 'Voice input could not start. Please try again or type your gig details.'
+        : t('Voice input could not start. Please try again or type your gig details.')
       setSpeechError(message)
-      toast.error('Voice input unavailable', { description: message })
+      toast.error(t('Voice input unavailable'), { description: message })
     }
   }, [clearSilenceTimeout, resetSilenceTimeout, stopListening, transcript])
 
@@ -917,9 +918,9 @@ export function VoiceToGigSheet({
         className="mx-auto max-h-[88dvh] w-full max-w-md overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
         <SheetHeader>
-          <SheetTitle>Create a gig with your voice</SheetTitle>
+          <SheetTitle>{t('Create a gig with your voice')}</SheetTitle>
           <SheetDescription>
-            Describe what you need, including where or your budget. Review and edit the transcript before continuing.
+            {t('Describe what you need, including where or your budget. Review and edit the transcript before continuing.')}
           </SheetDescription>
         </SheetHeader>
 
@@ -928,17 +929,17 @@ export function VoiceToGigSheet({
             <span className={isListening ? 'size-2 animate-pulse rounded-full bg-destructive' : 'size-2 rounded-full bg-muted-foreground/50'} aria-hidden="true" />
             <span className="text-sm text-muted-foreground">
               {isStopping
-                ? 'Finishing transcription…'
+                ? t('Finishing transcription…')
                 : isListening
-                  ? 'Listening — speak naturally.'
+                  ? t('Listening — speak naturally.')
                   : stoppedDueToSilence
-                    ? 'Stopped due to silence — tap to speak again.'
-                    : 'Ready when you are.'}
+                    ? t('Stopped due to silence — tap to speak again.')
+                    : t('Ready when you are.')}
             </span>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="voice-gig-transcript">Your gig details</Label>
+            <Label htmlFor="voice-gig-transcript">{t('Your gig details')}</Label>
             <Textarea
               id="voice-gig-transcript"
               value={transcript}
@@ -949,7 +950,7 @@ export function VoiceToGigSheet({
                 transcriptRef.current = event.target.value
                 setTranscript(event.target.value)
               }}
-              placeholder="For example: I need someone to pick up groceries in Bamban. My budget is ₱500."
+              placeholder={t('For example: I need someone to pick up groceries in Bamban. My budget is ₱500.')}
               rows={5}
               className="min-h-32 max-h-52 overflow-y-auto"
             />
@@ -961,7 +962,7 @@ export function VoiceToGigSheet({
                   aria-expanded={showRawTranscript}
                   onClick={() => setShowRawTranscript((visible) => !visible)}
                 >
-                  {showRawTranscript ? 'Hide raw transcript' : 'Show raw transcript'}
+                  {showRawTranscript ? t('Hide raw transcript') : t('Show raw transcript')}
                 </button>
                 {showRawTranscript ? (
                   <p className="w-full whitespace-pre-wrap rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
@@ -971,7 +972,7 @@ export function VoiceToGigSheet({
               </div>
             ) : null}
           </div>
-          <div className="grid grid-cols-2 gap-2" role="group" aria-label="Gig detail detection">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label={t('Gig detail detection')}>
             {cueBlocks.map((block) => (
               <div
                 key={block.label}
@@ -1035,7 +1036,7 @@ export function VoiceToGigSheet({
               disabled={isStopping}
             >
               {isStopping ? <Mic aria-hidden="true" /> : isListening ? <Square aria-hidden="true" /> : transcript ? <RotateCcw aria-hidden="true" /> : <Mic aria-hidden="true" />}
-              {isStopping ? 'Finishing…' : isListening ? 'Stop listening' : transcript ? 'Retry listening' : 'Start listening'}
+              {isStopping ? t('Finishing…') : isListening ? t('Stop listening') : transcript ? t('Retry listening') : t('Start listening')}
             </Button>
             <Button
               type="button"
@@ -1045,16 +1046,16 @@ export function VoiceToGigSheet({
               disabled={!transcript && !speechError && !isListening && !isStopping}
             >
               <Trash2 aria-hidden="true" />
-              Clear
+              {t('Clear')}
             </Button>
           </div>
 
           <SheetFooter className="flex-row gap-2 border-t border-border px-0 pb-0">
             <Button type="button" variant="outline" className="min-h-11 flex-1" onClick={clearTranscriptThenClose}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button type="button" className="min-h-11 flex-1" disabled={!transcript.trim() || isListening || isStopping} onClick={continueToPost}>
-              Continue to Post Gig
+              {t('Continue to Post Gig')}
             </Button>
           </SheetFooter>
         </div>

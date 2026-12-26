@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -19,15 +20,15 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
 
   async function save(event: React.FormEvent) {
     event.preventDefault()
-    if (next !== again) return setError('The new passwords do not match.')
+    if (next !== again) return setError(t('The new passwords do not match.'))
     setSaving(true)
     setError(null)
     try {
       await signIn(await api.users.changePassword(current, next))
-      toast.success('Password changed')
+      toast.success(t('Password changed'))
       onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not change your password. Please try again.')
+      setError(e instanceof Error ? e.message : t('Could not change your password. Please try again.'))
     } finally {
       setSaving(false)
     }
@@ -38,27 +39,27 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
       <DialogContent className="sm:max-w-sm">
         <form onSubmit={save} className="flex flex-col gap-3">
           <DialogHeader>
-            <DialogTitle>Change password</DialogTitle>
-            <DialogDescription>Your other devices will be logged out.</DialogDescription>
+            <DialogTitle>{t('Change password')}</DialogTitle>
+            <DialogDescription>{t('Your other devices will be logged out.')}</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="current-password">Current password</Label>
+            <Label htmlFor="current-password">{t('Current password')}</Label>
             <Input id="current-password" type="password" autoComplete="current-password" required maxLength={100} value={current} onChange={(e) => setCurrent(e.target.value)} className="h-11" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="new-password">New password (at least 8 characters)</Label>
+            <Label htmlFor="new-password">{t('New password (at least 8 characters)')}</Label>
             <Input id="new-password" type="password" autoComplete="new-password" required minLength={8} maxLength={100} value={next} onChange={(e) => setNext(e.target.value)} className="h-11" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="new-password-again">New password again</Label>
+            <Label htmlFor="new-password-again">{t('New password again')}</Label>
             <Input id="new-password-again" type="password" autoComplete="new-password" required maxLength={100} value={again} onChange={(e) => setAgain(e.target.value)} className="h-11" />
           </div>
           {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>{t('Cancel')}</Button>
             <Button type="submit" disabled={saving}>
               {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-              Change password
+              {t('Change password')}
             </Button>
           </DialogFooter>
         </form>

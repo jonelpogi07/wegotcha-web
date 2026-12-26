@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Check } from 'lucide-react'
 import { stepIndex, type OrderStep } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
@@ -19,11 +20,11 @@ export function OrderStepTracker({ steps, status }: { steps: readonly OrderStep[
     <div
       className="space-y-2"
       role="progressbar"
-      aria-label="Order progress"
+      aria-label={t('Order progress')}
       aria-valuemin={1}
       aria-valuemax={total}
       aria-valuenow={current + 1}
-      aria-valuetext={`Step ${current + 1} of ${total}: ${activeStep.label}`}
+      aria-valuetext={t('Step {0} of {1}: {2}', current + 1, total, activeStep.label)}
     >
       <div className="flex items-start justify-between gap-3">
         <p className="flex items-center gap-1.5 text-sm font-bold leading-snug">
@@ -31,7 +32,7 @@ export function OrderStepTracker({ steps, status }: { steps: readonly OrderStep[
           {activeStep.label}
         </p>
         <p className="shrink-0 pt-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-          Step {current + 1} of {total}
+          {t('Step {0} of {1}', current + 1, total)}
         </p>
       </div>
 
@@ -45,7 +46,7 @@ export function OrderStepTracker({ steps, status }: { steps: readonly OrderStep[
       </ol>
 
       <p className="text-xs text-muted-foreground">
-        {nextStep ? `Next: ${nextStep.label}` : 'The order is complete.'}
+        {nextStep ? t('Next: {0}', nextStep.label) : t('The order is complete.')}
       </p>
     </div>
   )

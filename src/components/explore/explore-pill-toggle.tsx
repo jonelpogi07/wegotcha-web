@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { cn } from '@/lib/utils'
 import { PILL_LABELS, PILL_ORDER, type ExplorePill, type PillTab } from '@/lib/explore-pills'
 
@@ -11,7 +12,7 @@ export function ExplorePillToggle({ tab, value, onChange, badge, hideIncoming = 
   badge?: Partial<Record<ExplorePill, number>>
 }) {
   return (
-    <div role="tablist" aria-label="Show" className={cn('grid gap-0.5 rounded-full border border-border bg-secondary p-0.5', hideIncoming ? 'grid-cols-2' : 'grid-cols-3')}>
+    <div role="tablist" aria-label={t('Show')} className={cn('grid gap-0.5 rounded-full border border-border bg-secondary p-0.5', hideIncoming ? 'grid-cols-2' : 'grid-cols-3')}>
       {PILL_ORDER.filter((p) => !(hideIncoming && p === 'incoming')).map((p) => {
         const count = badge?.[p] ?? 0
         return (
@@ -30,7 +31,7 @@ export function ExplorePillToggle({ tab, value, onChange, badge, hideIncoming = 
             {count > 0 ? (
               <span className="ml-1 inline-flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-4 text-white">
                 {count > 9 ? '9+' : count}
-                <span className="sr-only"> waiting</span>
+                <span className="sr-only">{' '}{t('waiting')}</span>
               </span>
             ) : null}
           </button>

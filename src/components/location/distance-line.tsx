@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useAuth } from '@/lib/auth'
 import { distanceLabel, kmBetween } from '@/lib/geo'
 import { openHomePinSheet } from '@/components/home-location-sheet'
@@ -28,7 +29,7 @@ export function DistanceLine({
           openHomePinSheet()
         }}
       >
-        Set your home pin to see distance
+        {t('Set your home pin to see distance')}
       </button>
     )
   }

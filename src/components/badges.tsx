@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { BadgeCheck, CalendarClock, Clock, RefreshCw, Zap, ShieldCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { APPLICATION_STATUS_LABELS, JOB_STATUS_LABELS, PAYMENT_LABELS } from '@/lib/format'
@@ -10,7 +11,7 @@ export function UrgencyBadge({ timing, className }: { timing: JobTiming; classNa
     return (
       <span className={cn(pill, 'bg-primary text-primary-foreground', className)}>
         <Zap className="size-3" aria-hidden="true" />
-        Urgent / Today
+        {t('Urgent / Today')}
       </span>
     )
   }
@@ -18,14 +19,14 @@ export function UrgencyBadge({ timing, className }: { timing: JobTiming; classNa
     return (
       <span className={cn(pill, 'bg-secondary text-foreground', className)}>
         <CalendarClock className="size-3" aria-hidden="true" />
-        Scheduled
+        {t('Scheduled')}
       </span>
     )
   }
   return (
     <span className={cn(pill, 'bg-secondary text-muted-foreground', className)}>
       <Clock className="size-3" aria-hidden="true" />
-      Flexible
+      {t('Flexible')}
     </span>
   )
 }
@@ -40,7 +41,7 @@ export function PaymentPill({ method }: { method: PaymentMethod }) {
   return <span className={cn(pill, 'border', PAYMENT_STYLES[method])}>{PAYMENT_LABELS[method]}</span>
 }
 
-const VERIFIED_LABELS = { phone: 'Phone verified', id: 'ID verified', partner: 'Verified' }
+const VERIFIED_LABELS = { phone: t('Phone verified'), id: t('ID verified'), partner: t('Verified') }
 
 export function VerifiedBadge({ kind = 'phone', compact = false }: { kind?: keyof typeof VERIFIED_LABELS; compact?: boolean }) {
   const Icon = kind === 'id' ? ShieldCheck : BadgeCheck
@@ -107,10 +108,10 @@ export function NegotiableBadge({ className }: { className?: string }) {
         'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] dark:border-[var(--accent-border)] dark:bg-[var(--accent-soft)] dark:text-[var(--accent-ink)]',
         className,
       )}
-      aria-label="Negotiable rate"
+      aria-label={t('Negotiable rate')}
     >
       <RefreshCw className="size-3" aria-hidden="true" />
-      Negotiable
+      {t('Negotiable')}
     </span>
   )
 }

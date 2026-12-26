@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { VENUE_COPY, venueFor, venueReminder, type VenueKind } from '@/lib/venue'
@@ -43,9 +44,9 @@ export function VenuePinField({
   }
 
   const options: { key: Source; label: string; disabled?: boolean }[] = [
-    { key: 'home', label: 'Use my home pin', disabled: !homePin },
-    { key: 'custom', label: kind === 'delivery' ? 'Pick another drop-off' : 'Pick another place' },
-    ...(allowBlank ? [{ key: 'none' as const, label: 'No fixed place' }] : []),
+    { key: 'home', label: t('Use my home pin'), disabled: !homePin },
+    { key: 'custom', label: kind === 'delivery' ? t('Pick another drop-off') : t('Pick another place') },
+    ...(allowBlank ? [{ key: 'none' as const, label: t('No fixed place') }] : []),
   ]
 
   return (
@@ -94,7 +95,7 @@ export function SaveHomePinCheckbox({ checked, onChange }: { checked: boolean; o
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
       />
-      Save as my default home pin
+      {t('Save as my default home pin')}
     </label>
   )
 }
