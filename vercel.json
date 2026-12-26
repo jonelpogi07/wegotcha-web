@@ -14,6 +14,17 @@
   ],
   "rewrites": [
     {
+      "source": "/:kind(merchants|services|properties)/:id(\\d+)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|facebookcatalog|meta-externalagent|Twitterbot|WhatsApp|TelegramBot|Viber|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Pinterest).*"
+        }
+      ],
+      "destination": "/api/preview?kind=:kind&id=:id"
+    },
+    {
       "source": "/((?!.*\\..*).*)",
       "destination": "/"
     }

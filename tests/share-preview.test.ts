@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+// @ts-expect-error a plain JS file that Vercel runs
+import { GET, previewHtml } from '../api/preview.js'
+
+test('a shared store shows its own name, words and photo', () => {
+  const html = previewHtml('merchants', '5', { name: 'Anupul Bakery', tagline: 'Fresh pandesal', barangay: 'Anupul', city: 'Bamban', bannerImage: 'https://res.cloudinary.com/x/image/upload/v1/a.png' })
+  assert.match(html, /og:title" content="Anupul Bakery on wegotcha"/)
+  assert.match(html, /og:description" content="Fresh pandesal · Anupul, Bamban"/)
+  assert.match(html, /og:image" content="https:\/\/res\.cloudinary\.com\/x\/image\/upload\/c_fill,w_1200,h_630,q_auto,f_jpg\/v1\/a\.png"/)
+  assert.match(html, /og:url" content="https:\/\/wegotcha\.vercel\.app\/merchants\/5"/)
+})
+
+test('a name cannot add code to the page, and no photo gives the icon', () => {
+  const html = previewHtml('services', '5', { name: '"><script>alert(1)</script>', bio: "it's", thumbnailImage: 'https://evil.example/x.png' })
+  assert.doesNotMatch(html, /<script>/)
+  assert.match(html, /apple-touch-icon\.png/)
+})
+
+test('a hidden or missing place gets the general card, and a bad link is refused', async () => {
+  assert.match(previewHtml('merchants', '5', null), /For everything you need, wegotcha!/)
+  assert.equal((await GET(new Request('https://x.test/api/preview?kind=users&id=1'))).status, 404)
+  assert.equal((await GET(new Request('https://x.test/api/preview?kind=merchants&id=1/../2'))).status, 404)
+})
+
+test('only link readers are sent to the card, before the rule that serves the website', () => {
+  const { rewrites } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+  const reader = new RegExp(`^${rewrites[0].has[0].value}$`)
+  assert.equal(rewrites[0].destination, '/api/preview?kind=:kind&id=:id')
+  for (const agent of ['facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', 'WhatsApp/2.23', 'TelegramBot (like TwitterBot)', 'Viber']) assert.match(agent, reader)
+  assert.doesNotMatch('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/480]', reader)
+})

@@ -16,7 +16,7 @@ import { refillBasket, refillNote } from '@/lib/order-again'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useGoBack } from '@/hooks/use-go-back'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
-import { SaveButton } from '@/components/listing-actions'
+import { SaveButton, ShareButton } from '@/components/listing-actions'
 import { ReportListingButton } from '@/components/listing-report-button'
 import { BrandLoader } from '@/components/brand-loader'
 
@@ -72,6 +72,7 @@ export function MerchantDetailPage() {
         title={merchant.name}
         action={
           <>
+            <ShareButton path={`/merchants/${merchant.id}`} name={merchant.name} />
             <SaveButton kind="MERCHANT" id={merchant.id} name={merchant.name} />
             <GigCoinBadge />
             <Button variant="ghost" size="icon-sm" aria-label="Back" onClick={handleBack} className="ml-2">

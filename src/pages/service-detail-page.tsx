@@ -13,7 +13,7 @@ import { SERVICE_CATEGORY_LABELS } from '@/lib/format'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useGoBack } from '@/hooks/use-go-back'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
-import { SaveButton } from '@/components/listing-actions'
+import { SaveButton, ShareButton } from '@/components/listing-actions'
 import { ReportListingButton } from '@/components/listing-report-button'
 import { BrandLoader } from '@/components/brand-loader'
 
@@ -53,6 +53,7 @@ export function ServiceDetailPage() {
         title={provider.name}
         action={
           <>
+            <ShareButton path={`/services/${provider.id}`} name={provider.name} />
             <SaveButton kind="SERVICE" id={provider.id} name={provider.name} />
             <GigCoinBadge />
             <Button variant="ghost" size="icon-sm" aria-label="Back" onClick={handleBack} className="ml-2">

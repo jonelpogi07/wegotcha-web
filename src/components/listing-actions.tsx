@@ -1,11 +1,32 @@
 import { useState } from 'react'
-import { Heart } from 'lucide-react'
+import { Heart, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useFavorites } from '@/hooks/use-api'
 import type { BusinessKind } from '@/lib/staff'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
+
+/** The phone's own share list, or a copied link where the browser has none. */
+export function ShareButton({ path, name }: { path: string; name: string }) {
+  async function share() {
+    const url = window.location.origin + path
+    try {
+      if (navigator.share) await navigator.share({ title: `${name} on wegotcha`, url })
+      else {
+        await navigator.clipboard.writeText(url)
+        toast.success('Link copied')
+      }
+    } catch (cause) {
+      if (!(cause instanceof Error && cause.name === 'AbortError')) toast.error('Could not share it', { description: url })
+    }
+  }
+  return (
+    <Button variant="ghost" className="size-11 p-0" aria-label={`Share ${name}`} onClick={() => void share()}>
+      <Share2 className="size-5" aria-hidden="true" />
+    </Button>
+  )
+}
 
 /** The heart on a store, service or stay page. Hidden until the saved list is known, so it never shows the wrong state. */
 export function SaveButton({ kind, id, name }: { kind: BusinessKind; id: number; name: string }) {
