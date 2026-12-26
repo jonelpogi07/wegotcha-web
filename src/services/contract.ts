@@ -128,8 +128,10 @@ export interface WegotchaApi {
     requestEmailCode(email: string): Promise<void>
     /** POST /auth/register */
     register(req: RegisterRequest): Promise<AuthResponse>
-    /** POST /auth/forgot-password */
+    /** POST /auth/forgot-password: emails a code if the account exists. */
     forgotPassword(req: ForgotPasswordRequest): Promise<void>
+    /** POST /auth/reset-password: sets the new password and logs in. */
+    resetPassword(req: { email: string; code: string; password: string }): Promise<AuthResponse>
   }
   users: {
     /** GET /users/me */

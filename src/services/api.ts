@@ -204,6 +204,7 @@ const springBootApi: WegotchaApi = {
     requestEmailCode: (email) => data(http.post<void>('/auth/email-code', { email })),
     register: (req) => data(http.post<AuthResponse>('/auth/register', mapRegisterRequest(req))).then(mapAuthResponse),
     forgotPassword: (req) => data(http.post<void>('/auth/forgot-password', req)),
+    resetPassword: (req) => data(http.post<AuthResponse>('/auth/reset-password', req)),
   },
   users: {
     me: () => data(http.get<UserDTO>('/users/me')).then(mapUserDTO),

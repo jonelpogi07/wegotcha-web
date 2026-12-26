@@ -13,7 +13,7 @@ import { useDocumentTitle } from '@/hooks/use-document-title'
 import { LegalLinks } from '@/components/legal/legal-page'
 import { LEGAL_VERSION } from '@/lib/legal'
 
-type Mode = 'login' | 'register'
+type Mode = 'login' | 'register' | 'reset'
 
 export function LoginPage() {
   const [params] = useSearchParams()
@@ -22,7 +22,7 @@ export function LoginPage() {
   const redirect = params.get('redirect') || '/explore'
 
   const [mode, setMode] = useState<Mode>('login')
-  useDocumentTitle(mode === 'login' ? 'Log In' : 'Sign Up')
+  useDocumentTitle(mode === 'login' ? 'Log In' : mode === 'reset' ? 'New Password' : 'Sign Up')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
@@ -53,13 +53,14 @@ export function LoginPage() {
   }
 
   // The code belongs to one email, so changing the email asks for a new one.
-  const waitingForCode = mode === 'register' && codeSentTo !== null && codeSentTo === email.trim()
+  const waitingForCode = mode !== 'login' && codeSentTo !== null && codeSentTo === email.trim()
 
   async function sendCode() {
     setError(null)
     setSubmitting('code')
     try {
-      await api.auth.requestEmailCode(email.trim())
+      if (mode === 'reset') await api.auth.forgotPassword({ email: email.trim() })
+      else await api.auth.requestEmailCode(email.trim())
       setCodeSentTo(email.trim())
       setEmailCode('')
     } catch (e) {
@@ -72,8 +73,8 @@ export function LoginPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
-    if (mode === 'register') {
-      if (!acceptedLegal) {
+    if (mode !== 'login') {
+      if (mode === 'register' && !acceptedLegal) {
         setError('Please confirm that you are 18 or older and agree to the Terms and Privacy Policy.')
         setSubmitting(null)
         return
@@ -96,6 +97,8 @@ export function LoginPage() {
     void finish(
       mode === 'login'
         ? api.auth.login({ email, password })
+        : mode === 'reset'
+        ? api.auth.resetPassword({ email: email.trim(), code: emailCode, password })
         : api.auth.register({
             email: email.trim(),
             password,
@@ -121,11 +124,13 @@ export function LoginPage() {
       <div className="mt-8 flex flex-col gap-2">
         <BrandLogo />
         <h1 className="mt-4 text-balance text-3xl leading-tight font-extrabold">
-          {mode === 'login' ? 'Raket sa kanto, kita agad.' : 'Gumawa ng account.'}
+          {mode === 'login' ? 'Raket sa kanto, kita agad.' : mode === 'reset' ? 'Set a new password.' : 'Gumawa ng account.'}
         </h1>
         <p className="text-sm text-muted-foreground">
           {mode === 'login'
             ? 'Find side-hustles and helpers right in your barangay.'
+            : mode === 'reset'
+            ? 'Type your email and a new password. We email you a code to confirm it is you.'
             : 'Mag-post ng gig o mag-apply sa loob ng isang minuto.'}
         </p>
       </div>
@@ -198,7 +203,7 @@ export function LoginPage() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{mode === 'reset' ? 'New password' : 'Password'}</Label>
           <div className="relative">
             <Input
               id="password"
@@ -207,7 +212,7 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={6}
+              minLength={mode === 'login' ? 6 : 8}
               className="h-11 bg-card pr-11"
             />
             <button
@@ -220,13 +225,22 @@ export function LoginPage() {
             </button>
           </div>
           {mode === 'login' && (
-            <p className="self-end text-xs text-muted-foreground">
-              Forgot your password? Ask an admin to reset it for you.
-            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('reset')
+                setPassword('')
+                setConfirmPassword('')
+                setError(null)
+              }}
+              className="min-h-11 self-end text-sm font-semibold underline"
+            >
+              Forgot password?
+            </button>
           )}
         </div>
 
-        {mode === 'register' ? (
+        {mode !== 'login' ? (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="confirmPassword">Confirm password</Label>
             <div className="relative">
@@ -276,7 +290,7 @@ export function LoginPage() {
           <div className="flex flex-col gap-1.5 rounded-xl border bg-card p-3">
             <Label htmlFor="emailCode">Email code</Label>
             <p role="status" className="text-sm break-words text-muted-foreground">
-              We sent a 6-digit code to {codeSentTo}. Check your spam folder too. It works for 15 minutes.
+              {mode === 'reset' ? `If ${codeSentTo} has an account, we sent it a 6-digit code.` : `We sent a 6-digit code to ${codeSentTo}.`} Check your spam folder too. It works for 15 minutes.
             </p>
             <Input
               id="emailCode"
@@ -310,7 +324,7 @@ export function LoginPage() {
           disabled={submitting !== null || (mode === 'register' && !acceptedLegal)}
         >
           {submitting !== null ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-          {mode === 'login' ? 'Log in' : waitingForCode ? 'Create account' : 'Send code to my email'}
+          {mode === 'login' ? 'Log in' : waitingForCode ? (mode === 'reset' ? 'Save new password' : 'Create account') : 'Send code to my email'}
         </Button>
       </form>
 

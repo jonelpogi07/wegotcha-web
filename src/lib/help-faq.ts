@@ -72,7 +72,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'password',
     question: 'What if I forgot my password?',
     answer:
-      'Ask an admin to reset it: email support from the email of your account. If you still know your password, open Profile, then Account and security, then Change password.',
+      'On the log in screen, tap Forgot password? and we email you a 6-digit code. Type the code and your new password. This logs your account out on every other device. If you still know your password, open Profile, then Account and security, then Change password.',
     link: { to: '/profile/account', label: 'Open Account and security' },
   },
   {
