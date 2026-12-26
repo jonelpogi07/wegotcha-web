@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { LOCATIONS } from '@/lib/locations'
 import { cn } from '@/lib/utils'
@@ -19,8 +20,8 @@ export function LocationSelect({
   value,
   onValueChange,
   includeAll = false,
-  allLabel = 'All locations',
-  ariaLabel = 'Barangay / City',
+  allLabel = t('All locations'),
+  ariaLabel = t('Barangay / City'),
   required = false,
   disabled = false,
   className,
@@ -31,7 +32,7 @@ export function LocationSelect({
     ? allLabel
     : selectedLocation
       ? `${selectedLocation.barangay}, ${selectedLocation.city}`
-      : 'Choose a place'
+      : t('Choose a place')
 
   return (
     <Select

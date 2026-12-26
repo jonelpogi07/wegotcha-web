@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
@@ -66,12 +67,12 @@ function SheetContent({
                 variant="ghost"
                 className="absolute top-4 right-4 size-8 rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                 size="icon-sm"
-                aria-label="Close"
+                aria-label={t('Close')}
               />
             }
           >
             <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t('Close')}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

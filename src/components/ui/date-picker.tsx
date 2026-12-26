@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Calendar, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -61,7 +62,7 @@ export function DatePicker({
   min,
   max,
   disabled = false,
-  placeholder = 'Select date',
+  placeholder = t('Select date'),
   className,
   'aria-label': ariaLabel,
   'aria-invalid': ariaInvalid,
@@ -135,7 +136,7 @@ export function DatePicker({
         {value ? (
           <button
             type="button"
-            aria-label="Clear selected date"
+            aria-label={t('Clear selected date')}
             disabled={disabled}
             onClick={() => onChange('')}
             className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
@@ -147,7 +148,7 @@ export function DatePicker({
 
       <DialogContent className="max-h-[calc(100dvh-1.5rem)] max-w-[calc(100%-1rem)] gap-3 overflow-y-auto p-4 sm:max-w-sm">
         <DialogHeader className="pr-10">
-          <DialogTitle>Choose a date</DialogTitle>
+          <DialogTitle>{t('Choose a date')}</DialogTitle>
           <DialogDescription>Select a date or use one of the quick actions below.</DialogDescription>
         </DialogHeader>
 
@@ -156,7 +157,7 @@ export function DatePicker({
             type="button"
             variant="outline"
             size="icon-sm"
-            aria-label="Previous month"
+            aria-label={t('Previous month')}
             className="size-9 shrink-0 rounded-xl"
             onClick={() => setVisibleMonth(new Date(year, month - 1, 1))}
           >
@@ -168,7 +169,7 @@ export function DatePicker({
               if (nextMonth !== null) setVisibleMonth(new Date(year, Number(nextMonth), 1))
             }}
           >
-            <SelectTrigger aria-label="Month" className="h-9 min-w-0 flex-1 rounded-xl px-2">
+            <SelectTrigger aria-label={t('Month')} className="h-9 min-w-0 flex-1 rounded-xl px-2">
               <SelectValue>{visibleMonth.toLocaleDateString('en-US', { month: 'long' })}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -185,7 +186,7 @@ export function DatePicker({
               if (nextYear !== null) setVisibleMonth(new Date(Number(nextYear), month, 1))
             }}
           >
-            <SelectTrigger aria-label="Year" className="h-9 w-24 shrink-0 rounded-xl px-2">
+            <SelectTrigger aria-label={t('Year')} className="h-9 w-24 shrink-0 rounded-xl px-2">
               <SelectValue>{year}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -200,7 +201,7 @@ export function DatePicker({
             type="button"
             variant="outline"
             size="icon-sm"
-            aria-label="Next month"
+            aria-label={t('Next month')}
             className="size-9 shrink-0 rounded-xl"
             onClick={() => setVisibleMonth(new Date(year, month + 1, 1))}
           >

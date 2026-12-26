@@ -503,7 +503,7 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
 
 export const VOICE_SEARCH_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   {
-    title: 'Tap the search-bar mic',
+    title: t('Tap the search-bar mic'),
     description: t('Tap the microphone inside the Explore search bar and speak your search. The listening indicator shows while your speech is being captured.'),
     icon: Mic,
     badge: t('Voice Search'),

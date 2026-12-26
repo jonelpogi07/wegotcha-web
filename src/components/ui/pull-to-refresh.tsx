@@ -1,3 +1,4 @@
+import { t } from '@/lib/t'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -197,7 +198,7 @@ export function PullToRefresh({
             strokeWidth={2.25}
             aria-hidden="true"
           />
-          <span className="sr-only">{refreshing ? 'Refreshing…' : 'Pull to refresh'}</span>
+          <span className="sr-only">{refreshing ? t('Refreshing…') : t('Pull to refresh')}</span>
         </div>
       ) : null}
       {children}
