@@ -674,6 +674,8 @@ export interface ChatThreadDTO {
   hasConversation?: boolean
   /** Set once the conversation auto-closed (6 h after it ended); the thread is then read-only. */
   closedAt?: string | null
+  /** The caller is staff answering for the business owner. */
+  asStaff?: boolean | null
 }
 
 export interface ChatMessageDTO {
