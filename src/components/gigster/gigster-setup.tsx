@@ -62,7 +62,7 @@ function SetupSheet({ startDays, onClose }: { startDays: string[]; onClose: () =
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const lock = useRef(false) // flips at once so a double tap cannot save twice
-  const saved = useRef(new Set<JobCategory>()) // a retry sends only what is not saved yet
+  const saved = useRef(new Set<JobCategory | null>()) // a retry sends only what is not saved yet
   const picked = Object.keys(rates) as JobCategory[]
   const anytime = days.length >= WEEKDAYS.length
 
@@ -73,6 +73,13 @@ function SetupSheet({ startDays, onClose }: { startDays: string[]; onClose: () =
 
   function toggleDay(day: string) {
     setDays((now) => anytime ? [day] : WEEKDAYS.filter((d) => (d === day) !== now.includes(d)))
+  }
+
+  /** Closed halfway: show what was already saved. */
+  function close() {
+    if (saving) return
+    onClose()
+    if (saved.current.size) void refreshAll()
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -86,6 +93,8 @@ function SetupSheet({ startDays, onClose }: { startDays: string[]; onClose: () =
     setSaving(true)
     setError(null)
     try {
+      // An earlier try may have saved some without us hearing back: never send those twice.
+      for (const service of await api.users.myGigsterServices()) saved.current.add(service.skill)
       await api.users.updateMe({ availableDays: days })
       for (const service of services) {
         if (saved.current.has(service.skill)) continue
@@ -117,7 +126,7 @@ function SetupSheet({ startDays, onClose }: { startDays: string[]; onClose: () =
   )
 
   return (
-    <BottomSheetModal isOpen onClose={() => { if (!saving) onClose() }} title={t('Let clients book you')}>
+    <BottomSheetModal isOpen onClose={close} title={t('Let clients book you')}>
       <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4">
           <fieldset className="space-y-2">

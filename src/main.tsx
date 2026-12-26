@@ -2,6 +2,7 @@ import { language } from '@/lib/language'
 import '@/lib/old-domain-redirect'
 import '@/lib/migrate-storage'
 import { setWords } from '@/lib/t'
+import 'leaflet/dist/leaflet.css' // before index.css, which restyles the map buttons
 import './index.css'
 
 // After a release the old page files are gone from the server: reload once to get the new ones.
