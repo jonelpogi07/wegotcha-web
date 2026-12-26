@@ -1041,7 +1041,7 @@ export const tl: Record<string, string> = {
   "New Password": "Bagong password",
   "New bookings appear here for you to answer.": "Dito lalabas ang mga bagong booking na sasagutin mo.",
   "New bookings, orders and deliveries will show here.": "Dito lalabas ang mga bagong booking, order at delivery.",
-  "New gig alerts will follow these skills and days. You can add photos and details later in My gigster services.": "Susunod sa mga skill at araw na ito ang mga alert sa bagong gig. Puwede kang magdagdag ng litrato at detalye mamaya sa Mga gigster service ko.",
+  "New gig alerts will follow these skills and days. You can add photos and details later in My gigster services.": "Susunod sa mga skill at araw na ito ang mga alert sa bagong gig. Puwede kang magdagdag ng litrato at detalye mamaya sa My gigster services.",
   "New ones appear here automatically.": "Kusang lalabas dito ang mga bago.",
   "New order": "Bagong order",
   "New order available": "May bagong order",
