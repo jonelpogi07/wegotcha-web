@@ -14,7 +14,7 @@ import { RequireAuth } from '@/components/require-auth'
 import { UserAvatar } from '@/components/user-avatar'
 import { AppealModal } from '@/components/appeal-modal'
 import { CHAT_THREADS_KEY, useChatMessages, useChatThread, useChatThreads, useCrossTabRevalidation, useRefreshAll } from '@/hooks/use-api'
-import { canChat, isStayThread as isStayThreadId } from '@/lib/application-access'
+import { canChat, isOrderThread, isStayThread as isStayThreadId, isStoreThread } from '@/lib/application-access'
 import { useAuth } from '@/lib/auth'
 import { parseManilaDateTime } from '@/lib/date-time'
 import { formatClock, formatDayLabel } from '@/lib/format'
@@ -317,7 +317,7 @@ function ChatConversation() {
         <div className="flex items-center gap-2 px-4 pb-2">
           {isStayThread ? (
             <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--accent-ink)]">
-              Stay
+              {isStoreThread(thread.id) ? 'Store' : isOrderThread(thread.id) ? 'Delivery' : 'Stay'}
             </span>
           ) : thread.jobStatus === 'CANCELLED' ? (
             <ApplicationStatusBadge status="CANCELLED" />
@@ -325,7 +325,7 @@ function ChatConversation() {
             <ApplicationStatusBadge status={thread.applicationStatus} />
           )}
           {isStayThread || thread.jobId == null ? (
-            <span className="min-w-0 truncate text-xs font-medium text-muted-foreground">{thread.jobTitle}</span>
+            <span className="min-w-0 truncate text-xs font-medium text-muted-foreground">{isOrderThread(thread.id) ? (thread.jobTitle ?? '').replace(/^(Delivery|Store) · /, '') : thread.jobTitle}</span>
           ) : (
             <Link
               to={`/jobs/${thread.jobId}`}
@@ -347,7 +347,7 @@ function ChatConversation() {
               <div className="min-w-0 flex-1">
                 <p className="leading-relaxed">
                   {isStayThread
-                    ? 'Keep stay plans and changes in wegotcha, so there is a record if something goes wrong.'
+                    ? `Keep ${isOrderThread(thread.id) ? 'order' : 'stay'} plans and changes in wegotcha, so there is a record if something goes wrong.`
                     : isAccepted
                     ? 'Gig accepted — verified contact details are now shared. Keep agreements and updates in wegotcha for dispute protection.'
                     : 'Safety tip: Keep chats here for now. Once a gig is accepted, wegotcha automatically shares your contact details with your match—any personal info shared before acceptance is at your own discretion.'}

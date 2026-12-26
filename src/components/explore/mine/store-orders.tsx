@@ -2,8 +2,9 @@ import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
+import { Link } from 'react-router'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -12,6 +13,7 @@ import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useOrderRoute, useRefreshAll, useStoreOrders } from '@/hooks/use-api'
 import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, pickupReady, secondsLeft, storeReceives } from '@/lib/rider-order'
 import { ASK_OWNER } from '@/lib/staff'
+import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { MerchantOrderDTO, MerchantOrderStatus, WorkplaceDTO } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
@@ -206,6 +208,9 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
         <p className="text-xs text-muted-foreground">
           Rider: {order.rider.name}{order.rider.plateNumber ? ` · ${order.rider.plateNumber}` : ''}{order.rider.idVerified ? ' · ID verified' : ''}
         </p>
+      ) : null}
+      {order.storeChatThreadId ? (
+        <Link to={`/messages/${order.storeChatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>Message the customer</Link>
       ) : null}
       {closed && order.declineReason ? <p className="text-xs text-muted-foreground">{order.declineReason}</p> : null}
 

@@ -1599,6 +1599,8 @@ export interface MerchantOrderDTO extends RiderOrderBase {
   status: MerchantOrderStatus
   declineReason: string | null
   merchantDeadline: string | null
+  /** Chat between the client and the store; null for others, or once it closed. */
+  storeChatThreadId?: number | null
 }
 
 /** One job in a rider's feed. */
