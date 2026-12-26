@@ -12,7 +12,12 @@ import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { LegalLinks } from '@/components/legal/legal-page'
+import { AdultAndTerms } from '@/components/legal/adult-and-terms'
+import { GoogleButton } from '@/components/google-button'
+import { GoogleFinish } from '@/components/google-finish'
+import { GOOGLE_CLIENT_ID } from '@/lib/google'
 import { LEGAL_VERSION } from '@/lib/legal'
+import type { AuthResponse, GoogleLoginResponse } from '@/types'
 
 type Mode = 'login' | 'register' | 'reset'
 
@@ -36,16 +41,34 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState<'form' | 'code' | null>(null)
   const [acceptedLegal, setAcceptedLegal] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [google, setGoogle] = useState<{ idToken: string; start: GoogleLoginResponse } | null>(null)
 
-  async function finish(promise: Promise<Awaited<ReturnType<typeof api.auth.login>>>) {
+  async function enter(res: AuthResponse) {
+    await signIn(res)
+    toast.success(t('Welcome, {0}!', res.user.firstName || res.user.fullName.split(' ')[0]), {
+      description: t('You are signed in and ready to find or post gigs.'),
+    })
+    navigate(redirect, { replace: true })
+  }
+
+  async function finish(promise: Promise<AuthResponse>) {
     setError(null)
     try {
-      const res = await promise
-      await signIn(res)
-      toast.success(t('Welcome, {0}!', res.user.firstName || res.user.fullName.split(' ')[0]), {
-        description: t('You are signed in and ready to find or post gigs.'),
-      })
-      navigate(redirect, { replace: true })
+      await enter(await promise)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t('Something went wrong.'))
+    } finally {
+      setSubmitting(null)
+    }
+  }
+
+  async function onGoogle(idToken: string) {
+    setError(null)
+    setSubmitting('form')
+    try {
+      const start = await api.auth.google({ idToken })
+      if (start.auth) await enter(start.auth)
+      else setGoogle({ idToken, start })
     } catch (e) {
       setError(e instanceof Error ? e.message : t('Something went wrong.'))
     } finally {
@@ -125,16 +148,31 @@ export function LoginPage() {
       <div className="mt-8 flex flex-col gap-2">
         <BrandLogo />
         <h1 className="mt-4 text-balance text-3xl leading-tight font-extrabold">
-          {mode === 'login' ? t('Raket sa kanto, kita agad.') : mode === 'reset' ? t('Set a new password.') : t('Gumawa ng account.')}
+          {google ? t('Almost done.') : mode === 'login' ? t('Raket sa kanto, kita agad.') : mode === 'reset' ? t('Set a new password.') : t('Gumawa ng account.')}
         </h1>
         <p className="text-sm text-muted-foreground">
-          {mode === 'login'
+          {google
+            ? t('Check your details to finish.')
+            : mode === 'login'
             ? t('Find side-hustles and helpers right in your barangay.')
             : mode === 'reset'
             ? t('Type your email and a new password. We email you a code to confirm it is you.')
             : t('Mag-post ng gig o mag-apply sa loob ng isang minuto.')}
         </p>
       </div>
+
+      {google ? (
+        <GoogleFinish idToken={google.idToken} start={google.start} onDone={enter} onBack={() => setGoogle(null)} />
+      ) : (
+        <>
+      {GOOGLE_CLIENT_ID && mode !== 'reset' ? (
+        <div className="mt-6 flex flex-col gap-4">
+          <GoogleButton onToken={(idToken) => void onGoogle(idToken)} />
+          <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+            {t('or use your email')}
+          </p>
+        </div>
+      ) : null}
 
       <div role="tablist" aria-label={t('Account')} className="mt-6 grid grid-cols-2 rounded-xl bg-secondary p-1">
         {(['login', 'register'] as const).map((m) => (
@@ -270,21 +308,7 @@ export function LoginPage() {
           </div>
         ) : null}
         {mode === 'register' ? (
-          <label className="flex items-start gap-2 text-sm text-muted-foreground">
-            <input
-              type="checkbox"
-              checked={acceptedLegal}
-              onChange={(e) => setAcceptedLegal(e.target.checked)}
-              className="mt-0.5 size-4 shrink-0 accent-[var(--accent-primary)]"
-              required
-            />
-            <span>
-              {t('I am 18 or older and I agree to the')}{' '}
-              <Link to="/terms" className="font-semibold text-foreground underline">{t('Terms')}</Link>{' '}{t('and')}{' '}
-              <Link to="/privacy" className="font-semibold text-foreground underline">{t('Privacy Policy')}</Link>{t(', and I have read the')}{' '}
-              <Link to="/guidelines" className="font-semibold text-foreground underline">{t('Guidelines')}</Link>.
-            </span>
-          </label>
+          <AdultAndTerms checked={acceptedLegal} onChange={setAcceptedLegal} />
         ) : null}
         {waitingForCode ? (
           <div className="flex flex-col gap-1.5 rounded-xl border bg-card p-3">
@@ -327,6 +351,8 @@ export function LoginPage() {
           {mode === 'login' ? t('Log in') : waitingForCode ? (mode === 'reset' ? t('Save new password') : t('Create account')) : t('Send code to my email')}
         </Button>
       </form>
+        </>
+      )}
 
       <LegalLinks className="mt-6 self-center" />
     </div>

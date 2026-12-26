@@ -72,7 +72,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'password',
     question: 'What if I forgot my password?',
     answer:
-      'On the log in screen, tap Forgot password? and we email you a 6-digit code. Type the code and your new password. This logs your account out on every other device. If you still know your password, open Profile, then Account and security, then Change password.',
+      'On the log in screen, tap Forgot password? and we email you a 6-digit code. Type the code and your new password. This logs your account out on every other device. If you joined with Google, tap Continue with Google instead. If you still know your password, open Profile, then Account and security, then Change password.',
     link: { to: '/profile/account', label: 'Open Account and security' },
   },
   {
@@ -138,7 +138,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'delete-account',
     question: 'How do I delete my account?',
     answer:
-      'Go to Profile, then Account and security, then Delete account. Type your password to confirm. You must have no open gig, order, booking, report or appeal. Any GigCoins left are given up, and you confirm this in the dialog. The account is erased and disabled; ledger and safety records stay.',
+      'Go to Profile, then Account and security, then Delete account. Type your password to confirm, or choose your Google account if you joined with Google. You must have no open gig, order, booking, report or appeal. Any GigCoins left are given up, and you confirm this in the dialog. The account is erased and disabled; ledger and safety records stay.',
     link: { to: '/profile/account', label: 'Open Account and security' },
   },
   {

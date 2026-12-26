@@ -219,7 +219,7 @@ function Account({ user }: { user: UserDTO }) {
     <>
       <Button variant="outline" className="h-11 w-full justify-start" onClick={() => setChangingPassword(true)}>
         <KeyRound aria-hidden="true" />
-        {t('Change password')}
+        {user.hasPassword === false ? t('Set a password') : t('Change password')}
       </Button>
       {user.role !== 'ADMIN' ? (
         <>

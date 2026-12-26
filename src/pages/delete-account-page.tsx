@@ -12,7 +12,7 @@ export function DeleteAccountPage() {
           items={[
             t('Log in to the wegotcha app or this website.'),
             t('Open Profile, then Account and security, then tap Delete account.'),
-            t('Type your password to confirm. Finish any open gig, order, booking or report first.'),
+            t('Type your password to confirm, or choose your Google account if you joined with Google. Finish any open gig, order, booking or report first.'),
           ]}
         />
         <Link to="/profile/account" className="font-semibold text-foreground underline">{t('Go to Account and security')}</Link>

@@ -40,6 +40,7 @@ import type {
   ApplicationDTO,
   AppealDTO,
   AuthResponse,
+  GoogleLoginResponse,
   ChatMessageDTO,
   ChatThreadDTO,
   NotificationDTO,
@@ -207,6 +208,7 @@ const springBootApi: WegotchaApi = {
     login: (req) => data(http.post<AuthResponse>('/auth/login', mapLoginRequest(req))).then(mapAuthResponse),
     requestEmailCode: (email) => data(http.post<void>('/auth/email-code', { email })),
     register: (req) => data(http.post<AuthResponse>('/auth/register', mapRegisterRequest(req))).then(mapAuthResponse),
+    google: (req) => data(http.post<GoogleLoginResponse>('/auth/google', req)).then((r) => ({ ...r, auth: r.auth ? mapAuthResponse(r.auth) : null })),
     forgotPassword: (req) => data(http.post<void>('/auth/forgot-password', req)),
     resetPassword: (req) => data(http.post<AuthResponse>('/auth/reset-password', req)).then(mapAuthResponse),
   },
@@ -232,8 +234,8 @@ const springBootApi: WegotchaApi = {
       http
         .get<Blob>('/users/me/export', { responseType: 'blob' })
         .then((response) => response.data),
-    deleteAccount: (password: string, forfeitGigCoins = false) =>
-      data(http.delete<void>('/users/me', { data: { password, forfeitGigCoins } })),
+    deleteAccount: (proof, forfeitGigCoins = false) =>
+      data(http.delete<void>('/users/me', { data: { ...proof, forfeitGigCoins } })),
   },
   reports: {
     createTarget: (req: CreateTargetReportRequest) =>

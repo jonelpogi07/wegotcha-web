@@ -16,6 +16,7 @@ export function PrivacyPage() {
         <LegalList
           items={[
             'Profile details: name, email, photo and bio. We ask for your phone number at your first order, booking or gig post, and your barangay and city when you verify your ID or save them in your profile.',
+            'If you use Continue with Google: your name, your email and an ID number for your Google account. We never get your Google password, contacts or files.',
             'Your home pin and the location of gigs, orders and bookings you post or accept.',
             'Voice input: when you use voice-to-gig, your speech is turned into text to fill the gig form.',
             'Your vehicle details when you apply as a rider, and one GCash account (name, number and QR code) if people pay you.',
@@ -72,7 +73,7 @@ export function PrivacyPage() {
         <LegalList
           items={[
             'Download my data: your Profile page gives you a JSON file with your account data.',
-            'Delete account: your Profile page erases and disables the account after you type your password.',
+            'Delete account: your Profile page erases and disables the account after you type your password or confirm with Google.',
             'Report or block: use the report and block buttons to stop contact from another user.',
           ]}
         />

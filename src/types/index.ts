@@ -121,6 +121,8 @@ export interface UserSummaryDTO {
 }
 
 export interface UserDTO extends UserSummaryDTO {
+  /** False when they joined with Google and have not set a password. */
+  hasPassword?: boolean
   email: string | null
   phone?: string | null
   /** Raw backend avatar field. `avatarUrl` is derived from this in the mapper. */
@@ -823,6 +825,27 @@ export interface CrashReportDTO {
 export interface ForgotPasswordRequest {
   email: string
 }
+
+export interface GoogleLoginRequest {
+  idToken: string
+  firstName?: string
+  lastName?: string
+  adult?: boolean
+  acceptedTermsVersion?: string
+  emailCode?: string
+}
+
+/** NEW: ask for name, age and terms. CODE_NEEDED: a code was emailed. auth comes only with SIGNED_IN. */
+export interface GoogleLoginResponse {
+  status: 'SIGNED_IN' | 'NEW' | 'CODE_NEEDED'
+  auth: AuthResponse | null
+  email: string
+  firstName: string
+  lastName: string
+}
+
+/** What proves that the owner is deleting the account. */
+export type DeleteProof = { password: string } | { googleIdToken: string }
 
 export interface AuthResponse {
   accessToken: string

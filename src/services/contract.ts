@@ -83,6 +83,9 @@ import type {
   CrashReportDTO,
   PromoCodeDTO,
   ForgotPasswordRequest,
+  DeleteProof,
+  GoogleLoginRequest,
+  GoogleLoginResponse,
   GigcoinTopupRequestDTO,
   JobPostDTO,
   NoShowReport,
@@ -133,6 +136,8 @@ export interface WegotchaApi {
     requestEmailCode(email: string): Promise<void>
     /** POST /auth/register */
     register(req: RegisterRequest): Promise<AuthResponse>
+    /** POST /auth/google: only the token first, then what the answer asks for. */
+    google(req: GoogleLoginRequest): Promise<GoogleLoginResponse>
     /** POST /auth/forgot-password: emails a code if the account exists. */
     forgotPassword(req: ForgotPasswordRequest): Promise<void>
     /** POST /auth/reset-password: sets the new password and logs in. */
@@ -164,7 +169,7 @@ export interface WegotchaApi {
     /** GET /users/me/export — the account data as a JSON file. */
     exportMyData(): Promise<Blob>
     /** DELETE /users/me — anonymizes and disables the account. */
-    deleteAccount(password: string, forfeitGigCoins?: boolean): Promise<void>
+    deleteAccount(proof: DeleteProof, forfeitGigCoins?: boolean): Promise<void>
   }
   reports: {
     /** POST /reports/target — report a user profile or a listing. */

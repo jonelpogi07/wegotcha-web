@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { GoogleButton } from '@/components/google-button'
 import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
 
@@ -24,6 +25,8 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
   const [forfeit, setForfeit] = useState(false)
   const navigate = useNavigate()
   const [password, setPassword] = useState('')
+  const [googleIdToken, setGoogleIdToken] = useState('')
+  const byGoogle = user?.hasPassword === false
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -31,11 +34,12 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
     setLoading(true)
     setError(null)
     try {
-      await api.users.deleteAccount(password, forfeit)
+      await api.users.deleteAccount(byGoogle ? { googleIdToken } : { password }, forfeit)
       toast.success(t('Your account was deleted'))
       signOut()
       navigate('/login', { replace: true })
     } catch (e) {
+      setGoogleIdToken('')
       setError(e instanceof Error ? e.message : t('Could not delete your account. Try again.'))
     } finally {
       setLoading(false)
@@ -51,6 +55,12 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
             {t('This cannot be undone. Your photo, bio, phone, email, home pin and devices are erased, and the account is disabled. The name shown on old gigs, orders and reports becomes "Deleted user". GigCoin and safety records stay.')}
           </DialogDescription>
         </DialogHeader>
+        {byGoogle ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm">{googleIdToken ? t('Google confirmed it is you.') : t('Choose your Google account to confirm.')}</p>
+            {googleIdToken ? null : <GoogleButton onToken={setGoogleIdToken} />}
+          </div>
+        ) : (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="delete-password">{t('Type your password to confirm')}</Label>
           <Input
@@ -62,6 +72,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
             className="h-11 bg-card"
           />
         </div>
+        )}
         {coins > 0 ? (
           <label className="flex items-start gap-2 text-sm">
             <input
@@ -89,7 +100,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
             variant="destructive"
             className="h-11 font-bold"
             onClick={confirm}
-            disabled={loading || password.length === 0 || (coins > 0 && !forfeit)}
+            disabled={loading || (byGoogle ? !googleIdToken : password.length === 0) || (coins > 0 && !forfeit)}
           >
             {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {t('Delete account')}
