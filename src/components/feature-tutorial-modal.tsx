@@ -310,7 +310,7 @@ export const VOICE_TO_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   },
   {
     title: t('Mention the details you know'),
-    description: t('Say the task, budget, barangay or landmark, day, and payment method. As you speak, the live detection blocks light up with details the app recognizes.'),
+    description: t('Say the task, budget, place or landmark, day, and payment method. As you speak, the live detection blocks light up with details the app recognizes.'),
     icon: Sparkles,
     visual: (
       <div className="grid grid-cols-2 gap-2">
@@ -355,7 +355,7 @@ export const VOICE_TO_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
 export const APPLY_TO_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   {
     title: t('Check the gig details and pay'),
-    description: t('Review the runner fee or budget, payment method, schedule, barangay or location, and the task or order details before you apply.'),
+    description: t('Review the runner fee or budget, payment method, schedule, distance, and the task or order details before you apply.'),
     icon: Wallet,
     badge: t('Apply to Gig'),
     visual: (

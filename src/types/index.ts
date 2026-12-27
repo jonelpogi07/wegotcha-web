@@ -168,6 +168,8 @@ export interface JobPostDTO {
   paymentMethods: PaymentMethod[]
   barangay: string
   city: string
+  /** False: the gig has no fixed place. The exact place is `location`, sent only after both accept. */
+  hasPlace?: boolean | null
   landmark: string
   timing: JobTiming
   scheduledAt: string | null
@@ -1046,9 +1048,8 @@ export interface JobSearchParams {
   page?: number
   size?: number
   sort?: string
-  /** Barangay and city of the logged-in user; the only place filter. */
-  barangay?: string
-  city?: string
+  /** Only gigs within this many km of the viewer's home pin. */
+  maxKm?: number
 }
 
 /** A selectable barangay/city with approximate coordinates. */
@@ -1063,6 +1064,8 @@ export interface NearbyGigsterDTO {
   fullName: string
   avatarUrl: string | null
   bio: string | null
+  /** Whole km from the viewer's home pin; null without both pins. */
+  distanceKm?: number | null
   barangay: string
   city: string
   ratingAverage: number

@@ -1,4 +1,5 @@
 import { t } from '@/lib/t'
+import { gigPlace } from '@/lib/geo'
 import { CodeButton } from '@/components/arrival-code'
 import { awaitingArrival, cancelGigNote, declinedLine, isDirectBooking, isServiceBooking, noShowRefundNote } from '@/lib/service-booking'
 import { useCallback, useState } from 'react'
@@ -296,7 +297,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
           {job.isNegotiable && <NegotiableBadge />}
           <span className="inline-flex items-center gap-1">
             <MapPin className="size-3" aria-hidden="true" />
-            {job.barangay}
+            {job.landmark || gigPlace({ hasPlace: job.hasPlace })}
           </span>
           <span>{formatSchedule(job)}</span>
         </div>

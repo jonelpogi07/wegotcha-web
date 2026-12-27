@@ -4,14 +4,13 @@ import { createPortal } from 'react-dom'
 import { LayoutGrid, SlidersHorizontal } from 'lucide-react'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
-import { LocationSelect } from '@/components/ui/location-select'
+import { DistanceChoice } from '@/components/location/distance-choice'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Slider } from '@/components/ui/slider'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { GIG_CATEGORIES, CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatPeso, RATE_TYPE_LABELS, TIMING_LABELS, WEEKDAYS } from '@/lib/format'
-import { LOCATIONS } from '@/lib/locations'
 import { cn } from '@/lib/utils'
-import type { JobCategory, JobTiming, CompensationType, GigsterRateType, LocationOption } from '@/types'
+import type { JobCategory, JobTiming, CompensationType, GigsterRateType } from '@/types'
 
 export function CategoryPills({
   value,
@@ -143,26 +142,23 @@ export function FilterButton({
   filters,
   onChange,
   mode = 'gigs',
-  location,
-  onLocationChange,
-  isAnyLocation = false,
+  maxKm,
+  onMaxKmChange,
   category,
   onCategoryChange,
 }: {
   filters: FeedFilters
   onChange: (f: FeedFilters) => void
   mode?: 'gigs' | 'gigsters' | 'catalog'
-  location?: LocationOption | null
-  onLocationChange?: (loc: LocationOption | null) => void
-  isAnyLocation?: boolean
+  maxKm: number | null
+  onMaxKmChange: (km: number | null) => void
   /** Shared category state, kept in sync with the chip bar. */
   category?: JobCategory
   onCategoryChange?: (category: JobCategory | undefined) => void
 }) {
   const [open, setOpen] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<JobCategory | undefined>(category)
-  const locationValue = (loc: LocationOption | null) => (loc ? `${loc.barangay}|${loc.city}` : '')
-  const [selectedLocation, setSelectedLocation] = useState<string>(locationValue(location ?? null))
+  const [selectedKm, setSelectedKm] = useState(maxKm)
   const [minPay, setMinPay] = useState(filters.minPay ?? 0)
   const [selectedDays, setSelectedDays] = useState<string[]>(filters.availableDays ?? [])
   const [selectedSchedule, setSelectedSchedule] = useState<JobTiming[]>(filters.timing ?? [])
@@ -175,7 +171,7 @@ export function FilterButton({
   const activeCount =
     Number(mode !== 'catalog' && category != null) +
     Number(mode === 'gigs' && filters.minPay != null) +
-    Number(location !== null) +
+    Number(maxKm != null) +
     Number(mode === 'gigsters' && selectedDays.length > 0) +
     Number(mode === 'gigsters' && filters.rateType.length > 0) +
     Number(mode === 'gigs' && (filters.timing?.length ?? 0) > 0) +
@@ -214,7 +210,7 @@ export function FilterButton({
     setSelectedCompensationTypes(filters.compensationTypes ?? [])
     setSelectedRateTypes(filters.rateType ?? [])
     setIsNegotiable(filters.isNegotiable ?? false)
-    setSelectedLocation(isAnyLocation ? '' : locationValue(location ?? null))
+    setSelectedKm(maxKm)
     setOpen(true)
   }
 
@@ -229,16 +225,7 @@ export function FilterButton({
       isNegotiable: mode === 'gigs' && isNegotiable ? true : undefined,
     })
     setOpen(false)
-    const appliedLocation = isAnyLocation ? '' : locationValue(location ?? null)
-    if (onLocationChange && selectedLocation !== appliedLocation) {
-      if (selectedLocation === '') {
-        onLocationChange(null)
-        return
-      }
-      const [barangay, city] = selectedLocation.split('|')
-      const opt = LOCATIONS.find((o) => o.barangay === barangay && o.city === city)
-      if (opt) onLocationChange(opt)
-    }
+    onMaxKmChange(selectedKm)
   }
 
   return (
@@ -268,27 +255,12 @@ export function FilterButton({
               {mode === 'gigsters'
                 ? t('Narrow down gigsters by availability.')
                 : mode === 'catalog'
-                  ? t('Narrow down catalogs by location.')
+                  ? t('Narrow down results by distance.')
                   : t('Narrow down gigs by pay and schedule.')}
             </SheetDescription>
           </SheetHeader>
           <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-4 py-4">
-            {onLocationChange ? (
-              <div className="flex min-w-0 flex-col gap-3">
-                <label htmlFor="filter-location" className="text-sm font-semibold">
-                  {t('Location')}
-                </label>
-                <LocationSelect
-                  id="filter-location"
-                  value={selectedLocation}
-                  onValueChange={setSelectedLocation}
-                  includeAll
-                  allLabel={t('Any location')}
-                  ariaLabel={t('Location')}
-                  className="h-11 rounded-2xl"
-                />
-              </div>
-            ) : null}
+            <DistanceChoice value={selectedKm} onChange={setSelectedKm} onLeave={() => setOpen(false)} />
             {mode !== 'catalog' && onCategoryChange ? (
               <div className="flex flex-col gap-3">
                 <span id="filter-category-label" className="text-sm font-semibold">
@@ -561,7 +533,7 @@ export function FilterButton({
                   setSelectedCompensationTypes([])
                   setSelectedRateTypes([])
                   setIsNegotiable(false)
-                  setSelectedLocation('')
+                  setSelectedKm(null)
                   setSelectedCategory(undefined)
                   if (mode !== 'catalog') onCategoryChange?.(undefined)
                   onChange({
@@ -572,7 +544,7 @@ export function FilterButton({
                     compensationTypes: undefined,
                     isNegotiable: undefined,
                   })
-                  if (onLocationChange) onLocationChange(null)
+                  onMaxKmChange(null)
                 }}
               >
                 {t('Reset')}

@@ -6,6 +6,7 @@ import { RatingInline } from '@/components/rating'
 import { UserAvatar } from '@/components/user-avatar'
 import { useAuth } from '@/lib/auth'
 import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatPeso, timeAgo } from '@/lib/format'
+import { gigPlace } from '@/lib/geo'
 import type { JobPostDTO } from '@/types'
 
 export function JobCard({ job }: { job: JobPostDTO }) {
@@ -58,7 +59,7 @@ export function JobCard({ job }: { job: JobPostDTO }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <MapPin className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-            {job.barangay}, {job.city.split(',')[0]}
+            {isOwner ? gigPlace({ hasPlace: job.hasPlace }) : gigPlace(job)}
           </span>
           <div className="flex gap-1">
             {job.paymentMethods.map((m) => (

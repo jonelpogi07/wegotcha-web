@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { Link } from 'react-router'
 import { MapPin, Wrench } from 'lucide-react'
 import type { ServiceProviderDTO } from '@/types'
-import { DistanceLine } from '@/components/location/distance-line'
+import { aboutKm } from '@/lib/geo'
 import { SERVICE_CATEGORY_LABELS } from '@/lib/format'
 import { RatingInline } from '@/components/rating'
 import { VerifiedBadge } from '@/components/badges'
@@ -36,7 +36,7 @@ export function ServiceCard({ provider }: { provider: ServiceProviderDTO }) {
             <MapPin className="size-3 shrink-0" aria-hidden="true" />
             {provider.barangay}
           </span>
-          <DistanceLine km={provider.distanceKm} />
+          {provider.distanceKm != null ? <span className="font-semibold">{aboutKm(provider.distanceKm)}</span> : null}
         </div>
         <div className="mt-1 flex items-center justify-between gap-2 text-xs">
           <span className={cn('font-bold', provider.isAvailable ? 'text-success-ink' : 'text-muted-foreground')}>

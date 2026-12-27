@@ -1,4 +1,5 @@
 import { t } from '@/lib/t'
+import { WorkDirections } from '@/components/location/work-directions'
 import { CodeButton } from '@/components/arrival-code'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -243,7 +244,13 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                      {t('Counter Offer')}
                    </Button>
                  ) : null}
-{app.job && app.status === 'ACCEPTED' && awaitingArrival(app.job) ? <CodeButton side="enter" kind="GIG" id={app.job.id} /> : null}
+{app.job && app.status === 'ACCEPTED' && app.job.status === 'IN_PROGRESS' ? (
+                    <>
+                      {app.job.landmark ? <p className="text-xs text-muted-foreground">{t('Landmark: {0}', app.job.landmark)}</p> : null}
+                      <WorkDirections job={app.job} />
+                    </>
+                  ) : null}
+                  {app.job && app.status === 'ACCEPTED' && awaitingArrival(app.job) ? <CodeButton side="enter" kind="GIG" id={app.job.id} /> : null}
 {canChat(app.status) ? (
                     <>
                       <Link to={`/messages/${app.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full font-bold')}>

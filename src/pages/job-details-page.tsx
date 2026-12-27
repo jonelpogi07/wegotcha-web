@@ -35,7 +35,9 @@ import { UserAvatar } from '@/components/user-avatar'
 import { IdCheckNote } from '@/components/id-check-note'
 import { useJob, useMyApplications, useMyIdCheck, useRefreshAll, useServiceProvider, useMyJobReview } from '@/hooks/use-api'
 import { useAuth } from '@/lib/auth'
-import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatLocation, formatPay, formatSchedule, timeAgo } from '@/lib/format'
+import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, livesIn, formatPay, formatSchedule, timeAgo } from '@/lib/format'
+import { gigPlace } from '@/lib/geo'
+import { WorkDirections } from '@/components/location/work-directions'
 import { RouteMap } from '@/components/location/route-map'
 import { ShareButton } from '@/components/listing-actions'
 import { awaitingArrival, bookingLine, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
@@ -273,8 +275,9 @@ export function JobDetailsPage() {
           <section aria-labelledby="venue-heading" className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
             <h2 id="venue-heading" className="text-sm font-bold">{t('Where the work happens')}</h2>
             <RouteMap pickup={job.location} />
+            {isOwner ? null : <WorkDirections job={job} />}
           </section>
-        ) : null}
+        ) : isProviderView ? <WorkDirections job={job} /> : null}
 
         <dl className="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-card p-4">
           <InfoRow icon={CalendarDays} label={t('Schedule')} value={formatSchedule(job)} />
@@ -282,7 +285,7 @@ export function JobDetailsPage() {
           <InfoRow
             icon={MapPin}
             label={t('Location')}
-            value={`${job.barangay}, ${job.city}`}
+            value={isOwner ? gigPlace({ hasPlace: job.hasPlace }) : gigPlace(job)}
           />
           {job.landmark ? <InfoRow icon={Landmark} label={t('Landmark')} value={job.landmark} /> : null}
           {isBooking || job.visibility === 'DIRECT' ? (
@@ -328,7 +331,7 @@ export function JobDetailsPage() {
             <UserAvatar user={job.poster} className="size-12 text-base" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-bold">{job.poster.fullName}</p>
-              <p className="truncate text-xs text-muted-foreground">{formatLocation(job.poster.barangay, job.poster.city)}</p>
+              <p className="truncate text-xs text-muted-foreground">{livesIn(job.poster)}</p>
               <RatingInline average={job.poster.ratingAverage} count={job.poster.ratingCount} className="mt-0.5" />
             </div>
           </div>

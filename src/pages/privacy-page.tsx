@@ -37,7 +37,7 @@ export function PrivacyPage() {
         <LegalList
           items={[
             'Other users see your public profile: name, photo, barangay, city, rating and services. They do not see your email, phone or home pin.',
-            'Contact details are shared with the other party of a gig only after the client unlocks screening or the booking is accepted.',
+            'Phone numbers and the exact place of a gig are shared with the other party only after both sides accept. Before that, others see only about how far away it is.',
             'The rider delivering your order sees your phone number until the order is finished. The host of your stay sees it while the stay is confirmed or you are checked in.',
             'Your GCash account is shown only to a person who needs to pay you, and to admins.',
             'Admins see account details, documents, reports and top-up proofs to moderate the platform.',

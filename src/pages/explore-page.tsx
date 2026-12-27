@@ -15,9 +15,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useJobSearch, useMyJobs, useNearbyGigsters, useRefreshAll, useRefreshFeeds, useBrowseRevalidate, useMerchants, useServiceProviders, useProperties } from '@/hooks/use-api'
 import { formatPay, formatSchedule, CATEGORY_LABELS, MERCHANT_CATEGORIES, MERCHANT_CATEGORY_LABELS, SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS, PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from '@/lib/format'
 import { cn, initials } from '@/lib/utils'
+import { gigPlace, homeOf, pinKm, withinKm } from '@/lib/geo'
 import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
-import type { JobCategory, ApplicationDTO, JobPostDTO, NearbyGigsterDTO, LocationOption, MerchantCategory, RiderPaymentMethod, ServiceCategory } from '@/types'
+import type { JobCategory, ApplicationDTO, JobPostDTO, NearbyGigsterDTO, MerchantCategory, RiderPaymentMethod, ServiceCategory } from '@/types'
 import { UrgencyBadge } from '@/components/badges'
 import { GigsterSetupCard } from '@/components/gigster/gigster-setup'
 import { useDocumentTitle } from '@/hooks/use-document-title'
@@ -358,10 +359,17 @@ export function ExplorePage() {
   const [propertyFilters, setPropertyFilters] = useState<PropertyFilters>(DEFAULT_PROPERTY_FILTERS)
   const todayKey = getTodayDateKey()
   const [filters, setFilters] = useState<FeedFilters>({ minPay: undefined, availableDays: [], rateType: [], compensationTypes: [] })
-  const [gigLocation, setGigLocation] = useState<LocationOption | null>(null)
-  const [gigsterLocation, setGigsterLocation] = useState<LocationOption | null>(null)
-  const [merchantLocation, setMerchantLocation] = useState<LocationOption | null>(null)
-  const [serviceLocation, setServiceLocation] = useState<LocationOption | null>(null)
+  // Distance filters, one per tab. They need a home pin, so without one they are ignored.
+  const home = homeOf(user)
+  const [gigMaxKm, setGigKm] = useState<number | null>(null)
+  const [gigsterMaxKm, setGigsterKm] = useState<number | null>(null)
+  const [merchantMaxKm, setMerchantKm] = useState<number | null>(null)
+  const [serviceMaxKm, setServiceKm] = useState<number | null>(null)
+  const gigKm = home ? gigMaxKm : null
+  const gigsterKm = home ? gigsterMaxKm : null
+  const merchantKm = home ? merchantMaxKm : null
+  const serviceKm = home ? serviceMaxKm : null
+  const nothingNear = (km: number) => t('Nothing within {0} km. Try a longer distance.', km)
   const [gigsterSort, setGigsterSort] = useState<'recommended' | 'rating' | 'completed'>('recommended')
   // Orders keeps its payment filter in the header row, like every other tab's chips.
   const [orderPayment, setOrderPayment] = useState<RiderPaymentMethod | null>(null)
@@ -519,18 +527,11 @@ export function ExplorePage() {
     }
   }
 
-  // Active location for each tab — null means "Any location" (no filter)
-  const activeGigLocation = gigLocation
-  const activeGigsterLocation = gigsterLocation
-  const activeMerchantLocation = merchantLocation
-  const activeServiceLocation = serviceLocation
-
   const jobSearchParams = tab === 'gigs' ? {
     q: searchQuery,
     category,
     ...filters,
-    barangay: activeGigLocation?.barangay,
-    city: activeGigLocation?.city,
+    maxKm: gigKm ?? undefined,
   } : null
   const jobCandidateParams = jobSearchParams && searchQuery ? { ...jobSearchParams, q: '' } : null
   const jobFallbackParams = tab === 'gigs' && searchQuery ? { q: '', size: 50 } : null
@@ -553,7 +554,7 @@ export function ExplorePage() {
   useEffect(() => {
     setMoreGigs([])
     setMoreGigsPages(0)
-  }, [searchQuery, category, JSON.stringify(filters)])
+  }, [searchQuery, category, JSON.stringify(filters), gigKm])
   const jobTotalPages = data?.totalPages ?? 1
   const hasMoreGigs = Boolean(jobSearchParams) && moreGigsPages + 1 < jobTotalPages
   async function loadMoreGigs() {
@@ -581,9 +582,7 @@ export function ExplorePage() {
     tab === 'gigsters'
       ? {
           category,
-          barangay: activeGigsterLocation?.barangay,
-          city: activeGigsterLocation?.city,
-          anyLocation: activeGigsterLocation === null,
+          anyLocation: true,
         }
       : null,
   )
@@ -595,8 +594,6 @@ export function ExplorePage() {
   const merchantSearchParams = tab === 'merchant' ? {
       q: searchQuery,
       categories: merchantCategory,
-      barangay: activeMerchantLocation?.barangay,
-      city: activeMerchantLocation?.city,
       size: 50,
     } : null
   const merchantCandidateParams = merchantSearchParams && searchQuery
@@ -623,8 +620,6 @@ export function ExplorePage() {
   const serviceSearchParams = tab === 'services' ? {
       q: searchQuery,
       category: serviceCategory,
-      barangay: activeServiceLocation?.barangay,
-      city: activeServiceLocation?.city,
       size: 50,
     } : null
   const serviceCandidateParams = serviceSearchParams && searchQuery
@@ -651,8 +646,6 @@ export function ExplorePage() {
   const propertySearchParams = tab === 'properties' ? {
       q: searchQuery,
       type: propertyFilters.type,
-      city: propertyFilters.location?.city,
-      barangay: propertyFilters.location?.barangay,
       checkIn: propertyFilters.checkIn || undefined,
       checkOut: propertyFilters.checkOut || undefined,
       guests: propertyFilters.guests > 1 ? propertyFilters.guests : undefined,
@@ -673,7 +666,7 @@ export function ExplorePage() {
     (p) => [p.name, p.description, p.barangay, p.city],
   ), [propertyData?.content, propertyCandidateData?.content, searchQuery])
   const propertyResults = propertySearchResults.items
-  const visibleProperties = applyPropertyFilters(propertyResults, propertyFilters)
+  const visibleProperties = applyPropertyFilters(propertyResults, propertyFilters).filter((p) => withinKm(pinKm(home, p), home ? propertyFilters.maxKm : null))
   const propertiesNotice = visibleProperties.length > 0 ? getSearchNotice(propertySearchResults.mode, deferredQuery, 'stays') : null
 
   const gigsters = nearbyData?.gigsters ?? []
@@ -690,7 +683,7 @@ export function ExplorePage() {
     ],
     merchantFallbackData?.content ?? [],
   ), [merchantCandidateData?.content, merchantData?.content, merchantFallbackData?.content, searchQuery])
-  const merchants = merchantSearchResults.items
+  const merchants = merchantSearchResults.items.filter((m) => withinKm(pinKm(home, m), merchantKm))
   const merchantsLoading = merchantSearchLoading || merchantCandidatesLoading ||
     (Boolean(searchQuery) && !['exact', 'closest'].includes(merchantSearchResults.mode) && merchantFallbackLoading)
   const merchantsError = merchantSearchError ?? merchantCandidatesError ??
@@ -714,7 +707,7 @@ export function ExplorePage() {
     ],
     serviceFallbackData?.content ?? [],
   ), [searchQuery, serviceCandidateData?.content, serviceData?.content, serviceFallbackData?.content])
-  const providers = providerSearchResults.items
+  const providers = providerSearchResults.items.filter((p) => withinKm(p.distanceKm, serviceKm))
   const servicesLoading = serviceSearchLoading || serviceCandidatesLoading ||
     (Boolean(searchQuery) && !['exact', 'closest'].includes(providerSearchResults.mode) && serviceFallbackLoading)
   const servicesError = serviceSearchError ?? serviceCandidatesError ??
@@ -755,7 +748,7 @@ setAppsByGig(map)
     ],
     jobFallbackData?.content ?? [],
   ), [data?.content, moreGigs, jobCandidateData?.content, jobFallbackData?.content, searchQuery])
-  const jobs = jobSearchResults.items
+  const jobs = jobSearchResults.items.filter((j) => withinKm(j.distanceKm, gigKm))
   const gigsLoading = jobSearchLoading || jobCandidatesLoading ||
     (Boolean(searchQuery) && !['exact', 'closest'].includes(jobSearchResults.mode) && jobFallbackLoading)
   const gigsError = jobSearchError ?? jobCandidatesError ??
@@ -841,6 +834,7 @@ setAppsByGig(map)
   }
 
   const filteredGigsters = useMemo(() => gigsterSearchResults.items
+    .filter((g) => withinKm(g.distanceKm, gigsterKm))
     .filter((g) => matchesGigsterFilters(g, filters))
     .sort((a, b) => {
       if (searchQuery) {
@@ -867,7 +861,7 @@ setAppsByGig(map)
       const scoreA = bayesianRating(a) * 20 + Math.sqrt(a.completedGigs)
       const scoreB = bayesianRating(b) * 20 + Math.sqrt(b.completedGigs)
       return scoreB - scoreA
-    }), [gigsterSearchResults.items, filters, searchQuery, gigsterSort, GLOBAL_MEAN_RATING])
+    }), [gigsterSearchResults.items, gigsterKm, filters, searchQuery, gigsterSort, GLOBAL_MEAN_RATING])
 
   const exploreTabs: { id: ExploreTab; label: string; Icon: typeof Briefcase }[] = ([
     { id: 'gigs', label: t('Gigs'), Icon: Briefcase },
@@ -1256,33 +1250,10 @@ setAppsByGig(map)
               filters={filters}
               onChange={setFilters}
               mode={tab === 'merchant' || tab === 'services' ? 'catalog' : tab}
-              location={
-                tab === 'gigsters' ? activeGigsterLocation :
-                tab === 'merchant' ? activeMerchantLocation :
-                tab === 'services' ? activeServiceLocation : activeGigLocation
-              }
+              maxKm={tab === 'gigsters' ? gigsterKm : tab === 'merchant' ? merchantKm : tab === 'services' ? serviceKm : gigKm}
+              onMaxKmChange={tab === 'gigsters' ? setGigsterKm : tab === 'merchant' ? setMerchantKm : tab === 'services' ? setServiceKm : setGigKm}
               category={category}
               onCategoryChange={setCategory}
-              isAnyLocation={
-                tab === 'gigsters' ? activeGigsterLocation === null :
-                tab === 'merchant' ? activeMerchantLocation === null :
-                tab === 'services' ? activeServiceLocation === null : activeGigLocation === null
-              }
-              onLocationChange={(loc) => {
-                if (tab === 'gigsters') {
-                  setGigsterLocation(loc)
-                  return
-                }
-                if (tab === 'merchant') {
-                  setMerchantLocation(loc)
-                  return
-                }
-                if (tab === 'services') {
-                  setServiceLocation(loc)
-                  return
-                }
-                setGigLocation(loc)
-              }}
             />
           </div>}
         </div>
@@ -1474,7 +1445,7 @@ setAppsByGig(map)
             gigsError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
               <p className="font-semibold">{t('No gigs match yet')}</p>
-              <p className="text-sm text-muted-foreground">{t('Try another category or barangay, or post your own.')}</p>
+              <p className="text-sm text-muted-foreground">{gigKm != null ? nothingNear(gigKm) : t('Try another category, or post your own.')}</p>
             </div>
           ) : (
             <>
@@ -1539,10 +1510,10 @@ setAppsByGig(map)
           ) : filteredGigsters.length === 0 ? (
             gigstersError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
-              {/* Filters can hide every gigster the barangay search found; say which one it is. */}
-              <p className="font-semibold">{gigsters.length > 0 ? t('No gigsters match your filters') : t('No gigsters in this barangay yet')}</p>
+              {/* Filters can hide every gigster the search found; say which one it is. */}
+              <p className="font-semibold">{gigsters.length > 0 ? t('No gigsters match your filters') : t('No gigsters yet')}</p>
               <p className="text-sm text-muted-foreground">
-                {gigsters.length > 0 ? t('Clear a filter or change the category.') : t('Try another barangay or category, or check back later.')}
+                {gigsterKm != null ? nothingNear(gigsterKm) : gigsters.length > 0 ? t('Clear a filter or change the category.') : t('Try another category, or check back later.')}
               </p>
             </div>
           ) : (
@@ -1755,7 +1726,7 @@ setAppsByGig(map)
                             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                               <span className="font-bold text-success-ink">{formatPay(gig.amount, gig.compensationType)}</span>
                               <UrgencyBadge timing={gig.timing} />
-                              <span>{gig.barangay}, {gig.city.split(',')[0]}</span>
+                              <span>{gig.landmark || gigPlace({ hasPlace: gig.hasPlace })}</span>
                               <span>{formatSchedule(gig)}</span>
                             </div>
                           </div>

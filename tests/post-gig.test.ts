@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { aboutKm, dropoffText, gigPlace, homeOf, pinKm, withinKm } from '../src/lib/geo.ts'
 import { test } from 'node:test'
 import { guessCategory } from '../src/lib/gig-guess.ts'
 import { canPostAgain, gigDescription, postAgainFields } from '../src/lib/post-again.ts'
@@ -104,4 +105,23 @@ test('no fixed place is said out loud', () => {
   assert.deepEqual(venueCreateFields(null), { noVenue: true })
   assert.deepEqual(venueCreateFields(home), { locationLat: 1, locationLng: 2 })
   assert.deepEqual(venueCreateFields(undefined), {})
+})
+test('rough distances and places read plainly', () => {
+  assert.equal(aboutKm(0), 'Less than 1 km away')
+  assert.equal(aboutKm(3), 'About 3 km away')
+  assert.equal(gigPlace({ hasPlace: false, distanceKm: null }), 'No fixed place')
+  assert.equal(gigPlace({ hasPlace: true, distanceKm: 3 }), 'About 3 km away')
+  assert.equal(gigPlace({ hasPlace: true, distanceKm: null }), 'Pinned on the map')
+  assert.equal(dropoffText({ landmark: 'Green gate', barangay: '', city: '' }), 'Green gate')
+  assert.equal(dropoffText({ barangay: 'Anupul', city: 'Bamban' }), 'Anupul, Bamban')
+  assert.equal(dropoffText({ barangay: '', city: '' }), 'Pinned on the map')
+})
+test('the distance filter hides unknown distances only while it is on', () => {
+  assert.equal(withinKm(null, null), true)
+  assert.equal(withinKm(null, 5), false)
+  assert.equal(withinKm(5, 5), true)
+  assert.equal(withinKm(5.1, 5), false)
+  assert.equal(pinKm(homeOf({ homeLat: 1, homeLng: 2 }), { lat: null, lng: 2 }), null)
+  assert.equal(pinKm(homeOf({ homeLat: 1, homeLng: 2 }), { lat: 1, lng: 2 }), 0)
+  assert.equal(homeOf(null), null)
 })

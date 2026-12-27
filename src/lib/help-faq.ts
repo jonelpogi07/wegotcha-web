@@ -237,7 +237,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'home-location',
     question: 'How do I set my location or address?',
     answer:
-      'Your home location is in Profile, then Contact and home location. It is used to find gigs and deliveries near you, and to alert you about new gigs nearby. If you list your skills and free days in My gigster work, you get alerts only for gigs that fit them. For an order, you set the delivery pin at checkout, so you can use a different address each time.',
+      'Your home location is in Profile, then Contact and home location. It is used to find gigs and deliveries near you, and to alert you about new gigs nearby. If you list your skills and free days in My gigster work, you get alerts only for gigs that fit them. For a gig, booking or order, you set the pin when you send it, so you can use a different place each time. Others see only about how far away it is. After both sides accept, the person you hired sees the pin and landmark and can open them in Google Maps or Waze. The barangay on your profile is where you live. Change it in Edit profile.',
     link: { to: '/profile/contact', label: 'Open Contact and home location' },
   },
   {

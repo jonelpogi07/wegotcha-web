@@ -1,3 +1,4 @@
+import { dropoffText } from '@/lib/geo'
 import { t } from '@/lib/t'
 import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
@@ -323,7 +324,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
             </p>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            {t('Deliver to {0} · {1} km', order.dropoffLabel ?? `${order.barangay}, ${order.city}`, order.distanceKm.toFixed(1))}
+            {t('Deliver to {0} · {1} km', dropoffText(order), order.distanceKm.toFixed(1))}
           </p>
           {isRiderView ? (
             <div className="mt-2 space-y-2 text-sm">

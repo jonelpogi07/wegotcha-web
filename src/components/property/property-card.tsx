@@ -1,3 +1,5 @@
+import { useAuth } from '@/lib/auth'
+import { distanceLabel, homeOf, pinKm } from '@/lib/geo'
 import { t } from '@/lib/t'
 import { Link } from 'react-router'
 import { BedDouble, MapPin } from 'lucide-react'
@@ -8,6 +10,8 @@ import { VerifiedBadge } from '@/components/badges'
 
 /** Guest-facing listing card. Dates are carried to the detail page so availability shows at once. */
 export function PropertyCard({ property, dates }: { property: PropertyDTO; dates?: { checkIn?: string; checkOut?: string } }) {
+  const { user } = useAuth()
+  const km = pinKm(homeOf(user), property)
   const query = new URLSearchParams()
   if (dates?.checkIn && dates?.checkOut) {
     query.set('checkIn', dates.checkIn)
@@ -46,6 +50,7 @@ export function PropertyCard({ property, dates }: { property: PropertyDTO; dates
           <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{[property.barangay, property.city].filter(Boolean).join(', ')}</span>
         </p>
+        {km != null ? <p className="text-[11px] font-semibold text-muted-foreground">{distanceLabel(km)}</p> : null}
         <p className="mt-1.5 text-sm">
           {property.fromPrice != null ? (
             <>

@@ -2,8 +2,9 @@ import { t } from '@/lib/t'
 import { Link } from 'react-router'
 import { MapPin, UserRound } from 'lucide-react'
 import { loginHref } from '@/components/require-auth'
+import { aboutKm } from '@/lib/geo'
 import type { JobCategory, NearbyGigsterDTO } from '@/types'
-import { CATEGORY_LABELS, formatLocation, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
+import { CATEGORY_LABELS, livesIn, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
 import { plural } from '@/lib/plural'
 import { RatingInline } from '@/components/rating'
 import { UserBadge } from '@/components/badges'
@@ -51,10 +52,11 @@ export function GigsterCard({
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <RatingInline average={gigster.ratingAverage} count={gigster.ratingCount} />
             <span>{t('{0} completed', plural(gigster.completedGigs, 'gig', 'gigs'))}</span>
+            {gigster.distanceKm != null ? <span className="font-semibold">{aboutKm(gigster.distanceKm)}</span> : null}
             {gigster.barangay ? (
               <span className="flex items-center gap-1">
                 <MapPin className="size-3 shrink-0" aria-hidden="true" />
-                {formatLocation(gigster.barangay, gigster.city)}
+                {livesIn(gigster)}
               </span>
             ) : null}
           </div>

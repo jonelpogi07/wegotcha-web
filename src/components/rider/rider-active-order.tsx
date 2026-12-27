@@ -1,3 +1,4 @@
+import { dropoffText } from '@/lib/geo'
 import { t } from '@/lib/t'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
@@ -58,7 +59,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t('Delivery · Order #{0}', order.id)}</p>
-          <p className="truncate font-semibold">{order.dropoffLabel ?? `${order.barangay}, ${order.city}`}</p>
+          <p className="truncate font-semibold">{dropoffText(order)}</p>
           <p className="truncate text-xs text-muted-foreground">
             {order.rider ? `${cod ? t('COD') : t('Paid to store')} · ${formatPeso(order.totalPayable)}` : order.status}
           </p>

@@ -16,7 +16,7 @@ import { UserAvatar } from '@/components/user-avatar'
 import { useRefreshAll, CHAT_THREADS_KEY } from '@/hooks/use-api'
 import { canChat } from '@/lib/application-access'
 import { useAuth } from '@/lib/auth'
-import { CATEGORY_LABELS } from '@/lib/format'
+import { CATEGORY_LABELS , livesIn } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { ApplicationDTO, ChatThreadDTO, JobPostDTO } from '@/types'
@@ -141,10 +141,12 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
                   {t('{0} completed', app.applicantCompletedGigs ?? app.applicant.completedGigs ?? app.applicant.ratingCount)}
                 </span>
               </div>
-              <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                <MapPin className="size-3 shrink-0" aria-hidden="true" />
-                {app.applicant.barangay}
-              </span>
+              {app.applicant.barangay ? (
+                <span className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                  <MapPin className="size-3 shrink-0" aria-hidden="true" />
+                  {livesIn(app.applicant)}
+                </span>
+              ) : null}
             </div>
         </div>
         {app.status !== 'PENDING' ? <ApplicationStatusBadge status={app.status} /> : null}
@@ -309,8 +311,9 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-2xl bg-card p-5">
             <>
-              <p className="text-sm font-semibold">
-                {t('Screen {0}? This unlocks direct messaging so you can interview them before accepting. Contact numbers and the exact place show once you both accept.', app.applicant.fullName)}
+              <p className="font-bold">{t('Screen {0}?', app.applicant.fullName)}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t('This opens chat with {0}. Your phone number and exact place are shared only after you both accept.', app.applicant.fullName.split(' ')[0])}
               </p>
               <div className="mt-4 flex gap-2">
                 <Button variant="outline" className="flex-1" onClick={() => setConfirmScreen(false)}>{t('Cancel')}</Button>

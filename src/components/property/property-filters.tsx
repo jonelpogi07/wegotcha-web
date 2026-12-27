@@ -3,19 +3,19 @@ import { useState } from 'react'
 import { Minus, Plus, SlidersHorizontal, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
-import { LocationSelect } from '@/components/ui/location-select'
+import { DistanceChoice } from '@/components/location/distance-choice'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Slider } from '@/components/ui/slider'
 import { PROPERTY_TYPES, PROPERTY_TYPE_LABELS, formatPeso } from '@/lib/format'
-import { LOCATIONS } from '@/lib/locations'
 import { cn } from '@/lib/utils'
-import type { LocationOption, PropertyDTO, PropertyType } from '@/types'
+import type { PropertyDTO, PropertyType } from '@/types'
 
 export type PropertySort = 'RECOMMENDED' | 'PRICE' | 'RATING'
 
 export interface PropertyFilters {
   type: PropertyType | undefined
-  location: LocationOption | null
+  /** Km from the viewer's home pin, or null for any distance. */
+  maxKm: number | null
   /** ISO dates, or ''. Both are needed for availability to apply. */
   checkIn: string
   checkOut: string
@@ -26,7 +26,7 @@ export interface PropertyFilters {
 
 export const DEFAULT_PROPERTY_FILTERS: PropertyFilters = {
   type: undefined,
-  location: null,
+  maxKm: null,
   checkIn: '',
   checkOut: '',
   guests: 1,
@@ -44,7 +44,6 @@ const SORTS: { value: PropertySort; label: string }[] = [
   { value: 'RATING', label: t('Top rated') },
 ]
 
-const locationKey = (loc: LocationOption | null) => (loc ? `${loc.barangay}|${loc.city}` : '')
 const datesSet = (f: PropertyFilters) => Boolean(f.checkIn || f.checkOut)
 
 /** Price and order are applied here; type, place, dates and guests are the server's. */
@@ -61,7 +60,7 @@ export function applyPropertyFilters(list: PropertyDTO[], f: PropertyFilters): P
 export function countActivePropertyFilters(f: PropertyFilters): number {
   return (
     Number(f.type != null) +
-    Number(f.location != null) +
+    Number(f.maxKm != null) +
     Number(datesSet(f)) +
     Number(f.guests > 1) +
     Number(f.maxPrice != null) +
@@ -82,7 +81,7 @@ export function PropertyActiveFilters({ filters, onChange }: { filters: Property
     items.push({ key: 'dates', label, clear: { checkIn: '', checkOut: '' } })
   }
   if (filters.guests > 1) items.push({ key: 'guests', label: t('{0} guests', filters.guests), clear: { guests: 1 } })
-  if (filters.location) items.push({ key: 'location', label: filters.location.barangay, clear: { location: null } })
+  if (filters.maxKm != null) items.push({ key: 'distance', label: t('Within {0} km', filters.maxKm), clear: { maxKm: null } })
   if (filters.maxPrice != null) items.push({ key: 'price', label: t('Up to {0}', formatPeso(filters.maxPrice)), clear: { maxPrice: null } })
   if (filters.sort !== 'RECOMMENDED') {
     items.push({ key: 'sort', label: SORTS.find((s) => s.value === filters.sort)!.label, clear: { sort: 'RECOMMENDED' } })
@@ -169,21 +168,7 @@ export function PropertyFilterButton({
             <SheetDescription>{t('Narrow down places to stay by dates, guests and price.')}</SheetDescription>
           </SheetHeader>
           <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-4 py-4">
-            <div className="flex min-w-0 flex-col gap-3">
-              <label htmlFor="stay-filter-location" className="text-sm font-semibold">{t('Location')}</label>
-              <LocationSelect
-                id="stay-filter-location"
-                value={locationKey(draft.location)}
-                onValueChange={(value) => {
-                  const [barangay, city] = value.split('|')
-                  set({ location: LOCATIONS.find((o) => o.barangay === barangay && o.city === city) ?? null })
-                }}
-                includeAll
-                allLabel={t('Any location')}
-                ariaLabel={t('Location')}
-                className="h-11 rounded-2xl"
-              />
-            </div>
+            <DistanceChoice value={draft.maxKm} onChange={(maxKm) => set({ maxKm })} onLeave={() => setOpen(false)} />
 
             <div className="flex flex-col gap-3">
               <span id="stay-type-label" className="text-sm font-semibold">{t('Category')}</span>

@@ -1,3 +1,4 @@
+import { dropoffText } from '@/lib/geo'
 import { t } from '@/lib/t'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
@@ -82,7 +83,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
         <div className="min-w-0">
           <p className="text-xs font-bold text-muted-foreground">{t('Order #{0}', order.id)}</p>
           <p className="font-semibold">{order.clientName || t('Customer')}</p>
-          <p className="truncate text-xs text-muted-foreground">{t('Deliver to {0}', order.dropoffLabel ?? `${order.barangay}, ${order.city}`)}</p>
+          <p className="truncate text-xs text-muted-foreground">{t('Deliver to {0}', dropoffText(order))}</p>
         </div>
         <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">{STATUS_LABELS[order.status]}</span>
       </div>

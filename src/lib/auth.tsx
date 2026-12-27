@@ -67,9 +67,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Drop user data on sign-out, session expiry or an account switch (token change).
   const previousToken = useRef(token)
   useEffect(() => {
-    if (previousToken.current && previousToken.current !== token) clearPrivateCache()
+    if (previousToken.current === token) return
+    if (previousToken.current) clearPrivateCache()
+    void mutate(isPublicFeedKey) // distances belong to the person looking
     previousToken.current = token
-  }, [token, clearPrivateCache])
+  }, [token, clearPrivateCache, mutate])
 
   // A session started: point this browser's existing push subscription (if any) at the signed-in user.
   const userId = token ? user?.id : undefined

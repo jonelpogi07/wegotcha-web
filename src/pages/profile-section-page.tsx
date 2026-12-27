@@ -1,4 +1,5 @@
 import { t } from '@/lib/t'
+import { isPublicFeedKey } from '@/lib/swr-cache'
 import { language, setLanguage } from '@/lib/language'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
@@ -713,6 +714,7 @@ function HomeLocationSection() {
     try {
       await api.users.updateMyLocation({ lat: pin.lat, lng: pin.lng })
       await mutate([ME_KEY, tokenStorage.get()])
+      void mutate(isPublicFeedKey) // distances are measured from the home pin
       toast.success(t('Home location saved'))
       setEditing(false)
     } catch (error) {

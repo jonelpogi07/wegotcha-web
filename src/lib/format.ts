@@ -215,6 +215,12 @@ export function formatLocation(barangay: string | null | undefined, city: string
   return `${b}, ${c}`
 }
 
+/** The address on someone's profile. */
+export function livesIn(p: { barangay?: string | null; city?: string | null }): string {
+  const place = formatLocation(p.barangay, p.city)
+  return place ? t('Lives in {0}', place) : ''
+}
+
 export const formatClock = (iso: string) =>
   formatManilaDateTime(iso, { hour: 'numeric', minute: '2-digit' })
 

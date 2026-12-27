@@ -5,6 +5,8 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { CheckCircle2, Loader2, MessageCircle, X } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { WorkDirections } from '@/components/location/work-directions'
+import { gigPlace } from '@/lib/geo'
 import { CodeButton } from '@/components/arrival-code'
 import { ApplicationStatusBadge } from '@/components/badges'
 import { useMyApplications, useProviderBookings, useRefreshAll } from '@/hooks/use-api'
@@ -74,7 +76,7 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <Link to={`/jobs/${job.id}`} className="font-bold hover:text-[var(--accent-ink)]">{job.title}</Link>
-                  <p className="mt-1 text-xs text-muted-foreground">{[job.landmark, job.barangay, job.city].filter(Boolean).join(', ')}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{job.landmark || gigPlace(job)}</p>
                   <p className="mt-1 text-xs">{t('Booked by {0} · {1}', job.poster.fullName, formatSchedule(job))}</p>
                 </div>
                 <ApplicationStatusBadge status={shownStatus(application.status, job.status)} />
@@ -100,6 +102,7 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
                   </Button>
                 </div>
               ) : null}
+              {application.status === 'ACCEPTED' ? <WorkDirections job={job} /> : null}
               {application.status === 'ACCEPTED' && awaitingArrival(job) ? <CodeButton side="enter" kind="GIG" id={job.id} /> : null}
               {staff && application.status === 'ACCEPTED' && job.status === 'IN_PROGRESS' && job.arrivedAt ? (
                 <Button disabled={completing} onClick={() => void complete(job.id)}>{t('Mark as completed')}</Button>

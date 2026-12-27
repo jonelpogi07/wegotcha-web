@@ -2,6 +2,7 @@ import { t } from '@/lib/t'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
 import { ME_KEY, useAuth } from '@/lib/auth'
+import { isPublicFeedKey } from '@/lib/swr-cache'
 import { shouldSaveHomePin } from '@/lib/venue'
 import { tokenStorage } from '@/services/token'
 import { api } from '@/services/api'
@@ -17,6 +18,7 @@ export function useSaveHomePin() {
     try {
       await api.users.updateMyLocation({ lat: pin.lat, lng: pin.lng })
       await mutate([ME_KEY, tokenStorage.get()])
+      void mutate(isPublicFeedKey) // distances are measured from the home pin
     } catch {
       toast.error(t('Could not save your home pin'), { description: t('You can set it later in Profile.') })
     }
