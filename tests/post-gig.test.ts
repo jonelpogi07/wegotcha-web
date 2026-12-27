@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { guessCategory } from '../src/lib/gig-guess.ts'
 import { canPostAgain, gigDescription, postAgainFields } from '../src/lib/post-again.ts'
 import { landmarkFor, withLandmark } from '../src/lib/landmark-memory.ts'
-import { defaultVenue, savesBarangay, venueCreateFields } from '../src/lib/venue.ts'
+import { accuracyNote, placeKey, venueCreateFields } from '../src/lib/venue.ts'
 
 const guesses: [string, string | undefined][] = [
   ['Maglinis ng bahay', 'CLEANING'],
@@ -49,7 +49,7 @@ test('post again keeps everything except the old date', () => {
   const f = postAgainFields(gig)
   assert.deepEqual(f, {
     title: 'Linis', description: 'Dalawang kwarto', category: 'CLEANING', compensationType: 'HOURLY', amount: '150',
-    paymentMethods: ['GCASH'], locationKey: 'Banaba|Bamban', landmark: 'Green gate', timing: 'SCHEDULED', duration: '2 hours',
+    paymentMethods: ['GCASH'], landmark: 'Green gate', timing: 'SCHEDULED', duration: '2 hours',
     images: ['a', 'b'], isNegotiable: true, venue: { lat: 1, lng: 2, label: null },
   })
 })
@@ -73,7 +73,7 @@ test('blank details send the title', () => {
   assert.equal(gigDescription('Linis', ' Two rooms '), 'Two rooms')
 })
 
-test('landmark is kept per user and barangay', () => {
+test('landmark is kept per user and place', () => {
   let saved = withLandmark(null, 5, 'A|X', ' Green gate ')
   saved = withLandmark(saved, 5, 'B|X', 'Tindahan')
   assert.equal(landmarkFor(saved, 5, 'A|X'), 'Green gate')
@@ -86,21 +86,22 @@ test('landmark is kept per user and barangay', () => {
 })
 
 const home = { lat: 1, lng: 2 }
-test('the home pin is the default only in the own barangay', () => {
-  assert.deepEqual(defaultVenue(home, 'A|X', 'A|X'), home)
-  assert.equal(defaultVenue(home, 'A|X', 'B|X'), undefined)
-  assert.equal(defaultVenue(home, '', ''), undefined)
-  assert.equal(defaultVenue(null, 'A|X', 'A|X'), undefined)
+test('a landmark belongs to home, to a spot, or to no place', () => {
+  assert.equal(placeKey(home, home), 'home')
+  assert.equal(placeKey(home, null, true), 'home', 'about to become the home pin')
+  assert.equal(placeKey(home, null, false), '1.000,2.000')
+  assert.equal(placeKey({ lat: 1.5, lng: 2 }, home, true), '1.500,2.000')
+  assert.equal(placeKey(null, home), 'none')
+  assert.equal(placeKey(undefined, home), 'none')
+})
+test('a rough device location is said, a good one is not', () => {
+  assert.equal(accuracyNote(20), null)
+  assert.equal(accuracyNote(null), null)
+  assert.match(accuracyNote(250) ?? '', /250 m/)
+  assert.match(accuracyNote(5400) ?? '', /5\.4 km/)
 })
 test('no fixed place is said out loud', () => {
   assert.deepEqual(venueCreateFields(null), { noVenue: true })
   assert.deepEqual(venueCreateFields(home), { locationLat: 1, locationLng: 2 })
   assert.deepEqual(venueCreateFields(undefined), {})
-})
-test('a barangay is saved only when the account has none and the place is home', () => {
-  assert.equal(savesBarangay({ hasBarangay: false, homePin: null, pin: home, saveAsHome: true }), true)
-  assert.equal(savesBarangay({ hasBarangay: false, homePin: null, pin: home, saveAsHome: false }), false)
-  assert.equal(savesBarangay({ hasBarangay: false, homePin: home, pin: home, saveAsHome: false }), true)
-  assert.equal(savesBarangay({ hasBarangay: false, homePin: home, pin: { lat: 9, lng: 9 }, saveAsHome: true }), false)
-  assert.equal(savesBarangay({ hasBarangay: true, homePin: null, pin: home, saveAsHome: true }), false)
 })

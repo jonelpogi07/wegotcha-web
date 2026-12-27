@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
-import { LocationSelect } from '@/components/ui/location-select'
 import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { useRefreshAll } from '@/hooks/use-api'
@@ -21,7 +20,7 @@ import { usePhoneGate } from '@/components/phone-gate'
 import { guessCategory } from '@/lib/gig-guess'
 import { defaultLocationKey } from '@/lib/locations'
 import { gigDescription } from '@/lib/post-again'
-import { defaultVenue, venueCreateFields } from '@/lib/venue'
+import { placeKey, venueCreateFields } from '@/lib/venue'
 import {
   GIG_CATEGORIES,
   CATEGORY_LABELS,
@@ -71,10 +70,6 @@ export function PostJobModalContent() {
   const [amount, setAmount] = useState('')
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(['CASH'])
   const { ensurePhone, phoneGate } = usePhoneGate()
-  const [pickedLocation, setLocationKey] = useState<string | null>(null)
-  const ownKey = defaultLocationKey(user)
-  const locationKey = pickedLocation ?? ownKey
-  const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(locationKey)
   const [timing, setTiming] = useState<JobTiming>('URGENT')
   const [scheduledAt, setScheduledAt] = useState('')
   const [duration, setDuration] = useState('')
@@ -87,9 +82,10 @@ export function PostJobModalContent() {
     : null
   // Null until the user chooses; inside it, undefined = not chosen yet and null = no fixed place.
   const [venuePick, setVenuePick] = useState<{ pin: Pin | null | undefined } | null>(null)
-  const venue: Pin | null | undefined = venuePick ? venuePick.pin : defaultVenue(homePin, ownKey, locationKey)
+  const venue: Pin | null | undefined = venuePick ? venuePick.pin : (homePin ?? undefined)
   const [venueKey, setVenueKey] = useState(0)
   const [saveAsHome, setSaveAsHome] = useState(true)
+  const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(placeKey(venue, homePin, saveAsHome))
   const saveHomePin = useSaveHomePin()
   const imagesScrollRef = useRef<HTMLDivElement>(null)
   const [showErrors, setShowErrors] = useState(false)
@@ -115,14 +111,13 @@ export function PostJobModalContent() {
   const errors = {
     title: title.trim().length < 5 ? t('Give your gig a short, clear title.') : null,
     amount: Number.isNaN(amountNum) || amountNum < minGigAmount ? amountRequiredMessage : null,
-    location: !locationKey ? t('Choose your barangay.') : null,
     venue: venue === undefined ? t('Choose where the work happens, or pick No fixed place.') : null,
     schedule: timing === 'SCHEDULED' && !scheduledAt ? t('Pick a date and time.') : null,
     pastDate: timing === 'SCHEDULED' && scheduledAt && scheduledAt < minDateTimeLocal ? t('Cannot schedule a gig in the past.') : null,
     payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
   }
   const ERROR_PLACE: Record<keyof typeof errors, string> = {
-    title: 'title', amount: 'amount', location: 'location', venue: 'post-venue', schedule: 'post-schedule', pastDate: 'post-schedule', payment: 'post-payment',
+    title: 'title', amount: 'amount', venue: 'post-venue', schedule: 'post-schedule', pastDate: 'post-schedule', payment: 'post-payment',
   }
 
   // A spoken draft or "Post again" fills the form.
@@ -148,7 +143,8 @@ export function PostJobModalContent() {
     if (draft.scheduledAt) setScheduledAt(draft.scheduledAt)
     else if (draft.timing === 'URGENT') setScheduledAt('')
     if (draft.isNegotiable !== undefined) setIsNegotiable(draft.isNegotiable)
-    if (draft.locationKey) changeLocation(draft.locationKey)
+    // A spoken barangay that is not theirs: the work is not at home, so ask for the pin.
+    if (draft.locationKey && draft.locationKey !== defaultLocationKey(user)) setVenuePick({ pin: undefined })
     if (draft.landmark) setLandmark(draft.landmark)
     if (draft.compensationType) setCompensationType(draft.compensationType)
     if (draft.duration) setDuration(draft.duration)
@@ -187,13 +183,6 @@ export function PostJobModalContent() {
   const imagesRef = useRef(images)
   imagesRef.current = images
   useEffect(() => () => imagesRef.current.forEach((img) => img.file && URL.revokeObjectURL(img.url)), [])
-
-  /** A pin or home default from one barangay must not follow the gig to another. */
-  function changeLocation(key: string) {
-    if (key === locationKey) return
-    setLocationKey(key)
-    if (venuePick?.pin !== null) setVenuePick(null)
-  }
 
   function pickCategory(c: JobCategory) {
     setPickedCategory(c)
@@ -253,7 +242,7 @@ export function PostJobModalContent() {
     const problem = (Object.keys(errors) as (keyof typeof errors)[]).find((key) => errors[key])
     if (problem) {
       setShowErrors(true)
-      if (errors.location || errors.venue) setPlaceOpen(true)
+      if (errors.venue) setPlaceOpen(true)
       if (errors.payment) setMoreOpen(true)
       // A part that just opened is only on the page after the next render.
       setTimeout(() => {
@@ -267,7 +256,6 @@ export function PostJobModalContent() {
     try {
       if (!(await ensurePhone())) return
       setPosting(true)
-      const [barangay, city] = locationKey.split('|')
       const job = await api.jobs.create({
         title: title.trim(),
         category,
@@ -275,8 +263,6 @@ export function PostJobModalContent() {
         compensationType,
         amount: amountNum,
         paymentMethods,
-        barangay,
-        city,
         landmark: landmark.trim(),
         ...venueCreateFields(venue),
         timing,
@@ -287,7 +273,7 @@ export function PostJobModalContent() {
       })
       toast.success(t('Gig posted'), { description: t('Your gig is live on Explore for part-timers to discover.') })
       rememberLandmark()
-      await saveHomePin(venue ?? null, saveAsHome, locationKey)
+      await saveHomePin(venue ?? null, saveAsHome)
       await refreshAll()
       closeModal()
       navigate(`/jobs/${job.id}`)
@@ -317,7 +303,7 @@ export function PostJobModalContent() {
     setDescription(rawVoiceDraft.description)
   }
 
-  const needsPlace = !locationKey || venue === undefined
+  const needsPlace = venue === undefined
   const showPlace = placeOpen || needsPlace
   const isHome = Boolean(venue && homePin && venue.lat === homePin.lat && venue.lng === homePin.lng)
   const moreSummary = [
@@ -462,21 +448,9 @@ export function PostJobModalContent() {
           </div>
           {showPlace ? (
             <>
-              <LocationSelect
-                id="location"
-                value={locationKey}
-                onValueChange={(value) => {
-                  changeLocation(value)
-                  setPlaceOpen(true)
-                }}
-                className="h-11"
-                disabled={isFormDisabled}
-                ariaLabel={t('Barangay / City')}
-              />
-              {err('location')}
               <div id="post-venue" tabIndex={-1} className="space-y-2 outline-none">
                 <VenuePinField
-                  key={`${venueKey}-${locationKey}`}
+                  key={`${venueKey}-${homePin ? 'home' : ''}`}
                   kind="gig"
                   allowBlank
                   homePin={homePin}
@@ -496,7 +470,7 @@ export function PostJobModalContent() {
             <p className="flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
               <MapPin className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
               <span className="min-w-0 break-words">
-                {[locationKey.replace('|', ', '), venue === null ? t('No fixed place') : isHome ? t('Your home pin') : t('Pinned place'), landmark.trim()].filter(Boolean).join(' · ')}
+                {[venue === null ? t('No fixed place') : isHome ? t('Your home pin') : t('Pinned place'), landmark.trim()].filter(Boolean).join(' · ')}
               </span>
             </p>
           )}

@@ -8,14 +8,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
-import { LocationSelect } from '@/components/ui/location-select'
 import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
 import { PageHeader } from '@/components/layout/app-shell'
 import { RequireAuth } from '@/components/require-auth'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { useRefreshAll } from '@/hooks/use-api'
 import { useSystemSettings } from '@/hooks/use-system-settings'
-import { LOCATIONS } from '@/lib/locations'
 import { GIG_CATEGORIES, CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, PAYMENT_LABELS, PAYMENT_METHODS, TIMING_LABELS } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
@@ -51,7 +49,6 @@ export function EditJobPage() {
   const [compensationType, setCompensationType] = useState<CompensationType>('FIXED')
   const [amount, setAmount] = useState('')
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(['CASH'])
-  const [locationKey, setLocationKey] = useState(`${LOCATIONS[0].barangay}|${LOCATIONS[0].city}`)
   const [landmark, setLandmark] = useState('')
   const [venue, setVenue] = useState<Pin | null | undefined>(null)
   const [venueTouched, setVenueTouched] = useState(false)
@@ -80,7 +77,6 @@ export function EditJobPage() {
         setCompensationType(j.compensationType)
         setAmount(String(j.amount))
         setPaymentMethods(j.paymentMethods)
-        setLocationKey(`${j.barangay}|${j.city}`)
         setLandmark(j.landmark)
         setVenue(j.location ? { lat: j.location.lat, lng: j.location.lng, label: j.location.label ?? null } : null)
         setTiming(j.timing)
@@ -186,7 +182,6 @@ export function EditJobPage() {
       setShowErrors(true)
       return
     }
-    const loc = LOCATIONS.find((o) => `${o.barangay}|${o.city}` === locationKey) ?? LOCATIONS[0]
     setSubmitting(true)
     setIsUploading(true)
     try {
@@ -198,8 +193,6 @@ export function EditJobPage() {
         compensationType,
         amount: amountNum,
         paymentMethods,
-        barangay: loc.barangay,
-        city: loc.city,
         landmark: landmark.trim(),
         timing,
         scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
@@ -346,17 +339,6 @@ export function EditJobPage() {
           </fieldset>
 
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="location">{t('Barangay / City')}</Label>
-              <LocationSelect
-                id="location"
-                value={locationKey}
-                onValueChange={setLocationKey}
-                className="h-11"
-                ariaLabel={t('Barangay / City')}
-              />
-            </div>
-            <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} />
             {job.applicantCount > 0 ? (
               <p className="text-xs text-muted-foreground">{t('The exact place can\'t change once someone has applied.')}</p>
             ) : (
@@ -374,6 +356,7 @@ export function EditJobPage() {
                 onSaveAsHomeChange={() => {}}
               />
             )}
+            <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} />
           </div>
 
           <fieldset className="flex flex-col gap-2">

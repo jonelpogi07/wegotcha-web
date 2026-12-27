@@ -50,13 +50,15 @@ export function venueCreateFields(venue: Place | null | undefined): { locationLa
   return venue ? { locationLat: venue.lat, locationLng: venue.lng } : { noVenue: true }
 }
 
-/** The place a new gig starts with: the home pin, but only while the gig is in the poster's own barangay. */
-export function defaultVenue<P extends Place>(homePin: P | null, ownKey: string, locationKey: string): P | undefined {
-  return homePin && ownKey && ownKey === locationKey ? homePin : undefined
+/** The key a landmark is remembered under: home, one spot (about 100 m), or no fixed place. */
+export function placeKey(pin: Place | null | undefined, homePin: Place | null, becomesHome = false): string {
+  if (!pin) return 'none'
+  const home = homePin ? homePin.lat === pin.lat && homePin.lng === pin.lng : becomesHome
+  return home ? 'home' : `${pin.lat.toFixed(3)},${pin.lng.toFixed(3)}`
 }
 
-/** Keep the chosen barangay on an account that has none, when the place is (or becomes) home. */
-export function savesBarangay(input: { hasBarangay: boolean; homePin: Place | null; pin: Place; saveAsHome: boolean }): boolean {
-  if (input.hasBarangay) return false
-  return input.homePin ? input.homePin.lat === input.pin.lat && input.homePin.lng === input.pin.lng : input.saveAsHome
+/** Said after a device location that is too rough to trust (laptops can be off by kilometres). */
+export function accuracyNote(metres: number | null | undefined): string | null {
+  if (metres == null || metres <= 100) return null
+  return t('Your location is only close by (about {0} away). Check the pin and move it if it is off.', metres >= 1000 ? `${(metres / 1000).toFixed(1)} km` : `${Math.round(metres)} m`)
 }

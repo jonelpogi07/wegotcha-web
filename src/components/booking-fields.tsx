@@ -6,29 +6,24 @@ import { VenuePinField } from '@/components/location/venue-pin-field'
 import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { LocationSelect } from '@/components/ui/location-select'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { useLandmark } from '@/hooks/use-landmark'
 import { useSaveHomePin } from '@/hooks/use-save-home-pin'
 import { useAuth } from '@/lib/auth'
 import { manilaDateTimeInputToApi } from '@/lib/date-time'
 import { PAYMENT_LABELS, PAYMENT_METHODS, TIMING_LABELS } from '@/lib/format'
-import { defaultLocationKey } from '@/lib/locations'
 import { cn } from '@/lib/utils'
-import { defaultVenue } from '@/lib/venue'
+import { placeKey } from '@/lib/venue'
 import type { JobTiming, PaymentMethod, Pin } from '@/types'
 
 /** Where, when and the few optional answers of a direct booking, shared by the gigster and service forms. */
 export function useBookingForm(kind: 'gigster' | 'service') {
   const { user } = useAuth()
-  const ownKey = defaultLocationKey(user)
-  const [pickedLocation, setPickedLocation] = useState<string | null>(null)
-  const locationKey = pickedLocation ?? ownKey
-  const { landmark, setLandmark, remember } = useLandmark(locationKey)
   const homePin: Pin | null = user?.homeLat != null && user?.homeLng != null ? { lat: user.homeLat, lng: user.homeLng } : null
   const [pinPick, setPinPick] = useState<{ pin: Pin | null | undefined } | null>(null)
-  const pin = (pinPick ? pinPick.pin : defaultVenue(homePin, ownKey, locationKey)) ?? undefined
+  const pin = (pinPick ? pinPick.pin : homePin) ?? undefined
   const [saveAsHome, setSaveAsHome] = useState(true)
+  const { landmark, setLandmark, remember } = useLandmark(placeKey(pin, homePin, saveAsHome))
   const saveHomePin = useSaveHomePin()
   const [placeOpen, setPlaceOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -38,17 +33,8 @@ export function useBookingForm(kind: 'gigster' | 'service') {
   const [isNegotiable, setIsNegotiable] = useState(false)
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(['CASH'])
 
-  /** A pin from one barangay must not follow the booking to another. */
-  function changeLocation(key: string) {
-    setPlaceOpen(true)
-    if (key === locationKey) return
-    setPickedLocation(key)
-    setPinPick(null)
-  }
-
   /** The first thing still missing, with its part opened; null when the booking can be sent. */
   function check(): string | null {
-    if (!locationKey) return t('Choose a place first.')
     if (!pin) return kind === 'service' ? t('Set where the service should happen.') : t('Set where the gig will happen.')
     if (timing === 'SCHEDULED' && !scheduledAt) return t('Pick a date and time.')
     if (paymentMethods.length === 0) {
@@ -60,11 +46,8 @@ export function useBookingForm(kind: 'gigster' | 'service') {
 
   /** What both booking calls share. Only after `check` passed. */
   function request() {
-    const [barangay, city] = locationKey.split('|')
     return {
       paymentMethods,
-      barangay,
-      city,
       landmark: landmark.trim(),
       locationLat: pin!.lat,
       locationLng: pin!.lng,
@@ -77,11 +60,11 @@ export function useBookingForm(kind: 'gigster' | 'service') {
   /** Once the booking went through: keep the place for next time. */
   async function keepPlace() {
     remember()
-    await saveHomePin(pin!, saveAsHome, locationKey)
+    await saveHomePin(pin!, saveAsHome)
   }
 
   return {
-    kind, locationKey, changeLocation, landmark, setLandmark, homePin, pin, setPinPick, saveAsHome, setSaveAsHome,
+    kind, landmark, setLandmark, homePin, pin, setPinPick, saveAsHome, setSaveAsHome,
     placeOpen, setPlaceOpen, moreOpen, setMoreOpen, timing, setTiming, scheduledAt, setScheduledAt,
     duration, setDuration, isNegotiable, setIsNegotiable, paymentMethods, setPaymentMethods, check, request, keepPlace,
   }
@@ -92,11 +75,11 @@ const chipOn = 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(
 
 export function BookingFields({ form, disabled }: { form: ReturnType<typeof useBookingForm>; disabled: boolean }) {
   const {
-    kind, locationKey, landmark, homePin, pin, placeOpen, setPlaceOpen, moreOpen, setMoreOpen,
+    kind, landmark, homePin, pin, placeOpen, setPlaceOpen, moreOpen, setMoreOpen,
     timing, duration, isNegotiable, paymentMethods,
   } = form
   const isHome = Boolean(pin && homePin && pin.lat === homePin.lat && pin.lng === homePin.lng)
-  const needsPlace = !locationKey || !pin
+  const needsPlace = !pin
   const showPlace = placeOpen || needsPlace
   const moreSummary = [
     ...paymentMethods.map((m) => PAYMENT_LABELS[m]),
@@ -118,9 +101,7 @@ export function BookingFields({ form, disabled }: { form: ReturnType<typeof useB
         </div>
         {showPlace ? (
           <>
-            <LocationSelect id={`${kind}-booking-location`} value={locationKey} onValueChange={form.changeLocation} disabled={disabled} ariaLabel={t('Barangay / City')} />
             <VenuePinField
-              key={locationKey}
               kind={kind}
               homePin={homePin}
               value={pin}
@@ -137,7 +118,7 @@ export function BookingFields({ form, disabled }: { form: ReturnType<typeof useB
           <p className="flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
             <MapPin className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
             <span className="min-w-0 break-words">
-              {[locationKey.replace('|', ', '), isHome ? t('Your home pin') : t('Pinned place'), landmark.trim()].filter(Boolean).join(' · ')}
+              {[isHome ? t('Your home pin') : t('Pinned place'), landmark.trim()].filter(Boolean).join(' · ')}
             </span>
           </p>
         )}

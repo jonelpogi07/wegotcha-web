@@ -5,16 +5,14 @@ import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { LocationSelect } from '@/components/ui/location-select'
+import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { PaymentMethodPicker } from '@/components/rider-order/payment-method-picker'
 import { useLandmark } from '@/hooks/use-landmark'
 import { useSaveHomePin } from '@/hooks/use-save-home-pin'
 import { useCodStatus, useDeliveryQuote, useRefreshAll } from '@/hooks/use-api'
 import { usePhoneGate } from '@/components/phone-gate'
-import { defaultLocationKey } from '@/lib/locations'
+import { placeKey } from '@/lib/venue'
 import { formatPeso } from '@/lib/rider-order'
 import { useAuth } from '@/lib/auth'
 import { loginHref } from '@/components/require-auth'
@@ -40,14 +38,12 @@ export function GenerateGigModal({
   const refreshAll = useRefreshAll()
   const saveHomePin = useSaveHomePin()
   const { ensurePhone, phoneGate } = usePhoneGate()
-  const [pickedLocation, setLocationKey] = useState<string | null>(null)
-  const locationKey = pickedLocation ?? defaultLocationKey(user)
   const [saveAsHome, setSaveAsHome] = useState(true)
   const homePin: Pin | null = user?.homeLat != null && user?.homeLng != null
     ? { lat: user.homeLat, lng: user.homeLng, label: null }
     : null
   const [dropoff, setDropoff] = useState<Pin | null | undefined>(homePin)
-  const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(locationKey)
+  const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(placeKey(dropoff, homePin, saveAsHome))
   const [paymentMethod, setPaymentMethod] = useState<RiderPaymentMethod>('ONLINE_PAYMENT')
   const [placing, setPlacing] = useState(false)
 
@@ -75,12 +71,7 @@ export function GenerateGigModal({
       toast.error(t('Wait for the delivery fee, then try again.'))
       return
     }
-    if (!locationKey) {
-      toast.error(t('Choose a place first.'))
-      return
-    }
     if (!(await ensurePhone())) return
-    const [barangay, city] = locationKey.split('|')
     setPlacing(true)
     try {
       const order = await api.merchantOrders.place({
@@ -91,13 +82,11 @@ export function GenerateGigModal({
           notes: selection[product.id].notes.trim() || undefined,
         })),
         paymentMethod,
-        barangay,
-        city,
         landmark: landmark.trim() || undefined,
         dropoff: { lat: dropoff.lat, lng: dropoff.lng, label: dropoff.label ?? null },
       })
       rememberLandmark()
-      await saveHomePin(dropoff, saveAsHome, locationKey)
+      await saveHomePin(dropoff, saveAsHome)
       await refreshAll()
       onClose()
       navigate(`/orders/${order.id}`)
@@ -164,14 +153,6 @@ export function GenerateGigModal({
                 </p>
               ) : null}
 
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="merchant-order-location">{t('Delivery barangay')}</Label>
-                <LocationSelect id="merchant-order-location" value={locationKey} onValueChange={setLocationKey} required />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="merchant-order-landmark">{t('Landmark (optional)')}</Label>
-                <Input id="merchant-order-landmark" value={landmark} onChange={(event) => setLandmark(event.target.value)} />
-              </div>
               <VenuePinField
                 kind="delivery"
                 homePin={homePin}
@@ -180,6 +161,7 @@ export function GenerateGigModal({
                 saveAsHome={saveAsHome}
                 onSaveAsHomeChange={setSaveAsHome}
               />
+              <LandmarkInput id="merchant-order-landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} />
 
               <PaymentMethodPicker cod={cod} value={paymentMethod} onChange={setPaymentMethod} />
 

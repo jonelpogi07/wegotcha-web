@@ -23,7 +23,6 @@ export function postAgainFields(job: JobPostDTO) {
     compensationType: job.compensationType,
     amount: String(Math.floor(job.amount)),
     paymentMethods: job.paymentMethods,
-    locationKey: `${job.barangay}|${job.city}`,
     landmark: job.landmark ?? '',
     timing: job.timing,
     duration: job.estimatedDuration ?? '',

@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { PinPlaceCard, PinSearch } from '@/components/location/pin-place'
+import { accuracyNote } from '@/lib/venue'
 import type { Pin } from '@/types'
 
 /** Bamban, Tarlac — the app's home area, used until a pin exists. */
@@ -61,6 +62,7 @@ export function useLocate(onLocate: (lat: number, lng: number) => void) {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setLocating(false)
+        setLocationError(accuracyNote(position.coords.accuracy))
         onLocate(position.coords.latitude, position.coords.longitude)
       },
       (error) => {
@@ -87,8 +89,8 @@ interface LocationPinPickerProps {
 }
 
 /**
- * OpenStreetMap pin picker: tap the map, drag the marker, or use the device's
- * location. Works without geolocation permission — the pin stays draggable.
+ * Pin picker. The device's location comes first because the free map is outdated;
+ * searching, tapping the map or dragging the marker come second. Works without geolocation permission — the pin stays draggable.
  */
 export function LocationPinPicker({
   value,
@@ -106,6 +108,16 @@ export function LocationPinPicker({
     <div className="flex flex-col gap-2">
       {label ? <Label>{label}</Label> : null}
       {/* isolate keeps Leaflet's z-indexed panes under dropdowns/popovers */}
+      <Button type="button" className="h-11 w-full font-bold" onClick={useCurrentLocation} disabled={locating}>
+        {locating ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Crosshair aria-hidden="true" />}
+        {t("I'm here now, use my location")}
+      </Button>
+      {locationError ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {locationError}
+        </p>
+      ) : null}
+      <p className="text-xs text-muted-foreground">{t('Not there now? Search, or tap the map.')}</p>
       <PinSearch onPick={onChange} />
       <div className="kanto-map isolate relative overflow-hidden rounded-2xl border border-border bg-secondary shadow-card" style={{ height }}>
         <MapContainer
@@ -133,22 +145,7 @@ export function LocationPinPicker({
         </MapContainer>
       </div>
       <PinPlaceCard value={value} />
-      <div className="flex items-center justify-between gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={useCurrentLocation} disabled={locating}>
-          {locating ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Crosshair aria-hidden="true" />}
-          {t('Use my current location')}
-        </Button>
-        {value ? (
-          <span className="text-[11px] text-muted-foreground">{t('Pin set. Tap the map to move it')}</span>
-        ) : (
-          <span className="text-[11px] text-muted-foreground">{t('Tap the map to drop a pin')}</span>
-        )}
-      </div>
-      {locationError ? (
-        <p role="status" className="text-xs text-muted-foreground">
-          {locationError}
-        </p>
-      ) : null}
+      <p className="text-[11px] text-muted-foreground">{value ? t('Pin set. Tap the map to move it') : t('Tap the map to drop a pin')}</p>
       {showLabelInput ? (
         <Input
           value={value?.label ?? ''}

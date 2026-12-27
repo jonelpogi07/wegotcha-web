@@ -882,8 +882,6 @@ export interface CreateJobPostRequest {
   compensationType: CompensationType
   amount: number
   paymentMethods: PaymentMethod[]
-  barangay: string
-  city: string
   landmark: string
   /** Venue pin: optional. Blank for a remote or flexible gig; defaults to the poster's home pin. */
   locationLat?: number
@@ -973,8 +971,6 @@ export interface CreateGigsterBookingRequest {
   gigsterId: number
   serviceIds: number[]
   paymentMethods: PaymentMethod[]
-  barangay: string
-  city: string
   landmark?: string
   /** Optional. Defaults to the poster's home pin on the server. */
   locationLat?: number
@@ -989,8 +985,6 @@ export interface CreateServiceGigRequest {
   providerId: number
   packageIds: number[]
   paymentMethods: PaymentMethod[]
-  barangay: string
-  city: string
   landmark?: string
   /** Venue pin: where the service happens. Defaults to the poster's home pin. */
   locationLat?: number
@@ -1008,8 +1002,6 @@ export interface UpdateJobPostRequest {
   compensationType: CompensationType
   amount: number
   paymentMethods: PaymentMethod[]
-  barangay: string
-  city: string
   landmark: string
   timing: JobTiming
   scheduledAt: string | null
@@ -1797,8 +1789,6 @@ export interface CreateMerchantOrderRequest {
   merchantId: number
   items: Array<{ productId: number; quantity: number; notes?: string }>
   paymentMethod: RiderPaymentMethod
-  barangay: string
-  city: string
   landmark?: string
   dropoff: Pin
 }
