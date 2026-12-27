@@ -497,7 +497,7 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
         </DialogContent>
       </Dialog>
 
-      <Dialog open={rateTarget != null} onOpenChange={(open) => { if (!open) setRateTarget(null) }}>
+      <Dialog open={rateTarget != null} onOpenChange={(open) => { if (!open && !uploading) setRateTarget(null) }}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>{t('Rate this stay')}</DialogTitle>

@@ -429,7 +429,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
         </DialogContent>
       </Dialog>
 
-      <Dialog open={ratingOpen != null} onOpenChange={(open) => !open && setRatingOpen(null)}>
+      <Dialog open={ratingOpen != null} onOpenChange={(open) => !open && !uploading && setRatingOpen(null)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>{t('Rate {0}', ratingOpen === 'store' ? order.merchantName : order.rider?.name ?? t('your rider'))}</DialogTitle>
@@ -441,7 +441,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
             <PhotoField label={t('Photos (optional)')} photos={photos} onChange={setPhotos} max={MAX_REVIEW_PHOTOS} upload={uploadReviewPhoto} onBusy={setUploading} />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRatingOpen(null)}>{t('Cancel')}</Button>
+            <Button variant="outline" disabled={uploading} onClick={() => setRatingOpen(null)}>{t('Cancel')}</Button>
             <Button onClick={() => void submitRating()} disabled={rating || uploading || stars < 1}>
               {rating ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
               {t('Send rating')}

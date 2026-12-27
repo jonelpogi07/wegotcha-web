@@ -90,7 +90,7 @@ export function RatingModal({
     : t('How was {0}?', counterparty.fullName)
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => !uploading && onOpenChange(next)}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>{hasRatedByMe ? t('Edit Rating') : job.status === 'COMPLETED' ? t('Rate {0}', counterparty.fullName.split(' ')[0]) : t('Mark Completed & Rate')}</DialogTitle>
