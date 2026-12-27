@@ -25,10 +25,12 @@ import { Loading, Empty } from '@/components/explore/mine/shared'
 /** A direct gigster booking still awaiting the gigster's answer; the price may be countered. */
 const isBooking = (app: ApplicationDTO) => app.status === 'INVITED' && app.job?.targetGigsterId != null
 
-export function AppliedGigs({ include, emptyTitle, emptyBody }: {
+export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore gigs'), to = '/explore' }: {
   include: (app: ApplicationDTO) => boolean
   emptyTitle: string
   emptyBody: string
+  cta?: string
+  to?: string
 }) {
   const { data, isLoading } = useMyApplications()
   const refreshAll = useRefreshAll()
@@ -58,7 +60,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody }: {
 
   if (isLoading) return <Loading />
   if (apps.length === 0) {
-    return <Empty title={emptyTitle} body={emptyBody} cta={t('Explore gigs')} to="/explore" />
+    return <Empty title={emptyTitle} body={emptyBody} cta={cta} to={to} />
   }
 
   async function cancel() {

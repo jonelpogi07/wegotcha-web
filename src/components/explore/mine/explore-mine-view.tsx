@@ -37,17 +37,17 @@ function MineContent({ tab, pill }: { tab: PillTab; pill: MinePill }) {
 
   if (tab === 'gigs') {
     return pill === 'mine'
-      ? <PostedGigs include={isPlainPostedGig} emptyTitle={t('No gigs posted yet')} emptyBody={t('Need help with an errand or repair?')} />
+      ? <PostedGigs include={isPlainPostedGig} emptyTitle={t('No gigs posted yet')} emptyBody={t('Post what you need and choose from the people who apply.')} />
       : <AppliedGigs include={(a) => isPlainApplication(a, user.id, myProviderId)} emptyTitle={t('No pitches sent yet')} emptyBody={t('Find a gig nearby and send your first pitch.')} />
   }
   if (tab === 'gigsters') {
     return pill === 'mine'
-      ? <PostedGigs include={isGigsterBookingIMade} emptyTitle={t('No gigster bookings yet')} emptyBody={t('Book a gigster from the All gigsters list.')} />
-      : <AppliedGigs include={(a) => isGigsterBookingOfMe(a, user.id)} emptyTitle={t('No bookings yet')} emptyBody={t('Clients who book you directly will show here.')} />
+      ? <PostedGigs include={isGigsterBookingIMade} emptyTitle={t('No gigster bookings yet')} emptyBody={t('Choose a person you like and book them.')} cta={t('See all gigsters')} to="/explore?tab=gigsters" />
+      : <AppliedGigs include={(a) => isGigsterBookingOfMe(a, user.id)} emptyTitle={t('No bookings yet')} emptyBody={t('Clients who book you directly will show here.')} cta={t('Add what you can do')} to="/profile/work" />
   }
   if (tab === 'services') {
     if (pill === 'mine') {
-      return <PostedGigs include={isServiceBookingIMade} emptyTitle={t('No service bookings yet')} emptyBody={t('Book a provider from the All providers list.')} />
+      return <PostedGigs include={isServiceBookingIMade} emptyTitle={t('No service bookings yet')} emptyBody={t('Book a provider from the All providers list.')} cta={t('Explore services')} to="/explore?tab=services" />
     }
     return provider
       ? <DirectRequests providerId={provider.id} />

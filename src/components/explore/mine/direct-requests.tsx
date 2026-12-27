@@ -60,7 +60,7 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
   }
   if (requests.length === 0) {
     if (staff) return <Empty title={t('No bookings yet')} body={t('New bookings appear here for you to answer.')} cta={t('My businesses')} to="/profile/businesses" />
-    return <Empty title={t('No direct requests yet')} body={t('Clients who book your service packages will appear here.')} cta={t('Explore services')} to="/explore" />
+    return <Empty title={t('No direct requests yet')} body={t('Clients who book your service packages will appear here.')} cta={t('See my service')} to="/service-dashboard" />
   }
 
   return (

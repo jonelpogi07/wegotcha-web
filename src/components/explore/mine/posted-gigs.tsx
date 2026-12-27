@@ -24,10 +24,13 @@ import { Loading, Empty } from '@/components/explore/mine/shared'
 import { MyOrders } from '@/components/explore/mine/my-orders'
 import { ApplicantRow } from '@/components/explore/mine/applicant-row'
 
-export function PostedGigs({ include, emptyTitle, emptyBody, showOrders = false }: {
+export function PostedGigs({ include, emptyTitle, emptyBody, cta, to, showOrders = false }: {
   include: (job: JobPostDTO) => boolean
   emptyTitle: string
   emptyBody: string
+  /** Where an empty list sends the person; without it, to posting a gig. */
+  cta?: string
+  to?: string
   showOrders?: boolean
 }) {
   const { data, isLoading } = useMyJobs()
@@ -59,7 +62,7 @@ export function PostedGigs({ include, emptyTitle, emptyBody, showOrders = false 
     return (
       <>
         {showOrders ? <div className="px-4 pt-4"><MyOrders /></div> : null}
-        <Empty title={emptyTitle} body={emptyBody} cta={t('Post a gig')} onClick={() => openPostJob()} />
+        <Empty title={emptyTitle} body={emptyBody} cta={cta ?? t('Post a gig')} to={to} onClick={to ? undefined : () => openPostJob()} />
       </>
     )
   }
