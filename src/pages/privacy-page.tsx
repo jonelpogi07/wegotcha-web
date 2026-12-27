@@ -15,7 +15,7 @@ export function PrivacyPage() {
       <LegalSection heading="What we collect">
         <LegalList
           items={[
-            'Profile details: name, email, photo and bio. We ask for your phone number at your first order, booking or gig post, and your barangay and city when you verify your ID or save them in your profile.',
+            'Profile details: name, email, photo and bio, and your Viber, WhatsApp and Messenger if you add them. We ask for your phone number at your first order, booking or gig post, and your barangay and city when you verify your ID or save them in your profile.',
             'If you use Continue with Google: your name, your email and an ID number for your Google account. We never get your Google password, contacts or files.',
             'Your home pin and the location of gigs, orders and bookings you post or accept.',
             'Voice input: when you use voice-to-gig, your speech is turned into text to fill the gig form.',
@@ -37,7 +37,7 @@ export function PrivacyPage() {
         <LegalList
           items={[
             'Other users see your public profile: name, photo, barangay, city, rating and services. They do not see your email, phone or home pin.',
-            'Phone numbers and the exact place of a gig are shared with the other party only after both sides accept. Before that, others see only about how far away it is.',
+            'Phone, Viber and WhatsApp numbers, Messenger, and the exact place of a gig are shared with the other party only after both sides accept. Before that, others see only about how far away it is.',
             'The rider delivering your order sees your phone number until the order is finished. The host of your stay sees it while the stay is confirmed or you are checked in.',
             'Your GCash account is shown only to a person who needs to pay you, and to admins.',
             'Admins see account details, documents, reports and top-up proofs to moderate the platform.',

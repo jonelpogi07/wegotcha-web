@@ -1,5 +1,5 @@
 import { t } from '@/lib/t'
-import { MessageCircle, MessageSquareText, Phone, Smartphone } from 'lucide-react'
+import { MessageCircle, MessageCircleMore, MessageSquareText, Phone, Smartphone } from 'lucide-react'
 import { toE164 } from '@/lib/format'
 import type { ContactInfoDTO } from '@/types'
 
@@ -15,6 +15,12 @@ export function ContactBar({ contact, name }: { contact: ContactInfoDTO; name: s
       href: `viber://chat?number=${encodeURIComponent(toE164(contact.viberNumber))}`,
       icon: Smartphone,
       className: 'bg-[#7360F2] text-white',
+    },
+    contact.whatsappNumber && {
+      label: t('WhatsApp'),
+      href: `https://wa.me/${toE164(contact.whatsappNumber).slice(1)}`,
+      icon: MessageCircleMore,
+      className: 'bg-[#075E54] text-white',
     },
     contact.messengerUsername && {
       label: t('Messenger'),
@@ -34,7 +40,7 @@ export function ContactBar({ contact, name }: { contact: ContactInfoDTO; name: s
         {t('Coordinate with {0}', name.split(' ')[0])}
         {contact.phoneNumber ? <span className="font-normal">{` · ${contact.phoneNumber}`}</span> : null}
       </p>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2">
         {actions.map(({ label, href, icon: Icon, className }) => (
           <a
             key={label}

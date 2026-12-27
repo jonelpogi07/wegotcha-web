@@ -14,6 +14,7 @@ import {
   KeyRound,
   Mail,
   MessageCircle,
+  MessageCircleMore,
   Pencil,
   Phone,
   RefreshCw,
@@ -272,6 +273,7 @@ function ContactRow({ icon, label, value }: { icon: React.ReactNode; label: stri
 }
 
 function ContactCard({ user }: { user: UserDTO }) {
+  const [editing, setEditing] = useState(false)
   const rows: { icon: React.ReactNode; label: string; value: string }[] = [
     { icon: <Mail className="size-4" aria-hidden="true" />, label: t('Email'), value: user.email ?? t('Not set') },
     { icon: <Phone className="size-4" aria-hidden="true" />, label: t('Phone'), value: user.phone ?? t('Not set') },
@@ -279,6 +281,11 @@ function ContactCard({ user }: { user: UserDTO }) {
       icon: <Send className="size-4" aria-hidden="true" />,
       label: t('Viber'),
       value: user.viberNumber ?? t('Not set'),
+    },
+    {
+      icon: <MessageCircleMore className="size-4" aria-hidden="true" />,
+      label: t('WhatsApp'),
+      value: user.whatsappNumber ?? t('Not set'),
     },
     {
       icon: <MessageCircle className="size-4" aria-hidden="true" />,
@@ -297,6 +304,11 @@ function ContactCard({ user }: { user: UserDTO }) {
           <ContactRow key={r.label} icon={r.icon} label={r.label} value={r.value} />
         ))}
       </ul>
+      <Button variant="outline" className="h-11" onClick={() => setEditing(true)}>
+        <Pencil aria-hidden="true" />
+        {t('Edit profile')}
+      </Button>
+      {editing ? <EditProfileDialog user={user} open={editing} onOpenChange={setEditing} /> : null}
     </section>
   )
 }

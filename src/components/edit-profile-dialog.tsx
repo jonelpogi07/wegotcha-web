@@ -52,6 +52,9 @@ export function EditProfileDialog({
   const [barangay, setBarangay] = useState(user.barangay ?? '')
   const [city, setCity] = useState(user.city ?? '')
   const [bio, setBio] = useState(user.bio ?? '')
+  const [viber, setViber] = useState(user.viberNumber ?? '')
+  const [whatsapp, setWhatsapp] = useState(user.whatsappNumber ?? '')
+  const [messenger, setMessenger] = useState(user.messengerUsername ?? '')
   const [profileImage, setProfileImage] = useState<string | null>(user.profileImage ?? user.avatarUrl ?? null)
   const [availableDays, setAvailableDays] = useState<string[]>(() => sortDays(user.availableDays ?? []))
   const [rateType, setRateType] = useState<GigsterRateType>(user.rateType ?? 'both')
@@ -73,6 +76,9 @@ export function EditProfileDialog({
     setBarangay(user.barangay ?? '')
     setCity(user.city ?? '')
     setBio(user.bio ?? '')
+    setViber(user.viberNumber ?? '')
+    setWhatsapp(user.whatsappNumber ?? '')
+    setMessenger(user.messengerUsername ?? '')
     setProfileImage(user.profileImage ?? user.avatarUrl ?? null)
     setAvailableDays(sortDays(user.availableDays ?? []))
     setRateType(user.rateType ?? 'both')
@@ -106,6 +112,9 @@ export function EditProfileDialog({
         barangay: barangay.trim(),
         city: city.trim(),
         bio,
+        viberNumber: viber,
+        whatsappNumber: whatsapp,
+        messengerUsername: messenger,
         profileImage: profileImage ?? '',
         availableDays: sortDays(availableDays),
         rateType,
@@ -246,21 +255,25 @@ export function EditProfileDialog({
             />
           </div>
 
-          <fieldset className="flex flex-col gap-2 rounded-lg border border-border p-3">
-            <legend className="px-1 text-xs font-medium text-muted-foreground">
-              {t('Social (set during verification)')}
-            </legend>
+          <fieldset className="flex flex-col gap-3 rounded-lg border border-border p-3">
+            <legend className="px-1 text-sm font-medium">{t('Viber, WhatsApp and Messenger')}</legend>
+            <p className="text-xs text-muted-foreground">{t('Optional. Only the other person in an accepted gig can see these.')}</p>
+            {user.phone && (viber !== user.phone || whatsapp !== user.phone) ? (
+              <Button type="button" variant="outline" className="h-11" onClick={() => { setViber(user.phone ?? ''); setWhatsapp(user.phone ?? '') }}>
+                {t('Use my phone number for both')}
+              </Button>
+            ) : null}
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="ep-viber" className="text-xs text-muted-foreground">
-                {t('Viber')}
-              </Label>
-              <Input id="ep-viber" value={user.viberNumber ?? ''} disabled readOnly />
+              <Label htmlFor="ep-viber">{t('Viber number')}</Label>
+              <Input id="ep-viber" type="tel" inputMode="tel" placeholder="09XXXXXXXXX" value={viber} onChange={(e) => setViber(e.target.value)} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="ep-messenger" className="text-xs text-muted-foreground">
-                {t('Messenger')}
-              </Label>
-              <Input id="ep-messenger" value={user.messengerUsername ?? ''} disabled readOnly />
+              <Label htmlFor="ep-whatsapp">{t('WhatsApp number')}</Label>
+              <Input id="ep-whatsapp" type="tel" inputMode="tel" placeholder="09XXXXXXXXX" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="ep-messenger">{t('Messenger username or Facebook profile link')}</Label>
+              <Input id="ep-messenger" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="juan.delacruz" value={messenger} onChange={(e) => setMessenger(e.target.value)} />
             </div>
           </fieldset>
 

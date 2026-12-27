@@ -132,6 +132,7 @@ export interface UserDTO extends UserSummaryDTO {
   enabled: boolean
   skills: string[]
   viberNumber?: string | null
+  whatsappNumber?: string | null
   messengerUsername?: string | null
   gigCoins: number
   createdAt: string
@@ -150,6 +151,7 @@ export interface UserDTO extends UserSummaryDTO {
 export interface ContactInfoDTO {
   phoneNumber: string
   viberNumber: string | null
+  whatsappNumber?: string | null
   messengerUsername: string | null
   /** The hired person's GCash, only while the gig is in progress. */
   gcashAccountName?: string | null
@@ -871,6 +873,10 @@ export interface AuthResponse {
  * part of the contract and therefore cannot be changed here.
  */
 export interface UpdateUserRequest {
+  /** Contacts: an empty text removes one. The server cleans numbers and pasted links. */
+  viberNumber?: string
+  whatsappNumber?: string
+  messengerUsername?: string
   firstName?: string
   lastName?: string
   phone?: string
