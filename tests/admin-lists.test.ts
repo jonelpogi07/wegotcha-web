@@ -20,10 +20,11 @@ test('no admin text is smaller than 12 px', () => {
 })
 
 test('settings load every switch, and a missing Count from date is sent as an empty one', () => {
-  const saved = { countFrom: null, ridersEnabled: true, merchantsEnabled: false } as SystemSettingsDTO
+  const saved = { countFrom: null, ridersEnabled: true, riderNearRequired: true, merchantsEnabled: false } as SystemSettingsDTO
   assert.equal(settingsForm(saved).countFrom, '')
   assert.equal(settingsForm({ ...saved, countFrom: '2027-01-10' }).countFrom, '2027-01-10')
   assert.equal(settingsForm(saved).ridersEnabled, true)
+  assert.equal(settingsForm(saved).riderNearRequired, true)
   assert.match(read('AdminSettingsTab.tsx'), /onChange=\{\(countFrom\) => setForm\(\(current\) => \(\{ \.\.\.current, countFrom \}\)\)\}/)
 })
 

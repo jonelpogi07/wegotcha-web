@@ -1417,6 +1417,8 @@ export interface SystemSettingsDTO {
   riderConfirmMinutes: number
   riderStaleHours: number
   ridersEnabled: boolean
+  /** On: a store takes orders only while an approved rider is near it. */
+  riderNearRequired: boolean
   /** Flat GigCoins charged to the hired gigster when a direct gigster booking completes. */
   gigsterBookingFee: number
   inviteInviterCoins: number
@@ -1457,6 +1459,7 @@ export interface UpdateSystemSettingsRequest {
   riderConfirmMinutes?: number
   riderStaleHours?: number
   ridersEnabled?: boolean
+  riderNearRequired?: boolean
   gigsterBookingFee?: number
   inviteInviterCoins?: number
   inviteFriendCoins?: number

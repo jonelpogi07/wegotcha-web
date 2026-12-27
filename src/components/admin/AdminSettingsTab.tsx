@@ -274,6 +274,7 @@ export function AdminSettingsTab() {
         {([
           ['merchantsEnabled', 'Stores'],
           ['ridersEnabled', 'Riders'],
+          ['riderNearRequired', 'Take store orders only when a rider is near'],
           ['servicesEnabled', 'Services'],
           ['propertiesEnabled', 'Stays'],
         ] as const).map(([field, label]) => (

@@ -14,6 +14,7 @@ export function settingsForm(value: SystemSettingsDTO): UpdateSystemSettingsRequ
     servicesEnabled: value.servicesEnabled,
     propertiesEnabled: value.propertiesEnabled,
     ridersEnabled: value.ridersEnabled,
+    riderNearRequired: value.riderNearRequired,
     gcashQrUrl: value.gcashQrUrl ?? undefined,
     gcashAccountName: value.gcashAccountName ?? undefined,
     gcashMobileNumber: value.gcashMobileNumber ?? undefined,
