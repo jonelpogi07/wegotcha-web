@@ -55,6 +55,7 @@ export function EditProfileDialog({
   const [viber, setViber] = useState(user.viberNumber ?? '')
   const [whatsapp, setWhatsapp] = useState(user.whatsappNumber ?? '')
   const [messenger, setMessenger] = useState(user.messengerUsername ?? '')
+  const [telegram, setTelegram] = useState(user.telegram ?? '')
   const [profileImage, setProfileImage] = useState<string | null>(user.profileImage ?? user.avatarUrl ?? null)
   const [availableDays, setAvailableDays] = useState<string[]>(() => sortDays(user.availableDays ?? []))
   const [rateType, setRateType] = useState<GigsterRateType>(user.rateType ?? 'both')
@@ -79,6 +80,7 @@ export function EditProfileDialog({
     setViber(user.viberNumber ?? '')
     setWhatsapp(user.whatsappNumber ?? '')
     setMessenger(user.messengerUsername ?? '')
+    setTelegram(user.telegram ?? '')
     setProfileImage(user.profileImage ?? user.avatarUrl ?? null)
     setAvailableDays(sortDays(user.availableDays ?? []))
     setRateType(user.rateType ?? 'both')
@@ -115,6 +117,7 @@ export function EditProfileDialog({
         viberNumber: viber,
         whatsappNumber: whatsapp,
         messengerUsername: messenger,
+        telegram,
         profileImage: profileImage ?? '',
         availableDays: sortDays(availableDays),
         rateType,
@@ -255,12 +258,12 @@ export function EditProfileDialog({
             />
           </div>
 
-          <fieldset className="flex flex-col gap-3 rounded-lg border border-border p-3">
-            <legend className="px-1 text-sm font-medium">{t('Viber, WhatsApp and Messenger')}</legend>
+          <fieldset className="flex min-w-0 flex-col gap-3 rounded-lg border border-border p-3">
+            <legend className="px-1 text-sm font-medium">{t('Viber, WhatsApp, Messenger and Telegram')}</legend>
             <p className="text-xs text-muted-foreground">{t('Optional. Only the other person in an accepted gig can see these.')}</p>
             {user.phone && (viber !== user.phone || whatsapp !== user.phone) ? (
-              <Button type="button" variant="outline" className="h-11" onClick={() => { setViber(user.phone ?? ''); setWhatsapp(user.phone ?? '') }}>
-                {t('Use my phone number for both')}
+              <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => { setViber(user.phone ?? ''); setWhatsapp(user.phone ?? '') }}>
+                {t('Use my phone number for Viber and WhatsApp')}
               </Button>
             ) : null}
             <div className="flex flex-col gap-1.5">
@@ -274,6 +277,10 @@ export function EditProfileDialog({
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="ep-messenger">{t('Messenger username or Facebook profile link')}</Label>
               <Input id="ep-messenger" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="juan.delacruz" value={messenger} onChange={(e) => setMessenger(e.target.value)} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="ep-telegram">{t('Telegram username or number')}</Label>
+              <Input id="ep-telegram" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="@juan_dc" value={telegram} onChange={(e) => setTelegram(e.target.value)} />
             </div>
           </fieldset>
 

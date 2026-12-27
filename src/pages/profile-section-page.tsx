@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Send,
   ShieldAlert,
+  Smartphone,
   Store,
   Truck,
   Wrench,
@@ -278,7 +279,7 @@ function ContactCard({ user }: { user: UserDTO }) {
     { icon: <Mail className="size-4" aria-hidden="true" />, label: t('Email'), value: user.email ?? t('Not set') },
     { icon: <Phone className="size-4" aria-hidden="true" />, label: t('Phone'), value: user.phone ?? t('Not set') },
     {
-      icon: <Send className="size-4" aria-hidden="true" />,
+      icon: <Smartphone className="size-4" aria-hidden="true" />,
       label: t('Viber'),
       value: user.viberNumber ?? t('Not set'),
     },
@@ -291,6 +292,11 @@ function ContactCard({ user }: { user: UserDTO }) {
       icon: <MessageCircle className="size-4" aria-hidden="true" />,
       label: t('Messenger'),
       value: user.messengerUsername ?? t('Not set'),
+    },
+    {
+      icon: <Send className="size-4" aria-hidden="true" />,
+      label: t('Telegram'),
+      value: user.telegram ?? t('Not set'),
     },
   ]
 

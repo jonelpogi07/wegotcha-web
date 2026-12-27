@@ -231,7 +231,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'edit-profile',
     question: 'How do I change my name or photo?',
     answer:
-      'Open Profile and tap Edit profile. You can change your photo, name, place, bio, Viber, WhatsApp and Messenger. Your email cannot be changed. If your phone number is verified, message support to change it.',
+      'Open Profile and tap Edit profile. You can change your photo, name, place, bio, Viber, WhatsApp, Messenger and Telegram. Your email cannot be changed. If your phone number is verified, message support to change it.',
   },
   {
     id: 'home-location',

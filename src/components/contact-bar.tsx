@@ -1,5 +1,5 @@
 import { t } from '@/lib/t'
-import { MessageCircle, MessageCircleMore, MessageSquareText, Phone, Smartphone } from 'lucide-react'
+import { MessageCircle, MessageCircleMore, MessageSquareText, Phone, Send, Smartphone } from 'lucide-react'
 import { toE164 } from '@/lib/format'
 import type { ContactInfoDTO } from '@/types'
 
@@ -27,6 +27,12 @@ export function ContactBar({ contact, name }: { contact: ContactInfoDTO; name: s
       href: `https://m.me/${contact.messengerUsername}`,
       icon: MessageCircle,
       className: 'bg-[#0866FF] text-white',
+    },
+    contact.telegram && {
+      label: t('Telegram'),
+      href: `https://t.me/${/^\d/.test(contact.telegram) ? toE164(contact.telegram) : contact.telegram}`,
+      icon: Send,
+      className: 'bg-[#0B6FA4] text-white',
     },
   ].filter(Boolean) as { label: string; href: string; icon: typeof Phone; className: string }[]
 

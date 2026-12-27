@@ -134,6 +134,8 @@ export interface UserDTO extends UserSummaryDTO {
   viberNumber?: string | null
   whatsappNumber?: string | null
   messengerUsername?: string | null
+  /** A username, or a mobile number that starts with 09. */
+  telegram?: string | null
   gigCoins: number
   createdAt: string
   /** Home pin — only populated on /users/me; never on public user DTOs. */
@@ -153,6 +155,7 @@ export interface ContactInfoDTO {
   viberNumber: string | null
   whatsappNumber?: string | null
   messengerUsername: string | null
+  telegram?: string | null
   /** The hired person's GCash, only while the gig is in progress. */
   gcashAccountName?: string | null
   gcashNumber?: string | null
@@ -877,6 +880,7 @@ export interface UpdateUserRequest {
   viberNumber?: string
   whatsappNumber?: string
   messengerUsername?: string
+  telegram?: string
   firstName?: string
   lastName?: string
   phone?: string
