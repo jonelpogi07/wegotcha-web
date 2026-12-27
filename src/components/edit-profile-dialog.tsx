@@ -20,7 +20,6 @@ import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { LocationSelect } from '@/components/ui/location-select'
 import { ME_KEY } from '@/lib/auth'
 import { formatMemberSince, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
-import { LOCATIONS } from '@/lib/locations'
 import { api } from '@/services/api'
 import { tokenStorage } from '@/services/token'
 import { cn } from '@/lib/utils'
@@ -71,12 +70,8 @@ export function EditProfileDialog({
     if (!open) return
     setFirstName(user.firstName ?? '')
     setLastName(user.lastName ?? '')
-    // Normalize legacy stored locations to the canonical LOCATIONS entry so
-    // barangay + city always resolve to a real option (e.g. "Culubasa" +
-    // "Dapdap, Bamban" -> barangay "Culubasa", city "Bamban, Tarlac").
-    const locMatch = LOCATIONS.find((o) => o.barangay === user.barangay)
-    setBarangay(locMatch ? locMatch.barangay : (user.barangay ?? ''))
-    setCity(locMatch ? locMatch.city : (user.city ?? ''))
+    setBarangay(user.barangay ?? '')
+    setCity(user.city ?? '')
     setBio(user.bio ?? '')
     setProfileImage(user.profileImage ?? user.avatarUrl ?? null)
     setAvailableDays(sortDays(user.availableDays ?? []))

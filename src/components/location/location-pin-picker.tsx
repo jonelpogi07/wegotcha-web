@@ -12,8 +12,7 @@ import { PinPlaceCard, PinSearch } from '@/components/location/pin-place'
 import { accuracyNote } from '@/lib/venue'
 import type { Pin } from '@/types'
 
-/** Bamban, Tarlac — the app's home area, used until a pin exists. */
-export const DEFAULT_PIN = { lat: 15.274, lng: 120.566 }
+const PHILIPPINES: L.LatLngBoundsLiteral = [[4.5, 116.9], [21.2, 126.7]]
 
 const pinSvg = (fill: string) =>
   '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
@@ -27,8 +26,13 @@ export const pinIcon = makeIcon('var(--primary)')
 export const dropoffPinIcon = makeIcon('var(--destructive)')
 
 export function ClickToPin({ onChange }: { onChange: (pin: Pin) => void }) {
-  useMapEvents({
+  const map = useMapEvents({
     click(event) {
+      // Too far out to tap an exact spot: zoom in there instead.
+      if (map.getZoom() < 13) {
+        map.setView(event.latlng, Math.min(map.getZoom() + 4, 15))
+        return
+      }
       onChange({ lat: event.latlng.lat, lng: event.latlng.lng })
     },
   })
@@ -99,7 +103,6 @@ export function LocationPinPicker({
   showLabelInput = false,
   height = 220,
 }: LocationPinPickerProps) {
-  const centre = value ?? DEFAULT_PIN
   const { locate: useCurrentLocation, locating, locationError } = useLocate((lat, lng) =>
     onChange({ lat, lng, label: value?.label ?? null }),
   )
@@ -121,8 +124,7 @@ export function LocationPinPicker({
       <PinSearch onPick={onChange} />
       <div className="kanto-map isolate relative overflow-hidden rounded-2xl border border-border bg-secondary shadow-card" style={{ height }}>
         <MapContainer
-          center={[centre.lat, centre.lng]}
-          zoom={15}
+          {...(value ? { center: [value.lat, value.lng], zoom: 15 } : { bounds: PHILIPPINES })}
           scrollWheelZoom={false}
           style={{ height: '100%', width: '100%' }}
         >
@@ -145,12 +147,12 @@ export function LocationPinPicker({
         </MapContainer>
       </div>
       <PinPlaceCard value={value} />
-      <p className="text-[11px] text-muted-foreground">{value ? t('Pin set. Tap the map to move it') : t('Tap the map to drop a pin')}</p>
+      <p className="text-[11px] text-muted-foreground">{value ? t('Pin set. Tap the map to move it') : t('Tap your area until the map is close, then tap the exact spot')}</p>
       {showLabelInput ? (
         <Input
           value={value?.label ?? ''}
           maxLength={255}
-          placeholder={t('Landmark or short label (e.g. Bamban public market)')}
+          placeholder={t('Landmark or short label (e.g. public market)')}
           aria-label={t('Pin label')}
           onChange={(event) => {
             if (!value) return

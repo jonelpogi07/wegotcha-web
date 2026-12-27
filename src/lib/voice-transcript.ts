@@ -1,4 +1,4 @@
-import { LOCATIONS } from '@/lib/locations'
+import { isOwnBarangay, spokenPlace } from './locations.ts'
 
 const BARANGAY_ALIASES: Record<string, string> = {
   anupol: 'Anupul',
@@ -15,22 +15,27 @@ function normalizeLocalTerms(text: string) {
   let normalized = text
 
   for (const [alias, canonical] of Object.entries(BARANGAY_ALIASES)) {
+    if (!isOwnBarangay(canonical)) continue
     normalized = normalized.replace(
       new RegExp(`(^|[^\\p{L}\\p{N}])${alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}\\p{N}])`, 'giu'),
       (_match, prefix: string) => `${prefix}${canonical}`,
     )
   }
 
-  for (const { barangay } of [...LOCATIONS].sort((a, b) => b.barangay.length - a.barangay.length)) {
-    normalized = normalized.replace(
-      new RegExp(`(^|[^\\p{L}\\p{N}])${barangay.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}\\p{N}])`, 'giu'),
-      (_match, prefix: string) => `${prefix}${barangay}`,
-    )
+  const place = spokenPlace(normalized)
+  if (place) {
+    const [town, province = ''] = place.city.split(', ')
+    // People say "sa Tagum", not "sa Tagum City".
+    for (const name of [place.barangay, town, town.replace(/ City$/, ''), province]) {
+      if (!name) continue
+      normalized = normalized.replace(
+        new RegExp(`(^|[^\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}\\p{N}])`, 'giu'),
+        (_match, prefix: string) => `${prefix}${name}`,
+      )
+    }
   }
 
   return normalized
-    .replace(/\bbamban\b/gi, 'Bamban')
-    .replace(/\btarlac\b/gi, 'Tarlac')
     .replace(/\bg\s*cash\b/gi, 'GCash')
     .replace(/\bgcash\b/gi, 'GCash')
     .replace(/\bphp\b/gi, 'PHP')

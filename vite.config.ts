@@ -46,8 +46,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2,ttf,eot,ico}'],
-        // The Excel maker is for admin exports only: fetched when used.
-        globIgnores: ['**/exceljs*.js'],
+        // The Excel maker (admin exports) and the barangay list are large: fetched when used.
+        globIgnores: ['**/exceljs*.js', '**/barangays*.js'],
         importScripts: ['push-sw.js'],
         navigateFallbackDenylist: [/^\/api\//],
         skipWaiting: true,

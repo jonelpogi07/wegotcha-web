@@ -1065,13 +1065,6 @@ export interface JobSearchParams {
   maxKm?: number
 }
 
-/** A selectable barangay/city with approximate coordinates. */
-export interface LocationOption {
-  barangay: string
-  municipality: string
-  city: string
-}
-
 export interface NearbyGigsterDTO {
   id: number
   fullName: string

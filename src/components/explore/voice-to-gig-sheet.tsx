@@ -10,7 +10,8 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Textarea } from '@/components/ui/textarea'
 import type { PostJobModalDraft } from '@/context/PostJobModalContext'
 import { getManilaDateTimeParts } from '@/lib/date-time'
-import { LOCATIONS } from '@/lib/locations'
+import { useAuth } from '@/lib/auth'
+import { loadOwnCity, spokenPlace } from '@/lib/locations'
 import { cleanVoiceTranscript } from '@/lib/voice-transcript'
 import { cn } from '@/lib/utils'
 import type { JobTiming, PaymentMethod } from '@/types'
@@ -292,18 +293,12 @@ function inferPaymentMethods(transcript: string): PaymentMethod[] | undefined {
 }
 
 function inferLocationKey(transcript: string): string | undefined {
-  const normalized = transcript.toLowerCase().replace(/\bkulubasa\b/g, 'culubasa')
-  const location = LOCATIONS.find(({ barangay }) => normalized.includes(barangay.toLowerCase()))
-  return location ? `${location.barangay}|${location.city}` : undefined
+  const place = spokenPlace(transcript)
+  return place?.barangay ? `${place.barangay}|${place.city}` : undefined
 }
 
 function findLocationCue(transcript: string) {
-  const normalized = transcript.toLowerCase().replace(/\bkulubasa\b/g, 'culubasa')
-  const barangay = LOCATIONS.find(({ barangay: name }) => normalized.includes(name.toLowerCase()))
-  if (barangay) return `${barangay.barangay}, ${barangay.municipality}`
-  if (/\bbamban\b/i.test(transcript)) return 'Bamban, Tarlac'
-  if (/\btarlac\b/i.test(transcript)) return 'Tarlac'
-  return undefined
+  return spokenPlace(transcript)?.area
 }
 
 function stopLandmarkAtClause(value: string) {
@@ -571,7 +566,7 @@ function getLiveCueBlocks(transcript: string) {
     : negotiable ? t('Budget: Negotiable') : t('Budget: 1500')
   const locationLines = [
     {
-      hint: locationCue ? t('Location/address: {0}', locationCue) : locationDetected ? t('Location/address: address mentioned') : t('Location/address: San Roque, Bamban'),
+      hint: locationCue ? t('Location/address: {0}', locationCue) : locationDetected ? t('Location/address: address mentioned') : t('Location/address: Barangay, city'),
       active: locationDetected,
     },
     {
@@ -676,6 +671,12 @@ export function VoiceToGigSheet({
   const autoStartHandledRef = useRef(false)
   const stopRequestedRef = useRef(false)
   const listeningStatusRef = useRef<HTMLDivElement>(null)
+  const { user } = useAuth()
+
+  useEffect(() => {
+    // Voice works without the barangay list, so a failed load is ignored.
+    if (open) loadOwnCity(user?.city).catch(() => {})
+  }, [open, user?.city])
 
   const clearSilenceTimeout = useCallback(() => {
     if (silenceTimeoutRef.current !== null) {
@@ -939,7 +940,7 @@ export function VoiceToGigSheet({
                 transcriptRef.current = event.target.value
                 setTranscript(event.target.value)
               }}
-              placeholder={t('For example: I need someone to pick up groceries in Bamban. My budget is ₱500.')}
+              placeholder={t('For example: I need someone to pick up groceries. My budget is ₱500.')}
               rows={5}
               className="min-h-32 max-h-52 overflow-y-auto"
             />

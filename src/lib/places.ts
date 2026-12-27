@@ -2,8 +2,6 @@
 // Nominatim forbids search-as-you-type and asks for at most ~1 request/second: search only on submit.
 const NOMINATIM = 'https://nominatim.openstreetmap.org'
 const MAPILLARY_TOKEN = import.meta.env.VITE_MAPILLARY_TOKEN as string | undefined
-// Biases search to Tarlac (soft: results elsewhere in the Philippines still appear).
-const VIEWBOX = '120.2,15.7,121.0,15.0'
 
 export interface Place {
   name: string
@@ -43,7 +41,7 @@ async function get<T>(path: string, signal: AbortSignal): Promise<T> {
 
 export const searchPlaces = async (q: string, signal: AbortSignal) =>
   (await get<NominatimResult[]>(
-    `/search?q=${encodeURIComponent(q)}&format=jsonv2&addressdetails=1&limit=6&countrycodes=ph&viewbox=${VIEWBOX}`,
+    `/search?q=${encodeURIComponent(q)}&format=jsonv2&addressdetails=1&limit=6&countrycodes=ph`,
     signal,
   )).map(toPlace)
 
