@@ -1610,7 +1610,7 @@ export const tl: Record<string, string> = {
   "Set where the gig will happen.": "Ilagay kung saan gagawin ang gig.",
   "Set where the service should happen.": "Ilagay kung saan gagawin ang service.",
   "Set your home location": "Ilagay ang lugar ng bahay mo",
-  "Set your home location. wegotcha uses it for deliveries. Only you can see it.": "Ilagay ang lugar ng bahay mo. Ginagamit ito ng wegotcha sa mga delivery. Ikaw lang ang makakakita.",
+  "Set your home location. wegotcha uses it for deliveries and to show how far places are. Only you can see it.": "Ilagay ang lugar ng bahay mo. Ginagamit ito ng wegotcha sa mga delivery at para ipakita kung gaano kalayo ang mga lugar. Ikaw lang ang makakakita.",
   "Set your home pin": "Ilagay ang home pin mo",
   "Set your home pin to filter by distance.": "Ilagay ang home pin mo para makapag-filter ayon sa layo.",
   "Set your home pin to see distance": "Ilagay ang home pin mo para makita ang layo",

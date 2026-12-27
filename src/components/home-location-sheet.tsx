@@ -62,7 +62,7 @@ export function HomeLocationSheet() {
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4">
           <p className="text-sm text-muted-foreground">
-            {t('Set your home location. wegotcha uses it for deliveries. Only you can see it.')}
+            {t('Set your home location. wegotcha uses it for deliveries and to show how far places are. Only you can see it.')}
           </p>
           <LocationPinPicker value={pin} onChange={setPin} height={200} />
         </div>

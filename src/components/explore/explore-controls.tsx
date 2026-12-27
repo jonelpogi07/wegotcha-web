@@ -176,7 +176,7 @@ export function FilterButton({
     Number(mode === 'gigsters' && filters.rateType.length > 0) +
     Number(mode === 'gigs' && (filters.timing?.length ?? 0) > 0) +
     Number(mode === 'gigs' && !compensationAnyActive) +
-    Number(mode === 'gigs' && filters.isNegotiable)
+    Number(mode === 'gigs' && filters.isNegotiable === true)
 
   function toggleDay(day: string) {
     setSelectedDays((prev) => {
