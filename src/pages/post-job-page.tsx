@@ -20,7 +20,7 @@ import { usePhoneGate } from '@/components/phone-gate'
 import { guessCategory } from '@/lib/gig-guess'
 import { defaultLocationKey } from '@/lib/locations'
 import { gigDescription } from '@/lib/post-again'
-import { placeKey, venueCreateFields } from '@/lib/venue'
+import { VENUE_COPY, placeKey, venueCreateFields } from '@/lib/venue'
 import {
   GIG_CATEGORIES,
   CATEGORY_LABELS,
@@ -437,9 +437,9 @@ export function PostJobModalContent() {
         </div>
 
         <fieldset className="space-y-3">
-          <legend className="sr-only">{t('Where?')}</legend>
+          <legend className="sr-only">{VENUE_COPY.gig.title}</legend>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-medium" aria-hidden="true">{t('Where?')}</p>
+            <p className="text-sm font-medium" aria-hidden="true">{VENUE_COPY.gig.title}</p>
             {needsPlace ? null : (
               <button type="button" className={textLink} aria-label={t('Change place')} aria-expanded={showPlace} disabled={isFormDisabled} onClick={() => setPlaceOpen((open) => !open)}>
                 {showPlace ? t('Done') : t('Change')}
@@ -450,6 +450,7 @@ export function PostJobModalContent() {
             <>
               <div id="post-venue" tabIndex={-1} className="space-y-2 outline-none">
                 <VenuePinField
+                  hideTitle
                   key={`${venueKey}-${homePin ? 'home' : ''}`}
                   kind="gig"
                   allowBlank

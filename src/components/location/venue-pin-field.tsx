@@ -19,6 +19,7 @@ export function VenuePinField({
   onSaveAsHomeChange,
   allowBlank = false,
   hideSaveHome = false,
+  hideTitle = false,
 }: {
   kind: VenueKind
   homePin: Pin | null
@@ -28,6 +29,8 @@ export function VenuePinField({
   onSaveAsHomeChange: (on: boolean) => void
   allowBlank?: boolean
   hideSaveHome?: boolean
+  /** The form already shows the question as its own heading. */
+  hideTitle?: boolean
 }) {
   const sameAsHome = Boolean(value && homePin && value.lat === homePin.lat && value.lng === homePin.lng)
   const [source, setSource] = useState<Source | null>(() => {
@@ -56,7 +59,7 @@ export function VenuePinField({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="text-sm font-semibold">{copy.title}</legend>
+      {hideTitle ? null : <legend className="text-sm font-semibold">{copy.title}</legend>}
       <p className="text-xs text-muted-foreground">{copy.help}</p>
       {settingHome ? (
         <p className="text-xs font-medium text-[var(--accent-ink)]">{t('Put the pin on your home. We save it for next time.')}</p>

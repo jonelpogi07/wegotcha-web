@@ -2019,7 +2019,6 @@ export const tl: Record<string, string> = {
   "Where the work happens": "Kung saan gagawin ang trabaho",
   "Where will the gig happen?": "Saan gagawin ang gig?",
   "Where will the work happen?": "Saan gagawin ang trabaho?",
-  "Where?": "Saan?",
   "Withdraw Application": "Bawiin ang application",
   "Withdraw Offer": "Bawiin ang offer",
   "Withdraw from Gig": "Umatras sa gig",

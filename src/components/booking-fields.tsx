@@ -13,7 +13,7 @@ import { useAuth } from '@/lib/auth'
 import { manilaDateTimeInputToApi } from '@/lib/date-time'
 import { PAYMENT_LABELS, PAYMENT_METHODS, TIMING_LABELS } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { placeKey } from '@/lib/venue'
+import { VENUE_COPY, placeKey } from '@/lib/venue'
 import type { JobTiming, PaymentMethod, Pin } from '@/types'
 
 /** Where, when and the few optional answers of a direct booking, shared by the gigster and service forms. */
@@ -90,9 +90,9 @@ export function BookingFields({ form, disabled }: { form: ReturnType<typeof useB
   return (
     <>
       <fieldset className="space-y-3">
-        <legend className="sr-only">{t('Where?')}</legend>
+        <legend className="sr-only">{VENUE_COPY[kind].title}</legend>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-semibold" aria-hidden="true">{t('Where?')}</p>
+          <p className="text-sm font-semibold" aria-hidden="true">{VENUE_COPY[kind].title}</p>
           {needsPlace ? null : (
             <button type="button" className="min-h-8 rounded text-sm font-bold text-[var(--accent-ink)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50" aria-label={t('Change place')} aria-expanded={showPlace} disabled={disabled} onClick={() => setPlaceOpen((open) => !open)}>
               {showPlace ? t('Done') : t('Change')}
@@ -102,6 +102,7 @@ export function BookingFields({ form, disabled }: { form: ReturnType<typeof useB
         {showPlace ? (
           <>
             <VenuePinField
+              hideTitle
               kind={kind}
               homePin={homePin}
               value={pin}
