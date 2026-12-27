@@ -23,7 +23,7 @@ export function previewHtml(kind, id, item) {
   const title = item?.heading ?? (item?.name ? `${item.name} on wegotcha` : 'For everything you need, wegotcha!')
   const about = item?.tagline || item?.bio || item?.description
   const area = item ? [item.barangay, item.city].filter(Boolean).join(', ') : ''
-  const text = item ? [about, area].filter(Boolean).join(' · ').slice(0, 200) : 'Hyper-local neighborhood side hustle and odd-jobs finder'
+  const text = item ? [about, area].filter(Boolean).join(' · ').slice(0, 200) : 'Find gigs, gigsters, stores, services and places to stay near you.'
   const photo = item?.bannerImage || item?.thumbnailImage
   const own = typeof photo === 'string' && photo.startsWith('https://res.cloudinary.com/')
   const image = own ? photo.replace('/upload/', '/upload/c_fill,w_1200,h_630,q_auto,f_jpg/') : `${SITE}/icons/apple-touch-icon.png`

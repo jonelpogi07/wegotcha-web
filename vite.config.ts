@@ -17,7 +17,7 @@ export default defineConfig({
       manifest: {
         name: 'wegotcha',
         short_name: 'wegotcha',
-        description: 'Hyper-local neighborhood side hustle and odd-jobs finder',
+        description: 'Find gigs, gigsters, stores, services and places to stay near you.',
         start_url: '/',
         display: 'standalone',
         orientation: 'portrait',

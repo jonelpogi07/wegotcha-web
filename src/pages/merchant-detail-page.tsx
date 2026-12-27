@@ -119,8 +119,6 @@ export function MerchantDetailPage() {
             <p className="rounded-xl bg-muted p-3 text-center text-sm font-semibold text-muted-foreground">
               {storeClosedReason(merchant)}
             </p>
-          ) : delivery?.blocks ? (
-            <p className="rounded-xl bg-warning-soft p-3 text-center text-sm font-semibold text-warning-ink">{delivery.text}</p>
           ) : (
             <>
               {delivery ? <p className="rounded-xl bg-warning-soft p-3 text-center text-sm font-semibold text-warning-ink">{delivery.text}</p> : null}

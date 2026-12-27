@@ -9,6 +9,7 @@ const PUBLIC_ROOTS = new Set([
   '/jobs/search-nearby-gigsters',
   '/merchants',
   '/service-providers',
+  '/properties',
   '/api/v1/settings',
 ])
 
