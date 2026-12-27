@@ -1556,7 +1556,7 @@ setAppsByGig(map)
             merchantsError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <Store className="size-8 text-muted-foreground" aria-hidden="true" />
               <p className="font-semibold">{t('No stores match yet')}</p>
-              <p className="text-sm text-muted-foreground">{t('Try another category or location.')}</p>
+              <p className="text-sm text-muted-foreground">{merchantKm != null ? nothingNear(merchantKm) : t('Try another category.')}</p>
             </div>
           ) : (
             <ul className="flex flex-col gap-3 pb-4">
@@ -1636,7 +1636,7 @@ setAppsByGig(map)
             servicesError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <Wrench className="size-8 text-muted-foreground" aria-hidden="true" />
               <p className="font-semibold">{t('No service providers match yet')}</p>
-              <p className="text-sm text-muted-foreground">{t('Try another category or location.')}</p>
+              <p className="text-sm text-muted-foreground">{serviceKm != null ? nothingNear(serviceKm) : t('Try another category.')}</p>
             </div>
           ) : (
             <ul className="flex flex-col gap-3 pb-4">

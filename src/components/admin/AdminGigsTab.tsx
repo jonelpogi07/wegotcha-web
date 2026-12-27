@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { formatLocation } from '@/lib/format'
 import { LocationSelect } from '@/components/ui/location-select'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { AdminFiltersSheet } from '@/components/admin/AdminFiltersSheet'
@@ -40,6 +41,9 @@ import { formatManilaDateTime } from '@/lib/date-time'
 import type { AdminGigDTO, JobStatus } from '@/types'
 import { AdminRow } from './admin-row'
 import { EmptyState, Loading, Pagination, useDebouncedValue } from './admin-shared'
+
+/** New gigs have a pin instead of a barangay. */
+const gigArea = (gig: { barangay?: string | null; city?: string | null }) => formatLocation(gig.barangay, gig.city) || 'Pin only'
 
 const PAGE_SIZE = 20
 function formatAdminTimestamp(value: string | null | undefined) {
@@ -228,7 +232,7 @@ export function AdminGigsTab({
       { header: 'Status', key: 'status', width: 18, value: (gig) => JOB_STATUS_LABELS[gig.status] },
       { header: 'Schedule', key: 'timing', width: 20, value: (gig) => TIMING_LABELS[gig.timing] },
       { header: 'Scheduled at', key: 'scheduledAt', width: 24, numFmt: 'mmm d, yyyy h:mm AM/PM', value: (gig) => excelDate(gig.scheduledAt) },
-      { header: 'Location', key: 'location', width: 30, value: (gig) => `${gig.barangay}${gig.city ? `, ${gig.city}` : ''}` },
+      { header: 'Location', key: 'location', width: 30, value: gigArea },
       { header: 'Budget (₱)', key: 'amount', width: 16, numFmt: '₱#,##0.00', value: (gig) => gig.amount },
       { header: 'Compensation type', key: 'compensationType', width: 22, value: (gig) => COMPENSATION_TYPE_LABELS[gig.compensationType] ?? gig.compensationType ?? '—' },
       { header: 'Poster', key: 'posterName', width: 26, value: (gig) => gig.posterName ?? '' },
@@ -367,7 +371,7 @@ export function AdminGigsTab({
                 lines={[
                   <span className="font-semibold text-foreground">{formatPay(gig.amount, gig.compensationType)}</span>,
                   `#${gig.id} · ${gigKind(gig)} · by ${gig.posterName ?? 'Unknown poster'}`,
-                  `${gig.barangay}${gig.city ? `, ${gig.city}` : ''} · ${gig.applicantCount ?? 0} applicant${gig.applicantCount === 1 ? '' : 's'}`,
+                  `${gigArea(gig)} · ${gig.applicantCount ?? 0} applicant${gig.applicantCount === 1 ? '' : 's'}`,
                   <GigSchedule gig={gig} />,
                 ]}
               />
@@ -419,8 +423,7 @@ export function AdminGigsTab({
                       <td className="px-3 py-2">
                         <span className="flex items-center gap-1 text-xs text-muted-foreground">
                           <MapPin className="size-3 shrink-0" aria-hidden="true" />
-                          {gig.barangay}
-                          {gig.city ? `, ${gig.city}` : ''}
+                          {gigArea(gig)}
                         </span>
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{gig.applicantCount ?? 0}</td>

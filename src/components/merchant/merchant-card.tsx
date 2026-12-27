@@ -5,10 +5,13 @@ import type { MerchantDTO } from '@/types'
 import { MERCHANT_CATEGORY_LABELS } from '@/lib/format'
 import { VerifiedBadge } from '@/components/badges'
 import { RatingInline } from '@/components/rating'
-import { DistanceLine } from '@/components/location/distance-line'
+import { useAuth } from '@/lib/auth'
+import { distanceLabel, homeOf, pinKm } from '@/lib/geo'
 import { cn } from '@/lib/utils'
 
 export function MerchantCard({ merchant }: { merchant: MerchantDTO }) {
+  const { user } = useAuth()
+  const km = pinKm(homeOf(user), merchant)
   const contents = (
     <>
       <div className="relative aspect-[16/9] overflow-hidden bg-secondary">
@@ -43,7 +46,7 @@ export function MerchantCard({ merchant }: { merchant: MerchantDTO }) {
           </span>
           <span className="shrink-0">{t('{0}–{1} min', merchant.prepTimeMin, merchant.prepTimeMax)}</span>
         </div>
-        <DistanceLine target={merchant.lat != null && merchant.lng != null ? { lat: merchant.lat, lng: merchant.lng } : null} />
+        {km != null ? <span className="text-[11px] font-semibold">{distanceLabel(km)}</span> : null}
         <div className="flex items-center justify-between text-xs">
           <span className={cn('font-bold', merchant.acceptingOrders ? 'text-success-ink' : 'text-muted-foreground')}>
             {merchant.acceptingOrders ? t('OPEN') : merchant.canReceivePayment === false ? t('NOT TAKING ORDERS YET') : t('CLOSED')}

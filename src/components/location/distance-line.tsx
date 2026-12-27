@@ -4,15 +4,12 @@ import { distanceLabel, kmBetween } from '@/lib/geo'
 import { openHomePinSheet } from '@/components/home-location-sheet'
 
 /**
- * "1.1 km away" from the viewer's home pin. Pass `km` when the server measured it (services),
- * or `target` when the pin is public (merchants). Guests see nothing; a signed-in viewer
- * without a home pin gets a link that opens the home-pin sheet.
+ * "1.1 km away" from the viewer's home pin, for a page about one public place. Guests see nothing;
+ * a signed-in viewer without a home pin gets a link that opens the home-pin sheet.
  */
 export function DistanceLine({
-  km,
   target,
 }: {
-  km?: number | null
   target?: { lat: number; lng: number } | null
 }) {
   const { user } = useAuth()
@@ -34,6 +31,6 @@ export function DistanceLine({
     )
   }
 
-  const value = km ?? kmBetween({ lat: user.homeLat, lng: user.homeLng }, target ?? null)
+  const value = kmBetween({ lat: user.homeLat, lng: user.homeLng }, target ?? null)
   return value == null ? null : <span className="text-[11px] font-semibold">{distanceLabel(value)}</span>
 }
