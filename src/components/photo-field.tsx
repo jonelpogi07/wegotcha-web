@@ -40,7 +40,7 @@ export function PhotoField({ label, photos, onChange, max, upload, onBusy }: {
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2.5">
       <Label htmlFor={inputId}>{label}</Label>
       {photos.length > 0 ? (
         <ul className="flex flex-wrap gap-2">
