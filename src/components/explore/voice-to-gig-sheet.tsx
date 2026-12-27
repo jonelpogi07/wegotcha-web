@@ -288,7 +288,6 @@ function inferPaymentMethods(transcript: string): PaymentMethod[] | undefined {
   const methods: PaymentMethod[] = []
   if (/\bcash\b/i.test(transcript)) methods.push('CASH')
   if (/\bgcash\b/i.test(transcript)) methods.push('GCASH')
-  if (/\bmaya\b/i.test(transcript)) methods.push('MAYA')
   return methods.length > 0 ? methods : undefined
 }
 
@@ -309,7 +308,7 @@ function findLocationCue(transcript: string) {
 
 function stopLandmarkAtClause(value: string) {
   const stopPatterns = [
-    /\b(?:for\s+the\s+day|the\s+day|i\s+need(?:\s+it)?\s+by|i\s+need|need\s+by|pay\s+by|budget|pesos?|php|payment|cash|gcash|maya|bank\s+transfer|gig\s*coins?|gigcoins?|negotiable|today|tomorrow|urgent|asap)\b/i,
+    /\b(?:for\s+the\s+day|the\s+day|i\s+need(?:\s+it)?\s+by|i\s+need|need\s+by|pay\s+by|budget|pesos?|php|payment|cash|gcash|bank\s+transfer|gig\s*coins?|gigcoins?|negotiable|today|tomorrow|urgent|asap)\b/i,
     /₱/,
     new RegExp(`\\bby\\s+(?:${MONTH_NAME_PATTERN})\\b`, 'i'),
     new RegExp(`\\b(?:${MONTH_NAME_PATTERN})\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*\\d{4})?\\b`, 'i'),
@@ -353,7 +352,6 @@ function capitalizeSentence(sentence: string) {
     .replace(/\bi\b/g, 'I')
     .replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/gi, (month) => `${month[0].toUpperCase()}${month.slice(1).toLowerCase()}`)
     .replace(/\bgcash\b/gi, 'GCash')
-    .replace(/\bmaya\b/gi, 'Maya')
     .replace(/\bphp\b/gi, 'PHP')
 }
 
@@ -521,7 +519,7 @@ function formatTranscriptAsSentences(transcript: string) {
 function extractDetailsSummary(transcript: string) {
   const text = stripTrailingSignOff(transcript).replace(/\s+/g, ' ')
   const stopPatterns = [
-    /\b(?:budget|location|address|landmark|payment|pay\s+by|cash|gcash|maya|gig\s*coins?|gigcoins?|negotiable|today|tomorrow|urgent|asap|need\s+by|i\s+need\s+it\s+by|near(?:\s+to)?|beside|next\s+to|in\s+front\s+of|across(?:\s+from)?|behind|tapat(?:\s+ng)?|malapit(?:\s+sa)?|kanto(?:\s+ng)?|tabi(?:\s+ng)?)\b/i,
+    /\b(?:budget|location|address|landmark|payment|pay\s+by|cash|gcash|gig\s*coins?|gigcoins?|negotiable|today|tomorrow|urgent|asap|need\s+by|i\s+need\s+it\s+by|near(?:\s+to)?|beside|next\s+to|in\s+front\s+of|across(?:\s+from)?|behind|tapat(?:\s+ng)?|malapit(?:\s+sa)?|kanto(?:\s+ng)?|tabi(?:\s+ng)?)\b/i,
     /₱/,
     new RegExp(`\\bby\\s+(?:${MONTH_NAME_PATTERN})\\b`, 'i'),
     new RegExp(`\\b(?:${MONTH_NAME_PATTERN})\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s*\\d{4})?\\b`, 'i'),
@@ -548,7 +546,6 @@ function getPaymentCues(transcript: string): string[] {
   const cues: string[] = []
   if (/\bcash\b/i.test(transcript)) cues.push('Cash')
   if (/\bgcash\b/i.test(transcript)) cues.push('GCash')
-  if (/\bmaya\b/i.test(transcript)) cues.push('Maya')
   if (/\bbank\s+transfer\b/i.test(transcript)) cues.push('Bank transfer')
   if (/\bgig\s*coins?\b|\bgigcoins?\b/i.test(transcript)) cues.push('GigCoin')
   return cues
@@ -588,7 +585,7 @@ function getLiveCueBlocks(transcript: string) {
       active: dayCues.length > 0,
     },
     {
-      hint: paymentCues.length > 0 ? t('Payment: {0}', paymentCues.join(', ')) : t('Payment: Cash, GCash, Maya'),
+      hint: paymentCues.length > 0 ? t('Payment: {0}', paymentCues.join(', ')) : t('Payment: Cash, GCash'),
       active: paymentCues.length > 0,
     },
   ]

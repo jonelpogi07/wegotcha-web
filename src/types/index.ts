@@ -27,7 +27,7 @@ export type CompensationType = 'FIXED' | 'HOURLY'
 /** Rate type preference for gigsters — displayed without any currency/peso amounts. */
 export type GigsterRateType = 'hourly' | 'per_gig' | 'both'
 
-export type PaymentMethod = 'CASH' | 'GCASH' | 'MAYA'
+export type PaymentMethod = 'CASH' | 'GCASH'
 
 export type JobTiming = 'URGENT' | 'SCHEDULED' | 'FLEXIBLE'
 

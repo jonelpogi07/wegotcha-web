@@ -459,7 +459,7 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
       <div className="grid grid-cols-2 gap-2">
         {[
           { label: t('Rate'), value: 'Per Gig or Per Hour', icon: Wallet },
-          { label: t('Payment'), value: 'Cash · GCash · Maya', icon: CreditCard },
+          { label: t('Payment'), value: 'Cash · GCash', icon: CreditCard },
           { label: t('Location'), value: 'Barangay / City + landmark', icon: MapPin },
           { label: 'When?', value: 'Today · Date · Flexible', icon: CalendarDays },
         ].map(({ label, value, icon: Icon }) => (

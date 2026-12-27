@@ -33,7 +33,6 @@ function normalizeLocalTerms(text: string) {
     .replace(/\btarlac\b/gi, 'Tarlac')
     .replace(/\bg\s*cash\b/gi, 'GCash')
     .replace(/\bgcash\b/gi, 'GCash')
-    .replace(/\bmaya\b/gi, 'Maya')
     .replace(/\bphp\b/gi, 'PHP')
 }
 
@@ -110,7 +109,7 @@ function keepLatestPaymentClause(text: string) {
   const starts = Array.from(text.matchAll(/\bi\s+can\s+pay\b/gi))
   const paymentStarts = starts.filter((start, index) => {
     const end = starts[index + 1]?.index ?? text.length
-    return /\b(?:cash|g\s*cash|gcash|maya|bank\s+transfer|gig\s*coins?|gigcoins?)\b/i.test(
+    return /\b(?:cash|g\s*cash|gcash|bank\s+transfer|gig\s*coins?|gigcoins?)\b/i.test(
       text.slice(start.index, end),
     )
   })
@@ -134,7 +133,7 @@ export function cleanVoiceTranscript(text: string): string {
     .replace(/([,;:])(?:\s*[,;:])+/g, '$1')
 
   cleaned = cleaned.replace(
-    /\bi\s+(?:can(?:['’]t|not)|can\s+not)\s+pay(?=\s+(?:(?:via|by|in)\s+)?(?:cash|g\s*cash|gcash|maya|bank\s+transfer)\b)/gi,
+    /\bi\s+(?:can(?:['’]t|not)|can\s+not)\s+pay(?=\s+(?:(?:via|by|in)\s+)?(?:cash|g\s*cash|gcash|bank\s+transfer)\b)/gi,
     'I can pay',
   )
   cleaned = keepLatestPaymentClause(cleaned)

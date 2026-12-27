@@ -34,7 +34,6 @@ export function UrgencyBadge({ timing, className }: { timing: JobTiming; classNa
 const PAYMENT_STYLES: Record<PaymentMethod, string> = {
   CASH: 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] dark:border-[var(--accent-border)] dark:bg-[var(--accent-soft)] dark:text-[var(--accent-ink)]',
   GCASH: 'border-info-border bg-info-soft text-info-ink',
-  MAYA: 'border-success/25 bg-success-soft text-success-ink',
 }
 
 export function PaymentPill({ method }: { method: PaymentMethod }) {

@@ -135,7 +135,6 @@ export function formatStayDates(checkIn: string, checkOut: string) {
 export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   CASH: t('Cash'),
   GCASH: t('GCash'),
-  MAYA: t('Maya'),
 }
 
 export const PAYMENT_METHODS = Object.keys(PAYMENT_LABELS) as PaymentMethod[]
