@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { useAuth } from '@/lib/auth'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ArrowDown, ArrowUp, Camera, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Camera, ChevronRight, Circle, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { staffPath } from '@/lib/staff'
 import { Button } from '@/components/ui/button'
@@ -12,19 +12,28 @@ import { LocationSelect } from '@/components/ui/location-select'
 import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { StepperInput } from '@/components/ui/stepper-input'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
-import { GcashStatus } from '@/components/gcash-account'
+import { GcashStatus, hasGcash } from '@/components/gcash-account'
 import { IdCheckNote } from '@/components/id-check-note'
 import { PageHeader } from '@/components/layout/app-shell'
 import { useMyMerchant } from '@/hooks/use-api'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { MERCHANT_CATEGORIES, MERCHANT_CATEGORY_LABELS } from '@/lib/format'
 import { defaultLocationKey } from '@/lib/locations'
+import { storeNeeds, type StoreNeed } from '@/lib/store-setup'
 import { api } from '@/services/api'
 import { uploadMerchantImage, uploadMerchantProductImage } from '@/lib/upload'
 import type { MerchantCategory, MerchantProductDTO, MerchantProductRequest, Pin } from '@/types'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useSWRConfig } from 'swr'
 import { BrandLoader } from '@/components/brand-loader'
+
+const NEED_LABELS: Record<StoreNeed, string> = {
+  category: t('Pick what you sell'),
+  pin: t('Put your store on the map'),
+  gcash: t('Add your GCash account'),
+  products: t('Add your first product'),
+  save: t('Save to keep what you added'),
+}
 
 export function MerchantDashboardPage() {
   const { user } = useAuth()
@@ -67,8 +76,8 @@ export function MerchantDashboardPage() {
     setLocationKey(`${merchant.barangay}|${merchant.city}`)
     setStorePin(merchant.lat != null && merchant.lng != null ? { lat: merchant.lat, lng: merchant.lng, label: null } : null)
     setIsOpen(merchant.isOpen)
-    setPrepTimeMin(String(merchant.prepTimeMin))
-    setPrepTimeMax(String(merchant.prepTimeMax))
+    setPrepTimeMin(String(merchant.prepTimeMin ?? 15))
+    setPrepTimeMax(String(merchant.prepTimeMax ?? 30))
     setOpenTime(merchant.openTime ?? '08:00')
     setCloseTime(merchant.closeTime ?? '21:00')
     setOpen24Hours(Boolean(merchant.open24Hours))
@@ -231,6 +240,17 @@ export function MerchantDashboardPage() {
     }
   }
 
+  const needs = merchant
+    ? storeNeeds(
+        { category: merchant.categories.length > 0, pin: merchant.lat != null && merchant.lng != null, gcash: hasGcash(user), products: merchant.products.length > 0 },
+        { category: categories.length > 0, pin: storePin !== null },
+      )
+    : []
+  function goTo(need: StoreNeed) {
+    if (need === 'products') return setTab('products')
+    document.getElementById(`store-need-${need}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
   if (isLoading) return <div className="flex flex-1 items-center justify-center" role="status"><BrandLoader /></div>
 
   return (
@@ -259,9 +279,9 @@ export function MerchantDashboardPage() {
       <main className="flex-1 space-y-4 px-4 py-4">
         {merchant ? null : <IdCheckNote />}
         {error ? <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{error.message}</p> : null}
-        {merchant && merchant.lat == null ? (
+        {merchant && merchant.isVerified && !merchant.isActive ? (
           <p role="status" className="rounded-xl border border-warning-border bg-warning-soft p-3 text-sm font-semibold text-warning-ink">
-            {t('Add your store pin so customers can order')}
+            {t('An admin turned this store off, so customers cannot see it.')}
           </p>
         ) : null}
         {merchant && !merchant.isVerified ? (
@@ -275,6 +295,22 @@ export function MerchantDashboardPage() {
         {tab === 'storefront' ? (
           <form onSubmit={saveStorefront} className="space-y-4 rounded-2xl border border-border bg-card p-4">
             <h2 className="text-lg font-extrabold">{merchant ? t('Storefront details') : t('Create your merchant profile')}</h2>
+            {needs.length ? (
+              <section aria-labelledby="store-needs" className="rounded-xl border border-warning-border bg-warning-soft px-3 py-2 text-warning-ink">
+                <h3 id="store-needs" className="py-1 text-sm font-extrabold">{t('Do these so customers can order')}</h3>
+                <ul>
+                  {needs.map((need) => (
+                    <li key={need}>
+                      <button type="button" onClick={() => goTo(need)} className="flex min-h-11 w-full items-center gap-2 text-left text-sm font-semibold">
+                        <Circle className="size-4 shrink-0" aria-hidden="true" />
+                        <span className="flex-1">{NEED_LABELS[need]}</span>
+                        <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="merchant-name">{t('Store name')}</Label>
               <Input id="merchant-name" value={name} onChange={(event) => setName(event.target.value)} required />
@@ -289,7 +325,7 @@ export function MerchantDashboardPage() {
               <input ref={bannerInput} type="file" accept="image/*" className="hidden" onChange={(event) => setBannerFile(event.target.files?.[0] ?? null)} />
               <Button type="button" variant="outline" onClick={() => bannerInput.current?.click()}><Camera aria-hidden="true" />{t('Choose image')}</Button>
             </div>
-            <div className="flex flex-col gap-1.5">
+            <div id="store-need-category" className="flex flex-col gap-1.5">
               <Label id="merchant-categories-label" htmlFor="merchant-categories">{t('Categories')}</Label>
               <p id="merchant-categories-hint" className="text-xs text-muted-foreground">{t('Select all that apply')}</p>
               <div 
@@ -329,12 +365,15 @@ export function MerchantDashboardPage() {
               <Label htmlFor="merchant-location">{t('Barangay / City')}</Label>
               <LocationSelect id="merchant-location" value={locationKey} onValueChange={setLocationKey} required />
             </div>
-            <LocationPinPicker
-              label={t('Store location')}
-              value={storePin}
-              onChange={setStorePin}
-              height={200}
-            />
+            <div id="store-need-pin" className="flex flex-col gap-1.5">
+              <LocationPinPicker
+                label={storePin ? t('Store location') : `${t('Store location')} · ${t('Required')}`}
+                value={storePin}
+                onChange={setStorePin}
+                height={200}
+              />
+              {merchant && storePin && merchant.lat == null ? <p className="text-sm font-semibold text-warning-ink">{t('This pin is not saved yet. Tap Save storefront below.')}</p> : null}
+            </div>
             <div className="grid grid-cols-2 gap-2">
               <StepperInput
                 id="merchant-prep-min"
@@ -397,7 +436,7 @@ export function MerchantDashboardPage() {
                 : t('Customers can order between these times. The switch below pauses the store at any time.')}
             </p>
 
-            <GcashStatus need={t('Customers cannot order until you add it. They pay you there.')} />
+            <div id="store-need-gcash"><GcashStatus need={t('Customers cannot order until you add it. They pay you there.')} /></div>
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
@@ -409,7 +448,7 @@ export function MerchantDashboardPage() {
                 />
               </div>
             </div>
-            <Button className="w-full font-bold" type="submit" disabled={saving}>
+            <Button id="store-need-save" className="w-full font-bold" type="submit" disabled={saving}>
               {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
               {merchant ? t('Save storefront') : t('Create storefront')}
             </Button>

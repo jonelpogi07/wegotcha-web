@@ -14,7 +14,7 @@ import { api } from '@/services/api'
 import { tokenStorage } from '@/services/token'
 import type { UserDTO } from '@/types'
 
-const hasGcash = (user: UserDTO | null | undefined) => Boolean(user?.gcashAccountName && user.gcashNumber && user.gcashQrUrl)
+export const hasGcash = (user: UserDTO | null | undefined) => Boolean(user?.gcashAccountName && user.gcashNumber && user.gcashQrUrl)
 
 /** Is the person ready to be paid? Shown on every form that needs their GCash; the account itself lives in Profile. */
 export function GcashStatus({ need }: { need: string }) {
