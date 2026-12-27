@@ -58,3 +58,12 @@ export function withinKm(km: number | null | undefined, maxKm: number | null): b
 export function pinKm(home: Point | null, o: { lat?: number | null; lng?: number | null }): number | null {
   return kmBetween(home, o.lat != null && o.lng != null ? { lat: o.lat, lng: o.lng } : null)
 }
+
+/** Nearest first; places with an unknown distance go last, equal distances keep their order. */
+export function nearestFirst<T>(list: readonly T[], kmOf: (item: T) => number | null | undefined): T[] {
+  return [...list].sort((a, b) => {
+    const x = kmOf(a) ?? Infinity
+    const y = kmOf(b) ?? Infinity
+    return x === y ? 0 : x - y
+  })
+}

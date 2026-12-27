@@ -1,5 +1,7 @@
 import { dropoffText } from '@/lib/geo'
 import { t } from '@/lib/t'
+import { PhotoField } from '@/components/photo-field'
+import { MAX_REVIEW_PHOTOS, uploadReviewPhoto } from '@/lib/upload'
 import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
@@ -100,6 +102,8 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const [ratingOpen, setRatingOpen] = useState<'store' | 'rider' | null>(null)
   const [stars, setStars] = useState(0)
   const [comment, setComment] = useState('')
+  const [photos, setPhotos] = useState<string[]>([])
+  const [uploading, setUploading] = useState(false)
   const [rating, setRating] = useState(false)
   const [rated, setRated] = useState({ store: false, rider: false })
 
@@ -140,6 +144,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   function openRating(who: 'store' | 'rider') {
     setStars(0)
     setComment('')
+    setPhotos([])
     setRatingOpen(who)
   }
 
@@ -150,7 +155,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
     }
     setRating(true)
     try {
-      const request = { rating: stars, comment: comment.trim() }
+      const request = { rating: stars, comment: comment.trim(), photos }
       await (ratingOpen === 'store' ? api.merchantOrders.rateStore(orderId, request) : api.merchantOrders.rate(orderId, request))
       toast.success(t('Thanks for rating {0}', ratingOpen === 'store' ? t('the store') : t('your rider')))
       setRated((current) => ({ ...current, [ratingOpen ?? 'rider']: true }))
@@ -433,10 +438,11 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <div className="flex flex-col gap-3">
             <StarInput value={stars} onChange={setStars} />
             <Textarea value={comment} onChange={(event) => setComment(event.target.value)} placeholder={t('Anything to add? (optional)')} maxLength={1000} className="min-h-20" />
+            <PhotoField label={t('Photos (optional)')} photos={photos} onChange={setPhotos} max={MAX_REVIEW_PHOTOS} upload={uploadReviewPhoto} onBusy={setUploading} />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRatingOpen(null)}>{t('Cancel')}</Button>
-            <Button onClick={() => void submitRating()} disabled={rating || stars < 1}>
+            <Button onClick={() => void submitRating()} disabled={rating || uploading || stars < 1}>
               {rating ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
               {t('Send rating')}
             </Button>

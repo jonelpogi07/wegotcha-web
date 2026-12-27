@@ -292,7 +292,7 @@ export function JobDetailsPage() {
             <InfoRow icon={Users} label={t('Booking')} value={bookingLine(job, !isOwner)} />
           ) : (
             // The count also holds gigsters the poster invited, who may not have pitched yet.
-            <InfoRow icon={Users} label={t('Applicants')} value={`${job.applicantCount} interested`} />
+            <InfoRow icon={Users} label={t('Applicants')} value={t('{0} interested', job.applicantCount)} />
           )}
         </dl>
 

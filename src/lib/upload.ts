@@ -63,6 +63,12 @@ export function uploadGigsterServiceImage(file: File): Promise<string> {
   return uploadImage(file, 'service-package')
 }
 
+export const MAX_REVIEW_PHOTOS = 4
+
+export function uploadReviewPhoto(file: File): Promise<string> {
+  return uploadImage(file, 'review')
+}
+
 export function uploadAppealEvidence(file: File): Promise<string> {
   return uploadImage(file, 'appeal')
 }

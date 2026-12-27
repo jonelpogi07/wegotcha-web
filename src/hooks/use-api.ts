@@ -152,6 +152,12 @@ export function useInvites() {
   return useSWR(isAuthenticated && user?.role !== 'ADMIN' ? '/invites' : null, () => api.invites.mine())
 }
 
+/** Places saved besides home. */
+export function useSavedPins() {
+  const { isAuthenticated, user } = useAuth()
+  return useSWR(isAuthenticated && user?.role !== 'ADMIN' ? '/users/me/pins' : null, () => api.savedPins.list())
+}
+
 export function useFavorites() {
   const { isAuthenticated, user } = useAuth()
   return useSWR(isAuthenticated && user?.role !== 'ADMIN' ? '/favorites' : null, () => api.favorites.list())

@@ -1,7 +1,8 @@
 import { t } from '@/lib/t'
-import { useRef, useState } from 'react'
-import { Camera, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { PhotoField } from '@/components/photo-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -115,13 +116,12 @@ function GigsterServiceEditor({
   const [name, setName] = useState(item?.name ?? '')
   const [skill, setSkill] = useState<JobCategory | ''>(item?.skill ?? '')
   const [description, setDescription] = useState(item?.description ?? '')
-  const [image] = useState(item?.image ?? '')
+  const [photos, setPhotos] = useState<string[]>(() => [...(item?.image ? [item.image] : []), ...(item?.photos ?? [])])
+  const [uploading, setUploading] = useState(false)
   const [rate, setRate] = useState(String(item?.rate ?? ''))
   const [estimatedDuration, setEstimatedDuration] = useState(item?.estimatedDuration ?? '')
   const [isActive, setIsActive] = useState(item?.isActive ?? true)
-  const [file, setFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -131,12 +131,12 @@ function GigsterServiceEditor({
     }
     setSaving(true)
     try {
-      const uploaded = file ? await uploadGigsterServiceImage(file) : image || null
       await onSave({
         name: name.trim(),
         skill,
         description: description.trim() || null,
-        image: uploaded,
+        image: photos[0] ?? null,
+        photos: photos.slice(1),
         rate: Number(rate),
         estimatedDuration: estimatedDuration.trim() || null,
         isActive,
@@ -182,17 +182,14 @@ function GigsterServiceEditor({
         <Label htmlFor="gigster-service-duration">{t('Estimated duration')}</Label>
         <Input id="gigster-service-duration" value={estimatedDuration} onChange={(event) => setEstimatedDuration(event.target.value)} />
       </div>
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
-      <Button type="button" variant="outline" onClick={() => inputRef.current?.click()}>
-        <Camera aria-hidden="true" />{file?.name ?? (image ? t('Change photo') : t('Choose photo'))}
-      </Button>
+      <PhotoField label={t('Photos of your past work')} photos={photos} onChange={setPhotos} max={6} upload={uploadGigsterServiceImage} onBusy={setUploading} />
       <div className="flex items-center justify-between gap-3 text-sm">
         <span id="gigster-service-active-label">{t('Show on my gigster profile')}</span>
         <ToggleSwitch aria-labelledby="gigster-service-active-label" checked={isActive} onChange={setIsActive} />
       </div>
       <div className="flex gap-2">
         <Button type="button" variant="outline" className="flex-1" onClick={onCancel}>{t('Cancel')}</Button>
-        <Button type="submit" className="flex-1" disabled={saving}>
+        <Button type="submit" className="flex-1" disabled={saving || uploading}>
           {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}{t('Save')}
         </Button>
       </div>

@@ -11,6 +11,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { PhotoField } from '@/components/photo-field'
+import { MAX_REVIEW_PHOTOS, uploadReviewPhoto } from '@/lib/upload'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { StarInput, Stars } from '@/components/rating'
@@ -36,6 +38,8 @@ export function RatingModal({
 }) {
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
+  const [photos, setPhotos] = useState<string[]>([])
+  const [uploading, setUploading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const refreshAll = useRefreshAll()
@@ -44,6 +48,7 @@ export function RatingModal({
   if (hasRatedByMe && rating === 0 && myReview) {
     setRating(myReview.rating)
     setComment(myReview.comment || '')
+    setPhotos(myReview.photos ?? [])
   }
 
   async function submit() {
@@ -61,7 +66,7 @@ export function RatingModal({
 
       // The backend works out who gets rated from the job itself.
       try {
-        await api.jobs.review(job.id, { rating, comment })
+        await api.jobs.review(job.id, { rating, comment, photos })
       } catch (e) {
         toast.error(completed ? t('Gig completed, but your rating didn\'t save') : t('Could not submit rating'), {
           description: e instanceof Error ? e.message : t('Please try again in a moment.'),
@@ -114,6 +119,7 @@ export function RatingModal({
             placeholder={t('On time, maayos ang trabaho, would hire again...')}
             rows={3}
           />
+          <PhotoField label={t('Photos (optional)')} photos={photos} onChange={setPhotos} max={MAX_REVIEW_PHOTOS} upload={uploadReviewPhoto} onBusy={setUploading} />
         </div>
 
         {hasRatedByMe && myReview && (
@@ -132,7 +138,7 @@ export function RatingModal({
         <DialogFooter>
           <Button
             className="h-11 min-h-[44px] w-full bg-success text-success-foreground hover:bg-success/90"
-            disabled={rating === 0 || submitting}
+            disabled={rating === 0 || submitting || uploading}
             onClick={submit}
           >
             {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}

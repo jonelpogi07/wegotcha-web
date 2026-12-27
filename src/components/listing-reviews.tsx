@@ -1,6 +1,7 @@
 import { t } from '@/lib/t'
 import useSWR from 'swr'
 import { BrandLoader } from '@/components/brand-loader'
+import { PhotoStrip } from '@/components/photo-field'
 import { Stars } from '@/components/rating'
 import { timeAgo } from '@/lib/format'
 import { api } from '@/services/api'
@@ -24,6 +25,7 @@ export function ListingReviews({ kind, id }: { kind: 'merchants' | 'serviceProvi
                 </div>
                 <Stars value={r.rating} />
                 {r.comment ? <p className="text-sm">{r.comment}</p> : null}
+                <PhotoStrip photos={r.photos} label={t('Photo')} />
               </li>
             ))}
           </ul>

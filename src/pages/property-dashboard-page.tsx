@@ -1,7 +1,8 @@
 import { t } from '@/lib/t'
+import { PhotoField } from '@/components/photo-field'
 import { useAuth } from '@/lib/auth'
-import { useId, useState } from 'react'
-import { Camera, Loader2, MessageCircle, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { useState } from 'react'
+import { Loader2, MessageCircle, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { RoomBlocksSheet } from '@/components/property/room-blocks-sheet'
 import { staffPath } from '@/lib/staff'
@@ -23,7 +24,6 @@ import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { defaultLocationKey } from '@/lib/locations'
 import { api } from '@/services/api'
 import { uploadPropertyImage } from '@/lib/upload'
-import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
 import { PROPERTY_TYPE_LABELS, PROPERTY_TYPES, STAY_STATUS_LABELS, formatPeso } from '@/lib/format'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import type { Pin, PropertyDTO, PropertyType, RoomTypeDTO, RoomTypeRequest } from '@/types'
@@ -220,67 +220,6 @@ function RoomsSection({ property, onChange }: { property: PropertyDTO; onChange:
   )
 }
 
-const MAX_PHOTOS = 20
-
-/** Uploads on pick and lists the photos with a remove button each. The first photo is the cover. */
-function PhotoField({ label, photos, onChange }: { label: string; photos: string[]; onChange: (photos: string[]) => void }) {
-  const inputId = useId()
-  const [uploading, setUploading] = useState(false)
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-
-  async function pick(files: FileList | null) {
-    const picked = Array.from(files ?? []).slice(0, MAX_PHOTOS - photos.length)
-    if (picked.length === 0) return
-    setUploading(true)
-    const added: string[] = []
-    try {
-      for (const file of picked) added.push(await uploadPropertyImage(file))
-    } catch (e) {
-      toast.error(t('Could not upload the photo'), { description: e instanceof Error ? e.message : t('Please try again.') })
-    } finally {
-      if (added.length) onChange([...photos, ...added])
-      setUploading(false)
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={inputId}>{label}</Label>
-      {photos.length > 0 ? (
-        <ul className="flex flex-wrap gap-2">
-          {photos.map((url, index) => (
-            <li key={url} className="relative">
-              <button type="button" aria-label={t('View {0} {1}', label, index + 1)} onClick={() => setLightboxIndex(index)}
-                className="block cursor-zoom-in rounded-xl">
-                <img src={url} alt="" className="size-20 rounded-xl object-cover" />
-              </button>
-              <button type="button" aria-label={t('Remove photo {0}', index + 1)}
-                onClick={() => onChange(photos.filter((u) => u !== url))}
-                className="absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-foreground text-background">
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <input id={inputId} type="file" accept="image/*" multiple className="hidden"
-        onChange={(e) => { void pick(e.target.files); e.target.value = '' }} />
-      <Button type="button" variant="outline" disabled={uploading || photos.length >= MAX_PHOTOS}
-        onClick={() => document.getElementById(inputId)?.click()}>
-        {uploading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Camera aria-hidden="true" />}
-        {uploading ? t('Uploading…') : t('Add photos')}
-      </Button>
-      <PhotoLightbox
-        immersive
-        items={photos.map<LightboxItem>((src, i) => ({ src, name: `${label} ${i + 1}`, isImage: true }))}
-        index={lightboxIndex}
-        onClose={() => setLightboxIndex(null)}
-        onIndexChange={setLightboxIndex}
-      />
-    </div>
-  )
-}
-
 function PropertyEditor({
   property,
   onDone,
@@ -353,7 +292,7 @@ function PropertyEditor({
         </Select>
       </div>
       <div className="flex flex-col gap-1.5"><Label htmlFor="property-description">{t('Description')}</Label><Textarea id="property-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} /></div>
-      <PhotoField label={t('Photos (first is the cover)')} photos={photos} onChange={setPhotos} />
+      <PhotoField max={20} upload={uploadPropertyImage} label={t('Photos (first is the cover)')} photos={photos} onChange={setPhotos} />
       <div className="flex flex-col gap-1.5"><Label htmlFor="property-location">{t('Barangay / City')}</Label><LocationSelect id="property-location" value={locationKey} onValueChange={setLocationKey} required /></div>
       <LocationPinPicker label={t('Property pin')} value={pin} onChange={setPin} height={200} />
       <div className="grid grid-cols-2 gap-2">
@@ -436,7 +375,7 @@ function RoomEditor({ room, onSave, onCancel }: { room?: RoomTypeDTO; onSave: (r
         <div className="flex flex-col gap-1.5"><Label htmlFor="room-guests">{t('Max guests')}</Label><Input id="room-guests" type="number" min={1} value={maxGuests} onChange={(e) => setMaxGuests(e.target.value)} required /></div>
         <div className="flex flex-col gap-1.5"><Label htmlFor="room-units">{t('Units')}</Label><Input id="room-units" type="number" min={1} value={unitCount} onChange={(e) => setUnitCount(e.target.value)} required /></div>
       </div>
-      <PhotoField label={t('Room photos')} photos={photos} onChange={setPhotos} />
+      <PhotoField max={20} upload={uploadPropertyImage} label={t('Room photos')} photos={photos} onChange={setPhotos} />
       <div className="flex items-center justify-between gap-3 text-sm">
         <span id="room-active-label">{t('Active')}</span>
         <ToggleSwitch aria-labelledby="room-active-label" checked={isActive} onChange={setIsActive} />

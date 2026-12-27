@@ -7,10 +7,12 @@ import { DistanceChoice } from '@/components/location/distance-choice'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Slider } from '@/components/ui/slider'
 import { PROPERTY_TYPES, PROPERTY_TYPE_LABELS, formatPeso } from '@/lib/format'
+import { useAuth } from '@/lib/auth'
+import { homeOf } from '@/lib/geo'
 import { cn } from '@/lib/utils'
 import type { PropertyDTO, PropertyType } from '@/types'
 
-export type PropertySort = 'RECOMMENDED' | 'PRICE' | 'RATING'
+export type PropertySort = 'RECOMMENDED' | 'NEAREST' | 'PRICE' | 'RATING'
 
 export interface PropertyFilters {
   type: PropertyType | undefined
@@ -40,6 +42,7 @@ const PRICE_MAX = 5000
 
 const SORTS: { value: PropertySort; label: string }[] = [
   { value: 'RECOMMENDED', label: t('Recommended') },
+  { value: 'NEAREST', label: t('Nearest first') },
   { value: 'PRICE', label: t('Lowest price') },
   { value: 'RATING', label: t('Top rated') },
 ]
@@ -49,8 +52,9 @@ const datesSet = (f: PropertyFilters) => Boolean(f.checkIn || f.checkOut)
 /** Price and order are applied here; type, place, dates and guests are the server's. */
 export function applyPropertyFilters(list: PropertyDTO[], f: PropertyFilters): PropertyDTO[] {
   const kept = f.maxPrice == null ? list : list.filter((p) => p.fromPrice != null && p.fromPrice <= f.maxPrice!)
-  if (f.sort === 'RECOMMENDED') return kept
-  const by: Record<Exclude<PropertySort, 'RECOMMENDED'>, (a: PropertyDTO, b: PropertyDTO) => number> = {
+  // Nearest needs the home pin, so the page sorts it.
+  if (f.sort === 'RECOMMENDED' || f.sort === 'NEAREST') return kept
+  const by: Record<Exclude<PropertySort, 'RECOMMENDED' | 'NEAREST'>, (a: PropertyDTO, b: PropertyDTO) => number> = {
     PRICE: (a, b) => (a.fromPrice ?? Infinity) - (b.fromPrice ?? Infinity),
     RATING: (a, b) => b.ratingAverage - a.ratingAverage || b.ratingCount - a.ratingCount,
   }
@@ -135,6 +139,7 @@ export function PropertyFilterButton({
   todayKey: string
 }) {
   const [open, setOpen] = useState(false)
+  const { user } = useAuth()
   const [draft, setDraft] = useState(filters)
   const active = countActivePropertyFilters(filters)
   const set = (patch: Partial<PropertyFilters>) => setDraft((d) => ({ ...d, ...patch }))
@@ -286,7 +291,7 @@ export function PropertyFilterButton({
             <div className="flex flex-col gap-3">
               <span id="stay-sort-label" className="text-sm font-semibold">{t('Sort by')}</span>
               <div className="flex flex-wrap gap-2" role="group" aria-labelledby="stay-sort-label">
-                {SORTS.map((s) => (
+                {SORTS.filter((s) => s.value !== 'NEAREST' || homeOf(user)).map((s) => (
                   <Chip key={s.value} active={draft.sort === s.value} onClick={() => set({ sort: s.value })}>
                     {s.label}
                   </Chip>

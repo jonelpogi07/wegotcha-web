@@ -1,9 +1,11 @@
 import { Check } from 'lucide-react'
 import type { ServicePackageDTO } from '@/types'
+import { PhotoStrip } from '@/components/photo-field'
+import { t } from '@/lib/t'
 import { cn } from '@/lib/utils'
 
 /** Structurally shared by provider packages and gigster services. */
-type PickableService = Pick<ServicePackageDTO, 'id' | 'name' | 'rate' | 'description' | 'image' | 'estimatedDuration'>
+type PickableService = Pick<ServicePackageDTO, 'id' | 'name' | 'rate' | 'description' | 'image' | 'estimatedDuration'> & { photos?: string[] }
 
 export function PackagePicker({
   packages,
@@ -47,6 +49,7 @@ export function PackagePicker({
                 {active ? <Check className="size-3" aria-hidden="true" /> : null}
               </span>
             </button>
+            <PhotoStrip photos={item.photos} label={t('Photo')} />
           </li>
         )
       })}

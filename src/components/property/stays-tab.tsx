@@ -1,4 +1,6 @@
 import { t } from '@/lib/t'
+import { PhotoField } from '@/components/photo-field'
+import { MAX_REVIEW_PHOTOS, uploadReviewPhoto } from '@/lib/upload'
 import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { GcashPaySheet } from '@/components/gcash'
 ﻿import { EnterCodeDialog, ShowCodeDialog } from '@/components/arrival-code'
@@ -73,7 +75,7 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
   const note = downpaymentNote(stay, ownerView ? 'owner' : 'guest')
   const moneyNote = !note || !staff ? note : awaitingPayment && paymentSent && !canPay
     ? t('The guest says they sent {0}, reference {1}. {2}', formatPeso(stay.downpaymentAmount), stay.paymentReference, ASK_OWNER) : ownersMoney(note)
-  const nights = `${stay.nights} night${stay.nights === 1 ? '' : 's'}`
+  const nights = stay.nights === 1 ? t('1 night') : t('{0} nights', stay.nights)
 
   // One primary step at a time; the rest stay quiet so the next action reads first.
   const awaitingMe = stayAwaitingMe(stay, ownerView ? 'owner' : 'guest')
@@ -258,6 +260,8 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
   const [rateTarget, setRateTarget] = useState<StayBookingDTO | null>(null)
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
+  const [photos, setPhotos] = useState<string[]>([])
+  const [uploading, setUploading] = useState(false)
 
   async function refresh() {
     await mutateSide()
@@ -286,6 +290,7 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
   function startRate(stay: StayBookingDTO) {
     setRateTarget(stay)
     setRating(0)
+    setPhotos([])
     setComment('')
   }
 
@@ -323,7 +328,7 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
     if (!rateTarget || rating === 0) return
     setBusyId(rateTarget.id)
     try {
-      await api.stays.review(rateTarget.id, { rating, comment })
+      await api.stays.review(rateTarget.id, { rating, comment, photos })
       toast.success(t('Rating saved'))
       setRateTarget(null)
       setRating(0)
@@ -504,9 +509,10 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
           <div className="flex flex-col gap-2">
             <Label htmlFor="stay-rating-comment">{t('Review (optional)')}</Label>
             <Textarea id="stay-rating-comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={3} />
+            <PhotoField label={t('Photos (optional)')} photos={photos} onChange={setPhotos} max={MAX_REVIEW_PHOTOS} upload={uploadReviewPhoto} onBusy={setUploading} />
           </div>
           <DialogFooter>
-            <Button className="w-full" disabled={rating === 0} onClick={() => void submitRating()}>{t('Save rating')}</Button>
+            <Button className="w-full" disabled={rating === 0 || uploading} onClick={() => void submitRating()}>{t('Save rating')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

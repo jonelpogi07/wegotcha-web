@@ -1,6 +1,7 @@
 import type { EarningsDTO, EarningsEntry, ScheduleEvent } from '@/lib/earnings'
 import type { GcashFields } from '@/lib/stay-downpayment'
 import axios, { AxiosError } from 'axios'
+import { language } from '@/lib/language'
 import type {
   CrashReportDTO,
   PromoCodeDTO,
@@ -16,6 +17,7 @@ import type {
   CancelStayRequest,
   CreatePropertyRequest,
   CreateReviewRequest,
+  SavedPinDTO,
   CreateStayRequest,
   PropertyBookingDTO,
   PropertyDTO,
@@ -359,6 +361,11 @@ const springBootApi: WegotchaApi = {
     mine: () => data(http.get<InviteDTO>('/invites')),
     enter: (code) => data(http.post<{ message: string }>('/invites/code', { code })),
   },
+  savedPins: {
+    list: () => data(http.get<SavedPinDTO[]>('/users/me/pins')),
+    add: (pin) => data(http.post<SavedPinDTO>('/users/me/pins', pin)),
+    remove: (id) => data(http.delete<void>(`/users/me/pins/${id}`)),
+  },
   favorites: {
     list: () => data(http.get<FavoriteDTO[]>('/favorites')),
     save: (kind, id) => data(http.put<void>(`/favorites/${kind}/${id}`)),
@@ -477,14 +484,14 @@ const springBootApi: WegotchaApi = {
     report: (threadId, req) => data(http.post<ReportDTO>(`/chat/threads/${threadId}/report`, req)),
   },
   notifications: {
-    list: (page) => data(http.get<Page<NotificationDTO>>('/notifications', { params: { page, size: 20 } })),
+    list: (page) => data(http.get<Page<NotificationDTO>>('/notifications', { params: { page, size: 20, lang: language() } })),
     unreadCount: () => data(http.get<{ count: number }>('/notifications/unread-count')),
     markRead: (id) => data(http.post<void>(`/notifications/${id}/read`)),
     markAllRead: () => data(http.post<void>('/notifications/read-all')),
   },
   push: {
     publicKey: () => data(http.get<{ publicKey: string }>('/push/public-key')),
-    subscribe: (sub) => data(http.post<void>('/push/subscribe', sub)),
+    subscribe: (sub) => data(http.post<void>('/push/subscribe', { ...sub, lang: language() })),
     unsubscribe: (endpoint, token) =>
       data(
         http.delete<void>('/push/subscribe', {

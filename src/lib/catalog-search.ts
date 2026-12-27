@@ -162,3 +162,11 @@ export function getSearchNotice(mode: SearchMode, query: string, availableLabel:
   if (mode === 'fallback') return t('No exact matches for "{0}" — showing available {1}', query.trim(), availableLabel)
   return null
 }
+
+/** The products a customer sees while typing in a store. A small typo still finds the product. */
+export function searchProducts<T extends { name: string; description?: string | null }>(products: readonly T[], query: string): T[] {
+  return query.trim() ? products.filter((p) => getSearchMatchScore(query, [p.name, p.description]) != null) : [...products]
+}
+
+/** A short menu fits on the screen, so it gets no search box. */
+export const SEARCHABLE_MENU = 6

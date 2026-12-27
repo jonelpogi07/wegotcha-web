@@ -80,6 +80,7 @@ import type {
   ServicePackageDTO,
   ServicePackageRequest,
   CreateReviewRequest,
+  SavedPinDTO,
   CrashReportDTO,
   PromoCodeDTO,
   ForgotPasswordRequest,
@@ -327,6 +328,11 @@ export interface WegotchaApi {
   invites: {
     mine(): Promise<InviteDTO>
     enter(code: string): Promise<{ message: string }>
+  }
+  savedPins: {
+    list(): Promise<SavedPinDTO[]>
+    add(pin: { name: string; lat: number; lng: number }): Promise<SavedPinDTO>
+    remove(id: number): Promise<void>
   }
   favorites: {
     list(): Promise<FavoriteDTO[]>

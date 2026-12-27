@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Store } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/layout/app-shell'
 import { ProductPicker, type ProductSelection } from '@/components/merchant/product-picker'
 import { GenerateGigModal } from '@/components/merchant/generate-gig-modal'
@@ -12,7 +13,8 @@ import { VerifiedBadge } from '@/components/badges'
 import { RatingInline } from '@/components/rating'
 import { useAuth } from '@/lib/auth'
 import { useMerchant, useMerchantOrder } from '@/hooks/use-api'
-import { MERCHANT_CATEGORY_LABELS } from '@/lib/format'
+import { MERCHANT_CATEGORY_LABELS, formatPeso } from '@/lib/format'
+import { SEARCHABLE_MENU, searchProducts } from '@/lib/catalog-search'
 import { refillBasket, refillNote } from '@/lib/order-again'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { SaveButton, ShareButton } from '@/components/listing-actions'
@@ -27,6 +29,7 @@ export function MerchantDetailPage() {
   const { data: merchant, error, isLoading } = useMerchant(merchantId)
   const [selection, setSelection] = useState<Record<number, ProductSelection>>({})
   const [confirming, setConfirming] = useState(false)
+  const [find, setFind] = useState('')
   // Order again: fill the basket once from that order, then it is the person's to change.
   const [params] = useSearchParams()
   const again = params.get('again')
@@ -63,6 +66,7 @@ export function MerchantDetailPage() {
   const subtotal = merchant.products.reduce((sum, product) => sum + Number(product.price) * (selection[product.id]?.quantity ?? 0), 0)
   const isMine = user?.id === merchant.ownerId
   const products = merchant.products.filter((item) => item.inStock)
+  const shown = searchProducts(merchant.products, find)
 
   return (
     <>
@@ -101,10 +105,6 @@ export function MerchantDetailPage() {
             <span>{t('{0}–{1} min prep', merchant.prepTimeMin, merchant.prepTimeMax)}</span>
             <span>{merchant.open24Hours ? t('Open 24 hours') : `${merchant.openTime}–${merchant.closeTime}`}</span>
           </div>
-          <div className="flex items-center justify-between rounded-xl bg-secondary px-3 py-2 text-sm">
-            <span>{t('Runner fee')}</span>
-            <strong>{t('Set by you when posting')}</strong>
-          </div>
           {isMine ? <p className="rounded-xl bg-muted p-3 text-center text-sm font-semibold text-muted-foreground">{t('This is your store. Customers order here.')}</p> : null}
           {merchant.lat == null || merchant.lng == null ? (
             <p className="rounded-xl bg-warning-soft p-3 text-center text-sm font-semibold text-warning-ink">
@@ -121,8 +121,13 @@ export function MerchantDetailPage() {
               {products.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('No products are in stock right now.')}</p>
               ) : (
+                <>
+                {merchant.products.length >= SEARCHABLE_MENU ? (
+                  <Input type="search" value={find} onChange={(event) => setFind(event.target.value)} aria-label={t('Search in this store')} placeholder={t('Search in this store')} className="h-11 rounded-xl" />
+                ) : null}
+                {shown.length === 0 ? <p role="status" className="p-4 text-center text-sm text-muted-foreground">{t('Nothing here matches "{0}".', find.trim())}</p> : null}
                 <ProductPicker
-                  products={merchant.products}
+                  products={shown}
                   selection={selection}
                   onChange={(productId, value) => setSelection((current) => {
                     const next = { ...current }
@@ -131,6 +136,7 @@ export function MerchantDetailPage() {
                     return next
                   })}
                 />
+                </>
               )}
             </>
           )}
@@ -142,9 +148,9 @@ export function MerchantDetailPage() {
         // Anchored like the bottom nav (fixed on phones, absolute in the desktop frame), flush on top of its h-16 + border.
         <div className="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-30 mx-auto w-full max-w-md border-t border-border bg-background px-4 pt-3 pb-3 sm:absolute animate-in slide-in-from-bottom fade-in duration-300 ease-out motion-reduce:animate-none">
           <Button className="h-12 w-full text-base font-bold" onClick={() => setConfirming(true)}>
-            {t('Generate Gig · {0} {1} (₱{2})', selectedCount, selectedCount === 1 ? t('item') : t('items'), subtotal.toLocaleString('en-PH'))}
+            {t('Place order · {0} {1} ({2})', selectedCount, selectedCount === 1 ? t('item') : t('items'), formatPeso(subtotal))}
           </Button>
-          <p className="mt-1.5 text-center text-xs text-muted-foreground">{t('Runner fee is set on the next step.')}</p>
+          <p className="mt-1.5 text-center text-xs text-muted-foreground">{t('Delivery fee is shown on the next step.')}</p>
         </div>
       ) : null}
       <GenerateGigModal open={confirming} onClose={() => setConfirming(false)} merchant={merchant} selection={selection} />

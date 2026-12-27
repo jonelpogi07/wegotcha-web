@@ -355,16 +355,16 @@ export const VOICE_TO_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
 export const APPLY_TO_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   {
     title: t('Check the gig details and pay'),
-    description: t('Review the runner fee or budget, payment method, schedule, distance, and the task or order details before you apply.'),
+    description: t('Review the pay, payment method, schedule, distance, and the task or order details before you apply.'),
     icon: Wallet,
     badge: t('Apply to Gig'),
     visual: (
       <div className="grid grid-cols-2 gap-2">
         {[
-          { label: t('Pay'), value: 'Runner fee or budget', icon: Wallet },
+          { label: t('Pay'), value: 'How much you earn', icon: Wallet },
           { label: t('Payment'), value: 'Available methods', icon: Check },
           { label: t('Schedule'), value: 'When it is needed', icon: CalendarDays },
-          { label: t('Location'), value: 'Barangay and landmark', icon: MapPin },
+          { label: t('Location'), value: 'About how far it is', icon: MapPin },
         ].map(({ label, value, icon: Icon }) => (
           <div key={label} className="rounded-xl border border-border bg-muted/50 p-3">
             <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-[var(--accent-ink)]">

@@ -1,4 +1,6 @@
 import { t } from '@/lib/t'
+import { PhotoStrip } from '@/components/photo-field'
+import { SavedPinList } from '@/components/location/saved-pins'
 import { isPublicFeedKey } from '@/lib/swr-cache'
 import { language, setLanguage } from '@/lib/language'
 import { useEffect, useState } from 'react'
@@ -110,6 +112,7 @@ function SectionBody({ id, user }: { id: ProfilePageId; user: UserDTO }) {
         <>
           <ContactCard user={user} />
           {user.role !== 'ADMIN' ? <HomeLocationSection /> : null}
+          {user.role !== 'ADMIN' ? <SavedPinList /> : null}
         </>
       )
     case 'settings':
@@ -404,6 +407,7 @@ function Reviews({ user }: { user: UserDTO }) {
                 </div>
                 <Stars value={r.rating} size="size-3" />
                 {r.comment ? <p className="mt-1 text-sm text-foreground/80">{r.comment}</p> : null}
+                <PhotoStrip photos={r.photos} label={t('Photo')} />
               </div>
             </li>
           ))}

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   filterAndRankSearchResults,
   getSearchMatchScore,
+  searchProducts,
   getSearchNotice,
   mergeSearchResults,
 } from '../src/lib/catalog-search.ts'
@@ -78,4 +79,12 @@ test('capitalLettersAndHyphensNeverMatter', () => {
 
 test('aRepeatedLetterIsNotCloseToAShortWord', () => {
   assert.equal(getSearchMatchScore('zzzz', ['Stay in a quiet house']), null)
+})
+
+test('searchProducts finds by name or description and keeps the menu order', () => {
+  const menu = [{ name: 'Pandesal', description: 'Fresh bread' }, { name: 'Ensaymada', description: null }, { name: 'Spanish bread' }]
+  assert.deepEqual(searchProducts(menu, 'bread').map((p) => p.name), ['Pandesal', 'Spanish bread'])
+  assert.deepEqual(searchProducts(menu, 'pandesl').map((p) => p.name), ['Pandesal'])
+  assert.equal(searchProducts(menu, '  ').length, 3)
+  assert.equal(searchProducts(menu, 'hammer').length, 0)
 })

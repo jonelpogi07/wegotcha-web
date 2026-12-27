@@ -1,6 +1,7 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
 import { LocationPinPicker } from '@/components/location/location-pin-picker'
+import { SavedPinChips, SavePinForm } from '@/components/location/saved-pins'
 import { VENUE_COPY, venueFor, venueReminder, type VenueKind } from '@/lib/venue'
 import type { Pin } from '@/types'
 
@@ -50,6 +51,11 @@ export function VenuePinField({
     onChange(venueFor(next === 'home' && !homePin ? 'custom' : next, homePin, customPin))
   }
 
+  function pickCustom(pin: Pin) {
+    setCustomPin(pin)
+    onChange(pin)
+  }
+
   const options: { key: Source; label: string }[] = [
     // Editing a gig cannot save a home pin, so it is not offered there.
     ...(homePin || !hideSaveHome ? [{ key: 'home' as const, label: homePin ? t('Use my home pin') : t('Set my home pin') }] : []),
@@ -79,16 +85,10 @@ export function VenuePinField({
           </button>
         ))}
       </div>
-      {source === 'custom' || settingHome ? (
-        <LocationPinPicker
-          value={customPin}
-          onChange={(pin) => {
-            setCustomPin(pin)
-            onChange(pin)
-          }}
-          height={160}
-        />
-      ) : null}
+      {source === 'custom' ? <SavedPinChips value={customPin} onPick={pickCustom} /> : null}
+      {source === 'custom' || settingHome ? <LocationPinPicker value={customPin} onChange={pickCustom} height={160} /> : null}
+      {/* Without a home pin, the offer below is to save this as home. */}
+      {homePin && source === 'custom' ? <SavePinForm pin={customPin} /> : null}
       {!homePin && source === 'custom' && value && !hideSaveHome ? <SaveHomePinCheckbox checked={saveAsHome} onChange={onSaveAsHomeChange} /> : null}
     </fieldset>
   )

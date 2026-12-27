@@ -15,7 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useJobSearch, useMyJobs, useNearbyGigsters, useRefreshAll, useRefreshFeeds, useBrowseRevalidate, useMerchants, useServiceProviders, useProperties } from '@/hooks/use-api'
 import { formatPay, formatSchedule, CATEGORY_LABELS, MERCHANT_CATEGORIES, MERCHANT_CATEGORY_LABELS, SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS, PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from '@/lib/format'
 import { cn, initials } from '@/lib/utils'
-import { gigPlace, homeOf, pinKm, withinKm } from '@/lib/geo'
+import { NearestChip } from '@/components/location/nearest-chip'
+import { gigPlace, homeOf, nearestFirst, pinKm, withinKm } from '@/lib/geo'
 import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
 import type { JobCategory, ApplicationDTO, JobPostDTO, NearbyGigsterDTO, MerchantCategory, RiderPaymentMethod, ServiceCategory } from '@/types'
@@ -154,8 +155,10 @@ function startsInHorizontalScroller(target: Element | null, boundary: Element) {
   return false
 }
 
-const GIGSTER_SORT_OPTIONS: { value: 'recommended' | 'rating' | 'completed'; label: string }[] = [
+type GigsterSort = 'recommended' | 'nearest' | 'rating' | 'completed'
+const GIGSTER_SORT_OPTIONS: { value: GigsterSort; label: string }[] = [
   { value: 'recommended', label: t('Recommended') },
+  { value: 'nearest', label: t('Nearest first') },
   { value: 'rating', label: t('Highest Rating') },
   { value: 'completed', label: t('Most Gigs Completed') },
 ]
@@ -361,6 +364,10 @@ export function ExplorePage() {
   const [filters, setFilters] = useState<FeedFilters>({ minPay: undefined, availableDays: [], rateType: [], compensationTypes: [] })
   // Distance filters, one per tab. They need a home pin, so without one they are ignored.
   const home = homeOf(user)
+  // Shared by the lists that have no sort of their own (Gigs, Stores, Services).
+  const [nearestOn, setNearestOn] = useState(false)
+  const nearest = nearestOn && home != null
+  const gigsterSorts = GIGSTER_SORT_OPTIONS.filter((o) => o.value !== 'nearest' || home)
   const [gigMaxKm, setGigKm] = useState<number | null>(null)
   const [gigsterMaxKm, setGigsterKm] = useState<number | null>(null)
   const [merchantMaxKm, setMerchantKm] = useState<number | null>(null)
@@ -370,7 +377,7 @@ export function ExplorePage() {
   const merchantKm = home ? merchantMaxKm : null
   const serviceKm = home ? serviceMaxKm : null
   const nothingNear = (km: number) => t('Nothing within {0} km. Try a longer distance.', km)
-  const [gigsterSort, setGigsterSort] = useState<'recommended' | 'rating' | 'completed'>('recommended')
+  const [gigsterSort, setGigsterSort] = useState<GigsterSort>('recommended')
   // Orders keeps its payment filter in the header row, like every other tab's chips.
   const [orderPayment, setOrderPayment] = useState<RiderPaymentMethod | null>(null)
   const [inviteTargetGigster, setInviteTargetGigster] = useState<NearbyGigsterDTO | null>(null)
@@ -532,6 +539,7 @@ export function ExplorePage() {
     category,
     ...filters,
     maxKm: gigKm ?? undefined,
+    sort: nearest ? 'nearest' : undefined,
   } : null
   const jobCandidateParams = jobSearchParams && searchQuery ? { ...jobSearchParams, q: '' } : null
   const jobFallbackParams = tab === 'gigs' && searchQuery ? { q: '', size: 50 } : null
@@ -554,7 +562,7 @@ export function ExplorePage() {
   useEffect(() => {
     setMoreGigs([])
     setMoreGigsPages(0)
-  }, [searchQuery, category, JSON.stringify(filters), gigKm])
+  }, [searchQuery, category, JSON.stringify(filters), gigKm, nearest])
   const jobTotalPages = data?.totalPages ?? 1
   const hasMoreGigs = Boolean(jobSearchParams) && moreGigsPages + 1 < jobTotalPages
   async function loadMoreGigs() {
@@ -666,7 +674,8 @@ export function ExplorePage() {
     (p) => [p.name, p.description, p.barangay, p.city],
   ), [propertyData?.content, propertyCandidateData?.content, searchQuery])
   const propertyResults = propertySearchResults.items
-  const visibleProperties = applyPropertyFilters(propertyResults, propertyFilters).filter((p) => withinKm(pinKm(home, p), home ? propertyFilters.maxKm : null))
+  const nearProperties = applyPropertyFilters(propertyResults, propertyFilters).filter((p) => withinKm(pinKm(home, p), home ? propertyFilters.maxKm : null))
+  const visibleProperties = propertyFilters.sort === 'NEAREST' ? nearestFirst(nearProperties, (p) => pinKm(home, p)) : nearProperties
   const propertiesNotice = visibleProperties.length > 0 ? getSearchNotice(propertySearchResults.mode, deferredQuery, 'stays') : null
 
   const gigsters = nearbyData?.gigsters ?? []
@@ -683,7 +692,9 @@ export function ExplorePage() {
     ],
     merchantFallbackData?.content ?? [],
   ), [merchantCandidateData?.content, merchantData?.content, merchantFallbackData?.content, searchQuery])
-  const merchants = merchantSearchResults.items.filter((m) => withinKm(pinKm(home, m), merchantKm))
+  const nearStores = merchantSearchResults.items.filter((m) => withinKm(pinKm(home, m), merchantKm))
+  // shortcut: sorts the 50 stores the server sends (by name); sort on the server when there are more than 50.
+  const merchants = nearest ? nearestFirst(nearStores, (m) => pinKm(home, m)) : nearStores
   const merchantsLoading = merchantSearchLoading || merchantCandidatesLoading ||
     (Boolean(searchQuery) && !['exact', 'closest'].includes(merchantSearchResults.mode) && merchantFallbackLoading)
   const merchantsError = merchantSearchError ?? merchantCandidatesError ??
@@ -707,7 +718,8 @@ export function ExplorePage() {
     ],
     serviceFallbackData?.content ?? [],
   ), [searchQuery, serviceCandidateData?.content, serviceData?.content, serviceFallbackData?.content])
-  const providers = providerSearchResults.items.filter((p) => withinKm(p.distanceKm, serviceKm))
+  const nearProviders = providerSearchResults.items.filter((p) => withinKm(p.distanceKm, serviceKm))
+  const providers = nearest ? nearestFirst(nearProviders, (p) => p.distanceKm) : nearProviders
   const servicesLoading = serviceSearchLoading || serviceCandidatesLoading ||
     (Boolean(searchQuery) && !['exact', 'closest'].includes(providerSearchResults.mode) && serviceFallbackLoading)
   const servicesError = serviceSearchError ?? serviceCandidatesError ??
@@ -748,7 +760,8 @@ setAppsByGig(map)
     ],
     jobFallbackData?.content ?? [],
   ), [data?.content, moreGigs, jobCandidateData?.content, jobFallbackData?.content, searchQuery])
-  const jobs = jobSearchResults.items.filter((j) => withinKm(j.distanceKm, gigKm))
+  const nearGigs = jobSearchResults.items.filter((j) => withinKm(j.distanceKm, gigKm))
+  const jobs = nearest ? nearestFirst(nearGigs, (j) => j.distanceKm) : nearGigs
   const gigsLoading = jobSearchLoading || jobCandidatesLoading ||
     (Boolean(searchQuery) && !['exact', 'closest'].includes(jobSearchResults.mode) && jobFallbackLoading)
   const gigsError = jobSearchError ?? jobCandidatesError ??
@@ -837,6 +850,10 @@ setAppsByGig(map)
     .filter((g) => withinKm(g.distanceKm, gigsterKm))
     .filter((g) => matchesGigsterFilters(g, filters))
     .sort((a, b) => {
+      if (gigsterSort === 'nearest') {
+        const near = (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity)
+        if (near) return near
+      }
       if (searchQuery) {
         const scoreA = getSearchMatchScore(searchQuery, [
           a.fullName, a.barangay, a.city, ...a.skills.flatMap((skill) => [skill, CATEGORY_LABELS[skill as JobCategory] ?? skill]),
@@ -1410,7 +1427,7 @@ setAppsByGig(map)
         <ExploreMineView tab={pillTab} pill={pill} />
       ) : tab === 'gigs' ? (
         <section aria-labelledby="feed-heading" className="flex flex-col gap-3 px-4 pt-5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="feed-heading" className="shrink-0 text-[15px] font-bold whitespace-nowrap tracking-tight">
               {gigsLoading
                 ? t('Finding gigs...')
@@ -1423,6 +1440,7 @@ setAppsByGig(map)
                 {t('⚡ {0} urgent today', urgentCount)}
               </span>
             ) : null}
+            <NearestChip on={nearest} onChange={setNearestOn} />
           </div>
 
           {gigsNotice && (
@@ -1480,15 +1498,15 @@ setAppsByGig(map)
                 : t('{0} gigsters', filteredGigsters.length)}
             </h2>
             <Select
-              items={GIGSTER_SORT_OPTIONS}
+              items={gigsterSorts}
               value={gigsterSort}
-              onValueChange={(value) => setGigsterSort((value as 'recommended' | 'rating' | 'completed') ?? 'recommended')}
+              onValueChange={(value) => setGigsterSort((value as GigsterSort) ?? 'recommended')}
             >
               <SelectTrigger aria-label={t('Sort gigsters')} className="h-10 max-w-[58vw] shrink-0 rounded-2xl px-3 text-xs font-medium">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">
-                {GIGSTER_SORT_OPTIONS.map((option) => (
+                {gigsterSorts.map((option) => (
                   <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
                 ))}
               </SelectContent>
@@ -1534,9 +1552,12 @@ setAppsByGig(map)
         <OrdersTab query={searchQuery} payment={orderPayment} />
       ) : tab === 'merchant' ? (
         <section aria-labelledby="merchant-heading" className="flex flex-col gap-3 px-4 pt-4">
-          <h2 id="merchant-heading" className="text-base font-extrabold">
-            {merchantsLoading ? t('Finding stores...') : t('{0} stores nearby', merchants.length)}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="merchant-heading" className="text-base font-extrabold">
+              {merchantsLoading ? t('Finding stores...') : t('{0} stores nearby', merchants.length)}
+            </h2>
+            <NearestChip on={nearest} onChange={setNearestOn} />
+          </div>
           {merchantsNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
               {merchantsNotice}
@@ -1613,9 +1634,12 @@ setAppsByGig(map)
         </section>
       ) : (
         <section aria-labelledby="services-heading" className="flex flex-col gap-3 px-4 pt-4">
-          <h2 id="services-heading" className="text-base font-extrabold">
-            {servicesLoading ? t('Finding providers...') : providers.length === 1 ? t('1 service provider nearby') : t('{0} service providers nearby', providers.length)}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="services-heading" className="text-base font-extrabold">
+              {servicesLoading ? t('Finding providers...') : providers.length === 1 ? t('1 service provider nearby') : t('{0} service providers nearby', providers.length)}
+            </h2>
+            <NearestChip on={nearest} onChange={setNearestOn} />
+          </div>
           {servicesNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
               {servicesNotice}

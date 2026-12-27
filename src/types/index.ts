@@ -331,6 +331,8 @@ export interface GigsterServiceDTO {
   skill: JobCategory | null
   description: string | null
   image: string | null
+  /** More photos of past work, after the main one. */
+  photos?: string[]
   rate: number
   estimatedDuration: string | null
   isActive: boolean
@@ -342,6 +344,7 @@ export interface GigsterServiceRequest {
   skill: JobCategory
   description?: string | null
   image?: string | null
+  photos?: string[]
   rate: number
   estimatedDuration?: string | null
   isActive?: boolean
@@ -729,6 +732,7 @@ export interface ReviewDTO {
   revieweeId: number
   rating: number
   comment: string
+  photos?: string[] | null
   createdAt: string
 }
 
@@ -1022,9 +1026,18 @@ export interface CreateApplicationRequest {
   quoteAmount?: string
 }
 
+/** A place saved besides home, like work. Only its owner sees it. */
+export interface SavedPinDTO {
+  id: number
+  name: string
+  lat: number
+  lng: number
+}
+
 export interface CreateReviewRequest {
   rating: number
   comment: string
+  photos?: string[]
 }
 
 export interface CreateReportRequest {
