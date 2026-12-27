@@ -293,6 +293,8 @@ export interface MerchantDTO {
   acceptingOrders: boolean
   /** False while the store has no GCash details. */
   canReceivePayment?: boolean
+  /** Only on the store's own page: a rider was last seen close enough to deliver from here. */
+  ridersNearby?: boolean | null
   /** Owner only (GET /merchants/me); never sent on the public store page. */
   gcashAccountName?: string | null
   gcashNumber?: string | null

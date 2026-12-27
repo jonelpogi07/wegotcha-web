@@ -1,4 +1,7 @@
 import { t } from '@/lib/t'
+import { deliveryNote } from '@/lib/area'
+import { homeOf, pinKm } from '@/lib/geo'
+import { useSystemSettings } from '@/hooks/use-system-settings'
 import { storeClosedReason } from '@/lib/service-booking'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -28,6 +31,7 @@ export function MerchantDetailPage() {
   const { user } = useAuth()
   const { data: merchant, error, isLoading } = useMerchant(merchantId)
   const [selection, setSelection] = useState<Record<number, ProductSelection>>({})
+  const { data: settings } = useSystemSettings()
   const [confirming, setConfirming] = useState(false)
   const [find, setFind] = useState('')
   // Order again: fill the basket once from that order, then it is the person's to change.
@@ -64,6 +68,7 @@ export function MerchantDetailPage() {
 
   const selectedCount = Object.values(selection).reduce((sum, item) => sum + item.quantity, 0)
   const subtotal = merchant.products.reduce((sum, product) => sum + Number(product.price) * (selection[product.id]?.quantity ?? 0), 0)
+  const delivery = deliveryNote(merchant, pinKm(homeOf(user), merchant), settings?.riderMaxKm)
   const isMine = user?.id === merchant.ownerId
   const products = merchant.products.filter((item) => item.inStock)
   const shown = searchProducts(merchant.products, find)
@@ -114,8 +119,11 @@ export function MerchantDetailPage() {
             <p className="rounded-xl bg-muted p-3 text-center text-sm font-semibold text-muted-foreground">
               {storeClosedReason(merchant)}
             </p>
+          ) : delivery?.blocks ? (
+            <p className="rounded-xl bg-warning-soft p-3 text-center text-sm font-semibold text-warning-ink">{delivery.text}</p>
           ) : (
             <>
+              {delivery ? <p className="rounded-xl bg-warning-soft p-3 text-center text-sm font-semibold text-warning-ink">{delivery.text}</p> : null}
               <h2 className="text-lg font-extrabold">{t('Menu & products')}</h2>
               {refilled ? <p role="status" className="rounded-xl bg-primary-soft p-3 text-sm text-[var(--accent-ink)]">{refilled}</p> : null}
               {products.length === 0 ? (
@@ -144,7 +152,7 @@ export function MerchantDetailPage() {
           <ReportListingButton kind="MERCHANT" targetId={merchant.id} title={merchant.name} />
         </div>
       </main>
-      {!isMine && merchant.acceptingOrders && merchant.lat != null && selectedCount > 0 ? (
+      {!isMine && !delivery?.blocks && merchant.acceptingOrders && merchant.lat != null && selectedCount > 0 ? (
         // Anchored like the bottom nav (fixed on phones, absolute in the desktop frame), flush on top of its h-16 + border.
         <div className="fixed inset-x-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-30 mx-auto w-full max-w-md border-t border-border bg-background px-4 pt-3 pb-3 sm:absolute animate-in slide-in-from-bottom fade-in duration-300 ease-out motion-reduce:animate-none">
           <Button className="h-12 w-full text-base font-bold" onClick={() => setConfirming(true)}>

@@ -16,6 +16,8 @@ import { useJobSearch, useMyJobs, useNearbyGigsters, useRefreshAll, useRefreshFe
 import { formatPay, formatSchedule, CATEGORY_LABELS, MERCHANT_CATEGORIES, MERCHANT_CATEGORY_LABELS, SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS, PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from '@/lib/format'
 import { cn, initials } from '@/lib/utils'
 import { NearestChip } from '@/components/location/nearest-chip'
+import { AreaCard } from '@/components/explore/area-card'
+import { areaCard, countLabel, isNear, nothingChosen } from '@/lib/area'
 import { gigPlace, homeOf, nearestFirst, pinKm, withinKm } from '@/lib/geo'
 import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
@@ -59,6 +61,7 @@ import {
   DEFAULT_PROPERTY_FILTERS,
   PropertyActiveFilters,
   PropertyFilterButton,
+  countActivePropertyFilters,
   applyPropertyFilters,
   type PropertyFilters,
 } from '@/components/property/property-filters'
@@ -693,7 +696,7 @@ export function ExplorePage() {
     merchantFallbackData?.content ?? [],
   ), [merchantCandidateData?.content, merchantData?.content, merchantFallbackData?.content, searchQuery])
   const nearStores = merchantSearchResults.items.filter((m) => withinKm(pinKm(home, m), merchantKm))
-  // shortcut: sorts the 50 stores the server sends (by name); sort on the server when there are more than 50.
+  // The server already sends the nearest stores first; a search ranks by match unless Nearest first is on.
   const merchants = nearest ? nearestFirst(nearStores, (m) => pinKm(home, m)) : nearStores
   const merchantsLoading = merchantSearchLoading || merchantCandidatesLoading ||
     (Boolean(searchQuery) && !['exact', 'closest'].includes(merchantSearchResults.mode) && merchantFallbackLoading)
@@ -873,12 +876,23 @@ setAppsByGig(map)
         if (b.completedGigs !== a.completedGigs) return b.completedGigs - a.completedGigs
         return b.ratingAverage - a.ratingAverage
       }
+      const near = Number(isNear(b.distanceKm)) - Number(isNear(a.distanceKm))
+      if (near) return near
       const bookable = Number(Boolean(b.services?.length)) - Number(Boolean(a.services?.length))
       if (bookable) return bookable
       const scoreA = bayesianRating(a) * 20 + Math.sqrt(a.completedGigs)
       const scoreB = bayesianRating(b) * 20 + Math.sqrt(b.completedGigs)
       return scoreB - scoreA
     }), [gigsterSearchResults.items, gigsterKm, filters, searchQuery, gigsterSort, GLOBAL_MEAN_RATING])
+
+  const cardFor = (plain: boolean, kms: (number | null | undefined)[]) => areaCard({ user: user?.role === 'ADMIN' ? null : user, hasHome: home != null, plain, kms })
+  const gigsCard = cardFor(nothingChosen([searchQuery, category, gigKm, ...Object.values(filters)]), jobs.map((j) => j.distanceKm))
+  const gigstersCard = cardFor(nothingChosen([searchQuery, category, gigsterKm, ...Object.values(filters)]), filteredGigsters.map((g) => g.distanceKm))
+  const storeKms = merchants.map((m) => pinKm(home, m))
+  const storesCard = cardFor(nothingChosen([searchQuery, merchantCategory, merchantKm]), storeKms)
+  const providerKms = providers.map((p) => p.distanceKm)
+  const servicesCard = cardFor(nothingChosen([searchQuery, serviceCategory, serviceKm]), providerKms)
+  const staysCard = cardFor(!searchQuery && countActivePropertyFilters(propertyFilters) === 0, visibleProperties.map((p) => pinKm(home, p)))
 
   const exploreTabs: { id: ExploreTab; label: string; Icon: typeof Briefcase }[] = ([
     { id: 'gigs', label: t('Gigs'), Icon: Briefcase },
@@ -1427,6 +1441,7 @@ setAppsByGig(map)
         <ExploreMineView tab={pillTab} pill={pill} />
       ) : tab === 'gigs' ? (
         <section aria-labelledby="feed-heading" className="flex flex-col gap-3 px-4 pt-5">
+          {gigsLoading || gigsError ? null : <AreaCard card={gigsCard} kind="gigs" />}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="feed-heading" className="shrink-0 text-[15px] font-bold whitespace-nowrap tracking-tight">
               {gigsLoading
@@ -1460,7 +1475,7 @@ setAppsByGig(map)
               <JobCardSkeleton />
             </>
           ) : jobs.length === 0 ? (
-            gigsError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
+            gigsError || gigsCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
               <p className="font-semibold">{t('No gigs match yet')}</p>
               <p className="text-sm text-muted-foreground">{gigKm != null ? nothingNear(gigKm) : t('Try another category, or post your own.')}</p>
@@ -1489,6 +1504,7 @@ setAppsByGig(map)
         </section>
       ) : tab === 'gigsters' ? (
         <section aria-labelledby="gigsters-heading" className="flex flex-col gap-3 px-4 pt-4">
+          {gigstersLoading || gigstersError ? null : <AreaCard card={gigstersCard} kind="gigsters" />}
           <div className="flex min-w-0 items-center justify-between gap-3">
             <h2 id="gigsters-heading" className="min-w-0 flex-1 truncate text-base font-extrabold">
               {gigstersLoading
@@ -1526,7 +1542,7 @@ setAppsByGig(map)
           {gigstersLoading ? (
             <p className="py-6 text-center text-sm text-muted-foreground">{t('Looking for available gigsters…')}</p>
           ) : filteredGigsters.length === 0 ? (
-            gigstersError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
+            gigstersError || gigstersCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
               {/* Filters can hide every gigster the search found; say which one it is. */}
               <p className="font-semibold">{gigsters.length > 0 ? t('No gigsters match your filters') : t('No gigsters yet')}</p>
@@ -1552,11 +1568,12 @@ setAppsByGig(map)
         <OrdersTab query={searchQuery} payment={orderPayment} />
       ) : tab === 'merchant' ? (
         <section aria-labelledby="merchant-heading" className="flex flex-col gap-3 px-4 pt-4">
+          {merchantsLoading || merchantsError ? null : <AreaCard card={storesCard} kind="merchant" />}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="merchant-heading" className="text-base font-extrabold">
-              {merchantsLoading ? t('Finding stores...') : t('{0} stores nearby', merchants.length)}
+              {merchantsLoading ? t('Finding stores...') : countLabel(merchants.length === 1 ? t('1 store') : t('{0} stores', merchants.length), storeKms)}
             </h2>
-            <NearestChip on={nearest} onChange={setNearestOn} />
+            {searchQuery || !home ? <NearestChip on={nearest} onChange={setNearestOn} /> : null}
           </div>
           {merchantsNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
@@ -1574,7 +1591,7 @@ setAppsByGig(map)
               <MerchantCardSkeleton />
             </>
           ) : merchants.length === 0 ? (
-            merchantsError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
+            merchantsError || storesCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <Store className="size-8 text-muted-foreground" aria-hidden="true" />
               <p className="font-semibold">{t('No stores match yet')}</p>
               <p className="text-sm text-muted-foreground">{merchantKm != null ? nothingNear(merchantKm) : t('Try another category.')}</p>
@@ -1589,6 +1606,7 @@ setAppsByGig(map)
         </section>
       ) : tab === 'properties' ? (
         <section aria-labelledby="properties-heading" className="flex flex-col gap-3 px-4 pt-4">
+          {propertiesLoading || propertiesError ? null : <AreaCard card={staysCard} kind="properties" />}
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="properties-heading" className="text-base font-extrabold">
               {propertiesLoading ? t('Finding stays...') : t('{0} place{1} to stay', visibleProperties.length, visibleProperties.length === 1 ? '' : 's')}
@@ -1614,7 +1632,7 @@ setAppsByGig(map)
               <PropertyCardSkeleton />
             </>
           ) : visibleProperties.length === 0 ? (
-            propertiesError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
+            propertiesError || staysCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <BedDouble className="size-8 text-muted-foreground" aria-hidden="true" />
               <p className="font-semibold">{t('No places to stay match yet')}</p>
               <p className="text-sm text-muted-foreground">{t('Try another category, different dates or a higher price.')}</p>
@@ -1634,11 +1652,12 @@ setAppsByGig(map)
         </section>
       ) : (
         <section aria-labelledby="services-heading" className="flex flex-col gap-3 px-4 pt-4">
+          {servicesLoading || servicesError ? null : <AreaCard card={servicesCard} kind="services" />}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="services-heading" className="text-base font-extrabold">
-              {servicesLoading ? t('Finding providers...') : providers.length === 1 ? t('1 service provider nearby') : t('{0} service providers nearby', providers.length)}
+              {servicesLoading ? t('Finding providers...') : countLabel(providers.length === 1 ? t('1 service provider') : t('{0} service providers', providers.length), providerKms)}
             </h2>
-            <NearestChip on={nearest} onChange={setNearestOn} />
+            {searchQuery || !home ? <NearestChip on={nearest} onChange={setNearestOn} /> : null}
           </div>
           {servicesNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
@@ -1657,7 +1676,7 @@ setAppsByGig(map)
               <ServiceCardSkeleton />
             </>
           ) : providers.length === 0 ? (
-            servicesError ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
+            servicesError || servicesCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <Wrench className="size-8 text-muted-foreground" aria-hidden="true" />
               <p className="font-semibold">{t('No service providers match yet')}</p>
               <p className="text-sm text-muted-foreground">{serviceKm != null ? nothingNear(serviceKm) : t('Try another category.')}</p>
