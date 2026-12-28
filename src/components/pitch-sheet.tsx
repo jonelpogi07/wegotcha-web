@@ -2,13 +2,12 @@ import { t } from '@/lib/t'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { CalendarDays, Loader2, Plus, Send } from 'lucide-react'
+import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useRefreshAll } from '@/hooks/use-api'
-import { useSwipeClose } from '@/hooks/use-swipe-close'
 import { useSystemSettings } from '@/hooks/use-system-settings'
 import { formatPay, formatSchedule } from '@/lib/format'
 import { api } from '@/services/api'
@@ -45,7 +44,6 @@ export function PitchSheet({
     : null
   const [submitting, setSubmitting] = useState(false)
   const refreshAll = useRefreshAll()
-  const swipe = useSwipeClose(() => onOpenChange(false), submitting)
 
   function addTemplate(t: string) {
     setPitch((p) => (p.includes(t) ? p : `${p.trim()} ${t}`.trim()).slice(0, MAX))
@@ -70,14 +68,10 @@ export function PitchSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent {...swipe} side="bottom" className="mx-auto max-w-md overflow-y-auto overscroll-contain rounded-t-3xl pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-border" aria-hidden="true" />
-        <SheetHeader className="pb-0">
-          <SheetTitle className="text-lg font-extrabold">{t('Send your pitch')}</SheetTitle>
-          <SheetDescription className="text-pretty">
-            {`${job.title} · ${formatPay(job.amount, job.compensationType)}`}
-          </SheetDescription>
+    <BottomSheetModal isOpen={open} onClose={() => !submitting && onOpenChange(false)} title={t('Send your pitch')}>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="flex flex-col gap-1 p-4 pb-3">
+          <p className="text-sm text-pretty text-muted-foreground">{`${job.title} · ${formatPay(job.amount, job.compensationType)}`}</p>
           <p className="flex items-center gap-1.5 text-sm font-semibold">
             <CalendarDays className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
             {[formatSchedule(job), job.estimatedDuration].filter(Boolean).join(' · ')}
@@ -88,7 +82,7 @@ export function PitchSheet({
               {t('If you are hired, a fee of {0} GigCoins is deducted when you complete the gig.', systemSettings.gigsterBookingFee)}
             </p>
           ) : null}
-        </SheetHeader>
+        </div>
 
         <div className="flex flex-col gap-3 px-4">
           <div>
@@ -158,7 +152,7 @@ export function PitchSheet({
             {t('Send pitch')}
           </Button>
         </div>
-      </SheetContent>
-    </Sheet>
+      </div>
+    </BottomSheetModal>
   )
 }
