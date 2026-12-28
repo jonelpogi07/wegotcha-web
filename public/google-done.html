@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>wegotcha</title>
+  </head>
+  <body style="font-family: sans-serif; text-align: center; padding: 48px 16px">
+    <p>Done. You can close this page and go back to wegotcha.</p>
+    <script>
+      // The login token is in the address, so it is passed on and then removed.
+      new BroadcastChannel('google-login').postMessage(location.hash)
+      history.replaceState(null, '', location.pathname)
+      setTimeout(function () { window.close() }, 100)
+    </script>
+  </body>
+</html>

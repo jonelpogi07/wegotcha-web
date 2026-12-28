@@ -38,7 +38,7 @@ export function LoginPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null)
   const [emailCode, setEmailCode] = useState('')
-  const [submitting, setSubmitting] = useState<'form' | 'code' | null>(null)
+  const [submitting, setSubmitting] = useState<'form' | 'code' | 'google' | null>(null)
   const [acceptedLegal, setAcceptedLegal] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [google, setGoogle] = useState<{ idToken: string; start: GoogleLoginResponse } | null>(null)
@@ -64,7 +64,7 @@ export function LoginPage() {
 
   async function onGoogle(idToken: string) {
     setError(null)
-    setSubmitting('form')
+    setSubmitting('google')
     try {
       const start = await api.auth.google({ idToken })
       if (start.auth) await enter(start.auth)
@@ -167,7 +167,7 @@ export function LoginPage() {
         <>
       {GOOGLE_CLIENT_ID && mode !== 'reset' ? (
         <div className="mt-6 flex flex-col gap-4">
-          <GoogleButton onToken={(idToken) => void onGoogle(idToken)} />
+          <GoogleButton busy={submitting === 'google'} onToken={(idToken) => void onGoogle(idToken)} />
           <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
             {t('or use your email')}
           </p>
@@ -207,7 +207,7 @@ export function LoginPage() {
                 onChange={(e) => setFirstName(e.target.value)}
                 required
                 minLength={1}
-                className="h-11 bg-card"
+                className="h-11 rounded-xl! bg-card!"
                 placeholder={t('e.g. Juan')}
               />
             </div>
@@ -220,7 +220,7 @@ export function LoginPage() {
                 onChange={(e) => setLastName(e.target.value)}
                 required
                 minLength={1}
-                className="h-11 bg-card"
+                className="h-11 rounded-xl! bg-card!"
                 placeholder={t('e.g. Dela Cruz')}
               />
             </div>
@@ -236,7 +236,7 @@ export function LoginPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="h-11 bg-card"
+            className="h-11 rounded-xl! bg-card!"
             placeholder="you@email.com"
           />
         </div>
@@ -252,7 +252,7 @@ export function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={mode === 'login' ? 6 : 8}
-              className="h-11 bg-card pr-11"
+              className="h-11 rounded-xl! bg-card! pr-11"
             />
             <button
               type="button"
@@ -291,7 +291,7 @@ export function LoginPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
                 minLength={6}
-                className="h-11 bg-card pr-11"
+                className="h-11 rounded-xl! bg-card! pr-11"
               />
               <button
                 type="button"
@@ -347,7 +347,7 @@ export function LoginPage() {
           className="h-12 text-base font-bold"
           disabled={submitting !== null || (mode === 'register' && !acceptedLegal)}
         >
-          {submitting !== null ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+          {submitting === 'form' ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
           {mode === 'login' ? t('Log in') : waitingForCode ? (mode === 'reset' ? t('Save new password') : t('Create account')) : t('Send code to my email')}
         </Button>
       </form>

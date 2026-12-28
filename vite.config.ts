@@ -49,7 +49,7 @@ export default defineConfig({
         // The Excel maker (admin exports) and the barangay list are large: fetched when used.
         globIgnores: ['**/exceljs*.js', '**/barangays*.js'],
         importScripts: ['push-sw.js'],
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/google-done/],
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,

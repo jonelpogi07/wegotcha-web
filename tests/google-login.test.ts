@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { isEmbeddedBrowser } from '../src/lib/google.ts'
+import { GOOGLE_CHANNEL, googleUrl, isEmbeddedBrowser, readGoogleAnswer } from '../src/lib/google.ts'
 
 test('browsers inside other apps are recognised, because Google refuses to log in there', () => {
   const chrome = 'Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'
@@ -11,12 +11,22 @@ test('browsers inside other apps are recognised, because Google refuses to log i
   assert.equal(isEmbeddedBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/MessengerForiOS;FBAV/500.0]'), true)
 })
 
-test('the website may load Google login, and nothing wider than that', () => {
-  const headers = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).headers.flatMap((h: { headers: { key: string; value: string }[] }) => h.headers)
-  const policy = Object.fromEntries(headers.find((h: { key: string }) => h.key === 'Content-Security-Policy').value.split('; ').map((p: string) => [p.split(' ')[0], p.split(' ').slice(1)]))
-  assert.ok(policy['script-src'].includes('https://accounts.google.com/gsi/client'))
-  assert.ok(policy['style-src'].includes('https://accounts.google.com/gsi/style'))
-  assert.ok(policy['connect-src'].includes('https://accounts.google.com/gsi/'))
-  assert.deepEqual(policy['frame-src'], ['https://accounts.google.com/gsi/'])
-  assert.deepEqual(policy['frame-ancestors'], ["'none'"])
+test("only Google's answer to the last tap is accepted", () => {
+  const attempt = { state: 's1', nonce: 'n1' }
+  const token = (nonce: string) => 'head.' + Buffer.from(JSON.stringify({ nonce, name: 'Niño' })).toString('base64url') + '.sign'
+  assert.deepEqual(readGoogleAnswer(`#state=s1&id_token=${token('n1')}`, attempt), { idToken: token('n1') })
+  assert.equal(readGoogleAnswer(`#state=other&id_token=${token('n1')}`, attempt), 'ignore')
+  assert.equal(readGoogleAnswer(`#state=s1&id_token=${token('n1')}`, null), 'ignore')
+  assert.equal(readGoogleAnswer('#state=s1&error=access_denied', attempt), 'ignore')
+  assert.equal(readGoogleAnswer(`#state=s1&id_token=${token('n2')}`, attempt), 'failed')
+  assert.equal(readGoogleAnswer('#state=s1', attempt), 'failed')
+})
+
+test('Google sends people back to a page that exists and answers on the same channel', () => {
+  const back = new URL(new URL(googleUrl({ state: 's1', nonce: 'n1' }, 'https://wegotcha.vercel.app')).searchParams.get('redirect_uri')!)
+  assert.ok(readFileSync(new URL('../public' + back.pathname, import.meta.url), 'utf8').includes(`BroadcastChannel('${GOOGLE_CHANNEL}')`))
+})
+
+test('the website runs no script and shows no frame from Google', () => {
+  assert.doesNotMatch(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'), /accounts\.google/)
 })

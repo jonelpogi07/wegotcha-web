@@ -8,32 +8,42 @@ export function isEmbeddedBrowser(userAgent: string): boolean {
   return /FBAN|FBAV|FB_IAB|Instagram|musical_ly|BytedanceWebview|; wv\)/i.test(userAgent)
 }
 
-interface GoogleId {
-  initialize(options: { client_id: string; callback: (answer: { credential?: string }) => void }): void
-  renderButton(parent: HTMLElement, options: Record<string, string | number>): void
+/** public/google-done.html passes Google's answer back on this channel. */
+export const GOOGLE_CHANNEL = 'google-login'
+
+/** One tap on the button. Google repeats both values, which proves the answer belongs to this tap. */
+export interface GoogleTry {
+  state: string
+  nonce: string
 }
 
-let loading: Promise<GoogleId> | null = null
+export function newGoogleTry(): GoogleTry {
+  return { state: crypto.randomUUID(), nonce: crypto.randomUUID() }
+}
 
-/** Loads Google's own script the first time a Google button is shown. */
-export function loadGoogle(): Promise<GoogleId> {
-  loading ??= new Promise<GoogleId>((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = 'https://accounts.google.com/gsi/client?hl=' + (language() === 'tl' ? 'fil' : 'en')
-    script.async = true
-    script.onload = () => {
-      const id = (window as unknown as { google?: { accounts?: { id?: GoogleId } } }).google?.accounts?.id
-      if (id) resolve(id)
-      else reject(new Error('Google did not load'))
-    }
-    script.onerror = () => {
-      script.remove()
-      reject(new Error('Google did not load'))
-    }
-    document.head.appendChild(script)
-  }).catch((e) => {
-    loading = null
-    throw e
+/** The return page must be listed under "Authorized redirect URIs" of the client ID in Google Cloud. */
+export function googleUrl(attempt: GoogleTry, origin: string): string {
+  return 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID,
+    redirect_uri: origin + '/google-done.html',
+    response_type: 'id_token',
+    scope: 'openid email profile',
+    prompt: 'select_account',
+    hl: language() === 'tl' ? 'fil' : 'en',
+    ...attempt,
   })
-  return loading
+}
+
+/** 'ignore' is an answer to another tap, or a person who said no. */
+export function readGoogleAnswer(hash: string, attempt: GoogleTry | null): { idToken: string } | 'ignore' | 'failed' {
+  const answer = new URLSearchParams(hash.replace(/^#/, ''))
+  if (!attempt || answer.get('state') !== attempt.state) return 'ignore'
+  if (answer.get('error') === 'access_denied') return 'ignore'
+  const idToken = answer.get('id_token')
+  try {
+    const body = JSON.parse(atob(idToken!.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return body.nonce === attempt.nonce ? { idToken: idToken! } : 'failed'
+  } catch {
+    return 'failed'
+  }
 }
