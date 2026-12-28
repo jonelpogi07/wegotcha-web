@@ -2,11 +2,13 @@ import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { PasswordRules } from '@/components/password-rules'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/lib/auth'
+import { tooEasy } from '@/lib/easy-password'
 import { api } from '@/services/api'
 
 /** Someone who joined with Google has no password yet, so an emailed code takes its place.
@@ -21,8 +23,11 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const personal = [user?.firstName, user?.lastName, `${user?.firstName ?? ''} ${user?.lastName ?? ''}`, user?.email]
+
   async function save(event: React.FormEvent) {
     event.preventDefault()
+    if (tooEasy(next, personal)) return setError(t('This password is too easy to guess. Try a few words together.'))
     if (next !== again) return setError(t('The new passwords do not match.'))
     setSaving(true)
     setError(null)
@@ -60,6 +65,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="new-password">{t('New password (at least 8 characters)')}</Label>
             <Input id="new-password" type="password" autoComplete="new-password" required minLength={8} maxLength={100} value={next} onChange={(e) => setNext(e.target.value)} className="h-11" />
+            <PasswordRules password={next} personal={personal} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="new-password-again">{t('New password again')}</Label>

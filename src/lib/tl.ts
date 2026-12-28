@@ -2340,4 +2340,8 @@ export const tl: Record<string, string> = {
   "No city or town found.": "Walang nahanap na lungsod o bayan.",
   "No barangay found.": "Walang nahanap na barangay.",
   "Couldn't load the places. Check your connection.": "Hindi ma-load ang mga lugar. Tingnan ang koneksyon mo.",
+  "At least 8 characters": "Hindi bababa sa 8 character",
+  "Too easy to guess": "Madaling mahulaan",
+  "Not easy to guess": "Hindi madaling mahulaan",
+  "This password is too easy to guess. Try a few words together.": "Madaling mahulaan ang password na ito. Subukan ang ilang salitang magkakasama.",
 }

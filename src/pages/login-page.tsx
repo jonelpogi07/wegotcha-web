@@ -15,6 +15,8 @@ import { LegalLinks } from '@/components/legal/legal-page'
 import { AdultAndTerms } from '@/components/legal/adult-and-terms'
 import { GoogleButton } from '@/components/google-button'
 import { GoogleFinish } from '@/components/google-finish'
+import { PasswordRules } from '@/components/password-rules'
+import { tooEasy } from '@/lib/easy-password'
 import { GOOGLE_CLIENT_ID } from '@/lib/google'
 import { LEGAL_VERSION } from '@/lib/legal'
 import type { AuthResponse, GoogleLoginResponse } from '@/types'
@@ -76,8 +78,11 @@ export function LoginPage() {
     }
   }
 
-  // The code belongs to one email and one purpose: a reset code cannot create an account.
+  // Shown only for the form and email that asked for the code.
   const waitingForCode = codeSent !== null && codeSent.mode === mode && codeSent.email === email.trim()
+
+  // Not the name on a reset: that would tell a stranger whose account it is.
+  const personal = mode === 'register' ? [firstName, lastName, firstName + ' ' + lastName, email] : [email]
 
   async function sendCode() {
     setError(null)
@@ -100,6 +105,11 @@ export function LoginPage() {
     if (mode !== 'login') {
       if (mode === 'register' && !acceptedLegal) {
         setError(t('Please confirm that you are 18 or older and agree to the Terms and Privacy Policy.'))
+        setSubmitting(null)
+        return
+      }
+      if (tooEasy(password, personal)) {
+        setError(t('This password is too easy to guess. Try a few words together.'))
         setSubmitting(null)
         return
       }
@@ -256,6 +266,7 @@ export function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={mode === 'login' ? 6 : 8}
+              maxLength={mode === 'login' ? undefined : 100}
               className="h-11 rounded-xl! bg-card! pr-11"
             />
             <button
@@ -267,6 +278,7 @@ export function LoginPage() {
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
+          {mode !== 'login' ? <PasswordRules password={password} personal={personal} /> : null}
           {mode === 'login' && (
             <button
               type="button"
@@ -294,7 +306,8 @@ export function LoginPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                minLength={6}
+                minLength={8}
+                maxLength={100}
                 className="h-11 rounded-xl! bg-card! pr-11"
               />
               <button
