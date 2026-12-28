@@ -286,7 +286,7 @@ export function EditJobPage() {
               {images.length < MAX_IMAGES && (
                 <div className="aspect-square w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary hover:border-primary/50 transition-colors cursor-pointer group">
                   <input
-                    id="images"
+                    id="edit-images"
                     type="file"
                     accept="image/*"
                     multiple
@@ -295,7 +295,7 @@ export function EditJobPage() {
                   />
                   <button
                     type="button"
-                    onClick={() => document.getElementById('images')?.click()}
+                    onClick={() => document.getElementById('edit-images')?.click()}
                     className="flex flex-col items-center justify-center w-full h-full"
                   >
                     <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />

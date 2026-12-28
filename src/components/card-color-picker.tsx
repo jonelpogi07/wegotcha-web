@@ -37,7 +37,7 @@ export function CardColorPicker({ title, category, value, onChange, disabled }: 
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap justify-between gap-2 pt-1">
+      <div className="flex flex-wrap justify-between gap-1 pt-1">
         {CARD_COLORS.map((color) => (
           <button
             key={color.id}
