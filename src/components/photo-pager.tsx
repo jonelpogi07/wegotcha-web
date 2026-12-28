@@ -66,7 +66,7 @@ export function PhotoPager({ items, label, photoLabel, onOpen, aspect = 'aspect-
             >
               {item.src ? <Photo src={item.src} alt="" width={1080} /> : null}
               {item.title ? (
-                <span className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-black/60 px-4 py-2.5 text-left text-base font-bold text-white">
+                <span className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/75 via-black/55 to-transparent px-4 pt-12 pb-3 text-left text-base font-bold text-white">
                   <span className="min-w-0 flex-1 truncate">{item.title}</span>
                   <span className="shrink-0 font-extrabold">{formatPeso(item.rate ?? 0)}</span>
                 </span>
