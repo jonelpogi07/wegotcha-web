@@ -14,7 +14,7 @@ import { RequireAuth } from '@/components/require-auth'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { useRefreshAll } from '@/hooks/use-api'
 import { useSystemSettings } from '@/hooks/use-system-settings'
-import { GIG_CATEGORIES, CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, PAYMENT_LABELS, PAYMENT_METHODS, TIMING_LABELS } from '@/lib/format'
+import { GIG_CATEGORIES, CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, PAYMENT_LABELS, PAYMENT_METHODS, TIMING_LABELS, formatPeso } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { manilaDateTimeInputToApi, toManilaDateTimeInput } from '@/lib/date-time'
@@ -24,7 +24,7 @@ import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { venueEditFields } from '@/lib/venue'
 import type { CompensationType, JobCategory, JobPostDTO, JobTiming, PaymentMethod, Pin } from '@/types'
-import { isDirectBooking } from '@/lib/service-booking'
+import { isDirectBooking, isServiceBooking } from '@/lib/service-booking'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { BrandLoader } from '@/components/brand-loader'
 
@@ -116,12 +116,13 @@ export function EditJobPage() {
 
   if (!job) return null
 
+  const fixedPrice = isServiceBooking(job)
   const amountNum = Number(amount)
   const minGigAmount = systemSettings?.minGigRate ?? 20
   const errors = {
     title: title.trim().length < 5 ? t('Give your gig a short, clear title.') : null,
     category: !category ? t('Pick a category.') : null,
-    amount: !amountNum || amountNum < minGigAmount ? t('Enter an amount of at least ₱{0}.', minGigAmount) : null,
+    amount: !fixedPrice && (!amountNum || amountNum < minGigAmount) ? t('Enter an amount of at least ₱{0}.', minGigAmount) : null,
     payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
     schedule: timing === 'SCHEDULED' && !scheduledAt ? t('Pick a date and time.') : null,
   }
@@ -277,48 +278,56 @@ export function EditJobPage() {
             />
           </div>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">{t('Compensation')}</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {(['FIXED', 'HOURLY'] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  aria-pressed={compensationType === t}
-                  onClick={() => setCompensationType(t)}
-                  className={cn('h-10 rounded-xl border px-3 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50', compensationType === t ? 'border-primary bg-primary-soft text-[var(--accent-ink)]' : 'border-border bg-card text-foreground hover:border-foreground/30')}
-                >
-                  {COMPENSATION_TYPE_LABELS[t]}
-                </button>
-              ))}
+          {fixedPrice ? (
+            <div className="flex flex-col gap-1.5">
+              <p className="text-sm font-medium">{t('Fixed price')}</p>
+              <p className="text-lg font-bold">{formatPeso(job.amount)}</p>
+              <p className="text-xs text-muted-foreground">{t("The service provider sets this price. It can't be changed.")}</p>
             </div>
-            <Label htmlFor="amount" className="sr-only">
-              {t('Amount in pesos')}
-            </Label>
-            <div className="relative">
-              <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg font-bold text-muted-foreground">
-                ₱
-              </span>
-              <Input
-                id="amount"
-                inputMode="numeric"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder={compensationType === 'HOURLY' ? '150' : '500'}
-                className="h-12 bg-card pr-16 pl-8 text-lg font-bold"
-                aria-invalid={showErrors && Boolean(errors.amount)}
-              />
-              <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted-foreground">
-                {compensationType === 'HOURLY' ? '/ hour' : t('total')}
-              </span>
-            </div>
-            {err('amount')}
-            <div className="flex items-center gap-2 pt-1">
-              <span id="edit-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
-              <ToggleSwitch aria-labelledby="edit-negotiable-label" checked={isNegotiable} onChange={setIsNegotiable} />
-              <span className="text-[11px] text-muted-foreground">{t('Open to counter-offers from Gigsters')}</span>
-            </div>
-          </fieldset>
+          ) : (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-sm font-medium">{t('Compensation')}</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(['FIXED', 'HOURLY'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={compensationType === t}
+                    onClick={() => setCompensationType(t)}
+                    className={cn('h-10 rounded-xl border px-3 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50', compensationType === t ? 'border-primary bg-primary-soft text-[var(--accent-ink)]' : 'border-border bg-card text-foreground hover:border-foreground/30')}
+                  >
+                    {COMPENSATION_TYPE_LABELS[t]}
+                  </button>
+                ))}
+              </div>
+              <Label htmlFor="amount" className="sr-only">
+                {t('Amount in pesos')}
+              </Label>
+              <div className="relative">
+                <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg font-bold text-muted-foreground">
+                  ₱
+                </span>
+                <Input
+                  id="amount"
+                  inputMode="numeric"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder={compensationType === 'HOURLY' ? '150' : '500'}
+                  className="h-12 bg-card pr-16 pl-8 text-lg font-bold"
+                  aria-invalid={showErrors && Boolean(errors.amount)}
+                />
+                <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted-foreground">
+                  {compensationType === 'HOURLY' ? '/ hour' : t('total')}
+                </span>
+              </div>
+              {err('amount')}
+              <div className="flex items-center gap-2 pt-1">
+                <span id="edit-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
+                <ToggleSwitch aria-labelledby="edit-negotiable-label" checked={isNegotiable} onChange={setIsNegotiable} />
+                <span className="text-[11px] text-muted-foreground">{t('Open to counter-offers from Gigsters')}</span>
+              </div>
+            </fieldset>
+          )}
 
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-medium">{t('Payment method')}</legend>

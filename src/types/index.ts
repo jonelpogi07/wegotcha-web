@@ -496,8 +496,6 @@ export interface CreateStayRequest {
   quantity: number
   guests: number
   paymentMethod: PaymentMethod
-  /** Guest is open to counter-offers; omitted = fixed price. */
-  negotiable?: boolean
 }
 
 export interface StayBookingDTO {

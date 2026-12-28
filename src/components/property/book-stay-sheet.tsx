@@ -1,6 +1,5 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
-import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -37,7 +36,6 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
   const [quantity, setQuantity] = useState(1)
   const [guestCount, setGuestCount] = useState(Math.min(Math.max(guests, 1), room.maxGuests))
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH')
-  const [negotiable, setNegotiable] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
 
@@ -69,7 +67,6 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
         quantity,
         guests: guestCount,
         paymentMethod,
-        negotiable,
       })
       toast.success(t('Request sent. The property will confirm your stay.'))
       onClose()
@@ -132,9 +129,23 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
           </div>
           <p className="text-xs text-muted-foreground">{t('Up to {0} guests per room.', room.maxGuests)}</p>
 
-          <div>
-            <p className="mb-2 text-sm font-semibold">{t('Payment at the property')}</p>
-            <div className="flex gap-2" role="group" aria-label={t('Payment method')}>
+          <div className="space-y-1 border-t border-border pt-3 text-sm">
+            <p className="flex justify-between"><span>{t('Stay total ({0} × {1} × {2})', formatPeso(room.pricePerNight), nights, quantity)}</span><span>{formatPeso(total)}</span></p>
+            {serviceFee > 0 ? (
+              <p className="flex justify-between"><span>{t('Service fee ({0}%)', feePercent)}</span><span>{formatPeso(serviceFee)}</span></p>
+            ) : null}
+            <p className="flex justify-between text-base font-extrabold"><span>{t('Total')}</span><span>{formatPeso(clientTotal)}</span></p>
+          </div>
+          {downpayment > 0 ? (
+            <div className="space-y-1 text-sm">
+              <p className="font-bold">{`1. ${t('After the host accepts')}`}</p>
+              <p className="flex justify-between"><span>{t('Downpayment by GCash ({0}%)', downpaymentPercent)}</span><span>{formatPeso(downpayment)}</span></p>
+            </div>
+          ) : null}
+          <div className="space-y-2 text-sm">
+            <p className="font-bold">{downpayment > 0 ? `2. ${t('When you arrive')}` : t('When you arrive')}</p>
+            <p className="flex justify-between"><span>{downpayment > 0 ? t('Pay the rest') : t('Pay the full amount')}</span><span>{formatPeso(clientTotal - downpayment)}</span></p>
+            <div className="flex gap-2" role="group" aria-label={t('Payment method when you arrive')}>
               {PAYMENT_METHODS.map((method) => (
                 <button
                   key={method}
@@ -152,25 +163,6 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
                 </button>
               ))}
             </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span id="stay-negotiable-label" className="text-sm font-medium">{t('Open to price negotiation')}</span>
-            <ToggleSwitch aria-labelledby="stay-negotiable-label" checked={negotiable} onChange={setNegotiable} />
-          </div>
-
-          <div className="space-y-1 border-t border-border pt-3 text-sm">
-            <p className="flex justify-between"><span>{t('Stay total ({0} × {1} × {2})', formatPeso(room.pricePerNight), nights, quantity)}</span><span>{formatPeso(total)}</span></p>
-            {serviceFee > 0 ? (
-              <p className="flex justify-between"><span>{t('Service fee ({0}%)', feePercent)}</span><span>{formatPeso(serviceFee)}</span></p>
-            ) : null}
-            <p className="flex justify-between text-base font-extrabold"><span>{downpayment > 0 ? t('Total') : t('Total to pay at the property')}</span><span>{formatPeso(clientTotal)}</span></p>
-            {downpayment > 0 ? (
-              <>
-                <p className="flex justify-between font-semibold"><span>{t('Downpayment by GCash ({0}%)', downpaymentPercent)}</span><span>{formatPeso(downpayment)}</span></p>
-                <p className="flex justify-between"><span>{t('Pay at the property')}</span><span>{formatPeso(clientTotal - downpayment)}</span></p>
-              </>
-            ) : null}
           </div>
           {downpayment > 0 ? (
             <div className="space-y-1 rounded-xl bg-secondary p-3 text-xs">
