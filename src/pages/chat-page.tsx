@@ -316,8 +316,6 @@ function ChatConversation() {
           </div>
         </header>
 
-        <ChatAboutBar about={chatAbout(thread, user?.id)} />
-
         {!isSystemThread && !isSafetyNoticeDismissed ? (
           <div
             role="note"
@@ -363,7 +361,7 @@ function ChatConversation() {
             {thread.applicationStatus === 'INVITED'
               ? user?.id === thread.posterId
                 ? t('Messaging opens once they accept.')
-                : t('Open the gig above to accept or decline.')
+                : t('Open the gig below to accept or decline.')
               : user && user.id === thread.posterId
               ? t('Screen the applicants of this gig for free in Explore → Gigs → Posted to message them.')
               : t('Waiting for the client to screen your application to unlock messaging.')}
@@ -423,18 +421,22 @@ function ChatConversation() {
         )}
       </div>
 
+      {/* Within thumb reach while typing. */}
+      <div className="shrink-0 border-t border-border bg-card">
+        <ChatAboutBar about={chatAbout(thread, user?.id)} />
+      </div>
        {isSystemThread ? (
-         <div className="shrink-0 border-t border-border bg-card px-4 py-3 text-center text-xs text-muted-foreground">
+         <div className="shrink-0 bg-card px-4 pt-1 pb-3 text-center text-xs text-muted-foreground">
            {t('System notifications are automated. Use the Appeal button above if you need to dispute a report.')}
          </div>
        ) : isClosed ? (
-         <div className="shrink-0 border-t border-border bg-card px-4 py-3 text-center text-xs text-muted-foreground">
+         <div className="shrink-0 bg-card px-4 pt-1 pb-3 text-center text-xs text-muted-foreground">
            {CLOSED_NOTE}
          </div>
        ) : (
        <form
          onSubmit={submit}
-         className="shrink-0 border-t border-border bg-card px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+         className="shrink-0 bg-card px-3 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
        >
          <div className="flex items-center gap-2">
            <Input

@@ -1230,7 +1230,7 @@ export const tl: Record<string, string> = {
   "Open a store to take orders.": "Magbukas ng store para tumanggap ng order.",
   "Open file": "Buksan ang file",
   "Open orders show up below.": "Nasa ibaba ang mga bukas na order.",
-  "Open the gig above to accept or decline.": "Buksan ang gig sa itaas para tanggapin o tanggihan.",
+  "Open the gig below to accept or decline.": "Buksan ang gig sa ibaba para tanggapin o tanggihan.",
   "Open the order": "Buksan ang order",
   "Open to counter-offers from Gigsters": "Puwedeng tumawad ang mga gigster",
   "Open to price negotiation": "Puwedeng pag-usapan ang presyo",
