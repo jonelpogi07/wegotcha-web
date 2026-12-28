@@ -1421,7 +1421,6 @@ export const tl: Record<string, string> = {
   "Quick add": "Mabilis na idagdag",
   "Raise the pay": "Taasan ang bayad",
   "Raising the pay or inviting gigsters can help.": "Makakatulong kung tataasan mo ang bayad o mag-iimbita ka ng mga gigster.",
-  "Raket sa kanto, kita agad.": "Raket sa kanto, kita agad.",
   "Rate": "I-rate",
   "Rate (₱)": "Rate (₱)",
   "Rate the store": "I-rate ang store",

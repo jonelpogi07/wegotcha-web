@@ -148,7 +148,7 @@ export function LoginPage() {
       <div className="mt-8 flex flex-col gap-2">
         <BrandLogo />
         <h1 className="mt-4 text-balance text-3xl leading-tight font-extrabold">
-          {google ? t('Almost done.') : mode === 'login' ? t('Raket sa kanto, kita agad.') : mode === 'reset' ? t('Set a new password.') : t('Gumawa ng account.')}
+          {google ? t('Almost done.') : mode === 'login' ? t('For everything you need, wegotcha!') : mode === 'reset' ? t('Set a new password.') : t('Gumawa ng account.')}
         </h1>
         <p className="text-sm text-muted-foreground">
           {google
