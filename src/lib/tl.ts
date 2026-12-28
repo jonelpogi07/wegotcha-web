@@ -408,6 +408,7 @@ export const tl: Record<string, string> = {
   "Continue to Post Gig": "Ituloy sa Post Gig",
   "Conversation not found": "Hindi nahanap ang usapan",
   "Conversational lead-ins like “I’m looking for” are cleaned up automatically. Minor spelling or accent differences can still match relevant local results.": "Kusang inaalis ang mga panimulang salita tulad ng “naghahanap ako ng”. Kahit may kaunting mali sa baybay o punto, makakahanap pa rin ng tugma.",
+  "Continue with Google": "Magpatuloy gamit ang Google",
   "Coordinate the details of \"{0}\" with {1}.": "Pag-usapan ang mga detalye ng \"{0}\" kay {1}.",
   "Coordinate with {0}": "Makipag-usap kay {0}",
   "Copied": "Nakopya",
