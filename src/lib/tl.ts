@@ -703,7 +703,7 @@ export const tl: Record<string, string> = {
   "Find a gig nearby and send your first pitch.": "Humanap ng gig sa malapit at magpadala ng unang pitch.",
   "Find a place to stay": "Humanap ng matutuluyan",
   "Find local results by speaking naturally.": "Magsalita lang nang natural para maghanap.",
-  "Find side-hustles and helpers right in your barangay.": "Humanap ng raket at katulong sa mismong barangay mo.",
+  "Find gigs, helpers, stores, stays and partner services right in your barangay.": "Humanap ng raket, katulong, tindahan, matutuluyan at partner services sa mismong barangay mo.",
   "Finding a rider": "Naghahanap ng rider",
   "Finding a rider. Do not prepare yet.": "Naghahanap ng rider. Huwag munang maghanda.",
   "Finding gigs...": "Naghahanap ng gig...",

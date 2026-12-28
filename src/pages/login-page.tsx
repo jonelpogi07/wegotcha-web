@@ -154,7 +154,7 @@ export function LoginPage() {
           {google
             ? t('Check your details to finish.')
             : mode === 'login'
-            ? t('Find side-hustles and helpers right in your barangay.')
+            ? t('Find gigs, helpers, stores, stays and partner services right in your barangay.')
             : mode === 'reset'
             ? t('Type your email and a new password. We email you a code to confirm it is you.')
             : t('Mag-post ng gig o mag-apply sa loob ng isang minuto.')}
