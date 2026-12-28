@@ -453,7 +453,7 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   },
   {
     title: t('Say how much, where, and when'),
-    description: t('Enter the pay, check the place, and choose the day. Your home place is filled in for you. Payment method, pay per hour and photos are under “Add photos or more details”.'),
+    description: t('Enter the pay, check the place, and choose the day. Your home place is filled in for you. Payment method and pay per hour are under “Add more details”.'),
     icon: Wallet,
     visual: (
       <div className="grid grid-cols-2 gap-2">

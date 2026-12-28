@@ -6,14 +6,14 @@ export type CardColorStyle = { id: CardColor; label: string; base: string; ink: 
 
 /** Backgrounds for a gig without a photo, in the order the picker shows them. */
 export const CARD_COLORS: CardColorStyle[] = [
-  { id: 'GREEN', label: t('Green'), base: '#d4f76e', ink: '#1d5511' },
-  { id: 'TEAL', label: t('Teal'), base: '#9ff4e6', ink: '#064a46' },
-  { id: 'BLUE', label: t('Blue'), base: '#b6dfff', ink: '#0b2c74' },
-  { id: 'PURPLE', label: t('Purple'), base: '#decafe', ink: '#3b1179' },
-  { id: 'PINK', label: t('Pink'), base: '#ffc9e0', ink: '#730a41' },
-  { id: 'RED', label: t('Red'), base: '#ffc5ba', ink: '#720c10' },
-  { id: 'ORANGE', label: t('Orange'), base: '#ffe195', ink: '#6f2904' },
-  { id: 'BLACK', label: t('Black'), base: '#344061', ink: '#ffffff' },
+  { id: 'GREEN', label: t('Green'), base: '#b9ec5b', ink: '#1d5511' },
+  { id: 'TEAL', label: t('Teal'), base: '#7be6d9', ink: '#064a46' },
+  { id: 'BLUE', label: t('Blue'), base: '#99cfff', ink: '#0b2c74' },
+  { id: 'PURPLE', label: t('Purple'), base: '#cfb4fd', ink: '#3b1179' },
+  { id: 'PINK', label: t('Pink'), base: '#ffb3d3', ink: '#730a41' },
+  { id: 'RED', label: t('Red'), base: '#ffb2a5', ink: '#720c10' },
+  { id: 'ORANGE', label: t('Orange'), base: '#ffd078', ink: '#6f2904' },
+  { id: 'BLACK', label: t('Black'), base: '#26304c', ink: '#ffffff' },
 ]
 
 const CATEGORY_COLOR: Record<JobCategory, CardColor> = {

@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { Loader2, Plus, Check, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { CardColorPicker } from '@/components/card-color-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -15,6 +16,7 @@ import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { useRefreshAll } from '@/hooks/use-api'
 import { useSystemSettings } from '@/hooks/use-system-settings'
 import { GIG_CATEGORIES, CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, PAYMENT_LABELS, PAYMENT_METHODS, TIMING_LABELS, formatPeso } from '@/lib/format'
+import { usesCardColor } from '@/lib/card-color'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { manilaDateTimeInputToApi, toManilaDateTimeInput } from '@/lib/date-time'
@@ -23,7 +25,7 @@ import { useAuth } from '@/lib/auth'
 import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { venueEditFields } from '@/lib/venue'
-import type { CompensationType, JobCategory, JobPostDTO, JobTiming, PaymentMethod, Pin } from '@/types'
+import type { CardColor, CompensationType, JobCategory, JobPostDTO, JobTiming, PaymentMethod, Pin } from '@/types'
 import { isDirectBooking, isServiceBooking } from '@/lib/service-booking'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { BrandLoader } from '@/components/brand-loader'
@@ -57,6 +59,7 @@ export function EditJobPage() {
   const [duration, setDuration] = useState('')
   const [images, setImages] = useState<GigImage[]>([])
   const [isNegotiable, setIsNegotiable] = useState(false)
+  const [pickedColor, setPickedColor] = useState<CardColor | null>(null)
   const [isUploading, setIsUploading] = useState(false)
   const imagesScrollRef = useRef<HTMLDivElement>(null)
   const [showErrors, setShowErrors] = useState(false)
@@ -83,6 +86,7 @@ export function EditJobPage() {
         setScheduledAt(toManilaDateTimeInput(j.scheduledAt))
         setDuration(j.estimatedDuration ?? '')
         setIsNegotiable(j.isNegotiable ?? false)
+        setPickedColor(j.cardColor ?? null)
         setImages((j.images ?? []).map((url, i) => ({ id: `existing-${i}`, url })))
       })
       .catch(() => toast.error(t('Could not load gig')))
@@ -199,6 +203,7 @@ export function EditJobPage() {
         scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
         estimatedDuration: duration.trim() || null,
         images: imageUrls,
+        cardColor: pickedColor ?? undefined,
         isNegotiable,
         ...venueEditFields(venueTouched, venue),
       })
@@ -247,6 +252,64 @@ export function EditJobPage() {
             />
             {err('title')}
           </div>
+
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium">{t('Gig photos')}</legend>
+            <p className="text-xs text-muted-foreground">
+              {t('Up to {0} photos. Remove photos you no longer need or add new ones.', MAX_IMAGES)}
+            </p>
+            <div ref={imagesScrollRef} className="grid grid-cols-3 gap-2 w-full" role="region" aria-label={t('Gig photos')}>
+              {images.map((img, i) => (
+                <div key={i} className="relative group aspect-square w-full rounded-xl overflow-hidden border border-border bg-secondary">
+                  <img
+                    src={img.url}
+                    alt={t('Gig photo {0}', i + 1)}
+                    className="object-cover w-full h-full"
+                  />
+                  {i === 0 && (
+                    <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
+                      {t('Cover')}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => removeImage(i)}
+                    aria-label={t('Remove photo {0}', i + 1)}
+                    className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
+                  >
+                    <span className="sr-only">{t('Remove')}</span>
+                    <Trash2 className="size-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+              {images.length < MAX_IMAGES && (
+                <div className="aspect-square w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary hover:border-primary/50 transition-colors cursor-pointer group">
+                  <input
+                    id="images"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={onPickImages}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById('images')?.click()}
+                    className="flex flex-col items-center justify-center w-full h-full"
+                  >
+                    <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />
+                    <span className="text-xs text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors">
+                      {t('Add photos')}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </fieldset>
+
+          {job && usesCardColor(job) && images.length === 0 ? (
+            <CardColorPicker title={title} category={category ?? job.category} value={pickedColor} onChange={setPickedColor} disabled={submitting} />
+          ) : null}
 
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-sm font-medium">{t('Category')}</legend>
@@ -405,60 +468,6 @@ export function EditJobPage() {
                   className="h-11 bg-card"
                 />
               </>
-          </fieldset>
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">{t('Gig photos')}</legend>
-            <p className="text-xs text-muted-foreground">
-              {t('Up to {0} photos. Remove photos you no longer need or add new ones.', MAX_IMAGES)}
-            </p>
-            <div ref={imagesScrollRef} className="grid grid-cols-2 gap-3 w-full" role="region" aria-label={t('Gig photos')}>
-              {images.map((img, i) => (
-                <div key={i} className="relative group aspect-square w-full rounded-xl overflow-hidden border border-border bg-secondary">
-                  <img
-                    src={img.url}
-                    alt={t('Gig photo {0}', i + 1)}
-                    className="object-cover w-full h-full"
-                  />
-                  {i === 0 && (
-                    <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
-                      {t('Cover')}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removeImage(i)}
-                    aria-label={t('Remove photo {0}', i + 1)}
-                    className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
-                  >
-                    <span className="sr-only">{t('Remove')}</span>
-                    <Trash2 className="size-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              ))}
-              {images.length < MAX_IMAGES && (
-                <div className="aspect-square w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary hover:border-primary/50 transition-colors cursor-pointer group">
-                  <input
-                    id="images"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={onPickImages}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => document.getElementById('images')?.click()}
-                    className="flex flex-col items-center justify-center w-full h-full"
-                  >
-                    <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />
-                    <span className="text-xs text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors">
-                      {t('Add photos')}
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
           </fieldset>
 
           <div className="flex gap-3">

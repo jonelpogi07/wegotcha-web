@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { HelpCircle, Loader2, MapPin, Mic, Minus, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { CardColorPicker } from '@/components/card-color-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -33,7 +34,7 @@ import { cn } from '@/lib/utils'
 import { api, polishGigText } from '@/services/api'
 import { manilaDateTimeInputToApi, getManilaDateTimeParts } from '@/lib/date-time'
 import { uploadGigImage } from '@/lib/upload'
-import type { CompensationType, JobCategory, JobTiming, PaymentMethod, Pin } from '@/types'
+import type { CardColor, CompensationType, JobCategory, JobTiming, PaymentMethod, Pin } from '@/types'
 import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
 import { usePostJobModal } from '@/context/PostJobModalContext'
 import { isSpeechRecognitionSupported } from '@/components/explore/voice-to-gig-sheet'
@@ -74,6 +75,8 @@ export function PostJobModalContent() {
   const [scheduledAt, setScheduledAt] = useState('')
   const [duration, setDuration] = useState('')
   const [images, setImages] = useState<GigImage[]>([])
+  // Null until picked by hand; until then the category decides.
+  const [pickedColor, setPickedColor] = useState<CardColor | null>(null)
   const [isNegotiable, setIsNegotiable] = useState(false)
   const [placeOpen, setPlaceOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -149,6 +152,7 @@ export function PostJobModalContent() {
     if (draft.compensationType) setCompensationType(draft.compensationType)
     if (draft.duration) setDuration(draft.duration)
     if (draft.images) setImages(draft.images.map((url) => ({ id: url, url })))
+    if (draft.cardColor !== undefined) setPickedColor(draft.cardColor)
     if (draft.venue !== undefined) {
       setVenuePick({ pin: draft.venue })
       // The old gig may have been at someone else's place: never make it the home pin unless ticked.
@@ -269,6 +273,7 @@ export function PostJobModalContent() {
         scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
         estimatedDuration: duration.trim() || null,
         images: await resolveImageUrls(),
+        cardColor: pickedColor ?? undefined,
         isNegotiable,
       })
       toast.success(t('Gig posted'), { description: t('Your gig is live on Explore for part-timers to discover.') })
@@ -310,7 +315,6 @@ export function PostJobModalContent() {
     ...paymentMethods.map((m) => PAYMENT_LABELS[m]),
     COMPENSATION_TYPE_LABELS[compensationType],
     isNegotiable ? t('Negotiable rate') : t('Fixed price'),
-    ...(images.length ? [t('Photos: {0}', images.length)] : []),
   ].join(' · ')
 
   return (
@@ -376,6 +380,67 @@ export function PostJobModalContent() {
             </div>
           ) : null}
         </div>
+
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">{t('Gig photos')}</legend>
+          <p className="text-xs text-muted-foreground">
+            {t('Up to {0} photos. These help nearby helpers see what the gig involves.', MAX_IMAGES)}
+          </p>
+          <div ref={imagesScrollRef} className="grid grid-cols-3 gap-2 w-full" role="region" aria-label={t('Gig photos')}>
+            {images.map((img, i) => (
+              <div key={i} className="relative group aspect-square w-full rounded-xl overflow-hidden border border-border bg-secondary">
+                <img
+                  src={img.url}
+                  alt={t('Gig photo {0}', i + 1)}
+                  className="object-cover w-full h-full"
+                />
+                {i === 0 && (
+                  <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
+                    {t('Cover')}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => !isFormDisabled && removeImage(i)}
+                  aria-label={t('Remove photo {0}', i + 1)}
+                  className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
+                  disabled={isFormDisabled}
+                >
+                  <span className="sr-only">{t('Remove')}</span>
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
+            ))}
+            {images.length < MAX_IMAGES && (
+              <div className="aspect-square w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary hover:border-primary/50 transition-colors cursor-pointer group">
+                <input
+                  id="images"
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={onPickImages}
+                  disabled={isFormDisabled}
+                />
+                <button
+                  type="button"
+                  onClick={() => !isFormDisabled && document.getElementById('images')?.click()}
+                  className="flex flex-col items-center justify-center w-full h-full"
+                  disabled={isFormDisabled}
+                >
+                  <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />
+                  <span className="text-xs text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors">
+                    {t('Add photos')}
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+        </fieldset>
+
+        {images.length === 0 ? (
+          <CardColorPicker title={title} category={category} value={pickedColor} onChange={setPickedColor} disabled={isFormDisabled} />
+        ) : null}
 
         {title.trim() || categoryOpen ? (
           <div className="space-y-2">
@@ -508,7 +573,7 @@ export function PostJobModalContent() {
           <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)} className="flex min-h-10 w-full items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
             {moreOpen ? <Minus className="size-5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" /> : <Plus className="size-5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />}
             <span className="min-w-0">
-              <span className="block text-sm font-semibold">{t('Add photos or more details')}</span>
+              <span className="block text-sm font-semibold">{t('Add more details')}</span>
               <span className="block text-xs text-muted-foreground">{moreSummary}</span>
             </span>
           </button>
@@ -527,62 +592,6 @@ export function PostJobModalContent() {
                   disabled={isFormDisabled}
                 />
               </div>
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">{t('Gig photos')}</legend>
-                <p className="text-xs text-muted-foreground">
-                  {t('Up to {0} photos. These help nearby helpers see what the gig involves.', MAX_IMAGES)}
-                </p>
-                <div ref={imagesScrollRef} className="grid grid-cols-2 gap-3 w-full" role="region" aria-label={t('Gig photos')}>
-                  {images.map((img, i) => (
-                    <div key={i} className="relative group aspect-square w-full rounded-xl overflow-hidden border border-border bg-secondary">
-                      <img
-                        src={img.url}
-                        alt={t('Gig photo {0}', i + 1)}
-                        className="object-cover w-full h-full"
-                      />
-                      {i === 0 && (
-                        <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
-                          {t('Cover')}
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => !isFormDisabled && removeImage(i)}
-                        aria-label={t('Remove photo {0}', i + 1)}
-                        className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
-                        disabled={isFormDisabled}
-                      >
-                        <span className="sr-only">{t('Remove')}</span>
-                        <span aria-hidden="true">×</span>
-                      </button>
-                    </div>
-                  ))}
-                  {images.length < MAX_IMAGES && (
-                    <div className="aspect-square w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary hover:border-primary/50 transition-colors cursor-pointer group">
-                      <input
-                        id="images"
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        className="hidden"
-                        onChange={onPickImages}
-                        disabled={isFormDisabled}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => !isFormDisabled && document.getElementById('images')?.click()}
-                        className="flex flex-col items-center justify-center w-full h-full"
-                        disabled={isFormDisabled}
-                      >
-                        <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />
-                        <span className="text-xs text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors">
-                          {t('Add photos')}
-                        </span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </fieldset>
               <fieldset className="space-y-2">
                 <legend className="text-sm font-medium">{t('Pay type')}</legend>
                 <div className="grid grid-cols-2 gap-2">

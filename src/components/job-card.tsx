@@ -2,9 +2,11 @@ import { t } from '@/lib/t'
 import { Link, useNavigate } from 'react-router'
 import { MapPin, Users } from 'lucide-react'
 import { NegotiableBadge, PaymentPill, UrgencyBadge, UserBadge } from '@/components/badges'
+import { GigCover } from '@/components/gig-media'
 import { RatingInline } from '@/components/rating'
 import { UserAvatar } from '@/components/user-avatar'
 import { useAuth } from '@/lib/auth'
+import { gigCover } from '@/lib/card-color'
 import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatPeso, timeAgo } from '@/lib/format'
 import { gigPlace } from '@/lib/geo'
 import type { JobPostDTO } from '@/types'
@@ -13,90 +15,79 @@ export function JobCard({ job }: { job: JobPostDTO }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const isOwner = user?.id === job.poster.id
+  const onColor = gigCover(job).kind === 'color'
   return (
     <Link
       to={`/jobs/${job.id}`}
-      className="group block rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all outline-none hover:border-primary/40 hover:shadow-raised focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary/50"
+      className="group block overflow-hidden rounded-2xl border border-border/80 bg-card shadow-card transition-all outline-none hover:border-primary/40 hover:shadow-raised focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary/50"
     >
-      <article className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <UrgencyBadge timing={job.timing} />
-          <span className="text-xs text-muted-foreground">{timeAgo(job.createdAt)}</span>
-        </div>
-
-        <div className="flex items-start justify-between gap-3">
-          {job.images && job.images.length > 0 && (
-            <div className="relative w-16 h-16 shrink-0 aspect-square overflow-hidden rounded-xl">
-              <img
-                src={job.images[0]}
-                alt=""
-                className="h-full w-full object-cover"
-              />
-              {job.images.length > 1 && (
-                <span className="absolute bottom-1 right-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                  +{job.images.length - 1}
-                </span>
-              )}
-            </div>
-          )}
+      <article>
+        <div className="flex items-center gap-2.5 px-4 py-3">
+          <UserAvatar user={job.poster} className="size-10 text-sm" />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-muted-foreground">
-              {job.sourceType === 'MERCHANT' ? t('Merchant order') : job.sourceType === 'SERVICE' ? t('Service booking') : CATEGORY_LABELS[job.category]}
+            <p className="flex items-center gap-1">
+              <span className="truncate text-sm font-bold text-foreground">{job.poster.fullName}</span>
+              <UserBadge user={job.poster} />
             </p>
-            <h3 className="mt-0.5 line-clamp-2 text-pretty text-base leading-snug font-bold break-words text-foreground [overflow-wrap:anywhere] group-hover:text-[var(--accent-ink)]">
-              {job.title}
-            </h3>
-          </div>
-          <div className="shrink-0 text-right">
-            <p className="text-lg leading-tight font-extrabold tracking-tight text-success-ink">{formatPeso(job.amount)}</p>
-            <p className="text-[11px] font-medium text-muted-foreground">
-              {COMPENSATION_TYPE_LABELS[job.compensationType].toLowerCase()}
-            </p>
-            {job.isNegotiable && <NegotiableBadge className="mt-1.5" />}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-            {isOwner ? gigPlace({ hasPlace: job.hasPlace }) : gigPlace(job)}
-          </span>
-          <div className="flex gap-1">
-            {job.paymentMethods.map((m) => (
-              <PaymentPill key={m} method={m} />
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <UserAvatar user={job.poster} className="size-7 text-xs" />
-            <span className="truncate text-sm font-medium text-foreground">{job.poster.fullName}</span>
-            <UserBadge user={job.poster} />
             <RatingInline average={job.poster.ratingAverage} count={job.poster.ratingCount} />
           </div>
-          {isOwner ? (
-            <button
-              type="button"
-              aria-label={t('View applicants for {0}', job.title)}
-              onClick={(event) => {
-                event.preventDefault()
-                event.stopPropagation()
-                navigate(`/explore?tab=gigs&pill=mine&gig=${job.id}`)
-              }}
-              className="-my-1.5 inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] outline-none transition-colors hover:bg-[var(--accent-soft)] focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <Users className="size-3.5" aria-hidden="true" />
-              {job.applicantCount}
-              <span className="sr-only">{t('applicants')}</span>
-            </button>
-          ) : (
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-              <Users className="size-3.5" aria-hidden="true" />
-              {job.applicantCount}
-              <span className="sr-only">{t('applicants')}</span>
-            </span>
+          <span className="shrink-0 self-start pt-0.5 text-xs text-muted-foreground">{timeAgo(job.createdAt)}</span>
+        </div>
+
+        <GigCover job={job} />
+
+        <div className="flex flex-col gap-2 px-4 pt-3 pb-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="min-w-0 truncate text-xs font-medium text-muted-foreground">
+              {job.sourceType === 'MERCHANT' ? t('Merchant order') : job.sourceType === 'SERVICE' ? t('Service booking') : CATEGORY_LABELS[job.category]}
+            </p>
+            <UrgencyBadge timing={job.timing} className="shrink-0" />
+          </div>
+          {onColor ? null : (
+            <h3 className="line-clamp-2 text-pretty text-lg leading-snug font-bold text-foreground [overflow-wrap:anywhere] group-hover:text-[var(--accent-ink)]">
+              {job.title}
+            </h3>
           )}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-xl leading-tight font-extrabold tracking-tight text-success-ink">{formatPeso(job.amount)}</span>
+            <span className="text-xs font-medium text-muted-foreground">{COMPENSATION_TYPE_LABELS[job.compensationType].toLowerCase()}</span>
+            {job.isNegotiable && <NegotiableBadge />}
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+                {isOwner ? gigPlace({ hasPlace: job.hasPlace }) : gigPlace(job)}
+              </span>
+              <div className="flex gap-1">
+                {job.paymentMethods.map((m) => (
+                  <PaymentPill key={m} method={m} />
+                ))}
+              </div>
+            </div>
+            {isOwner ? (
+              <button
+                type="button"
+                aria-label={t('View applicants for {0}', job.title)}
+                onClick={(event) => {
+                  event.preventDefault()
+                  event.stopPropagation()
+                  navigate(`/explore?tab=gigs&pill=mine&gig=${job.id}`)
+                }}
+                className="-my-1.5 inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] outline-none transition-colors hover:bg-[var(--accent-soft)] focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <Users className="size-3.5" aria-hidden="true" />
+                {job.applicantCount}
+                <span className="sr-only">{t('applicants')}</span>
+              </button>
+            ) : (
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                <Users className="size-3.5" aria-hidden="true" />
+                {job.applicantCount}
+                <span className="sr-only">{t('applicants')}</span>
+              </span>
+            )}
+          </div>
         </div>
       </article>
     </Link>
@@ -105,11 +96,16 @@ export function JobCard({ job }: { job: JobPostDTO }) {
 
 export function JobCardSkeleton() {
   return (
-    <div className="flex animate-pulse flex-col gap-3 rounded-2xl border border-border bg-card p-4" aria-hidden="true">
-      <div className="h-5 w-24 rounded-full bg-secondary" />
-      <div className="h-5 w-3/4 rounded bg-secondary" />
-      <div className="h-4 w-1/2 rounded bg-secondary" />
-      <div className="h-7 w-full rounded bg-secondary" />
+    <div className="animate-pulse overflow-hidden rounded-2xl border border-border bg-card" aria-hidden="true">
+      <div className="flex items-center gap-2.5 px-4 py-3">
+        <div className="size-10 rounded-full bg-secondary" />
+        <div className="h-4 w-1/3 rounded bg-secondary" />
+      </div>
+      <div className="aspect-[16/10] w-full bg-secondary" />
+      <div className="flex flex-col gap-2 px-4 pt-3 pb-3.5">
+        <div className="h-5 w-3/4 rounded bg-secondary" />
+        <div className="h-6 w-1/3 rounded bg-secondary" />
+      </div>
     </div>
   )
 }

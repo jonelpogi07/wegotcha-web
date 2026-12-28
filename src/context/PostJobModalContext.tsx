@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
-import type { CompensationType, JobCategory, JobTiming, PaymentMethod, Pin } from '@/types'
+import type { CardColor, CompensationType, JobCategory, JobTiming, PaymentMethod, Pin } from '@/types'
 
 export interface PostJobModalDraft {
   title: string
@@ -18,6 +18,7 @@ export interface PostJobModalDraft {
   compensationType?: CompensationType
   duration?: string
   images?: string[]
+  cardColor?: CardColor | null
   /** Null = no fixed place. */
   venue?: Pin | null
 }

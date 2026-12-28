@@ -21,6 +21,7 @@ import { ArrowLeft,
 } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { Button } from '@/components/ui/button'
+import { GigGallery } from '@/components/gig-media'
 import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
 import { toast } from 'sonner'
 import { ApplicationStatusBadge, JobStatusBadge, NegotiableBadge, PaymentPill, UrgencyBadge, VerifiedBadge } from '@/components/badges'
@@ -35,6 +36,7 @@ import { UserAvatar } from '@/components/user-avatar'
 import { IdCheckNote } from '@/components/id-check-note'
 import { useJob, useMyApplications, useMyIdCheck, useRefreshAll, useServiceProvider, useMyJobReview } from '@/hooks/use-api'
 import { useAuth } from '@/lib/auth'
+import { gigCover } from '@/lib/card-color'
 import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, livesIn, formatPay, formatSchedule, timeAgo } from '@/lib/format'
 import { gigPlace } from '@/lib/geo'
 import { WorkDirections } from '@/components/location/work-directions'
@@ -145,6 +147,7 @@ export function JobDetailsPage() {
     )
   }
 
+  const cover = gigCover(job)
   const isOwner = user?.id === job.poster.id
   const isDirectService = job.sourceType === 'SERVICE' && job.visibility === 'DIRECT'
   const myApplication = isAdmin ? undefined : myApps?.content.find(
@@ -194,13 +197,41 @@ export function JobDetailsPage() {
       </header>
 
       <article className="flex flex-col gap-6 px-4 pt-4 pb-8">
+        <section aria-labelledby="poster-heading" className="flex flex-col gap-2">
+          <h2 id="poster-heading" className="text-xs font-semibold text-muted-foreground">
+            {isBooking ? t('Booked by') : t('Posted by')}
+          </h2>
+          <div className="flex items-center gap-3">
+            <UserAvatar user={job.poster} className="size-12 text-base" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-bold">{job.poster.fullName}</p>
+              <p className="truncate text-xs text-muted-foreground">{livesIn(job.poster)}</p>
+              <RatingInline average={job.poster.ratingAverage} count={job.poster.ratingCount} className="mt-0.5" />
+            </div>
+          </div>
+          {job.poster.phoneVerified ? (
+            <p className="flex flex-wrap items-center gap-1.5">
+              {job.poster.idVerified ? <VerifiedBadge kind="id" /> : null}
+              <VerifiedBadge />
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground">{t('{0} has not verified their phone yet.', isBooking ? t('This client') : t('This poster'))}</p>
+          )}
+        </section>
+
+        {cover.kind === 'none' ? null : (
+          <div className="-mx-4 -mt-2">
+            <GigGallery job={job} onOpen={setLightbox} />
+          </div>
+        )}
+
         <div className="flex flex-col gap-3 relative">
+          {cover.kind === 'color' ? null : <h1 className="text-balance text-2xl leading-tight font-extrabold [overflow-wrap:anywhere]">{job.title}</h1>}
           <div className="flex flex-wrap items-center gap-2">
             <UrgencyBadge timing={job.timing} />
             {job.status !== 'OPEN' ? <JobStatusBadge status={job.status} /> : null}
             <span className="text-xs text-muted-foreground">{`${isBooking ? t('Booked') : t('Posted')} ${timeAgo(job.createdAt)}`}</span>
           </div>
-          <h1 className="text-balance text-2xl leading-tight font-extrabold">{job.title}</h1>
           <OwnerPrompt job={job} />
           <div className="flex items-end justify-between gap-3 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-4">
             <div>
@@ -305,45 +336,6 @@ export function JobDetailsPage() {
             <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/90">{job.description}</p>
           </section>
         ) : null}
-
-        {job.images.length > 0 && (
-          <section aria-labelledby="photos-heading" className="flex flex-col gap-3">
-            <h2 id="photos-heading" className="text-sm font-bold">{t('Gig photos')}</h2>
-            <div className="grid grid-cols-2 gap-3 w-full" role="region" aria-label={t('Gig photos')}>
-              {job.images.map((src, i) => (
-                <img
-                  key={i}
-                  src={src}
-                  alt={t('Gig photo {0}', i + 1)}
-                  onClick={() => setLightbox(i)}
-                  className="cursor-pointer aspect-square w-full rounded-xl object-cover border border-border bg-secondary"
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section aria-labelledby="poster-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-          <h2 id="poster-heading" className="text-xs font-semibold text-muted-foreground">
-            {isBooking ? t('Booked by') : t('Posted by')}
-          </h2>
-          <div className="flex items-center gap-3">
-            <UserAvatar user={job.poster} className="size-12 text-base" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-bold">{job.poster.fullName}</p>
-              <p className="truncate text-xs text-muted-foreground">{livesIn(job.poster)}</p>
-              <RatingInline average={job.poster.ratingAverage} count={job.poster.ratingCount} className="mt-0.5" />
-            </div>
-          </div>
-          {job.poster.phoneVerified ? (
-            <p className="flex flex-wrap items-center gap-1.5">
-              {job.poster.idVerified ? <VerifiedBadge kind="id" /> : null}
-              <VerifiedBadge />
-            </p>
-          ) : (
-            <p className="text-xs text-muted-foreground">{t('{0} has not verified their phone yet.', isBooking ? t('This client') : t('This poster'))}</p>
-          )}
-        </section>
 
         {myApplication ? (
           <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4" aria-label={isBooking ? t('Booking') : t('Your pitch')}>
@@ -464,7 +456,7 @@ export function JobDetailsPage() {
       )}
 
       <PhotoLightbox
-        items={job.images.map<LightboxItem>((src, i) => ({ src, name: t('Gig photo {0}', i + 1), isImage: true }))}
+        items={(cover.kind === 'photos' ? cover.photos : []).map<LightboxItem>((src, i) => ({ src, name: t('Gig photo {0}', i + 1), isImage: true }))}
         index={lightbox}
         onClose={closeLightbox}
         onIndexChange={setLightbox}

@@ -51,7 +51,7 @@ test('post again keeps everything except the old date', () => {
   assert.deepEqual(f, {
     title: 'Linis', description: 'Dalawang kwarto', category: 'CLEANING', compensationType: 'HOURLY', amount: '150',
     paymentMethods: ['GCASH'], landmark: 'Green gate', timing: 'SCHEDULED', duration: '2 hours',
-    images: ['a', 'b'], isNegotiable: true, venue: { lat: 1, lng: 2, label: null },
+    images: ['a', 'b'], cardColor: null, isNegotiable: true, venue: { lat: 1, lng: 2, label: null },
   })
 })
 test('post again: blank details stay blank, errands get a new guess, no place stays no place', () => {
