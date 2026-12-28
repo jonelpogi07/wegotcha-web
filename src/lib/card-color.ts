@@ -1,4 +1,4 @@
-import type { CardColor, JobCategory, JobPostDTO } from '@/types'
+import type { CardColor, CardDesign, JobCategory, JobPostDTO } from '@/types'
 import { t } from './t.ts'
 
 /** `base` fills the box while the picture loads; `ink` is the title on it. The pictures live in gig-media. */
@@ -15,6 +15,18 @@ export const CARD_COLORS: CardColorStyle[] = [
   { id: 'ORANGE', label: t('Orange'), base: '#ffd078', ink: '#6f2904' },
   { id: 'BLACK', label: t('Black'), base: '#26304c', ink: '#ffffff' },
 ]
+
+/** Every design is drawn in every color. The first one is used when none was picked. */
+export const CARD_DESIGNS: { id: CardDesign; label: string }[] = [
+  { id: 'PAPER', label: t('Paper') },
+  { id: 'HILLS', label: t('Hills') },
+  { id: 'BUBBLES', label: t('Bubbles') },
+  { id: 'ICONS', label: t('Icons') },
+]
+
+/** What the poster picked by hand; null = not picked. */
+export type CardLook = { color: CardColor | null; design: CardDesign | null }
+export const NO_LOOK: CardLook = { color: null, design: null }
 
 const CATEGORY_COLOR: Record<JobCategory, CardColor> = {
   ERRANDS_DELIVERY: 'GREEN',
@@ -37,18 +49,23 @@ export function cardColor(picked: string | null | undefined, category: JobCatego
   return find(picked) ?? find(CATEGORY_COLOR[category]) ?? CARD_COLORS[2]
 }
 
+/** The picked design; paper when none was picked or this version does not know it. */
+export function cardDesign(picked: string | null | undefined): CardDesign {
+  return CARD_DESIGNS.find((d) => d.id === picked)?.id ?? 'PAPER'
+}
+
 /** Only gigs open to everyone have a color; bookings and orders show a plain title. */
 export function usesCardColor(job: Pick<JobPostDTO, 'sourceType' | 'visibility' | 'targetGigsterId' | 'targetProviderId'>): boolean {
   return (job.sourceType ?? 'STANDARD') === 'STANDARD' && job.visibility !== 'DIRECT' && !job.targetGigsterId && !job.targetProviderId
 }
 
-export type GigCoverContent = { kind: 'photos'; photos: string[] } | { kind: 'color'; color: CardColorStyle } | { kind: 'none' }
+export type GigCoverContent = { kind: 'photos'; photos: string[] } | { kind: 'color'; color: CardColorStyle; design: CardDesign } | { kind: 'none' }
 
 /** What stands on top of a gig. On a color the title is part of it, so do not show it again. */
 export function gigCover(job: JobPostDTO): GigCoverContent {
   const photos = (job.images ?? []).filter(Boolean)
   if (photos.length) return { kind: 'photos', photos }
-  return usesCardColor(job) ? { kind: 'color', color: cardColor(job.cardColor, job.category) } : { kind: 'none' }
+  return usesCardColor(job) ? { kind: 'color', color: cardColor(job.cardColor, job.category), design: cardDesign(job.cardDesign) } : { kind: 'none' }
 }
 
 /** Longer titles get smaller letters. */

@@ -24,6 +24,7 @@ export type JobCategory =
 
 /** Background of a gig without a photo. */
 export type CardColor = 'GREEN' | 'TEAL' | 'BLUE' | 'PURPLE' | 'PINK' | 'RED' | 'ORANGE' | 'BLACK'
+export type CardDesign = 'PAPER' | 'HILLS' | 'BUBBLES' | 'ICONS'
 
 export type CompensationType = 'FIXED' | 'HOURLY'
 
@@ -189,6 +190,7 @@ export interface JobPostDTO {
   images: string[]
   /** Null: the category's color. */
   cardColor?: CardColor | null
+  cardDesign?: CardDesign | null
   createdAt: string
   updatedAt: string
   isNegotiable?: boolean
@@ -914,6 +916,7 @@ export interface CreateJobPostRequest {
   estimatedDuration: string | null
   images: string[]
   cardColor?: CardColor
+  cardDesign?: CardDesign
   isNegotiable?: boolean
 }
 
@@ -1031,6 +1034,7 @@ export interface UpdateJobPostRequest {
   images: string[]
   /** Left out: the saved color stays. */
   cardColor?: CardColor
+  cardDesign?: CardDesign
   isNegotiable?: boolean
   /** Venue pin, both together. Omit all three to keep the stored place; noVenue clears it. */
   locationLat?: number

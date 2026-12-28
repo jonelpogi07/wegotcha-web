@@ -16,7 +16,7 @@ import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { useRefreshAll } from '@/hooks/use-api'
 import { useSystemSettings } from '@/hooks/use-system-settings'
 import { GIG_CATEGORIES, CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, PAYMENT_LABELS, PAYMENT_METHODS, TIMING_LABELS, formatPeso } from '@/lib/format'
-import { usesCardColor } from '@/lib/card-color'
+import { NO_LOOK, usesCardColor, type CardLook } from '@/lib/card-color'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { manilaDateTimeInputToApi, toManilaDateTimeInput } from '@/lib/date-time'
@@ -25,7 +25,7 @@ import { useAuth } from '@/lib/auth'
 import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { venueEditFields } from '@/lib/venue'
-import type { CardColor, CompensationType, JobCategory, JobPostDTO, JobTiming, PaymentMethod, Pin } from '@/types'
+import type { CompensationType, JobCategory, JobPostDTO, JobTiming, PaymentMethod, Pin } from '@/types'
 import { isDirectBooking, isServiceBooking } from '@/lib/service-booking'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { BrandLoader } from '@/components/brand-loader'
@@ -59,7 +59,7 @@ export function EditJobPage() {
   const [duration, setDuration] = useState('')
   const [images, setImages] = useState<GigImage[]>([])
   const [isNegotiable, setIsNegotiable] = useState(false)
-  const [pickedColor, setPickedColor] = useState<CardColor | null>(null)
+  const [look, setLook] = useState<CardLook>(NO_LOOK)
   const [isUploading, setIsUploading] = useState(false)
   const imagesScrollRef = useRef<HTMLDivElement>(null)
   const [showErrors, setShowErrors] = useState(false)
@@ -86,7 +86,7 @@ export function EditJobPage() {
         setScheduledAt(toManilaDateTimeInput(j.scheduledAt))
         setDuration(j.estimatedDuration ?? '')
         setIsNegotiable(j.isNegotiable ?? false)
-        setPickedColor(j.cardColor ?? null)
+        setLook({ color: j.cardColor ?? null, design: j.cardDesign ?? null })
         setImages((j.images ?? []).map((url, i) => ({ id: `existing-${i}`, url })))
       })
       .catch(() => toast.error(t('Could not load gig')))
@@ -203,7 +203,8 @@ export function EditJobPage() {
         scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
         estimatedDuration: duration.trim() || null,
         images: imageUrls,
-        cardColor: pickedColor ?? undefined,
+        cardColor: look.color ?? undefined,
+        cardDesign: look.design ?? undefined,
         isNegotiable,
         ...venueEditFields(venueTouched, venue),
       })
@@ -308,7 +309,7 @@ export function EditJobPage() {
           </fieldset>
 
           {job && usesCardColor(job) && images.length === 0 ? (
-            <CardColorPicker title={title} category={category ?? job.category} value={pickedColor} onChange={setPickedColor} disabled={submitting} />
+            <CardColorPicker title={title} category={category ?? job.category} value={look} onChange={setLook} disabled={submitting} />
           ) : null}
 
           <fieldset className="flex flex-col gap-2">

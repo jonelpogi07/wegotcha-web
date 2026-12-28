@@ -1,36 +1,31 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import black from '@/assets/gig-colors/gig-black.webp'
-import blue from '@/assets/gig-colors/gig-blue.webp'
-import green from '@/assets/gig-colors/gig-green.webp'
-import orange from '@/assets/gig-colors/gig-orange.webp'
-import pink from '@/assets/gig-colors/gig-pink.webp'
-import purple from '@/assets/gig-colors/gig-purple.webp'
-import red from '@/assets/gig-colors/gig-red.webp'
-import teal from '@/assets/gig-colors/gig-teal.webp'
 import { coverTitleSize, gigCover, type CardColorStyle } from '@/lib/card-color'
 import { cloudinaryUrl } from '@/lib/cloudinary'
 import { t } from '@/lib/t'
 import { cn } from '@/lib/utils'
-import type { CardColor, JobPostDTO } from '@/types'
+import type { CardDesign, JobPostDTO } from '@/types'
 
-const PICTURES: Record<CardColor, string> = { GREEN: green, TEAL: teal, BLUE: blue, PURPLE: purple, PINK: pink, RED: red, ORANGE: orange, BLACK: black }
+// One picture per design and color, named paper-green.webp and so on.
+const PICTURES = import.meta.glob<string>('../assets/gig-looks/*.webp', { eager: true, query: '?url', import: 'default' })
 
-export function colorBackground(color: CardColorStyle): CSSProperties {
-  return { backgroundColor: color.base, backgroundImage: `url("${PICTURES[color.id]}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
+export function lookBackground(color: CardColorStyle, design: CardDesign): CSSProperties {
+  const picture = PICTURES[`../assets/gig-looks/${design.toLowerCase()}-${color.id.toLowerCase()}.webp`]
+  return { backgroundColor: color.base, backgroundImage: `url("${picture}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
 }
 
 /** The title on the poster's color, for a gig without a photo. */
-export function ColorCover({ title, color, short = false, heading: Heading = 'p', className }: {
+export function ColorCover({ title, color, design, short = false, heading: Heading = 'p', className }: {
   title: string
   color: CardColorStyle
+  design: CardDesign
   /** Stops after 4 lines, for lists. */
   short?: boolean
   heading?: 'h1' | 'h3' | 'p'
   className?: string
 }) {
   return (
-    <div className={cn('flex aspect-[16/10] min-h-fit w-full items-center justify-center px-7 py-6', className)} style={colorBackground(color)}>
+    <div className={cn('flex aspect-[16/10] min-h-fit w-full items-center justify-center px-7 py-6', className)} style={lookBackground(color, design)}>
       <Heading
         className={cn('text-center leading-tight font-extrabold text-balance [overflow-wrap:anywhere]', short && 'line-clamp-4')}
         style={{ color: color.ink, fontSize: coverTitleSize(title) }}
@@ -63,7 +58,7 @@ const Count = ({ children }: { children: ReactNode }) => (
 export function GigCover({ job }: { job: JobPostDTO }) {
   const cover = gigCover(job)
   if (cover.kind === 'none') return null
-  if (cover.kind === 'color') return <ColorCover title={job.title} color={cover.color} heading="h3" short />
+  if (cover.kind === 'color') return <ColorCover title={job.title} color={cover.color} design={cover.design} heading="h3" short />
   return (
     <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary">
       <Photo src={cover.photos[0]} alt="" width={800} />
@@ -78,7 +73,7 @@ export function GigGallery({ job, onOpen }: { job: JobPostDTO; onOpen: (index: n
   const [index, setIndex] = useState(0)
   const cover = gigCover(job)
   if (cover.kind === 'none') return null
-  if (cover.kind === 'color') return <ColorCover title={job.title} color={cover.color} heading="h1" />
+  if (cover.kind === 'color') return <ColorCover title={job.title} color={cover.color} design={cover.design} heading="h1" />
 
   const { photos } = cover
   const go = (to: number) => row.current?.scrollTo({ left: to * row.current.clientWidth, behavior: 'smooth' })

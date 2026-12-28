@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CARD_COLORS, cardColor, coverTitleSize, gigCover, usesCardColor } from '../src/lib/card-color.ts'
+import { CARD_COLORS, CARD_DESIGNS, cardColor, cardDesign, coverTitleSize, gigCover, usesCardColor } from '../src/lib/card-color.ts'
 import { postAgainFields } from '../src/lib/post-again.ts'
 
 const gig = (over: object = {}) => ({ title: 'Math tutor', description: 'x', category: 'TUTORING_LESSONS', amount: 350, images: [], ...over }) as never
@@ -43,7 +43,19 @@ test('longer titles get smaller letters', () => {
   assert.deepEqual([40, 41, 90, 91].map((n) => coverTitleSize('a'.repeat(n))), [26, 20, 20, 17])
 })
 
-test('post again keeps the color', () => {
+test('the picked design stays; without one, or with one this version does not know, it is paper', () => {
+  assert.deepEqual(CARD_DESIGNS.map((d) => d.id), ['PAPER', 'HILLS', 'BUBBLES', 'ICONS'])
+  assert.equal(cardDesign('BUBBLES'), 'BUBBLES')
+  assert.equal(cardDesign(null), 'PAPER')
+  assert.equal(cardDesign('CLOUDS'), 'PAPER')
+  const cover = gigCover(gig({ cardColor: 'PINK', cardDesign: 'HILLS' }))
+  assert.ok(cover.kind === 'color')
+  assert.deepEqual([cover.color.id, cover.design], ['PINK', 'HILLS'])
+})
+
+test('post again keeps the design and color', () => {
+  assert.equal(postAgainFields(gig({ cardDesign: 'ICONS' })).cardDesign, 'ICONS')
+  assert.equal(postAgainFields(gig()).cardDesign, null)
   assert.equal(postAgainFields(gig({ cardColor: 'PINK' })).cardColor, 'PINK')
   assert.equal(postAgainFields(gig()).cardColor, null)
 })

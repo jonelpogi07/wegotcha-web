@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { HelpCircle, Loader2, MapPin, Mic, Minus, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CardColorPicker } from '@/components/card-color-picker'
+import { NO_LOOK, type CardLook } from '@/lib/card-color'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -34,7 +35,7 @@ import { cn } from '@/lib/utils'
 import { api, polishGigText } from '@/services/api'
 import { manilaDateTimeInputToApi, getManilaDateTimeParts } from '@/lib/date-time'
 import { uploadGigImage } from '@/lib/upload'
-import type { CardColor, CompensationType, JobCategory, JobTiming, PaymentMethod, Pin } from '@/types'
+import type { CompensationType, JobCategory, JobTiming, PaymentMethod, Pin } from '@/types'
 import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
 import { usePostJobModal } from '@/context/PostJobModalContext'
 import { isSpeechRecognitionSupported } from '@/components/explore/voice-to-gig-sheet'
@@ -75,8 +76,8 @@ export function PostJobModalContent() {
   const [scheduledAt, setScheduledAt] = useState('')
   const [duration, setDuration] = useState('')
   const [images, setImages] = useState<GigImage[]>([])
-  // Null until picked by hand; until then the category decides.
-  const [pickedColor, setPickedColor] = useState<CardColor | null>(null)
+  // Null until picked by hand; until then the category decides the color.
+  const [look, setLook] = useState<CardLook>(NO_LOOK)
   const [isNegotiable, setIsNegotiable] = useState(false)
   const [placeOpen, setPlaceOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -152,7 +153,7 @@ export function PostJobModalContent() {
     if (draft.compensationType) setCompensationType(draft.compensationType)
     if (draft.duration) setDuration(draft.duration)
     if (draft.images) setImages(draft.images.map((url) => ({ id: url, url })))
-    if (draft.cardColor !== undefined) setPickedColor(draft.cardColor)
+    if (draft.cardColor !== undefined || draft.cardDesign !== undefined) setLook({ color: draft.cardColor ?? null, design: draft.cardDesign ?? null })
     if (draft.venue !== undefined) {
       setVenuePick({ pin: draft.venue })
       // The old gig may have been at someone else's place: never make it the home pin unless ticked.
@@ -273,7 +274,8 @@ export function PostJobModalContent() {
         scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
         estimatedDuration: duration.trim() || null,
         images: await resolveImageUrls(),
-        cardColor: pickedColor ?? undefined,
+        cardColor: look.color ?? undefined,
+        cardDesign: look.design ?? undefined,
         isNegotiable,
       })
       toast.success(t('Gig posted'), { description: t('Your gig is live on Explore for part-timers to discover.') })
@@ -439,7 +441,7 @@ export function PostJobModalContent() {
         </fieldset>
 
         {images.length === 0 ? (
-          <CardColorPicker title={title} category={category} value={pickedColor} onChange={setPickedColor} disabled={isFormDisabled} />
+          <CardColorPicker title={title} category={category} value={look} onChange={setLook} disabled={isFormDisabled} />
         ) : null}
 
         {title.trim() || categoryOpen ? (

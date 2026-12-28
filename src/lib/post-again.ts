@@ -28,6 +28,7 @@ export function postAgainFields(job: JobPostDTO) {
     duration: job.estimatedDuration ?? '',
     images: job.images ?? [],
     cardColor: job.cardColor ?? null,
+    cardDesign: job.cardDesign ?? null,
     isNegotiable: job.isNegotiable ?? false,
     venue: job.location ?? null,
   }
