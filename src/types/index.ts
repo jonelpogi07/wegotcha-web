@@ -22,6 +22,9 @@ export type JobCategory =
   | 'PHOTOGRAPHY_MEDIA'
   | 'OTHER'
 
+/** Background of a gig without a photo. */
+export type CardColor = 'GREEN' | 'TEAL' | 'BLUE' | 'PURPLE' | 'PINK' | 'RED' | 'ORANGE' | 'BLACK'
+
 export type CompensationType = 'FIXED' | 'HOURLY'
 
 /** Rate type preference for gigsters — displayed without any currency/peso amounts. */
@@ -184,6 +187,8 @@ export interface JobPostDTO {
   applicantCount: number
   acceptedApplicationId: number | null
   images: string[]
+  /** Null: the category's color. */
+  cardColor?: CardColor | null
   createdAt: string
   updatedAt: string
   isNegotiable?: boolean
@@ -908,6 +913,7 @@ export interface CreateJobPostRequest {
   scheduledAt: string | null
   estimatedDuration: string | null
   images: string[]
+  cardColor?: CardColor
   isNegotiable?: boolean
 }
 
@@ -1023,6 +1029,8 @@ export interface UpdateJobPostRequest {
   scheduledAt: string | null
   estimatedDuration: string | null
   images: string[]
+  /** Left out: the saved color stays. */
+  cardColor?: CardColor
   isNegotiable?: boolean
   /** Venue pin, both together. Omit all three to keep the stored place; noVenue clears it. */
   locationLat?: number
