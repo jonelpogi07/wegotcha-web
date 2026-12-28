@@ -6,7 +6,7 @@ import { useGoBack } from '@/hooks/use-go-back'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
 import { ArrowLeft, AlertCircle, Loader2, MessageCircle, Send, ShieldAlert, ShieldCheck, X } from 'lucide-react'
-import { ApplicationStatusBadge } from '@/components/badges'
+import { ChatAboutBar } from '@/components/chat-about-bar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -15,8 +15,9 @@ import { RequireAuth } from '@/components/require-auth'
 import { UserAvatar } from '@/components/user-avatar'
 import { AppealModal } from '@/components/appeal-modal'
 import { CHAT_THREADS_KEY, useChatMessages, useChatThread, useChatThreads, useCrossTabRevalidation, useRefreshAll } from '@/hooks/use-api'
-import { canChat, isOrderThread, isStayThread as isStayThreadId, isStoreThread } from '@/lib/application-access'
+import { canChat, isOrderThread, isStayThread as isStayThreadId } from '@/lib/application-access'
 import { useAuth } from '@/lib/auth'
+import { chatAbout } from '@/lib/chat-about'
 import { parseManilaDateTime } from '@/lib/date-time'
 import { formatClock, formatDayLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -315,27 +316,7 @@ function ChatConversation() {
           </div>
         </header>
 
-        <div className="flex items-center gap-2 px-4 pb-2">
-          {isStayThread ? (
-            <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--accent-ink)]">
-              {isStoreThread(thread.id) ? t('Store') : isOrderThread(thread.id) ? t('Delivery') : t('Stay')}
-            </span>
-          ) : thread.jobStatus === 'CANCELLED' ? (
-            <ApplicationStatusBadge status="CANCELLED" />
-          ) : (
-            <ApplicationStatusBadge status={thread.applicationStatus} />
-          )}
-          {isStayThread || thread.jobId == null ? (
-            <span className="min-w-0 truncate text-xs font-medium text-muted-foreground">{isOrderThread(thread.id) ? (thread.jobTitle ?? '').replace(/^(Delivery|Store) · /, '') : thread.jobTitle}</span>
-          ) : (
-            <Link
-              to={`/jobs/${thread.jobId}`}
-              className="min-w-0 truncate text-xs font-medium text-muted-foreground hover:text-[var(--accent-ink)]"
-            >
-              {thread.jobTitle}
-            </Link>
-          )}
-        </div>
+        <ChatAboutBar about={chatAbout(thread, user?.id)} />
 
         {!isSystemThread && !isSafetyNoticeDismissed ? (
           <div

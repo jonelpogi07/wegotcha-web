@@ -720,6 +720,8 @@ export interface ChatThreadDTO {
   closedAt?: string | null
   /** The caller is staff answering for the business owner. */
   asStaff?: boolean | null
+  /** A provider or gigster was booked, rather than a gig posted. Null for stays and orders. */
+  serviceBooking?: boolean | null
 }
 
 export interface ChatMessageDTO {

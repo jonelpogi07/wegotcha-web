@@ -12,10 +12,6 @@ export function isOrderThread(id: number): boolean {
   return id <= -3_000_000_000
 }
 
-export function isStoreThread(id: number): boolean {
-  return id <= -4_000_000_000
-}
-
 /** In-app chat opens at screening and stays open while an offer waits. */
 export function canChat(status: Status | null | undefined): boolean {
   return status === 'SCREENING' || status === 'OFFERED' || status === 'ACCEPTED'
