@@ -1,5 +1,5 @@
 import { t } from '@/lib/t'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { loginHref } from '@/components/require-auth'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
@@ -20,10 +20,13 @@ import { ReportTargetSheet } from '@/components/report-target-sheet'
 
 export function GigsterDetailSheet({
   gigster,
+  startAt,
   onClose,
   onInvite,
 }: {
   gigster: NearbyGigsterDTO
+  /** The service whose photo was tapped: the profile scrolls to it. */
+  startAt?: number
   onClose: () => void
   /** Missing for guests: they get a login link instead. */
   onInvite?: (gigster: NearbyGigsterDTO) => void
@@ -32,6 +35,10 @@ export function GigsterDetailSheet({
   const [lightbox, setLightbox] = useState<{ items: LightboxItem[]; index: number } | null>(null)
   const [reporting, setReporting] = useState(false)
   const { mutate } = useSWRConfig()
+  const startRef = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    startRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
   const [blocking, setBlocking] = useState(false)
   const services = (gigster.services ?? []).filter((service) => service.isActive)
   const meta = [
@@ -87,7 +94,7 @@ export function GigsterDetailSheet({
                 {services.map((service) => {
                   const photos = [service.image, ...(service.photos ?? [])].filter((src): src is string => Boolean(src))
                   return (
-                    <li key={service.id} className="overflow-hidden rounded-2xl border border-border">
+                    <li key={service.id} ref={service.id === startAt ? startRef : undefined} className="scroll-mt-3 overflow-hidden rounded-2xl border border-border">
                       {photos.length ? (
                         <PhotoPager
                           items={photos.map((src) => ({ src }))}

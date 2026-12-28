@@ -18,7 +18,8 @@ export function GigsterCard({
   onInvite,
 }: {
   gigster: NearbyGigsterDTO
-  onOpen: () => void
+  /** With a service id, the profile opens at that service. */
+  onOpen: (serviceId?: number) => void
   /** Omitted when signed out: the invite action then links to login. */
   onInvite?: () => void
 }) {
@@ -38,7 +39,7 @@ export function GigsterCard({
 
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-card">
-      <button type="button" onClick={onOpen} className="flex w-full items-center gap-2.5 px-4 py-3 text-left">
+      <button type="button" onClick={() => onOpen()} className="flex w-full items-center gap-2.5 px-4 py-3 text-left">
         <UserAvatar user={gigster} className="size-12 text-sm" />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
@@ -53,7 +54,7 @@ export function GigsterCard({
         </span>
       </button>
 
-      {covers.length ? <PhotoPager items={covers} label={t('Services')} photoLabel={(n) => `${t('Photo')} ${n}`} onOpen={onOpen} /> : null}
+      {covers.length ? <PhotoPager items={covers} label={t('Services')} photoLabel={(n) => `${t('Photo')} ${n}`} onOpen={(index) => onOpen(covers[index].id)} /> : null}
 
       <div className={cn('flex flex-col gap-1.5 px-4 pb-3.5', covers.length && 'pt-2.5')}>
         {covers.length ? null : chips.length ? (
@@ -71,7 +72,7 @@ export function GigsterCard({
           <button
             type="button"
             className="flex-1 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
-            onClick={onOpen}
+            onClick={() => onOpen()}
           >
             {t('Book')}
           </button>

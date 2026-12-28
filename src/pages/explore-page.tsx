@@ -401,6 +401,7 @@ export function ExplorePage() {
   const [orderPayment, setOrderPayment] = useState<RiderPaymentMethod | null>(null)
   const [inviteTargetGigster, setInviteTargetGigster] = useState<NearbyGigsterDTO | null>(null)
   const [detailGigster, setDetailGigster] = useState<NearbyGigsterDTO | null>(null)
+  const [detailServiceId, setDetailServiceId] = useState<number | undefined>()
   const [invitingGigId, setInvitingGigId] = useState<number | null>(null)
   const [appsByGig, setAppsByGig] = useState<Record<number, ApplicationDTO[]>>({})
 
@@ -1573,7 +1574,10 @@ setAppsByGig(map)
                 <li key={g.id}>
                   <GigsterCard
                     gigster={g}
-                    onOpen={() => setDetailGigster(g)}
+                    onOpen={(serviceId) => {
+                      setDetailServiceId(serviceId)
+                      setDetailGigster(g)
+                    }}
                     onInvite={user ? () => setInviteTargetGigster(g) : undefined}
                   />
                 </li>
@@ -1713,6 +1717,7 @@ setAppsByGig(map)
       {detailGigster && (
         <GigsterDetailSheet
           gigster={detailGigster}
+          startAt={detailServiceId}
           onClose={() => setDetailGigster(null)}
           onInvite={user ? (g) => {
             setDetailGigster(null)
