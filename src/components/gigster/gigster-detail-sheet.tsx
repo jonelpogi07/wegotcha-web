@@ -37,7 +37,8 @@ export function GigsterDetailSheet({
   const { mutate } = useSWRConfig()
   const startRef = useRef<HTMLLIElement>(null)
   useEffect(() => {
-    startRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // Instant: the sheet is still sliding up, and both at once flicker.
+    startRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' })
   }, [])
   const [blocking, setBlocking] = useState(false)
   const services = (gigster.services ?? []).filter((service) => service.isActive)
