@@ -36,10 +36,11 @@ export function ColorCover({ title, color, design, short = false, heading: Headi
   )
 }
 
-/** A photo that cannot load leaves the plain gray box behind it. */
+/** A photo that cannot load leaves the plain gray box behind it; `key` gives the next photo a fresh start. */
 function Photo({ src, alt, width }: { src: string; alt: string; width: number }) {
   return (
     <img
+      key={src}
       src={cloudinaryUrl(src, width)}
       alt={alt}
       loading="lazy"
@@ -77,7 +78,8 @@ export function GigGallery({ job, onOpen }: { job: JobPostDTO; onOpen: (index: n
 
   const { photos } = cover
   const go = (to: number) => row.current?.scrollTo({ left: to * row.current.clientWidth, behavior: 'smooth' })
-  const arrow = 'absolute top-1/2 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white outline-none hover:bg-black/75 focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-0 sm:flex'
+  // aria-disabled, not disabled: a disabled button would lose keyboard focus at the first and last photo.
+  const arrow = 'absolute top-1/2 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white outline-none hover:bg-black/75 focus-visible:ring-3 focus-visible:ring-ring aria-disabled:opacity-40 sm:flex'
   return (
     <section aria-label={t('Gig photos')} className="relative">
       <div
@@ -100,10 +102,10 @@ export function GigGallery({ job, onOpen }: { job: JobPostDTO; onOpen: (index: n
       {photos.length > 1 ? (
         <>
           <Count>{t('{0} of {1}', index + 1, photos.length)}</Count>
-          <button type="button" aria-label={t('Previous photo')} disabled={index === 0} onClick={() => go(index - 1)} className={cn(arrow, 'left-3')}>
+          <button type="button" aria-label={t('Previous photo')} aria-disabled={index === 0} onClick={() => index > 0 && go(index - 1)} className={cn(arrow, 'left-3')}>
             <ChevronLeft className="size-5" aria-hidden="true" />
           </button>
-          <button type="button" aria-label={t('Next photo')} disabled={index === photos.length - 1} onClick={() => go(index + 1)} className={cn(arrow, 'right-3')}>
+          <button type="button" aria-label={t('Next photo')} aria-disabled={index === photos.length - 1} onClick={() => index < photos.length - 1 && go(index + 1)} className={cn(arrow, 'right-3')}>
             <ChevronRight className="size-5" aria-hidden="true" />
           </button>
         </>
