@@ -1,12 +1,15 @@
 import { t } from '@/lib/t'
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { Search, SearchX, X, Briefcase, Users, Store, Wrench, Mic, HelpCircle, Package, BedDouble, Home } from 'lucide-react'
 import { OrdersPaymentChips, OrdersTab } from '@/components/rider/orders-tab'
 import { CategoryPills, FilterButton, type FeedFilters } from '@/components/explore/explore-controls'
 import { BrandLogo } from '@/components/brand-logo'
 import { JobCard, JobCardSkeleton } from '@/components/job-card'
+import { PitchSheet } from '@/components/pitch-sheet'
+import { loginHref } from '@/components/require-auth'
+import { cardApply } from '@/lib/card-apply'
 import { UserAvatar } from '@/components/user-avatar'
 import { Button } from '@/components/ui/button'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
@@ -55,7 +58,7 @@ import { ExplorePillToggle } from '@/components/explore/explore-pill-toggle'
 import { ExploreMineView } from '@/components/explore/mine/explore-mine-view'
 import { canCollapseHeader } from '@/lib/header-collapse'
 import { countOffersAwaitingMe, hasPills, parsePill, PILL_ORDER, type ExplorePill } from '@/lib/explore-pills'
-import { useMyApplications, useMyMerchant, useMyPartnerRider, useMyProperties, useMyServiceProvider, useMyStays } from '@/hooks/use-api'
+import { useMyApplications, useMyIdCheck, useMyMerchant, useMyPartnerRider, useMyProperties, useMyServiceProvider, useMyStays } from '@/hooks/use-api'
 import { stayAwaitingMe } from '@/lib/stay-negotiation'
 import {
   DEFAULT_PROPERTY_FILTERS,
@@ -232,7 +235,7 @@ function CatalogCategoryPills<Category extends string>({
 }
 
 export function ExplorePage() {
-  const { user } = useAuth()
+  const { user, isAuthenticated } = useAuth()
   const { open: openPostJob } = usePostJobModal()
   const { data: systemSettings } = useSystemSettings()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -277,6 +280,19 @@ export function ExplorePage() {
     if (pill === 'incoming' && hideIncoming && !partnerLoading) setPill('all')
   }, [pill, hideIncoming, partnerLoading, setPill])
   const { data: myApplications } = useMyApplications()
+  const navigate = useNavigate()
+  const { data: myIdCheck } = useMyIdCheck()
+  // One form for the whole list; the gig stays set while the form slides away.
+  const [pitchJob, setPitchJob] = useState<JobPostDTO | null>(null)
+  const [pitchOpen, setPitchOpen] = useState(false)
+  const applyState = (job: JobPostDTO) => isAuthenticated && !user ? null : cardApply(job, user, myApplications?.content, myIdCheck?.status)
+  const startApply = (job: JobPostDTO) => {
+    const state = applyState(job)
+    if (state === 'login') return void navigate(loginHref(`/jobs/${job.id}`))
+    if (state === 'verify') return void navigate('/verify-id')
+    setPitchJob(job)
+    setPitchOpen(true)
+  }
   const offersAwaitingMe = countOffersAwaitingMe(myApplications?.content ?? [])
   const { data: ownerStays } = useMyStays({ role: 'owner' })
   const { data: guestStays } = useMyStays({ role: 'guest' })
@@ -1134,6 +1150,7 @@ setAppsByGig(map)
   }, [feedUpdating])
 
   return (
+    <>
     <PullToRefresh onRefresh={refreshFeeds} className="flex flex-col">
       <header
         ref={headerRef}
@@ -1485,7 +1502,7 @@ setAppsByGig(map)
               <ul className="flex flex-col gap-3 pb-4">
                 {jobs.map((job) => (
                   <li key={job.id}>
-                    <JobCard job={job} />
+                    <JobCard job={job} apply={applyState(job)} onApply={() => startApply(job)} />
                   </li>
                 ))}
               </ul>
@@ -1796,5 +1813,8 @@ setAppsByGig(map)
       )}
 
     </PullToRefresh>
+    {/* Outside, so a drag in the form does not refresh the list. */}
+    {pitchJob ? <PitchSheet key={pitchJob.id} job={pitchJob} open={pitchOpen} onOpenChange={setPitchOpen} /> : null}
+    </>
   )
 }

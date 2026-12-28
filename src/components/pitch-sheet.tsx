@@ -1,7 +1,7 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Loader2, Plus, Send } from 'lucide-react'
+import { CalendarDays, Loader2, Plus, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useRefreshAll } from '@/hooks/use-api'
 import { useSystemSettings } from '@/hooks/use-system-settings'
-import { formatPay } from '@/lib/format'
+import { formatPay, formatSchedule } from '@/lib/format'
 import { api } from '@/services/api'
 import type { JobPostDTO } from '@/types'
 
@@ -69,13 +69,18 @@ export function PitchSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="mx-auto max-w-md rounded-t-3xl pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <SheetContent side="bottom" className="mx-auto max-w-md overflow-y-auto rounded-t-3xl pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-border" aria-hidden="true" />
         <SheetHeader className="pb-0">
           <SheetTitle className="text-lg font-extrabold">{t('Send your pitch')}</SheetTitle>
           <SheetDescription className="text-pretty">
             {`${job.title} · ${formatPay(job.amount, job.compensationType)}`}
           </SheetDescription>
+          <p className="flex items-center gap-1.5 text-sm font-semibold">
+            <CalendarDays className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
+            {[formatSchedule(job), job.estimatedDuration].filter(Boolean).join(' · ')}
+          </p>
+          {job.description && job.description !== job.title ? <p className="line-clamp-4 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{job.description}</p> : null}
           {systemSettings?.gigsterBookingFee ? (
             <p className="text-xs text-muted-foreground">
               {t('If you are hired, a fee of {0} GigCoins is deducted when you complete the gig.', systemSettings.gigsterBookingFee)}

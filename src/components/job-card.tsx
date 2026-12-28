@@ -1,20 +1,22 @@
 import { t } from '@/lib/t'
 import { Link, useNavigate } from 'react-router'
-import { MapPin, Users } from 'lucide-react'
+import { Check, MapPin, Users } from 'lucide-react'
 import { NegotiableBadge, PaymentPill, UrgencyBadge, UserBadge } from '@/components/badges'
 import { GigCover } from '@/components/gig-media'
 import { RatingInline } from '@/components/rating'
 import { UserAvatar } from '@/components/user-avatar'
 import { useAuth } from '@/lib/auth'
+import type { CardApply } from '@/lib/card-apply'
 import { gigCover } from '@/lib/card-color'
-import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatPeso, timeAgo } from '@/lib/format'
+import { APPLICATION_STATUS_LABELS, CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, formatPeso, timeAgo } from '@/lib/format'
 import { gigPlace } from '@/lib/geo'
 import type { JobPostDTO } from '@/types'
 
-export function JobCard({ job }: { job: JobPostDTO }) {
+export function JobCard({ job, apply = null, onApply }: { job: JobPostDTO; apply?: CardApply; onApply?: () => void }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const isOwner = user?.id === job.poster.id
+  const applicants = job.applicantCount === 1 ? t('1 applicant') : t('{0} applicants', job.applicantCount)
   const onColor = gigCover(job).kind === 'color'
   return (
     <Link
@@ -53,18 +55,18 @@ export function JobCard({ job }: { job: JobPostDTO }) {
             <span className="text-xs font-medium text-muted-foreground">{COMPENSATION_TYPE_LABELS[job.compensationType].toLowerCase()}</span>
             {job.isNegotiable && <NegotiableBadge />}
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
-                {isOwner ? gigPlace({ hasPlace: job.hasPlace }) : gigPlace(job)}
-              </span>
-              <div className="flex gap-1">
-                {job.paymentMethods.map((m) => (
-                  <PaymentPill key={m} method={m} />
-                ))}
-              </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="size-3.5 text-[var(--accent-ink)]" aria-hidden="true" />
+              {isOwner ? gigPlace({ hasPlace: job.hasPlace }) : gigPlace(job)}
+            </span>
+            <div className="flex gap-1">
+              {job.paymentMethods.map((m) => (
+                <PaymentPill key={m} method={m} />
+              ))}
             </div>
+          </div>
+          <div className="flex min-h-10 items-center justify-between gap-2 border-t border-border pt-2.5">
             {isOwner ? (
               <button
                 type="button"
@@ -77,15 +79,33 @@ export function JobCard({ job }: { job: JobPostDTO }) {
                 className="-my-1.5 inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] outline-none transition-colors hover:bg-[var(--accent-soft)] focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <Users className="size-3.5" aria-hidden="true" />
-                {job.applicantCount}
-                <span className="sr-only">{t('applicants')}</span>
+                {applicants}
               </button>
             ) : (
               <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                 <Users className="size-3.5" aria-hidden="true" />
-                {job.applicantCount}
-                <span className="sr-only">{t('applicants')}</span>
+                {applicants}
               </span>
+            )}
+            {apply == null ? null : typeof apply === 'object' ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-xs font-bold text-muted-foreground">
+                {apply.sent === 'PENDING' ? <Check className="size-3.5" aria-hidden="true" /> : null}
+                {apply.sent === 'PENDING' ? t('Applied') : APPLICATION_STATUS_LABELS[apply.sent]}
+              </span>
+            ) : (
+              <button
+                type="button"
+                aria-label={t('Apply for {0}', job.title)}
+                onClick={(event) => {
+                  // The whole card is a link to the gig.
+                  event.preventDefault()
+                  event.stopPropagation()
+                  onApply?.()
+                }}
+                className="inline-flex h-10 shrink-0 items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {t('Apply now')}
+              </button>
             )}
           </div>
         </div>

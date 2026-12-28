@@ -389,7 +389,7 @@ export function useMyApplications() {
   // Admins are not marketplace users; the API refuses them.
   const key = isAuthenticated && user?.role !== 'ADMIN' ? '/applications/mine' : null
   useVisibilityRevalidate(key)
-  return useSWR(key, () => api.applications.mine(), {
+  return useSWR(key, () => api.applications.mine(0, 50), {
     refreshInterval: liveRefreshInterval,
     revalidateOnFocus: true,
     onErrorRetry: retryWhenVisible,
