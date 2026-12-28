@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useRefreshAll } from '@/hooks/use-api'
+import { useSwipeClose } from '@/hooks/use-swipe-close'
 import { useSystemSettings } from '@/hooks/use-system-settings'
 import { formatPay, formatSchedule } from '@/lib/format'
 import { api } from '@/services/api'
@@ -44,6 +45,7 @@ export function PitchSheet({
     : null
   const [submitting, setSubmitting] = useState(false)
   const refreshAll = useRefreshAll()
+  const swipe = useSwipeClose(() => onOpenChange(false), submitting)
 
   function addTemplate(t: string) {
     setPitch((p) => (p.includes(t) ? p : `${p.trim()} ${t}`.trim()).slice(0, MAX))
@@ -69,7 +71,7 @@ export function PitchSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="mx-auto max-w-md overflow-y-auto rounded-t-3xl pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <SheetContent {...swipe} side="bottom" className="mx-auto max-w-md overflow-y-auto overscroll-contain rounded-t-3xl pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-border" aria-hidden="true" />
         <SheetHeader className="pb-0">
           <SheetTitle className="text-lg font-extrabold">{t('Send your pitch')}</SheetTitle>
