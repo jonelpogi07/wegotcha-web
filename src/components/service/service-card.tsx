@@ -3,34 +3,34 @@ import { Link } from 'react-router'
 import { MapPin, Wrench } from 'lucide-react'
 import type { ServiceProviderDTO } from '@/types'
 import { aboutKm } from '@/lib/geo'
-import { SERVICE_CATEGORY_LABELS } from '@/lib/format'
+import { SERVICE_CATEGORY_LABELS, formatPeso } from '@/lib/format'
+import { Photo } from '@/components/photo-pager'
 import { RatingInline } from '@/components/rating'
 import { VerifiedBadge } from '@/components/badges'
 import { cn } from '@/lib/utils'
 
 export function ServiceCard({ provider }: { provider: ServiceProviderDTO }) {
   const contents = (
-    <div className="flex min-w-0 items-center gap-3 p-3">
-      <div className="size-20 shrink-0 overflow-hidden rounded-xl bg-secondary">
+    <>
+      <div className="aspect-[16/11] w-full bg-secondary">
         {provider.thumbnailImage ? (
-          <img src={provider.thumbnailImage} alt="" className="size-full object-cover" />
+          <Photo src={provider.thumbnailImage} alt="" width={1080} />
         ) : (
-          <div className="flex size-full items-center justify-center text-muted-foreground">
-            <Wrench className="size-8" aria-hidden="true" />
-          </div>
+          <div className="flex size-full items-center justify-center text-muted-foreground"><Wrench className="size-10" aria-hidden="true" /></div>
         )}
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="mb-1 flex items-center gap-1.5">
-          <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[9px] font-bold uppercase text-[var(--accent-ink)]">
-            {SERVICE_CATEGORY_LABELS[provider.category]}
+      <div className="flex flex-col gap-1 px-4 pt-3 pb-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <h3 className="truncate font-extrabold">{provider.name}</h3>
+            {provider.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
           </span>
-          {provider.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
+          <span className="shrink-0 font-extrabold">{t('From {0}', formatPeso(provider.startingRate))}</span>
         </div>
-        <h3 className="truncate font-extrabold">{provider.name}</h3>
-        <p className="truncate text-xs text-muted-foreground">{provider.bio || t('Local home service professional')}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+        <p className="line-clamp-2 text-sm">{provider.bio || t('Local home service professional')}</p>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <RatingInline average={provider.ratingAverage} count={provider.ratingCount} />
+          <span>{SERVICE_CATEGORY_LABELS[provider.category]}</span>
           {provider.responseTimeEstimate ? <span>{provider.responseTimeEstimate}</span> : null}
           <span className="flex items-center gap-1">
             <MapPin className="size-3 shrink-0" aria-hidden="true" />
@@ -38,14 +38,9 @@ export function ServiceCard({ provider }: { provider: ServiceProviderDTO }) {
           </span>
           {provider.distanceKm != null ? <span className="font-semibold">{aboutKm(provider.distanceKm)}</span> : null}
         </div>
-        <div className="mt-1 flex items-center justify-between gap-2 text-xs">
-          <span className={cn('font-bold', provider.isAvailable ? 'text-success-ink' : 'text-muted-foreground')}>
-            {provider.isAvailable ? t('AVAILABLE') : t('UNAVAILABLE')}
-          </span>
-          <span className="font-semibold">{t('From ₱{0}', provider.startingRate)}</span>
-        </div>
+        {provider.isAvailable ? null : <p className="text-xs font-bold text-muted-foreground">{t('UNAVAILABLE')}</p>}
       </div>
-    </div>
+    </>
   )
 
   const className = cn(

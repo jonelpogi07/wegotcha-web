@@ -7,6 +7,8 @@ import { PageHeader } from '@/components/layout/app-shell'
 import { PackagePicker } from '@/components/service/package-picker'
 import { BookServiceModal } from '@/components/service/book-service-modal'
 import { ListingReviews } from '@/components/listing-reviews'
+import { Photo } from '@/components/photo-pager'
+import { PhotoLightbox } from '@/components/photo-lightbox'
 import { RatingInline } from '@/components/rating'
 import { VerifiedBadge } from '@/components/badges'
 import { useServiceProvider } from '@/hooks/use-api'
@@ -22,6 +24,7 @@ export function ServiceDetailPage() {
   const navigate = useNavigate()
   const { data: provider, error, isLoading } = useServiceProvider(providerId)
   const [selected, setSelected] = useState<number[]>([])
+  const [lightbox, setLightbox] = useState<number | null>(null)
   const [confirming, setConfirming] = useState(false)
   useDocumentTitle(provider ? provider.name : t('Service Provider'))
 
@@ -44,6 +47,7 @@ export function ServiceDetailPage() {
   }
 
   const packages = provider.packages.filter((item) => item.isActive)
+  const photos = [provider.thumbnailImage, ...packages.map((item) => item.image)].filter((src): src is string => Boolean(src))
 
   return (
     <>
@@ -58,23 +62,21 @@ export function ServiceDetailPage() {
         }
       />
       <main className="flex-1 pb-28">
-        <section className="flex items-center gap-4 border-b border-border p-4">
-          <div className="size-24 shrink-0 overflow-hidden rounded-2xl bg-secondary">
-            {provider.thumbnailImage ? (
-              <img src={provider.thumbnailImage} alt="" className="size-full object-cover" />
-            ) : (
-              <div className="flex size-full items-center justify-center text-muted-foreground"><Wrench className="size-10" aria-hidden="true" /></div>
-            )}
+        {provider.thumbnailImage ? (
+          <button type="button" aria-label={t('View photos')} onClick={() => setLightbox(0)} className="block aspect-[4/3] w-full bg-secondary outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset">
+            <Photo src={provider.thumbnailImage} alt="" width={1080} />
+          </button>
+        ) : (
+          <div className="flex h-40 items-center justify-center bg-secondary text-muted-foreground"><Wrench className="size-10" aria-hidden="true" /></div>
+        )}
+        <section className="px-4 pt-4">
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-bold uppercase text-[var(--accent-ink)]">{SERVICE_CATEGORY_LABELS[provider.category]}</span>
+            {provider.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-bold uppercase text-[var(--accent-ink)]">{SERVICE_CATEGORY_LABELS[provider.category]}</span>
-              {provider.isVerified ? <VerifiedBadge kind="partner" compact /> : null}
-            </div>
-            <h1 className="mt-1 text-xl font-extrabold">{provider.name}</h1>
-            <RatingInline average={provider.ratingAverage} count={provider.ratingCount} />
-            {provider.responseTimeEstimate ? <p className="mt-1 text-xs text-muted-foreground">{t('Response time: {0}', provider.responseTimeEstimate)}</p> : null}
-          </div>
+          <h1 className="mt-1 text-2xl font-extrabold">{provider.name}</h1>
+          <RatingInline average={provider.ratingAverage} count={provider.ratingCount} />
+          {provider.responseTimeEstimate ? <p className="mt-1 text-xs text-muted-foreground">{t('Response time: {0}', provider.responseTimeEstimate)}</p> : null}
         </section>
         <div className="space-y-4 px-4 py-4">
           {provider.bio ? <p className="text-sm leading-relaxed text-muted-foreground">{provider.bio}</p> : null}
@@ -107,6 +109,7 @@ export function ServiceDetailPage() {
           {selected.length === 0 ? <p className="mt-1 text-center text-xs text-muted-foreground">{t('Choose at least one package to continue.')}</p> : null}
         </div>
       ) : null}
+      <PhotoLightbox immersive items={photos.map((src, i) => ({ src, name: `${provider.name} ${i + 1}`, isImage: true }))} index={lightbox} onClose={() => setLightbox(null)} onIndexChange={setLightbox} />
       <BookServiceModal open={confirming} onClose={() => setConfirming(false)} provider={provider} packageIds={selected} />
     </>
   )

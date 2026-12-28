@@ -4,15 +4,15 @@ import { Link } from 'react-router'
 import { loginHref } from '@/components/require-auth'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button, buttonVariants } from '@/components/ui/button'
-import { PackagePicker } from '@/components/service/package-picker'
+import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
+import { PhotoPager } from '@/components/photo-pager'
+import { UserAvatar } from '@/components/user-avatar'
 import { BookGigsterModal } from '@/components/gigster/book-gigster-modal'
 import { ListingReviews } from '@/components/listing-reviews'
-import { RatingInline } from '@/components/rating'
-import { UserBadge } from '@/components/badges'
-import { cn, initials } from '@/lib/utils'
+import { VerifiedBadge } from '@/components/badges'
+import { cn } from '@/lib/utils'
 import type { JobCategory, NearbyGigsterDTO } from '@/types'
-import { CATEGORY_LABELS, livesIn, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
-import { plural } from '@/lib/plural'
+import { CATEGORY_LABELS, formatPeso, livesIn, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
 import { toast } from 'sonner'
 import { api } from '@/services/api'
 import { useSWRConfig } from 'swr'
@@ -28,72 +28,94 @@ export function GigsterDetailSheet({
   /** Missing for guests: they get a login link instead. */
   onInvite?: (gigster: NearbyGigsterDTO) => void
 }) {
-  const [selected, setSelected] = useState<number[]>([])
-  const [booking, setBooking] = useState(false)
+  const [bookingId, setBookingId] = useState<number | null>(null)
+  const [lightbox, setLightbox] = useState<{ items: LightboxItem[]; index: number } | null>(null)
   const [reporting, setReporting] = useState(false)
   const { mutate } = useSWRConfig()
   const [blocking, setBlocking] = useState(false)
   const services = (gigster.services ?? []).filter((service) => service.isActive)
-  const chosen = services.find((service) => selected.includes(service.id))
-  const metaPills = [
+  const meta = [
+    gigster.barangay ? livesIn(gigster) : null,
     gigster.rateType ? RATE_TYPE_VIEW_LABELS[gigster.rateType] : null,
     gigster.isNegotiable ? t('Negotiable') : null,
     gigster.availableDays?.length
       ? gigster.availableDays.length >= WEEKDAYS.length ? t('Anytime') : gigster.availableDays.join(', ')
       : null,
-  ].filter((label): label is string => Boolean(label))
+  ].filter(Boolean).join(' · ')
+  const stat = (value: string, label: string) => (
+    <div className="min-w-0 flex-1 text-center">
+      <p className="text-lg font-extrabold">{value}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
+    </div>
+  )
 
   return (
     <>
       <BottomSheetModal isOpen onClose={onClose} title={gigster.fullName}>
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
-          <section className="flex items-center gap-3">
-            <div className="size-20 shrink-0 overflow-hidden rounded-2xl bg-secondary">
-              {gigster.avatarUrl ? (
-                <img src={gigster.avatarUrl} alt="" className="size-full object-cover" />
-              ) : (
-                <span className="flex size-full items-center justify-center bg-primary/10 text-lg font-bold text-[var(--accent-ink)]">
-                  {initials(gigster.fullName)}
-                </span>
-              )}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h2 className="truncate text-lg font-extrabold">{gigster.fullName}</h2>
-                <UserBadge user={gigster} />
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <section className="space-y-3">
+            <div className="flex items-center gap-3">
+              <UserAvatar user={gigster} className="size-24 text-2xl" />
+              <div className="flex min-w-0 flex-1">
+                {gigster.ratingCount > 0
+                  ? stat(`★ ${gigster.ratingAverage.toFixed(1)}`, gigster.ratingCount === 1 ? t('1 review') : t('{0} reviews', gigster.ratingCount))
+                  : stat(t('New'), t('No reviews yet'))}
+                {stat(String(gigster.completedGigs), gigster.completedGigs === 1 ? t('gig done') : t('gigs done'))}
+                {stat(String(services.length), services.length === 1 ? t('service') : t('services'))}
               </div>
-              <RatingInline average={gigster.ratingAverage} count={gigster.ratingCount} />
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('{0} completed{1}', plural(gigster.completedGigs, 'gig', 'gigs'), gigster.barangay ? ` · ${livesIn(gigster)}` : null)}
-              </p>
-              {metaPills.length ? (
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {metaPills.map((label) => (
-                    <span
-                      key={label}
-                      className="rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-semibold leading-tight text-foreground/80"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
             </div>
+            <div className="space-y-1">
+              {gigster.idVerified || gigster.phoneVerified ? <VerifiedBadge kind={gigster.idVerified ? 'id' : 'phone'} /> : null}
+              {gigster.bio ? <p className="text-sm leading-relaxed">{gigster.bio}</p> : null}
+              {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}
+            </div>
+            {onInvite ? (
+              <Button variant="outline" className="h-11 w-full font-bold" onClick={() => onInvite(gigster)}>
+                {t('Invite to Gig')}
+              </Button>
+            ) : (
+              <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>
+                {t('Log in to Invite')}
+              </Link>
+            )}
           </section>
 
-          {gigster.bio ? <p className="text-sm leading-relaxed text-muted-foreground">{gigster.bio}</p> : null}
-
           {services.length ? (
-            <>
+            <section className="space-y-3">
               <h3 className="text-base font-extrabold">{t('Services')}</h3>
-              <PackagePicker
-                packages={services}
-                selected={selected}
-                onToggle={(serviceId) =>
-                  setSelected((current) => (current.includes(serviceId) ? [] : [serviceId]))
-                }
-              />
-            </>
+              <ul className="flex flex-col gap-3">
+                {services.map((service) => {
+                  const photos = [service.image, ...(service.photos ?? [])].filter((src): src is string => Boolean(src))
+                  return (
+                    <li key={service.id} className="overflow-hidden rounded-2xl border border-border">
+                      {photos.length ? (
+                        <PhotoPager
+                          items={photos.map((src) => ({ src }))}
+                          label={service.name}
+                          photoLabel={(n) => `${service.name}, ${t('Photo')} ${n}`}
+                          onOpen={(index) => setLightbox({ items: photos.map((src, i) => ({ src, name: `${service.name} ${i + 1}`, isImage: true })), index })}
+                        />
+                      ) : null}
+                      <div className="space-y-1 p-3.5">
+                        <p className="flex items-start justify-between gap-2 text-base font-bold">
+                          <span className="min-w-0 break-words">{service.name}</span>
+                          <span className="shrink-0 font-extrabold">{formatPeso(service.rate)}</span>
+                        </p>
+                        {service.description ? <p className="text-sm text-muted-foreground">{service.description}</p> : null}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs text-muted-foreground">
+                            {[service.estimatedDuration, service.skill ? CATEGORY_LABELS[service.skill] : null].filter(Boolean).join(' · ')}
+                          </span>
+                          <Button className="h-11 shrink-0 px-6 font-bold" aria-label={`${t('Book')} ${service.name}`} onClick={() => setBookingId(service.id)}>
+                            {t('Book')}
+                          </Button>
+                        </div>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
           ) : (
             <div className="space-y-2">
               <h3 className="text-base font-extrabold">{t('Services')}</h3>
@@ -112,20 +134,6 @@ export function GigsterDetailSheet({
             </div>
           )}
           {onInvite && gigster.ratingCount > 0 ? <ListingReviews kind="users" id={gigster.id} /> : null}
-        </div>
-        <div className="shrink-0 space-y-2 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <Button className="h-12 w-full font-bold" disabled={!chosen} onClick={() => setBooking(true)}>
-            {chosen ? t('Book · ₱{0}', chosen.rate) : t('Select a service to book')}
-          </Button>
-          {onInvite ? (
-            <Button variant="outline" className="h-11 w-full font-bold" onClick={() => onInvite(gigster)}>
-              {t('Invite to Gig')}
-            </Button>
-          ) : (
-            <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>
-              {t('Log in to Invite')}
-            </Link>
-          )}
           {onInvite ? (
             <div className="flex gap-2">
               <Button variant="ghost" className="h-9 flex-1 text-xs" onClick={() => setReporting(true)}>
@@ -163,14 +171,14 @@ export function GigsterDetailSheet({
         onClose={() => setReporting(false)}
         target={{ type: 'USER_REPORT', targetUserId: gigster.id, title: gigster.fullName }}
       />
-      {chosen ? (
-        <BookGigsterModal
-          open={booking}
-          onClose={() => setBooking(false)}
-          gigster={gigster}
-          serviceIds={[chosen.id]}
-        />
-      ) : null}
+      <PhotoLightbox
+        immersive
+        items={lightbox?.items ?? []}
+        index={lightbox?.index ?? null}
+        onClose={() => setLightbox(null)}
+        onIndexChange={(index) => setLightbox((current) => current && { ...current, index })}
+      />
+      {bookingId != null ? <BookGigsterModal open onClose={() => setBookingId(null)} gigster={gigster} serviceIds={[bookingId]} /> : null}
     </>
   )
 }

@@ -1,14 +1,16 @@
 import { t } from '@/lib/t'
 import { Link } from 'react-router'
-import { MapPin, UserRound } from 'lucide-react'
 import { loginHref } from '@/components/require-auth'
 import { aboutKm } from '@/lib/geo'
 import type { JobCategory, NearbyGigsterDTO } from '@/types'
-import { CATEGORY_LABELS, livesIn, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
+import { CATEGORY_LABELS, formatPeso, livesIn, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
 import { plural } from '@/lib/plural'
 import { RatingInline } from '@/components/rating'
 import { UserBadge } from '@/components/badges'
-import { initials } from '@/lib/utils'
+import { PhotoPager } from '@/components/photo-pager'
+import { UserAvatar } from '@/components/user-avatar'
+import { serviceCovers } from '@/lib/service-covers'
+import { cn } from '@/lib/utils'
 
 export function GigsterCard({
   gigster,
@@ -20,112 +22,51 @@ export function GigsterCard({
   /** Omitted when signed out: the invite action then links to login. */
   onInvite?: () => void
 }) {
-  const services = gigster.services ?? []
-  const metaPills = [
+  const services = (gigster.services ?? []).filter((service) => service.isActive)
+  const covers = serviceCovers(gigster.services)
+  const meta = [
     gigster.rateType ? RATE_TYPE_VIEW_LABELS[gigster.rateType] : null,
     gigster.isNegotiable ? t('Negotiable') : null,
     gigster.availableDays?.length
       ? gigster.availableDays.length >= WEEKDAYS.length ? t('Anytime') : gigster.availableDays.join(', ')
       : null,
-  ].filter((label): label is string => Boolean(label))
+    gigster.barangay ? livesIn(gigster) : null,
+  ].filter(Boolean).join(' · ')
+  const chips = services.length
+    ? services.map((service) => `${service.name} · ${formatPeso(service.rate)}`)
+    : gigster.skills.map((skill) => CATEGORY_LABELS[skill as JobCategory] ?? skill)
 
   return (
-    <article className="rounded-2xl border border-border bg-card p-4">
-      <button type="button" onClick={onOpen} className="flex w-full items-start gap-3 text-left">
-        <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-secondary">
-          {gigster.avatarUrl ? (
-            <img src={gigster.avatarUrl} alt="" className="size-full object-cover" />
-          ) : (
-            <span className="flex size-full items-center justify-center bg-primary/10 text-sm font-bold text-[var(--accent-ink)]">
-              {initials(gigster.fullName)}
-            </span>
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
+    <article className="overflow-hidden rounded-2xl border border-border bg-card">
+      <button type="button" onClick={onOpen} className="flex w-full items-center gap-2.5 px-4 py-3 text-left">
+        <UserAvatar user={gigster} className="size-12 text-sm" />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5">
             <span className="truncate text-base font-bold">{gigster.fullName}</span>
             <UserBadge user={gigster} />
-          </div>
-          {gigster.bio ? (
-            <p className="mt-1 line-clamp-2 break-words text-xs text-foreground/80">{gigster.bio}</p>
-          ) : null}
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          </span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted-foreground">
             <RatingInline average={gigster.ratingAverage} count={gigster.ratingCount} />
             <span>{t('{0} completed', plural(gigster.completedGigs, 'gig', 'gigs'))}</span>
-            {gigster.distanceKm != null ? <span className="font-semibold">{aboutKm(gigster.distanceKm)}</span> : null}
-            {gigster.barangay ? (
-              <span className="flex items-center gap-1">
-                <MapPin className="size-3 shrink-0" aria-hidden="true" />
-                {livesIn(gigster)}
-              </span>
-            ) : null}
-          </div>
-        </div>
+            {gigster.distanceKm != null ? <span className="font-semibold text-foreground">{aboutKm(gigster.distanceKm)}</span> : null}
+          </span>
+        </span>
       </button>
 
-      {metaPills.length ? (
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {metaPills.map((label) => (
-            <span
-              key={label}
-              className="rounded-full border border-border bg-muted/60 px-2 py-0.5 text-[10px] font-semibold leading-tight text-foreground/80"
-            >
-              {label}
-            </span>
-          ))}
-        </div>
-      ) : null}
+      {covers.length ? <PhotoPager items={covers} label={t('Services')} photoLabel={(n) => `${t('Photo')} ${n}`} onOpen={onOpen} /> : null}
 
-      {services.length ? (
-        <div className="no-scrollbar -mx-1 mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1">
-          {services.slice(0, 4).map((service) => (
-            <div key={service.id} className="w-28 shrink-0 snap-start overflow-hidden rounded-xl border border-border">
-              {service.image ? (
-                <img src={service.image} alt="" className="h-16 w-full object-cover" />
-              ) : (
-                <div className="flex h-16 w-full items-center justify-center bg-secondary text-muted-foreground">
-                  <UserRound className="size-5" aria-hidden="true" />
-                </div>
-              )}
-              <div className="p-1.5">
-                <p className="truncate text-[11px] font-semibold">{service.name}</p>
-                {service.skill ? (
-                  <p className="truncate text-[10px] font-medium text-[var(--accent-ink)]">
-                    {CATEGORY_LABELS[service.skill]}
-                  </p>
-                ) : null}
-                <p className="text-xs font-extrabold">₱{service.rate}</p>
-              </div>
-            </div>
-          ))}
-          {services.length > 4 ? (
-            <button
-              type="button"
-              onClick={onOpen}
-              className="flex w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-border text-[11px] font-semibold text-muted-foreground"
-            >
-              +{services.length - 4}
-            </button>
-          ) : null}
-        </div>
-      ) : (
-        <div className="mt-3 space-y-1.5">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{t('Skills')}</p>
-          {gigster.skills.length ? (
-            <div className="flex flex-wrap gap-1.5">
-              {gigster.skills.map((skill) => (
-                <span key={skill} className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold">
-                  {CATEGORY_LABELS[skill as JobCategory] ?? skill}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">{t('No services listed yet.')}</p>
-          )}
-        </div>
-      )}
+      <div className={cn('flex flex-col gap-1.5 px-4 pb-3.5', covers.length && 'pt-2.5')}>
+        {covers.length ? null : chips.length ? (
+          <div className="flex flex-wrap gap-1.5">
+            {chips.map((label) => <span key={label} className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">{label}</span>)}
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">{t('No services listed yet.')}</p>
+        )}
+        {gigster.bio ? <p className="line-clamp-2 text-sm break-words">{gigster.bio}</p> : null}
+        {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}
 
-      <div className="mt-3 flex gap-2">
+      <div className="mt-1.5 flex gap-2">
         {services.length > 0 ? (
           <button
             type="button"
@@ -151,6 +92,7 @@ export function GigsterCard({
             {t('Log in to Invite')}
           </Link>
         )}
+      </div>
       </div>
     </article>
   )
