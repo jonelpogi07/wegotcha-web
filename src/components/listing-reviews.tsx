@@ -6,8 +6,8 @@ import { Stars } from '@/components/rating'
 import { timeAgo } from '@/lib/format'
 import { api } from '@/services/api'
 
-/** What clients wrote about a store or service, newest first. shortcut: shows the latest 20, add "Load more" when listings pass that. */
-export function ListingReviews({ kind, id }: { kind: 'merchants' | 'serviceProviders'; id: number }) {
+/** What clients wrote about a store, service, stay or gigster, newest first. shortcut: shows the latest 20, add "Load more" when listings pass that. */
+export function ListingReviews({ kind, id }: { kind: 'merchants' | 'serviceProviders' | 'properties' | 'users'; id: number }) {
   const { data, error } = useSWR([`/${kind}/:id/reviews`, id], () => api[kind].reviews(id))
   return (
     <section aria-labelledby="listing-reviews" className="flex flex-col gap-3">

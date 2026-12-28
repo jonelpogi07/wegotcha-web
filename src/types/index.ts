@@ -1594,6 +1594,8 @@ export interface RiderView {
   vehicleType: RiderVehicleType
   plateNumber: string | null
   idVerified?: boolean
+  ratingAverage?: number
+  ratingCount?: number
 }
 
 /** Fields shared by rider orders. */

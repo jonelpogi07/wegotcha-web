@@ -18,7 +18,7 @@ import { Countdown } from '@/components/explore/mine/store-orders'
 import { OrderStepTracker } from '@/components/rider-order/order-step-tracker'
 import { PayStoreSheet } from '@/components/rider-order/pay-store-sheet'
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
-import { StarInput } from '@/components/rating'
+import { RatingInline, StarInput } from '@/components/rating'
 import { useGoBack } from '@/hooks/use-go-back'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useMerchantOrder, useMyPartnerRider, useOrderRoute, useRefreshAll } from '@/hooks/use-api'
@@ -339,6 +339,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           ) : order.rider ? (
             <p className="mt-2 text-sm">
               {t('Rider:')}{' '}<strong>{order.rider.name}</strong>
+              {order.rider.ratingCount ? <>{' '}<RatingInline average={order.rider.ratingAverage ?? 0} count={order.rider.ratingCount} /></> : null}
               {order.rider.plateNumber ? <span className="text-muted-foreground">{' '}{t('· Plate {0}', order.rider.plateNumber)}</span> : null}
               {order.rider.idVerified ? <span className="font-semibold text-success-ink">{' '}{t('· ID verified')}</span> : null}
             </p>

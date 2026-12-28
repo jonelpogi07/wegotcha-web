@@ -6,6 +6,7 @@ import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PackagePicker } from '@/components/service/package-picker'
 import { BookGigsterModal } from '@/components/gigster/book-gigster-modal'
+import { ListingReviews } from '@/components/listing-reviews'
 import { RatingInline } from '@/components/rating'
 import { UserBadge } from '@/components/badges'
 import { cn, initials } from '@/lib/utils'
@@ -110,6 +111,7 @@ export function GigsterDetailSheet({
               </p>
             </div>
           )}
+          {onInvite && gigster.ratingCount > 0 ? <ListingReviews kind="users" id={gigster.id} /> : null}
         </div>
         <div className="shrink-0 space-y-2 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button className="h-12 w-full font-bold" disabled={!chosen} onClick={() => setBooking(true)}>

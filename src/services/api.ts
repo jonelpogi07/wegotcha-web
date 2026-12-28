@@ -314,6 +314,7 @@ const springBootApi: WegotchaApi = {
     search: (params: PropertySearchParams) => data(http.get<Page<PropertyDTO>>('/properties', { params })),
     getById: (id: number, dates?: { checkIn?: string; checkOut?: string }) =>
       data(http.get<PropertyDTO>(`/properties/${id}`, { params: dates })),
+    reviews: (id: number) => data(http.get<Page<ReviewDTO>>(`/properties/${id}/reviews`)),
     mine: () => data(http.get<PropertyDTO[]>('/properties/mine')),
     create: (req: CreatePropertyRequest) => data(http.post<PropertyDTO>('/properties', req)),
     update: (id: number, req: UpdatePropertyRequest) => data(http.put<PropertyDTO>(`/properties/${id}`, req)),

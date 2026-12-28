@@ -252,6 +252,7 @@ export interface WegotchaApi {
     search(params: PropertySearchParams): Promise<Page<PropertyDTO>>
     /** GET /properties/{id}?checkIn=&checkOut= */
     getById(id: number, dates?: { checkIn?: string; checkOut?: string }): Promise<PropertyDTO>
+    reviews(id: number): Promise<Page<ReviewDTO>>
     /** GET /properties/mine */
     mine(): Promise<PropertyDTO[]>
     /** POST /properties */

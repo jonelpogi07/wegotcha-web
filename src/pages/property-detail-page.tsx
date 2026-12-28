@@ -4,6 +4,7 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { BedDouble, MapPin, Minus, Plus, Users } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
+import { ListingReviews } from '@/components/listing-reviews'
 import { RatingInline } from '@/components/rating'
 import { VerifiedBadge } from '@/components/badges'
 import { SaveButton, ShareButton } from '@/components/listing-actions'
@@ -226,6 +227,7 @@ export function PropertyDetailPage() {
               </ul>
             )}
           </section>
+          <ListingReviews kind="properties" id={property.id} />
           <ReportListingButton kind="PROPERTY" targetId={property.id} title={property.name} />
         </div>
       </main>
