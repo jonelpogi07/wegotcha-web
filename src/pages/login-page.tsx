@@ -36,7 +36,7 @@ export function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [codeSentTo, setCodeSentTo] = useState<string | null>(null)
+  const [codeSent, setCodeSent] = useState<{ mode: Mode; email: string } | null>(null)
   const [emailCode, setEmailCode] = useState('')
   const [submitting, setSubmitting] = useState<'form' | 'code' | 'google' | null>(null)
   const [acceptedLegal, setAcceptedLegal] = useState(false)
@@ -76,8 +76,8 @@ export function LoginPage() {
     }
   }
 
-  // The code belongs to one email, so changing the email asks for a new one.
-  const waitingForCode = mode !== 'login' && codeSentTo !== null && codeSentTo === email.trim()
+  // The code belongs to one email and one purpose: a reset code cannot create an account.
+  const waitingForCode = codeSent !== null && codeSent.mode === mode && codeSent.email === email.trim()
 
   async function sendCode() {
     setError(null)
@@ -85,7 +85,7 @@ export function LoginPage() {
     try {
       if (mode === 'reset') await api.auth.forgotPassword({ email: email.trim() })
       else await api.auth.requestEmailCode(email.trim())
-      setCodeSentTo(email.trim())
+      setCodeSent({ mode, email: email.trim() })
       setEmailCode('')
     } catch (e) {
       setError(e instanceof Error ? e.message : t('Something went wrong.'))
@@ -182,6 +182,10 @@ export function LoginPage() {
             type="button"
             aria-selected={mode === m}
             onClick={() => {
+              if (mode === 'reset') {
+                setPassword('')
+                setConfirmPassword('')
+              }
               setMode(m)
               setError(null)
             }}
@@ -314,7 +318,7 @@ export function LoginPage() {
           <div className="flex flex-col gap-1.5 rounded-xl border bg-card p-3">
             <Label htmlFor="emailCode">{t('Email code')}</Label>
             <p role="status" className="text-sm break-words text-muted-foreground">
-              {t('{0} Check your spam folder too. It works for 15 minutes.', mode === 'reset' ? t('If {0} has an account, we sent it a 6-digit code.', codeSentTo) : t('We sent a 6-digit code to {0}.', codeSentTo))}
+              {t('{0} Check your spam folder too. It works for 15 minutes.', mode === 'reset' ? t('If {0} has an account, we sent it a 6-digit code.', codeSent.email) : t('We sent a 6-digit code to {0}.', codeSent.email))}
             </p>
             <Input
               id="emailCode"

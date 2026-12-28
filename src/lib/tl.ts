@@ -785,7 +785,7 @@ export const tl: Record<string, string> = {
   "Google Maps: you → store → client · Waze: you → store": "Google Maps: ikaw → store → client · Waze: ikaw → store",
   "Google account: {0}": "Google account: {0}",
   "Google confirmed it is you.": "Kumpirmado ng Google na ikaw ito.",
-  "Google login did not work. Allow pop-ups and try again, or use your email.": "Hindi gumana ang Google login. Payagan ang pop-up at subukan ulit, o gamitin ang email mo.",
+  "Google login did not work. Try again, or use your email.": "Hindi gumana ang Google login. Subukan ulit, o gamitin ang email mo.",
   "Got it": "Sige",
   "Guest": "Guest",
   "Guest did not come": "Hindi dumating ang guest",

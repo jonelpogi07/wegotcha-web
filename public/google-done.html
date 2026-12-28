@@ -7,12 +7,15 @@
     <title>wegotcha</title>
   </head>
   <body style="font-family: sans-serif; text-align: center; padding: 48px 16px">
-    <p>Done. You can close this page and go back to wegotcha.</p>
+    <p><a href="/login">Back to wegotcha</a></p>
     <script>
-      // The login token is in the address, so it is passed on and then removed.
-      new BroadcastChannel('google-login').postMessage(location.hash)
-      history.replaceState(null, '', location.pathname)
-      setTimeout(function () { window.close() }, 100)
+      // The login token is in the address, so it is kept for this tab only and this page leaves the history.
+      var back = '/login'
+      try {
+        back = JSON.parse(sessionStorage.getItem('google-try')).back
+        sessionStorage.setItem('google-answer', location.hash)
+      } catch (e) {}
+      location.replace(back)
     </script>
   </body>
 </html>

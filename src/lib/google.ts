@@ -8,8 +8,9 @@ export function isEmbeddedBrowser(userAgent: string): boolean {
   return /FBAN|FBAV|FB_IAB|Instagram|musical_ly|BytedanceWebview|; wv\)/i.test(userAgent)
 }
 
-/** public/google-done.html passes Google's answer back on this channel. */
-export const GOOGLE_CHANNEL = 'google-login'
+/** Kept in this tab only. public/google-done.html reads the first and writes the second. */
+const TRY_KEY = 'google-try'
+const ANSWER_KEY = 'google-answer'
 
 /** One tap on the button. Google repeats both values, which proves the answer belongs to this tap. */
 export interface GoogleTry {
@@ -17,8 +18,27 @@ export interface GoogleTry {
   nonce: string
 }
 
-export function newGoogleTry(): GoogleTry {
-  return { state: crypto.randomUUID(), nonce: crypto.randomUUID() }
+/** Leaves for Google in the same tab: a second tab did not always close by itself on phones. */
+export function goToGoogle() {
+  const attempt = { state: crypto.randomUUID(), nonce: crypto.randomUUID() }
+  sessionStorage.removeItem(ANSWER_KEY)
+  sessionStorage.setItem(TRY_KEY, JSON.stringify({ ...attempt, back: window.location.pathname + window.location.search }))
+  window.location.assign(googleUrl(attempt, window.location.origin))
+}
+
+/** True when this page was opened by coming back from Google. */
+export function hasGoogleAnswer(): boolean {
+  return sessionStorage.getItem(ANSWER_KEY) !== null
+}
+
+/** Gives Google's answer once. */
+export function takeGoogleAnswer(): ReturnType<typeof readGoogleAnswer> {
+  const answer = sessionStorage.getItem(ANSWER_KEY)
+  if (answer === null) return 'ignore'
+  const attempt = JSON.parse(sessionStorage.getItem(TRY_KEY) ?? 'null') as GoogleTry | null
+  sessionStorage.removeItem(ANSWER_KEY)
+  sessionStorage.removeItem(TRY_KEY)
+  return readGoogleAnswer(answer, attempt)
 }
 
 /** The return page must be listed under "Authorized redirect URIs" of the client ID in Google Cloud. */
@@ -30,7 +50,8 @@ export function googleUrl(attempt: GoogleTry, origin: string): string {
     scope: 'openid email profile',
     prompt: 'select_account',
     hl: language() === 'tl' ? 'fil' : 'en',
-    ...attempt,
+    state: attempt.state,
+    nonce: attempt.nonce,
   })
 }
 

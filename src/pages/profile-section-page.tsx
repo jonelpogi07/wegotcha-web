@@ -31,6 +31,7 @@ import { SkillTag } from '@/components/badges'
 import { BlockedUsersList } from '@/components/blocked-users-list'
 import { ChangePasswordDialog } from '@/components/change-password-dialog'
 import { DeleteAccountDialog } from '@/components/delete-account-dialog'
+import { hasGoogleAnswer } from '@/lib/google'
 import { EditProfileDialog } from '@/components/edit-profile-dialog'
 import { useHideTutorialButtons } from '@/components/feature-tutorial-modal'
 import { EarningsSection } from '@/components/earnings-section'
@@ -201,7 +202,7 @@ function GigsterWork({ user }: { user: UserDTO }) {
 
 function Account({ user }: { user: UserDTO }) {
   const [changingPassword, setChangingPassword] = useState(false)
-  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(hasGoogleAnswer)
   const [downloading, setDownloading] = useState(false)
 
   async function onDownloadData() {
