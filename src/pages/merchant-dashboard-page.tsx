@@ -5,9 +5,11 @@ import { Link, useSearchParams } from 'react-router'
 import { ArrowDown, ArrowUp, Camera, ChevronRight, Circle, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { staffPath } from '@/lib/staff'
+import { confirmDelete } from '@/components/confirm-host'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TimePicker } from '@/components/ui/time-picker'
 import { LocationSelect } from '@/components/ui/location-select'
 import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { StepperInput } from '@/components/ui/stepper-input'
@@ -140,7 +142,7 @@ export function MerchantDashboardPage() {
   }
 
   async function removeStorefront() {
-    if (!merchant || !window.confirm(t('Delete your merchant profile and all products?'))) return
+    if (!merchant || !await confirmDelete(t('Delete your merchant profile and all products?'))) return
     try {
       await api.merchants.remove(merchant.id)
       await mutate('/merchants/me')
@@ -198,7 +200,7 @@ export function MerchantDashboardPage() {
   }
 
   async function deleteProduct(product: MerchantProductDTO) {
-    if (!merchant || !window.confirm(t('Delete "{0}"?', product.name))) return
+    if (!merchant || !await confirmDelete(t('Delete "{0}"?', product.name))) return
     try {
       await api.merchants.removeProduct(merchant.id, product.id)
       await mutate('/merchants/me')
@@ -423,11 +425,11 @@ export function MerchantDashboardPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="merchant-open-time">{t('Opens at')}</Label>
-                <Input id="merchant-open-time" type="time" value={openTime} onChange={(event) => setOpenTime(event.target.value)} disabled={open24Hours} required />
+                <TimePicker id="merchant-open-time" label={t('Opens at')} value={openTime} onChange={setOpenTime} disabled={open24Hours} />
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="merchant-close-time">{t('Closes at')}</Label>
-                <Input id="merchant-close-time" type="time" value={closeTime} onChange={(event) => setCloseTime(event.target.value)} disabled={open24Hours} required />
+                <TimePicker id="merchant-close-time" label={t('Closes at')} value={closeTime} onChange={setCloseTime} disabled={open24Hours} />
               </div>
             </div>
             <p className="text-xs text-muted-foreground">

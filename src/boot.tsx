@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { SWRConfig } from 'swr'
 import { registerSW } from 'virtual:pwa-register'
 import { Toaster } from '@/components/ui/sonner'
+import { ConfirmHost } from '@/components/confirm-host'
 import { ThemeProvider } from '@/context/ThemeContext'
 import { AccentProvider } from '@/context/AccentContext'
 import { AuthProvider } from '@/lib/auth'
@@ -69,6 +70,7 @@ createRoot(document.getElementById('root')!).render(
           <AuthProvider>
             <App />
             <Toaster position="top-center" />
+            <ConfirmHost />
           </AuthProvider>
         </SWRConfig>
       </AccentProvider>

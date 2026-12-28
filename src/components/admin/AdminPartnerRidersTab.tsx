@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { useSWRConfig } from 'swr'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { usePartnerRiders } from '@/hooks/use-admin-api'
@@ -211,9 +212,12 @@ function CodeLookup() {
     <section className="flex flex-col gap-3" aria-label="Find a PIN">
       <h2 className="text-sm font-bold">Find a PIN (phone dead or lost)</h2>
       <form onSubmit={(event) => void find(event)} className="flex flex-wrap items-center gap-2">
-        <select aria-label="Type" value={kind} onChange={(e) => { setKind(e.target.value as ArrivalKind); setResult('') }} className="h-10 rounded-xl border border-border bg-background px-3 text-sm">
-          {LOOKUP_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
-        </select>
+        <Select value={kind} onValueChange={(next) => { if (next) { setKind(next); setResult('') } }}>
+          <SelectTrigger aria-label="Type" className="w-40 data-[size=default]:h-10"><SelectValue>{LOOKUP_KINDS.find((k) => k.value === kind)?.label}</SelectValue></SelectTrigger>
+          <SelectContent>
+            {LOOKUP_KINDS.map((k) => <SelectItem key={k.value} value={k.value}>{k.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
         <Input aria-label="Number" inputMode="numeric" placeholder="Number" value={id} onChange={(e) => { setId(e.target.value.replace(/\D/g, '')); setResult('') }} className="h-10 w-28" />
         <Button type="submit" className="h-10" disabled={!id}>Show PIN</Button>
         <p role="status" className="text-sm font-bold">{result}</p>

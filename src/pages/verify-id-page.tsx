@@ -6,9 +6,11 @@ import { Camera, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/layout/app-shell'
 import { Button } from '@/components/ui/button'
+import { DatePicker } from '@/components/ui/date-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { LocationSelect } from '@/components/ui/location-select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ME_KEY, useAuth } from '@/lib/auth'
 import { useMyIdCheck } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
@@ -104,10 +106,14 @@ function VerifyIdForm({ askPlace, onSent }: { askPlace: boolean; onSent: () => P
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="id-type">{t('ID type')}</Label>
-        <select id="id-type" value={idType} onChange={(e) => setIdType(e.target.value as IdType)} className="h-11 rounded-xl border border-border bg-background px-3 text-sm">
-          <option value="" disabled>{t('Choose your ID')}</option>
-          {(Object.keys(ID_TYPE_LABELS) as IdType[]).map((type) => <option key={type} value={type}>{ID_TYPE_LABELS[type]}</option>)}
-        </select>
+        <Select value={idType || null} onValueChange={(type) => type && setIdType(type)}>
+          <SelectTrigger id="id-type" className="data-[size=default]:h-11">
+            <SelectValue>{idType ? ID_TYPE_LABELS[idType] : t('Choose your ID')}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {(Object.keys(ID_TYPE_LABELS) as IdType[]).map((type) => <SelectItem key={type} value={type}>{ID_TYPE_LABELS[type]}</SelectItem>)}
+          </SelectContent>
+        </Select>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="id-number">{t('ID number')}</Label>
@@ -115,7 +121,7 @@ function VerifyIdForm({ askPlace, onSent }: { askPlace: boolean; onSent: () => P
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="id-birth-date">{t('Birth date')}</Label>
-        <Input id="id-birth-date" type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="h-11" />
+        <DatePicker id="id-birth-date" max={new Date().toLocaleDateString('en-CA')} value={birthDate} placeholder={t('Choose your birth date')} onChange={setBirthDate} className="h-11" />
       </div>
       {askPlace ? (
         <div className="flex flex-col gap-1.5">

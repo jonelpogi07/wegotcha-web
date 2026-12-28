@@ -2364,4 +2364,5 @@ export const tl: Record<string, string> = {
   "Too easy to guess": "Madaling mahulaan",
   "Not easy to guess": "Hindi madaling mahulaan",
   "This password is too easy to guess. Try a few words together.": "Madaling mahulaan ang password na ito. Subukan ang ilang salitang magkakasama.",
+  "Choose your birth date": "Piliin ang araw ng kapanganakan mo",
 }

@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { ArrowDown, ArrowUp, Camera, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { staffPath } from '@/lib/staff'
+import { confirmDelete } from '@/components/confirm-host'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -101,7 +102,7 @@ export function ServiceDashboardPage() {
   }
 
   async function removeProfile() {
-    if (!provider || !window.confirm(t('Delete your provider profile and all service packages?'))) return
+    if (!provider || !await confirmDelete(t('Delete your provider profile and all service packages?'))) return
     try {
       await api.serviceProviders.remove(provider.id)
       await refreshAll()
@@ -139,7 +140,7 @@ export function ServiceDashboardPage() {
   }
 
   async function deletePackage(item: ServicePackageDTO) {
-    if (!provider || !window.confirm(t('Delete "{0}"?', item.name))) return
+    if (!provider || !await confirmDelete(t('Delete "{0}"?', item.name))) return
     try {
       await api.serviceProviders.removePackage(provider.id, item.id)
       await refreshAll()

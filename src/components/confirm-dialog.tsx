@@ -54,7 +54,7 @@ export function ConfirmDialog({
             {description ? <DialogDescription>{description}</DialogDescription> : null}
           </DialogHeader>
         </div>
-        <DialogFooter className="mt-0 flex-col-reverse gap-2 border-t bg-muted/30 p-4 sm:flex-row">
+        <DialogFooter className="mx-0 mt-0 mb-0 flex-col-reverse gap-2 border-t bg-muted/30 p-4 sm:flex-row">
           <Button
             type="button"
             variant="outline"

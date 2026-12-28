@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { PhotoField } from '@/components/photo-field'
+import { confirmDelete } from '@/components/confirm-host'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -31,7 +32,7 @@ export function MyGigsterServices() {
   }
 
   async function remove(service: GigsterServiceDTO) {
-    if (!window.confirm(t('Delete "{0}"?', service.name))) return
+    if (!await confirmDelete(t('Delete "{0}"?', service.name))) return
     setBusy(true)
     try {
       await api.users.removeGigsterService(service.id)

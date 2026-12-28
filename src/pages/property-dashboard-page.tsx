@@ -7,9 +7,11 @@ import { toast } from 'sonner'
 import { RoomBlocksSheet } from '@/components/property/room-blocks-sheet'
 import { staffPath } from '@/lib/staff'
 import { Link } from 'react-router'
+import { confirmDelete } from '@/components/confirm-host'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TimePicker } from '@/components/ui/time-picker'
 import { LocationSelect } from '@/components/ui/location-select'
 import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -36,7 +38,7 @@ export function PropertyDashboardPage() {
   useDocumentTitle(t('Property Dashboard'))
 
   async function remove(property: PropertyDTO) {
-    if (!window.confirm(t('Delete "{0}"? Upcoming bookings block this.', property.name))) return
+    if (!await confirmDelete(t('Delete "{0}"? Upcoming bookings block this.', property.name))) return
     try {
       await api.properties.remove(property.id)
       await refreshAll()
@@ -164,7 +166,7 @@ function RoomsSection({ property, onChange }: { property: PropertyDTO; onChange:
   }
 
   async function removeRoom(room: RoomTypeDTO) {
-    if (!window.confirm(t('Delete "{0}"? Upcoming bookings block this.', room.name))) return
+    if (!await confirmDelete(t('Delete "{0}"? Upcoming bookings block this.', room.name))) return
     try {
       await api.properties.removeRoom(property.id, room.id)
       await onChange()
@@ -296,8 +298,8 @@ function PropertyEditor({
       <div className="flex flex-col gap-1.5"><Label htmlFor="property-location">{t('Barangay / City')}</Label><LocationSelect id="property-location" value={locationKey} onValueChange={setLocationKey} required /></div>
       <LocationPinPicker label={t('Property pin')} value={pin} onChange={setPin} height={200} />
       <div className="grid grid-cols-2 gap-2">
-        <div className="flex flex-col gap-1.5"><Label htmlFor="property-check-in">{t('Check-in time')}</Label><Input id="property-check-in" type="time" value={checkInTime} onChange={(e) => setCheckInTime(e.target.value)} /></div>
-        <div className="flex flex-col gap-1.5"><Label htmlFor="property-check-out">{t('Check-out time')}</Label><Input id="property-check-out" type="time" value={checkOutTime} onChange={(e) => setCheckOutTime(e.target.value)} /></div>
+        <div className="flex flex-col gap-1.5"><Label htmlFor="property-check-in">{t('Check-in time')}</Label><TimePicker id="property-check-in" label={t('Check-in time')} value={checkInTime} onChange={setCheckInTime} /></div>
+        <div className="flex flex-col gap-1.5"><Label htmlFor="property-check-out">{t('Check-out time')}</Label><TimePicker id="property-check-out" label={t('Check-out time')} value={checkOutTime} onChange={setCheckOutTime} /></div>
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t('Downpayment to hold the dates')}</legend>
