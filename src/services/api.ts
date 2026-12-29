@@ -271,6 +271,7 @@ const springBootApi: WegotchaApi = {
     review: (jobId, req) => data(http.post<ReviewDTO>(`/jobs/${jobId}/reviews`, req)),
     // The backend sends an empty body when you have not rated this job yet.
     myReview: (jobId) => data(http.get<ReviewDTO | ''>(`/jobs/${jobId}/reviews/mine`)).then((r) => r || null),
+    gigster: (id: number) => data(http.get<import('@/types').NearbyGigsterDTO>(`/jobs/gigsters/${id}`)),
     searchNearbyGigsters: (req: SearchNearbyGigstersRequest) =>
       data(http.post<{ gigsters: import('@/types').NearbyGigsterDTO[]; count: number }>('/jobs/search-nearby-gigsters', req)),
   },

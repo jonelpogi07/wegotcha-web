@@ -33,7 +33,21 @@ test('a shared gig shows its title, pay, barangay and first photo, and nothing p
 
 test('links to a gig, store, service and stay all reach the card, an edit page does not', () => {
   const { rewrites } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
-  assert.equal(rewrites[0].source, '/:kind(merchants|services|properties|jobs)/:id(\\d+)')
+  assert.equal(rewrites[0].source, '/:kind(merchants|services|properties|jobs|gigsters)/:id(\\d+)')
+})
+
+test('a shared gigster shows name, rating, services and town, never the barangay or their own words', () => {
+  const gigster = { fullName: 'Ana Cruz', avatarUrl: null, bio: 'call 09171234567', barangay: 'Anupul', city: 'Bamban, Tarlac', ratingAverage: 4.86, ratingCount: 7,
+    services: [{ name: 'Music remix', rate: 800, image: 'https://res.cloudinary.com/x/image/upload/v1/s.png' }, { name: 'Dance lessons', rate: 1500 }, { name: 'C', rate: 1 }, { name: 'D', rate: 1 }] }
+  const html = previewHtml('gigsters', '7', gigster)
+  assert.match(html, /og:title" content="Ana Cruz on wegotcha"/)
+  assert.match(html, /og:description" content="★ 4\.9 \(7\) · Music remix, Dance lessons, C · Bamban, Tarlac"/)
+  assert.match(html, /og:image" content="[^"]*\/v1\/s\.png"/)
+  assert.match(html, /og:url" content="https:\/\/wegotcha\.vercel\.app\/gigsters\/7"/)
+  assert.doesNotMatch(html, /Anupul|0917/)
+  assert.match(previewHtml('gigsters', '7', { ...gigster, avatarUrl: 'https://res.cloudinary.com/x/image/upload/v1/me.png' }), /c_fill,g_auto,w_1200[^"]*\/me\.png/)
+  assert.match(previewHtml('gigsters', '7', { ...gigster, ratingCount: 0, services: [] }), /og:description" content="Bamban, Tarlac"/)
+  assert.match(previewHtml('gigsters', '7', null), /For everything you need, wegotcha!/)
 })
 
 test('a hidden or missing place gets the general card, and a bad link is refused', async () => {

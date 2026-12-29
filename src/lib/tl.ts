@@ -2373,4 +2373,5 @@ export const tl: Record<string, string> = {
   "This is how clients see you in Gigsters. Tap your card to see your full profile.": "Ganito ka nakikita ng mga client sa Gigsters. I-tap ang card mo para makita ang buong profile.",
   "Clients find you through your business, so you are not in the Gigsters list.": "Sa negosyo mo ka nahahanap ng mga client, kaya wala ka sa listahan ng Gigsters.",
   "Edit my services and photos": "I-edit ang mga service at photo ko",
+  "This profile is not available.": "Hindi available ang profile na ito.",
 }

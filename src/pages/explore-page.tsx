@@ -15,18 +15,17 @@ import { Button } from '@/components/ui/button'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useJobSearch, useMyJobs, useNearbyGigsters, useRefreshAll, useRefreshFeeds, useBrowseRevalidate, useMerchants, useServiceProviders, useProperties } from '@/hooks/use-api'
-import { formatPay, formatSchedule, CATEGORY_LABELS, MERCHANT_CATEGORIES, MERCHANT_CATEGORY_LABELS, SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS, PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from '@/lib/format'
-import { cn, initials } from '@/lib/utils'
+import { useJobSearch, useNearbyGigsters, useRefreshFeeds, useBrowseRevalidate, useMerchants, useServiceProviders, useProperties } from '@/hooks/use-api'
+import { CATEGORY_LABELS, MERCHANT_CATEGORIES, MERCHANT_CATEGORY_LABELS, SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS, PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { NearestChip, ToggleChip } from '@/components/location/nearest-chip'
 import { toggleUrgent, urgentOnly } from '@/lib/urgent'
 import { AreaCard } from '@/components/explore/area-card'
 import { areaCard, countLabel, isNear, nothingChosen } from '@/lib/area'
-import { gigPlace, homeOf, nearestFirst, pinKm, withinKm } from '@/lib/geo'
+import { homeOf, nearestFirst, pinKm, withinKm } from '@/lib/geo'
 import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
-import type { JobCategory, ApplicationDTO, JobPostDTO, NearbyGigsterDTO, MerchantCategory, RiderPaymentMethod, ServiceCategory } from '@/types'
-import { UrgencyBadge } from '@/components/badges'
+import type { JobCategory, JobPostDTO, NearbyGigsterDTO, MerchantCategory, RiderPaymentMethod, ServiceCategory } from '@/types'
 import { GigsterSetupCard } from '@/components/gigster/gigster-setup'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { MerchantCard } from '@/components/merchant/merchant-card'
@@ -34,6 +33,7 @@ import { MerchantCardSkeleton } from '@/components/merchant/merchant-card-skelet
 import { ServiceCard } from '@/components/service/service-card'
 import { GigsterCard } from '@/components/gigster/gigster-card'
 import { GigsterDetailSheet } from '@/components/gigster/gigster-detail-sheet'
+import { InviteGigsterModal } from '@/components/gigster/invite-gigster-modal'
 import { ServiceCardSkeleton } from '@/components/service/service-card-skeleton'
 import { PropertyCard } from '@/components/property/property-card'
 import { PropertyCardSkeleton } from '@/components/property/property-card-skeleton'
@@ -51,9 +51,7 @@ import {
   type ExploreTabIntent,
 } from '@/lib/explore-search'
 import { matchesGigsterFilters } from '@/lib/gigster-filters'
-import { isPastDue } from '@/lib/gig-time'
 import { getManilaDateTimeParts } from '@/lib/date-time'
-import { usePostJobModal } from '@/context/PostJobModalContext'
 import { PullToRefresh } from '@/components/ui/pull-to-refresh'
 import { ExplorePillToggle } from '@/components/explore/explore-pill-toggle'
 import { ExploreMineView } from '@/components/explore/mine/explore-mine-view'
@@ -237,7 +235,6 @@ function CatalogCategoryPills<Category extends string>({
 
 export function ExplorePage() {
   const { user, isAuthenticated } = useAuth()
-  const { open: openPostJob } = usePostJobModal()
   const { data: systemSettings } = useSystemSettings()
   const [searchParams, setSearchParams] = useSearchParams()
   const [tab, setTab] = useState<ExploreTab>(() => {
@@ -403,15 +400,7 @@ export function ExplorePage() {
   const [inviteTargetGigster, setInviteTargetGigster] = useState<NearbyGigsterDTO | null>(null)
   const [detailGigster, setDetailGigster] = useState<NearbyGigsterDTO | null>(null)
   const [detailServiceId, setDetailServiceId] = useState<number | undefined>()
-  const [invitingGigId, setInvitingGigId] = useState<number | null>(null)
-  const [appsByGig, setAppsByGig] = useState<Record<number, ApplicationDTO[]>>({})
 
-  const { data: myJobsData } = useMyJobs()
-  // Past-due scheduled gigs can't be done any more, so nobody should be invited to them.
-  // A direct booking already belongs to one gigster, so it is not a gig to invite others to.
-  const openGigs = useMemo(() => myJobsData?.content.filter((j) =>
-    j.status === 'OPEN' && j.visibility !== 'DIRECT' && !isPastDue(j, new Date())) ?? [], [myJobsData])
-  const refreshAll = useRefreshAll()
   const refreshFeeds = useRefreshFeeds()
   useBrowseRevalidate()
 
@@ -747,24 +736,6 @@ export function ExplorePage() {
     (Boolean(searchQuery) && !['exact', 'closest'].includes(providerSearchResults.mode) ? serviceFallbackError : undefined)
   const servicesNotice = getSearchNotice(providerSearchResults.mode, deferredQuery, 'services')
 
-  useEffect(() => {
-    if (!inviteTargetGigster) {
-      setAppsByGig({})
-      return
-    }
-    let cancelled = false
-    Promise.all(openGigs
-      .filter((gig) => gig.sourceType === 'SERVICE' || gig.isScreened)
-      .map(async (gig) => [gig.id, await api.jobs.applications(gig.id)] as const)).then((results) => {
-      if (cancelled) return
-      const map: Record<number, ApplicationDTO[]> = {}
-      for (const [id, page] of results) map[id] = page.content
-setAppsByGig(map)
-     }).catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [inviteTargetGigster, openGigs])
   const jobSearchResults = useMemo(() => filterAndRankSearchResults(
     mergeSearchResults(data?.content ?? [], moreGigs, jobCandidateData?.content ?? []),
     searchQuery,
@@ -925,30 +896,6 @@ setAppsByGig(map)
     (id !== 'orders' || (systemSettings?.ridersEnabled !== false && showOrdersTab)) &&
     (id !== 'properties' || systemSettings?.propertiesEnabled !== false),
   )
-
-  async function handleInvite(gigId: number) {
-    if (!inviteTargetGigster) return
-    setInvitingGigId(gigId)
-    try {
-      await api.jobs.inviteGigsterToGig(gigId, {
-        id: inviteTargetGigster.id,
-        name: inviteTargetGigster.fullName,
-        avatarInitials: initials(inviteTargetGigster.fullName),
-        rating: inviteTargetGigster.ratingAverage,
-        completedGigs: inviteTargetGigster.completedGigs,
-        barangay: inviteTargetGigster.barangay,
-        skills: inviteTargetGigster.skills as JobCategory[],
-        phone: undefined,
-      })
-      toast.success(t('Invitation sent to {0}!', inviteTargetGigster.fullName))
-      setInviteTargetGigster(null)
-      await refreshAll()
-    } catch (e) {
-      toast.error(t('Could not send invitation'), { description: e instanceof Error ? e.message : t('Please try again.') })
-    } finally {
-      setInvitingGigId(null)
-    }
-  }
 
   // Facebook-style header: the upper header slides away while scrolling down and
   // returns only back at the top of the feed; the mode switcher stays pinned.
@@ -1726,96 +1673,7 @@ setAppsByGig(map)
         />
       )}
 
-      {inviteTargetGigster && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="invite-modal-title">
-          <div className="w-full max-w-md rounded-2xl bg-card p-5 shadow-xl">
-            <div className="flex items-center justify-between">
-              <h2 id="invite-modal-title" className="text-lg font-bold">
-                {t('Invite {0} to a Gig', inviteTargetGigster.fullName)}
-              </h2>
-              <button
-                type="button"
-                className="text-muted-foreground hover:text-foreground"
-                onClick={() => setInviteTargetGigster(null)}
-                aria-label={t('Close modal')}
-              >
-                <X className="size-5" aria-hidden="true" />
-              </button>
-            </div>
-            {openGigs.length === 0 ? (
-              <div className="mt-4 flex flex-col items-center gap-3 text-center text-sm text-muted-foreground">
-                <p>{t('You don\'t have any open gigs to invite this gigster to.')}</p>
-                <Button
-                  className="mt-2"
-                  onClick={() => {
-                    setInviteTargetGigster(null)
-                    openPostJob()
-                  }}
-                >
-                  {t('Post a Gig')}
-                </Button>
-              </div>
-            ) : (
-              <ul className="mt-4 max-h-60 overflow-y-auto flex flex-col gap-2">
-                {openGigs.map((gig) => {
-                  const apps = appsByGig[gig.id] ?? []
-                  const norm = (s?: string | null) => s?.trim().toLowerCase()
-                  const match = apps.find((app) => {
-                    const st = app.status.toLowerCase()
-                    if (!['invited', 'pending', 'screening', 'accepted'].includes(st)) return false
-                    return (
-                      app.applicant.id === inviteTargetGigster?.id ||
-                      norm(app.applicant.fullName) === norm(inviteTargetGigster?.fullName ?? '')
-                    )
-                  })
-                  const already = !!match
-                  const badge = match
-                    ? match.status.toLowerCase() === 'invited'
-                      ? t('Already Invited')
-                      : t('Already Applied')
-                    : null
-                  return (
-                    <li key={gig.id}>
-                      <button
-                        type="button"
-                        className={cn(
-                          'w-full text-left rounded-xl border border-border bg-background p-3 hover:bg-secondary/50 transition disabled:opacity-50 disabled:cursor-not-allowed',
-                          already && 'pointer-events-none opacity-60',
-                        )}
-                        onClick={() => handleInvite(gig.id)}
-                        disabled={invitingGigId === gig.id || already}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="font-semibold truncate">{gig.title}</p>
-                            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                              <span className="font-bold text-success-ink">{formatPay(gig.amount, gig.compensationType)}</span>
-                              <UrgencyBadge timing={gig.timing} />
-                              <span>{gig.landmark || gigPlace({ hasPlace: gig.hasPlace })}</span>
-                              <span>{formatSchedule(gig)}</span>
-                            </div>
-                          </div>
-                          <div className="flex flex-col items-end gap-1">
-                            {badge ? (
-                              <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground">{badge}</span>
-                            ) : null}
-                            {invitingGigId === gig.id && (
-                              <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)]">
-                                <span className="size-3.5 animate-spin rounded-full border-2 border-[var(--accent-ink)] border-t-transparent" aria-hidden="true" />
-                                {t('Inviting...')}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </div>
-        </div>
-      )}
+      {inviteTargetGigster ? <InviteGigsterModal gigster={inviteTargetGigster} onClose={() => setInviteTargetGigster(null)} /> : null}
 
     </PullToRefresh>
     {/* Outside, so a drag in the form does not refresh the list. */}

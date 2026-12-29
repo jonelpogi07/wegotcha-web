@@ -15,6 +15,7 @@ const AdminPage = lazy(() => import('@/pages/admin-page').then((m) => ({ default
 const ChatPage = lazy(() => import('@/pages/chat-page').then((m) => ({ default: m.ChatPage })))
 const JobDetailsPage = lazy(() => import('@/pages/job-details-page').then((m) => ({ default: m.JobDetailsPage })))
 const LoginPage = lazy(() => import('@/pages/login-page').then((m) => ({ default: m.LoginPage })))
+const GigsterPage = lazy(() => import('@/pages/gigster-page').then((m) => ({ default: m.GigsterPage })))
 const MerchantDetailPage = lazy(() => import('@/pages/merchant-detail-page').then((m) => ({ default: m.MerchantDetailPage })))
 const MerchantDashboardPage = lazy(() => import('@/pages/merchant-dashboard-page').then((m) => ({ default: m.MerchantDashboardPage })))
 const MessagesPage = lazy(() => import('@/pages/messages-page').then((m) => ({ default: m.MessagesPage })))
@@ -63,6 +64,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
       { index: true, element: <Navigate to="/explore" replace /> },
       { path: '/orders/:id', element: <RequireAuth title={t('Log in to see your order')}><MerchantOrderPage /></RequireAuth> },
       { path: '/rider', element: <Navigate to="/explore?tab=orders" replace /> },
+      { path: '/gigsters/:id', element: <NonAdminOnly><GigsterPage /></NonAdminOnly> },
       { path: '/merchants/:id', element: <NonAdminOnly><MerchantDetailPage /></NonAdminOnly> },
       { path: '/services/:id', element: <NonAdminOnly><ServiceDetailPage /></NonAdminOnly> },
       { path: '/properties/:id', element: <NonAdminOnly><PropertyDetailPage /></NonAdminOnly> },

@@ -36,7 +36,7 @@ import { hasGoogleAnswer } from '@/lib/google'
 import { EditProfileDialog } from '@/components/edit-profile-dialog'
 import { useHideTutorialButtons } from '@/components/feature-tutorial-modal'
 import { EarningsSection } from '@/components/earnings-section'
-import { GigsterPreview } from '@/components/gigster/gigster-preview'
+import { GigsterPreview, ShareMyCard } from '@/components/gigster/gigster-preview'
 import { GigsterSetupCard } from '@/components/gigster/gigster-setup'
 import { MyGigsterServices } from '@/components/gigster/my-gigster-services'
 import { GcashAccountForm } from '@/components/gcash-account'
@@ -85,7 +85,7 @@ export function ProfileSectionPage() {
 
   return (
     <>
-      <PageHeader title={title} backTo={params.get('kind') === 'DELIVERY' ? '/explore?tab=orders&pill=mine' : '/profile'} />
+      <PageHeader title={title} backTo={params.get('kind') === 'DELIVERY' ? '/explore?tab=orders&pill=mine' : '/profile'} action={preview && user && row ? <ShareMyCard user={user} /> : undefined} />
       <RequireAuth title={section === 'invite' ? t('Sign up to use your code') : t('Log in to view your profile')}>
         {!user ? null : row ? (
           <div className="flex flex-col gap-4 px-4 pt-4 pb-6">

@@ -109,7 +109,7 @@ export function BookGigsterModal({
         ) : (
           <div className="space-y-4 p-5 text-center">
             <p className="text-sm text-muted-foreground">{t('Log in to book this gigster.')}</p>
-            <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants({ variant: 'pill', size: null }), 'w-full')}>{t('Log in to continue')}</Link>
+            <Link to={loginHref(`/gigsters/${gigster.id}`)} className={cn(buttonVariants({ variant: 'pill', size: null }), 'w-full')}>{t('Log in to continue')}</Link>
           </div>
         )}
       </BottomSheetModal>

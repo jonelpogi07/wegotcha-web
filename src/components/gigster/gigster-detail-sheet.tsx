@@ -7,6 +7,7 @@ import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
 import { PhotoPager } from '@/components/photo-pager'
+import { ShareButton } from '@/components/listing-actions'
 import { UserAvatar } from '@/components/user-avatar'
 import { BookGigsterModal } from '@/components/gigster/book-gigster-modal'
 import { ListingReviews } from '@/components/listing-reviews'
@@ -25,6 +26,7 @@ export function GigsterDetailSheet({
   onClose,
   onInvite,
   preview = false,
+  page = false,
 }: {
   gigster: NearbyGigsterDTO
   /** The service whose photo was tapped: the profile scrolls to it. */
@@ -34,6 +36,8 @@ export function GigsterDetailSheet({
   onInvite?: (gigster: NearbyGigsterDTO) => void
   /** My own card: looks the same, but nobody can be booked or invited from it. */
   preview?: boolean
+  /** Opened by its own link: the same profile without the sheet around it. */
+  page?: boolean
 }) {
   const [bookingId, setBookingId] = useState<number | null>(null)
   const [lightbox, setLightbox] = useState<{ items: LightboxItem[]; index: number } | null>(null)
@@ -61,10 +65,8 @@ export function GigsterDetailSheet({
     </div>
   )
 
-  return (
-    <>
-      <BottomSheetModal isOpen onClose={onClose} title={gigster.fullName}>
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+  const body = (
+        <div className={cn('space-y-4 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]', !page && 'min-h-0 flex-1 overflow-y-auto overscroll-contain')}>
           <section className="space-y-3">
             <div className="flex items-center gap-3">
               <UserAvatar user={gigster} className="size-24 text-2xl" />
@@ -81,17 +83,20 @@ export function GigsterDetailSheet({
               {gigster.bio ? <p className="text-sm leading-relaxed">{gigster.bio}</p> : null}
               {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}
             </div>
+            <div className="flex items-center gap-1">
             {onInvite ? (
-              <Button variant="pillSoft" size={null} className="w-full gap-1.5" disabled={preview} onClick={() => onInvite(gigster)}>
+              <Button variant="pillSoft" size={null} className="min-w-0 flex-1 gap-1.5" disabled={preview} onClick={() => onInvite(gigster)}>
                 <UserPlus aria-hidden="true" />
                 {t('Invite to Gig')}
               </Button>
             ) : (
-              <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants({ variant: 'pillSoft', size: null }), 'w-full gap-1.5')}>
+              <Link to={loginHref(`/gigsters/${gigster.id}`)} className={cn(buttonVariants({ variant: 'pillSoft', size: null }), 'min-w-0 flex-1 gap-1.5')}>
                 <UserPlus aria-hidden="true" />
                 {t('Log in to Invite')}
               </Link>
             )}
+            <ShareButton path={`/gigsters/${gigster.id}`} name={gigster.fullName} />
+            </div>
           </section>
 
           {services.length ? (
@@ -179,7 +184,11 @@ export function GigsterDetailSheet({
             </div>
           ) : null}
         </div>
-      </BottomSheetModal>
+  )
+
+  return (
+    <>
+      {page ? body : <BottomSheetModal isOpen onClose={onClose} title={gigster.fullName}>{body}</BottomSheetModal>}
       <ReportTargetSheet
         open={reporting}
         onClose={() => setReporting(false)}

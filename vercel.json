@@ -14,7 +14,7 @@
   ],
   "rewrites": [
     {
-      "source": "/:kind(merchants|services|properties|jobs)/:id(\\d+)",
+      "source": "/:kind(merchants|services|properties|jobs|gigsters)/:id(\\d+)",
       "has": [
         {
           "type": "header",

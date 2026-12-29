@@ -8,6 +8,7 @@ import { GigsterCard } from '@/components/gigster/gigster-card'
 import { GigsterDetailSheet } from '@/components/gigster/gigster-detail-sheet'
 import { GigsterSetupCard } from '@/components/gigster/gigster-setup'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { ShareButton } from '@/components/listing-actions'
 import { useMyGigsterServices, useMyMerchant, useMyServiceProvider } from '@/hooks/use-api'
 import { gigsterPreview, listedAsGigster } from '@/lib/gigster-preview'
 import { cn } from '@/lib/utils'
@@ -25,6 +26,13 @@ function BusinessLink({ to, title, name }: { to: string; title: string; name: st
       <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
     </Link>
   )
+}
+
+/** Share in the page header. Only for people whose link opens: business owners share their store or service page. */
+export function ShareMyCard({ user }: { user: UserDTO }) {
+  const { data: merchant } = useMyMerchant()
+  const { data: provider } = useMyServiceProvider()
+  return listedAsGigster({ merchant, provider }) ? <ShareButton path={`/gigsters/${user.id}`} name={user.fullName} /> : null
 }
 
 /** My own card and profile, as clients see them in Gigsters. */

@@ -49,3 +49,13 @@ test('while a business check is loading or failed, the page makes no claim about
   assert.equal(listedAsGigster({ merchant: { id: 1 }, provider: undefined }), false)
   assert.match(read('src/components/gigster/gigster-preview.tsx'), /Could not load this page/)
 })
+
+test('a gigster has a page with a link, and people can share it', () => {
+  assert.match(read('src/App.tsx'), /path: '\/gigsters\/:id'/)
+  const sheet = read('src/components/gigster/gigster-detail-sheet.tsx')
+  assert.match(sheet, /<ShareButton path=\{`\/gigsters\/\$\{gigster\.id\}`\}/)
+  assert.match(sheet, /loginHref\(`\/gigsters\/\$\{gigster\.id\}`\)/)
+  assert.match(read('src/pages/gigster-page.tsx'), /<GigsterDetailSheet page[\s\S]*<InviteGigsterModal/)
+  assert.match(read('src/pages/explore-page.tsx'), /<InviteGigsterModal/)
+  assert.match(read('src/pages/profile-section-page.tsx'), /<ShareMyCard/)
+})
