@@ -1,4 +1,5 @@
 import { buttonVariants } from '@/components/ui/button'
+import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { navigationUrls } from '@/lib/navigate-links'
 import { t } from '@/lib/t'
 import { cn } from '@/lib/utils'
@@ -20,15 +21,30 @@ function Directions({ to, noPin }: { to: { lat: number; lng: number } | null | u
   if (!to) {
     return <p className="rounded-xl bg-secondary px-3 py-2 text-xs text-muted-foreground">{noPin}</p>
   }
-  const nav = navigationUrls(to)
-  const link = cn(buttonVariants({ variant: 'outline' }), 'h-11 font-bold')
   return (
     <div className="flex flex-col gap-1">
       <p className="text-xs font-semibold text-muted-foreground">{t('Get directions')}</p>
-      <div className="grid grid-cols-2 gap-2">
-        <a href={nav.googleMaps} target="_blank" rel="noreferrer" className={link}>{t('Google Maps')}</a>
-        <a href={nav.waze} target="_blank" rel="noreferrer" className={link}>{t('Waze')}</a>
-      </div>
+      <MapLinks to={to} />
+    </div>
+  )
+}
+
+/** The same choice in a pop-up, for a card with one Directions button. */
+export function DirectionsSheet({ to, open, onClose }: { to: { lat: number; lng: number }; open: boolean; onClose: () => void }) {
+  return (
+    <BottomSheetModal isOpen={open} onClose={onClose} title={t('Get directions')}>
+      <div className="p-4"><MapLinks to={to} /></div>
+    </BottomSheetModal>
+  )
+}
+
+function MapLinks({ to }: { to: { lat: number; lng: number } }) {
+  const nav = navigationUrls(to)
+  const link = cn(buttonVariants({ variant: 'outline' }), 'h-11 font-bold')
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <a href={nav.googleMaps} target="_blank" rel="noreferrer" className={link}>{t('Google Maps')}</a>
+      <a href={nav.waze} target="_blank" rel="noreferrer" className={link}>{t('Waze')}</a>
     </div>
   )
 }

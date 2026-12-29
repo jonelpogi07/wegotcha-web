@@ -68,6 +68,19 @@ export function gigCover(job: JobPostDTO): GigCoverContent {
   return usesCardColor(job) ? { kind: 'color', color: cardColor(job.cardColor, job.category), design: cardDesign(job.cardDesign) } : { kind: 'none' }
 }
 
+/** The same for the person's own lists, where a booking shows the service they booked instead of a plain title. */
+export function listCover(job: JobPostDTO): GigCoverContent {
+  const cover = gigCover(job)
+  if (cover.kind !== 'none') return cover
+  return job.booked?.photo ? { kind: 'photos', photos: [job.booked.photo] } : { kind: 'color', color: cardColor(null, job.category), design: 'PAPER' }
+}
+
+/** What was booked, without the name: that stands beside the photo of the person. */
+export function listTitle(job: JobPostDTO): string {
+  const booked = job.targetGigsterId || job.targetProviderId ? job.orderItems?.map((i) => i.productName).join(', ') : ''
+  return booked || job.title
+}
+
 /** Longer titles get smaller letters. */
 export function coverTitleSize(title: string): 26 | 20 | 17 {
   return title.length <= 40 ? 26 : title.length <= 90 ? 20 : 17

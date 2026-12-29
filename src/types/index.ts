@@ -216,6 +216,8 @@ export interface JobPostDTO {
   targetProviderId?: number | null
   /** Set on a direct booking made from a gigster's service list. */
   targetGigsterId?: number | null
+  /** Who and what a direct booking is for, in my own lists. The number comes only to the client, while the work is on. */
+  booked?: { name: string; avatarUrl: string | null; photo: string | null; phone: string | null } | null
   orderItems?: OrderItemDTO[]
   itemSubtotal?: number
   serviceFee?: number

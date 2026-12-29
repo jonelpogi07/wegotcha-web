@@ -1,6 +1,8 @@
 /** Tagalog for the texts passed to t(). A text that reads the same in Tagalog maps to itself. */
 export const tl: Record<string, string> = {
+  "Booked you": "Nag-book sa iyo",
   "Design and color": "Disenyo at kulay",
+  "Directions": "Direksyon",
   "Discard this gig?": "Itapon ang gig na ito?",
   "Discard": "Itapon",
   "Enter the pay, check the place, and choose the day. Your home place is filled in for you. Payment method and pay per hour are under “More”.": "Ilagay ang bayad, tingnan ang lugar, at pumili ng araw. Nakalagay na ang lugar ng bahay mo. Nasa “Iba pa” ang paraan ng bayad at bayad kada oras.",
@@ -29,6 +31,7 @@ export const tl: Record<string, string> = {
   "This is how your gig will look.": "Ganito ang magiging itsura ng gig mo.",
   "Type what you need done, or tap “Say it”. We pick the category from your words, and you can change it.": "I-type ang kailangan mo, o i-tap ang “Sabihin”. Pipiliin namin ang kategorya mula sa sinabi mo, at puwede mo itong palitan.",
   "What you typed and added will be removed.": "Mawawala ang mga isinulat at idinagdag mo.",
+  "You booked": "Binook mo",
   "{0} of {1}": "{0} sa {1}",
   "Add more details": "Magdagdag ng detalye",
   "{0} near you": "{0} malapit sa iyo",
@@ -88,7 +91,6 @@ export const tl: Record<string, string> = {
   "1 order": "1 order",
   "4-digit PIN": "4-digit na PIN",
   "6-digit code": "6-digit na code",
-  "A client": "Isang client",
   "A motorcycle needs a plate number": "Kailangan ng plate number ang motorsiklo",
   "A quick guide to applying and tracking your pitch.": "Maikling gabay sa pag-apply at pagsubaybay sa pitch mo.",
   "A quick guide to creating and publishing your gig.": "Maikling gabay sa paggawa at pag-post ng gig mo.",
@@ -2296,7 +2298,6 @@ export const tl: Record<string, string> = {
   "{0} after both your IDs are approved and your friend finishes a first order, gig or stay with someone else.": "{0} kapag na-approve na ang ID ninyong dalawa at natapos ng kaibigan mo ang unang order, gig o stay kasama ang ibang tao.",
   "{0} applicant{1}": "{0} applicant{1}",
   "{0} at {1} (was {2}). {3}": "{0} sa {1} (dating {2}). {3}",
-  "{0} booked you.": "Binook ka ni {0}.",
   "{0} booked {1}.": "Binook ni {0} {1}.",
   "{0} completed": "{0} natapos",
   "{0} completed. Great work!": "{0} natapos. Ang galing!",

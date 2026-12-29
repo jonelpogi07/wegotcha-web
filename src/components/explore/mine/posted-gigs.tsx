@@ -25,6 +25,7 @@ import type { ApplicationDTO, JobPostDTO, UserSummaryDTO } from '@/types'
 import { usePostJobModal } from '@/context/PostJobModalContext'
 import { Loading, Empty } from '@/components/explore/mine/shared'
 import { MyOrders } from '@/components/explore/mine/my-orders'
+import { BookingSummary, ContactRow } from '@/components/explore/mine/booking-card-parts'
 import { ApplicantRow } from '@/components/explore/mine/applicant-row'
 
 export function PostedGigs({ include, emptyTitle, emptyBody, cta, to, showOrders = false }: {
@@ -259,7 +260,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
         disabled={cancelling}
       >
         <X className="size-4" />
-        {isDirectService ? t('Cancel booking') : t('Cancel Gig')}
+        {isDirect ? t('Cancel booking') : t('Cancel Gig')}
       </Button>
       <p className="text-xs leading-relaxed text-muted-foreground">{cancelGigNote(job)}</p>
     </div>
@@ -292,24 +293,39 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
         )}
       </div>
 
-      {/* The same picture or color other people see in the feed. */}
-      <Link to={`/jobs/${job.id}`} className="block outline-none hover:text-[var(--accent-ink)] focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50">
-        <GigCover job={job} />
-        {cover === 'color' ? null : (
-          <h3 className={cn('px-4 text-lg leading-snug font-bold [overflow-wrap:anywhere]', cover === 'photos' && 'pt-3')}>{job.title}</h3>
-        )}
-      </Link>
-      <div className={cn('px-4 pb-3.5', cover === 'color' ? 'pt-3' : 'pt-1.5')}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="text-xl leading-tight font-extrabold tracking-tight text-success-ink">{formatPay(job.amount, job.compensationType)}</span>
-          {job.isNegotiable && <NegotiableBadge />}
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="size-3" aria-hidden="true" />
-            {job.landmark || gigPlace({ hasPlace: job.hasPlace })}
-          </span>
-          <span>{formatSchedule(job)}</span>
-        </div>
-      </div>
+      {isDirect ? (
+        <>
+          <BookingSummary
+            job={job}
+            label={t('You booked')}
+            person={job.booked ? { id: job.targetGigsterId ?? job.targetProviderId ?? 0, fullName: job.booked.name, avatarUrl: job.booked.avatarUrl } : null}
+            place={job.landmark || gigPlace({ hasPlace: job.hasPlace })}
+            negotiable={Boolean(job.isNegotiable)}
+          />
+          <ContactRow name={job.booked?.name ?? ''} phone={job.booked?.phone} chatId={inProgress || completed ? job.acceptedApplicationId : null} />
+        </>
+      ) : (
+        <>
+          {/* The same picture or color other people see in the feed. */}
+          <Link to={`/jobs/${job.id}`} className="block outline-none hover:text-[var(--accent-ink)] focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50">
+            <GigCover job={job} />
+            {cover === 'color' ? null : (
+              <h3 className={cn('px-4 text-lg leading-snug font-bold [overflow-wrap:anywhere]', cover === 'photos' && 'pt-3')}>{job.title}</h3>
+            )}
+          </Link>
+          <div className={cn('px-4 pb-3.5', cover === 'color' ? 'pt-3' : 'pt-1.5')}>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              <span className="text-xl leading-tight font-extrabold tracking-tight text-success-ink">{formatPay(job.amount, job.compensationType)}</span>
+              {job.isNegotiable && <NegotiableBadge />}
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="size-3" aria-hidden="true" />
+                {job.landmark || gigPlace({ hasPlace: job.hasPlace })}
+              </span>
+              <span>{formatSchedule(job)}</span>
+            </div>
+          </div>
+        </>
+      )}
 
       <button
         type="button"
@@ -319,7 +335,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
         className="flex w-full items-center justify-between border-t border-border bg-secondary/50 px-4 py-3 text-sm font-semibold hover:bg-secondary"
       >
         <span>
-          {isDirect ? worker : job.status === 'OPEN'
+          {isDirect ? t('Details') : job.status === 'OPEN'
             ? t('{0} applicant{1}', applicantCount, applicantCount === 1 ? '' : 's')
             : inProgress
               ? t('Accepted applicant')

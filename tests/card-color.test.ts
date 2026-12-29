@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CARD_COLORS, CARD_DESIGNS, cardColor, cardDesign, coverTitleSize, gigCover, usesCardColor } from '../src/lib/card-color.ts'
+import { CARD_COLORS, CARD_DESIGNS, cardColor, cardDesign, coverTitleSize, gigCover, listCover, listTitle, usesCardColor } from '../src/lib/card-color.ts'
 import { postAgainFields } from '../src/lib/post-again.ts'
 
 const gig = (over: object = {}) => ({ title: 'Math tutor', description: 'x', category: 'TUTORING_LESSONS', amount: 350, images: [], ...over }) as never
@@ -58,4 +58,17 @@ test('post again keeps the design and color', () => {
   assert.equal(postAgainFields(gig()).cardDesign, null)
   assert.equal(postAgainFields(gig({ cardColor: 'PINK' })).cardColor, 'PINK')
   assert.equal(postAgainFields(gig()).cardColor, null)
+})
+
+test('my own lists show the booked service: its photo, or its name on a color', () => {
+  const booking = (over: object = {}) => gig({ title: 'Mika Torres: House cleaning', category: 'CLEANING', targetGigsterId: 4, orderItems: [{ productName: 'House cleaning' }, { productName: 'Ironing' }], ...over })
+  assert.deepEqual(listCover(booking({ booked: { photo: 'mop' } })), { kind: 'photos', photos: ['mop'] })
+  for (const booked of [undefined, null, { photo: null }]) {
+    const cover = listCover(booking({ booked }))
+    assert.equal(cover.kind === 'color' && cover.color.id, 'TEAL')
+  }
+  assert.equal(listTitle(booking()), 'House cleaning, Ironing')
+  assert.equal(listTitle(booking({ orderItems: [] })), 'Mika Torres: House cleaning')
+  assert.equal(listTitle(gig({ title: 'Deliver lunch', sourceType: 'MERCHANT', orderItems: [{ productName: 'Pancit' }] })), 'Deliver lunch')
+  assert.deepEqual(listCover(gig({ images: ['a'] })), { kind: 'photos', photos: ['a'] })
 })

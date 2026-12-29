@@ -2,16 +2,14 @@ import { t } from '@/lib/t'
 import { WorkDirections } from '@/components/location/work-directions'
 import { CodeButton } from '@/components/arrival-code'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { ArrowRightLeft, Loader2, MessageCircle, Star, UserCheck, X } from 'lucide-react'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { ArrowRightLeft, Loader2, Star, UserCheck, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ApplicationStatusBadge, NegotiableBadge } from '@/components/badges'
-import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
+import { ApplicationStatusBadge } from '@/components/badges'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ReportNoShowModal } from '@/components/report-no-show-modal'
-import { UserAvatar } from '@/components/user-avatar'
 import { useMyApplications, useRefreshAll, useCrossTabRevalidation } from '@/hooks/use-api'
 import { canChat, contactShared } from '@/lib/application-access'
 import { APPLICATION_STATUS_LABELS, formatPay, timeAgo } from '@/lib/format'
@@ -22,6 +20,8 @@ import { api } from '@/services/api'
 import type { ApplicationDTO, ApplicationStatus } from '@/types'
 import { CounterOfferSheet, OfferNegotiationPanel, isMyTurn, isNegotiating } from '@/components/offer-negotiation'
 import { Loading, Empty } from '@/components/explore/mine/shared'
+import { BookingSummary, ContactRow } from '@/components/explore/mine/booking-card-parts'
+import { gigPlace } from '@/lib/geo'
 
 /** A direct gigster booking still awaiting the gigster's answer; the price may be countered. */
 const isBooking = (app: ApplicationDTO) => app.status === 'INVITED' && app.job?.targetGigsterId != null
@@ -137,29 +137,30 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
           // An invitation on a gig that is already over can no longer be answered.
           const open = !app.job || app.job.status === 'OPEN'
           const answering = open && (app.status === 'INVITED' || app.status === 'OFFERED')
+          const working = app.status === 'ACCEPTED' && app.job?.status === 'IN_PROGRESS'
           return (
           <li key={app.id}>
-            <article className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-              <div className="flex items-center justify-between gap-2">
+            <article className="overflow-hidden rounded-2xl border border-border bg-card">
+              <div className="flex items-center justify-between gap-2 px-4 py-3">
                 <ApplicationStatusBadge status={shownStatus(app.status, app.job?.status)} />
                 <span className="text-xs text-muted-foreground">{`${direct ? t('Booked') : t('Sent')} ${timeAgo(app.createdAt)}`}</span>
               </div>
               {app.job ? (
-                <>
-                   <div className="flex items-center gap-2">
-                      <Link to={`/jobs/${app.job.id}`} className="font-bold leading-snug hover:text-[var(--accent-ink)]">
-                        {app.job.title}
-                      </Link>
-                      {isBooking(app) && app.job.isNegotiable && <NegotiableBadge />}
-                    </div>
-                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <UserAvatar user={app.job.poster} className="size-5 text-[9px]" />
-                    <span className="truncate">{app.job.poster?.fullName ?? t('Client')}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-bold text-success-ink">{formatPay(app.job.amount, app.job.compensationType)}</span>
-                  </div>
-                </>
+                <BookingSummary
+                  job={app.job}
+                  label={direct ? t('Booked you') : t('Posted by')}
+                  person={app.job.poster}
+                  place={app.job.landmark || gigPlace(app.job)}
+                  negotiable={isBooking(app) && Boolean(app.job.isNegotiable)}
+                />
               ) : null}
+              <ContactRow
+                name={app.job?.poster?.fullName ?? t('Client')}
+                phone={contactShared(app.status) && app.job?.status !== 'COMPLETED' ? app.posterContact?.phoneNumber : null}
+                chatId={canChat(app.status) ? app.id : null}
+                to={working ? app.job?.location : null}
+              />
+              <div className="flex flex-col gap-3 border-t border-border p-4">
               {app.pitch && app.pitch !== 'Invited by client to apply for this gig.' ? (
                 <p className="rounded-lg bg-secondary px-3 py-2 text-sm text-muted-foreground italic">{`"${app.pitch}"`}</p>
               ) : null}
@@ -184,13 +185,11 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                      <Star className="size-4 fill-amber-400 text-amber-400" aria-hidden="true" />
                      {t('{0} completed. Great work!', direct ? t('Booking') : t('Gig'))}
                    </p>
-                 ) : (
-                   <ContactBar contact={app.posterContact ?? NO_CONTACT} name={app.job.poster?.fullName ?? t('Client')} />
-                 )
+                 ) : null
                ) : answering ? (
                  <>
                    <p className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
-                     {direct ? t('{0} booked you.', app.job?.poster?.fullName ?? t('A client')) : app.status === 'OFFERED' ? t('The client offered you this gig.') : t('The client invited you to apply.')}
+                     {direct ? t('Waiting for your answer') : app.status === 'OFFERED' ? t('The client offered you this gig.') : t('The client invited you to apply.')}
                    </p>
                    <p className="text-xs text-muted-foreground">
                      {direct
@@ -244,31 +243,19 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                      {t('Counter Offer')}
                    </Button>
                  ) : null}
-{app.job && app.status === 'ACCEPTED' && app.job.status === 'IN_PROGRESS' ? (
-                    <>
-                      {app.job.landmark ? <p className="text-xs text-muted-foreground">{t('Landmark: {0}', app.job.landmark)}</p> : null}
-                      <WorkDirections job={app.job} />
-                    </>
-                  ) : null}
+                  {/* With a pin, Directions is in the row above; without one this says to ask in chat. */}
+                  {app.job && working && !app.job.location ? <WorkDirections job={app.job} /> : null}
                   {app.job && app.status === 'ACCEPTED' && awaitingArrival(app.job) ? <CodeButton side="enter" kind="GIG" id={app.job.id} /> : null}
-{canChat(app.status) ? (
-                    <>
-                      <Link to={`/messages/${app.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>
-                        <MessageCircle aria-hidden="true" />
-                        {app.job ? t('Message {0}', (app.job.poster?.fullName ?? t('Client')).split(' ')[0]) : t('Message client')}
-                      </Link>
-                      {app.job?.status !== 'COMPLETED' && app.job?.status !== 'CANCELLED' ? (
-                        <Button
-                          variant="destructive"
-                          className="h-11 w-full font-bold"
-                          onClick={() => setCancelTarget(app)}
-                          disabled={cancellingId === app.id}
-                        >
-                          {cancellingId === app.id ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X className="size-4" />}
-                          {app.status === 'ACCEPTED' ? t('Withdraw from Gig') : withdrawLabel(app)}
-                        </Button>
-                      ) : null}
-                    </>
+                  {canChat(app.status) && app.job?.status !== 'COMPLETED' && app.job?.status !== 'CANCELLED' ? (
+                    <Button
+                      variant="destructive"
+                      className="h-11 w-full font-bold"
+                      onClick={() => setCancelTarget(app)}
+                      disabled={cancellingId === app.id}
+                    >
+                      {cancellingId === app.id ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X className="size-4" />}
+                      {app.status === 'ACCEPTED' ? t('Withdraw from Gig') : withdrawLabel(app)}
+                    </Button>
                   ) : null}
                   {!app.reportedByMe &&
                     app.status !== 'REJECTED' &&
@@ -290,6 +277,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                     </Button>
                   )}
                 </div>
+              </div>
             </article>
           </li>
           )
