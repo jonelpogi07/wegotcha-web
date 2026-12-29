@@ -357,7 +357,7 @@ export function useMyGigsterServices() {
 }
 
 export function useGigster(id: number) {
-  return useSWR(Number.isFinite(id) ? ['/jobs/gigsters/:id', id] : null, () => api.jobs.gigster(id))
+  return useSWR(Number.isFinite(id) ? ['/jobs/gigsters/:id', id] : null, () => api.gigsters.getById(id))
 }
 
 /** Nearby gigsters discoverable from the caller's current location (backend-backed). */

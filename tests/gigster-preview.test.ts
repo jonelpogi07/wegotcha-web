@@ -61,3 +61,8 @@ test('a gigster has a page with a link, and people can share it', () => {
   // Never "no open gigs" while they are still loading.
   assert.match(read('src/components/gigster/invite-gigster-modal.tsx'), /isLoading \? <BrandLoader/)
 })
+
+test('a visitor who is not logged in can read the reviews', () => {
+  assert.match(read('src/components/gigster/gigster-detail-sheet.tsx'), /\{gigster\.ratingCount > 0 \? <ListingReviews kind="gigsters"/)
+  assert.match(read('src/services/api.ts'), /\/jobs\/gigsters\/\$\{id\}\/reviews/)
+})

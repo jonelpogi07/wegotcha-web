@@ -152,7 +152,7 @@ export function GigsterDetailSheet({
               </p>
             </div>
           )}
-          {onInvite && gigster.ratingCount > 0 ? <ListingReviews kind="users" id={gigster.id} /> : null}
+          {gigster.ratingCount > 0 ? <ListingReviews kind="gigsters" id={gigster.id} /> : null}
           {onInvite && !preview ? (
             <div className="flex gap-2">
               <Button variant="destructive" className="h-11 flex-1" onClick={() => setReporting(true)}>

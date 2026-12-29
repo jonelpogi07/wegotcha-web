@@ -219,8 +219,11 @@ export interface WegotchaApi {
     /** POST /jobs/{id}/report-no-show (no body) */
     reportNoShow(id: number, report: NoShowReport): Promise<JobPostDTO>
     /** POST /jobs/search-nearby-gigsters */
-    gigster(id: number): Promise<SearchNearbyGigstersResponse['gigsters'][number]>
     searchNearbyGigsters(req: SearchNearbyGigstersRequest): Promise<SearchNearbyGigstersResponse>
+  }
+  gigsters: {
+    getById(id: number): Promise<SearchNearbyGigstersResponse['gigsters'][number]>
+    reviews(id: number): Promise<Page<ReviewDTO>>
   }
   merchants: {
     search(params: CatalogSearchParams): Promise<Page<MerchantDTO>>
