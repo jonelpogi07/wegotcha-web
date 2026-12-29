@@ -24,3 +24,10 @@ test('searching a new tab name opens that tab and shows everything in it', () =>
     assert.equal(searchTermForTab(word, intent!), '')
   }
 })
+
+test('the bottom tabs are Home, Notifications and Chats, and no text sends people to the old names', () => {
+  const bar = read('src/components/layout/app-shell.tsx')
+  for (const name of ["'Home'", "t('Notifications')", "t('Chats')"]) assert.ok(bar.includes(name), name)
+  assert.doesNotMatch(read('src/lib/help-faq.ts'), /\b(Explore|Inbox|Alerts)\b/)
+  assert.doesNotMatch(read('src/lib/tl.ts'), /\b(in|to|on|sa) (Explore|Inbox)\b/)
+})

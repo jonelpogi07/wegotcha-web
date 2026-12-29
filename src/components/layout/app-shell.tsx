@@ -2,14 +2,15 @@ import { t } from '@/lib/t'
 import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { countOffersAwaitingMe } from '@/lib/explore-pills'
 import { lazy, Suspense, useEffect, useRef } from 'react'
-import { ArrowLeft, Bell, Compass, MessageCircle, Plus, Shield, UserRound } from 'lucide-react'
+import { ArrowLeft, Bell, House, MessageCircle, Plus, Shield, UserRound } from 'lucide-react'
 import { BrandLoader } from '@/components/brand-loader'
 import { InstallPwaPrompt } from '@/components/InstallPwaPrompt'
-import { useActiveRiderJobs, useChatThreads, useMyApplications, useMyPartnerRider, usePushRefresh, useUnreadNotificationCount } from '@/hooks/use-api'
+import { useActiveRiderJobs, useChatThreads, useMyApplications, useMyPartnerRider, usePushRefresh, useRefreshFeeds, useUnreadNotificationCount } from '@/hooks/use-api'
 import { useRiderLocation } from '@/hooks/use-rider-location'
 import { useGoBack } from '@/hooks/use-go-back'
 import { canChat, isStayThread } from '@/lib/application-access'
 import { useAuth } from '@/lib/auth'
+import { UserAvatar } from '@/components/user-avatar'
 import { cn } from '@/lib/utils'
 import { loginHref } from '@/components/require-auth'
 import { PostJobModalProvider, usePostJobModal } from '@/context/PostJobModalContext'
@@ -29,10 +30,11 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/explore', label: t('Explore'), icon: Compass },
-  { to: '/notifications', label: t('Alerts'), icon: Bell },
+  // Stays English in Tagalog, like in other apps; t('Home') is the word for a house.
+  { to: '/explore', label: 'Home', icon: House },
+  { to: '/notifications', label: t('Notifications'), icon: Bell },
   { to: '/post-job', label: t('Post Gig'), icon: Plus, isCenter: true },
-  { to: '/messages', label: t('Inbox'), icon: MessageCircle },
+  { to: '/messages', label: t('Chats'), icon: MessageCircle },
   { to: '/profile', label: t('Profile'), icon: UserRound },
 ]
 
@@ -130,6 +132,7 @@ function PostJobModal() {
 function BottomNav() {
   const { user, isAuthenticated } = useAuth()
   usePushRefresh()
+  const refreshFeeds = useRefreshFeeds()
   const { data: threads } = useChatThreads({ refreshInterval: 30_000 })
   const { data: myApplications } = useMyApplications()
   const { data: unreadNotifications } = useUnreadNotificationCount({ refreshInterval: 30_000 })
@@ -291,6 +294,13 @@ function BottomNav() {
             ) : (
               <NavLink
                 to={to}
+                onClick={(event) => {
+                  // Tapping Home while it is open goes back to the top and loads what is new.
+                  if (to !== '/explore' || pathname !== '/explore' || event.metaKey || event.ctrlKey || event.shiftKey) return
+                  event.preventDefault()
+                  document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' })
+                  void refreshFeeds()
+                }}
                 className={({ isActive }) =>
                   cn(
                     'flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold text-muted-foreground transition-colors outline-none focus-visible:bg-secondary',
@@ -306,7 +316,7 @@ function BottomNav() {
                         isActive && 'bg-primary-soft ring-1 ring-inset ring-[var(--accent-border)]',
                       )}
                     >
-                      <Icon className="size-5" aria-hidden="true" strokeWidth={isActive ? 2.4 : 2} />
+                      {to === '/profile' && user?.avatarUrl ? <UserAvatar user={user} className="size-6.5" /> : <Icon className="size-5" aria-hidden="true" strokeWidth={isActive ? 2.4 : 2} />}
                       {badges[to] > 0 ? (
                         <span className="absolute -top-1.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground ring-2 ring-card">
                           {badges[to] > 9 ? '9+' : badges[to]}

@@ -12,6 +12,11 @@ export function isOrderThread(id: number): boolean {
   return id <= -3_000_000_000
 }
 
+/** The part of that range that is with the rider, not with the store. */
+export function isDeliveryThread(id: number): boolean {
+  return id <= -3_000_000_000 && id > -4_000_000_000
+}
+
 /** In-app chat opens at screening and stays open while an offer waits. */
 export function canChat(status: Status | null | undefined): boolean {
   return status === 'SCREENING' || status === 'OFFERED' || status === 'ACCEPTED'

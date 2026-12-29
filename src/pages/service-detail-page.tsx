@@ -38,7 +38,7 @@ export function ServiceDetailPage() {
   if (error || !provider) {
     return (
       <>
-        <PageHeader title={t('Provider not found')} action={<Link to="/explore?tab=services" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('Explore')}</Link>} />
+        <PageHeader title={t('Provider not found')} action={<Link to="/explore?tab=services" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('Services')}</Link>} />
         <p role="alert" className="m-4 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
           {error?.message ?? t('This service provider may have been removed.')}
         </p>

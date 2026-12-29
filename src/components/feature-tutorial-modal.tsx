@@ -394,8 +394,8 @@ export const APPLY_TO_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
     ),
   },
   {
-    title: t('Track your application in Explore'),
-    description: t('Open Explore → Gigs → Applied to check your Pending status. You can cancel your application if needed. Messaging unlocks once the client screens you, and contact numbers once you both accept.'),
+    title: t('Track your application'),
+    description: t('Open Home → Gigs → Applied to check your Pending status. You can cancel your application if needed. Messaging unlocks once the client screens you, and contact numbers once you both accept.'),
     icon: Briefcase,
     visual: (
       <div className="space-y-2 rounded-2xl border border-border bg-muted/50 p-4">
@@ -500,7 +500,7 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
 export const VOICE_SEARCH_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   {
     title: t('Tap the search-bar mic'),
-    description: t('Tap the microphone inside the Explore search bar and speak your search. The listening indicator shows while your speech is being captured.'),
+    description: t('Tap the microphone inside the Home search bar and speak your search. The listening indicator shows while your speech is being captured.'),
     icon: Mic,
     badge: t('Voice Search'),
     visual: (
@@ -518,7 +518,7 @@ export const VOICE_SEARCH_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   },
   {
     title: t('Jump to the right tab'),
-    description: t('Mention a merchant, gigster, service, or gig in your search. Explore automatically switches to the matching tab and filters its results.'),
+    description: t('Mention a merchant, gigster, service, or gig in your search. The app automatically switches to the matching tab and filters its results.'),
     icon: Sparkles,
     visual: (
       <div className="space-y-3 rounded-2xl border border-border bg-muted/50 p-4">

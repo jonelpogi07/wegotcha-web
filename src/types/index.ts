@@ -764,6 +764,10 @@ export interface NotificationDTO {
   link: string | null
   readAt: string | null
   createdAt: string
+  /** The person behind it. Null for messages from wegotcha itself. */
+  actorId?: number | null
+  actorName?: string | null
+  actorAvatarUrl?: string | null
 }
 
 /** POST /push/subscribe body (from PushSubscription.toJSON()). */

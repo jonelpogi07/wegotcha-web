@@ -29,7 +29,7 @@ export function SavedPlaces() {
     return (
       <>
         <p className="text-sm text-muted-foreground">{t('Nothing saved yet. Tap the heart on a store, service or stay to find it here.')}</p>
-        <Link to="/explore?tab=merchant" className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-fit')}>{t('Explore')}</Link>
+        <Link to="/explore?tab=merchant" className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-fit')}>{t('Stores')}</Link>
       </>
     )
   }

@@ -1,5 +1,5 @@
 import { t } from '@/lib/t'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useSWRConfig } from 'swr'
 import {
@@ -22,11 +22,13 @@ import {
 import { BrandLoader } from '@/components/brand-loader'
 import { PageHeader } from '@/components/layout/app-shell'
 import { RequireAuth } from '@/components/require-auth'
+import { UserAvatar } from '@/components/user-avatar'
 import { Button } from '@/components/ui/button'
 import { NOTIFICATIONS_UNREAD_KEY, useNotifications, useUnreadNotificationCount } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { timeAgo } from '@/lib/format'
 import { useAuth } from '@/lib/auth'
+import { groupNotifications } from '@/lib/notification-groups'
 import { hasPushSubscription, isPushSupported, lastPushError, subscribeToPush } from '@/lib/push'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
@@ -197,6 +199,18 @@ function NotificationList({
   onOpen: (n: NotificationDTO) => void
 }) {
   const { notifications, data, error, isLoading, hasMore, loadMore, isLoadingMore } = list
+  const endRef = useRef<HTMLDivElement>(null)
+  const loadMoreRef = useRef(loadMore)
+  loadMoreRef.current = loadMore
+
+  // The next page loads by itself just before the end of the list comes into view.
+  useEffect(() => {
+    const end = endRef.current
+    if (!end || isLoadingMore) return
+    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) loadMoreRef.current() }, { root: end.closest('main'), rootMargin: '400px' })
+    observer.observe(end)
+    return () => observer.disconnect()
+  }, [hasMore, isLoadingMore, notifications.length])
 
   if (isLoading && !data) {
     return (
@@ -231,25 +245,28 @@ function NotificationList({
 
   return (
     <div className="flex flex-col pb-6">
-      <ul className="flex flex-col">
-        {notifications.map((n) => (
-          <li key={n.id}>
-            <NotificationRow notification={n} onOpen={onOpen} />
-          </li>
-        ))}
-      </ul>
+      {groupNotifications(notifications).map(({ title, items }) => (
+        <section key={title} aria-label={title === 'New' ? t('New') : t('Earlier')}>
+          <h2 className="px-4 pt-3.5 pb-1.5 text-[17px] font-extrabold">{title === 'New' ? t('New') : t('Earlier')}</h2>
+          <ul className="flex flex-col">
+            {items.map((n) => (
+              <li key={n.id}>
+                <NotificationRow notification={n} onOpen={onOpen} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       {hasMore ? (
-        <div className="flex justify-center px-4 pt-4">
-          <Button variant="outline" onClick={loadMore} disabled={isLoadingMore}>
-            {isLoadingMore ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-            {t('Load more')}
-          </Button>
+        <div ref={endRef} className="flex h-16 items-center justify-center" role="status">
+          <Loader2 className="size-5 animate-spin text-muted-foreground" aria-label={t('Loading')} />
         </div>
       ) : null}
     </div>
   )
 }
 
+/** The person's photo with a small icon of what it is about. Messages from wegotcha itself show the icon alone. */
 function NotificationRow({ notification: n, onOpen }: { notification: NotificationDTO; onOpen: (n: NotificationDTO) => void }) {
   const unread = !n.readAt
   const Icon = TYPE_ICONS[n.type] ?? Bell
@@ -258,31 +275,29 @@ function NotificationRow({ notification: n, onOpen }: { notification: Notificati
     <button
       type="button"
       onClick={() => onOpen(n)}
-      className="flex w-full items-start gap-3 border-b border-border px-4 py-3.5 text-left outline-none transition-colors hover:bg-secondary/60 focus-visible:bg-secondary"
+      className={cn('flex w-full items-center gap-3 px-4 py-2.5 text-left outline-none transition-colors hover:bg-secondary/60 focus-visible:bg-secondary', unread && 'bg-primary-soft')}
     >
-      <span
-        className={cn(
-          'mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full',
-          unread ? 'bg-primary-soft text-[var(--accent-ink)]' : 'bg-secondary text-muted-foreground',
-        )}
-      >
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className={cn('truncate text-sm', unread ? 'font-extrabold' : 'font-semibold')}>
-            {unread ? <span className="sr-only">{t('Unread:')}{' '}</span> : null}
-            {n.title}
-          </p>
-          <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground">
-            {timeAgo(n.createdAt)}
-            {unread ? <span className="size-2 rounded-full bg-primary" aria-hidden="true" /> : null}
+      {n.actorName ? (
+        <span className="relative shrink-0">
+          <UserAvatar user={{ id: n.actorId ?? 0, fullName: n.actorName, avatarUrl: n.actorAvatarUrl ?? null }} className="size-14 text-lg" />
+          <span className="absolute -right-1 -bottom-0.5 flex size-6 items-center justify-center rounded-full bg-[var(--accent-primary)] text-primary-foreground ring-2 ring-background">
+            <Icon className="size-3.5" aria-hidden="true" />
           </span>
-        </div>
-        <p className={cn('mt-0.5 line-clamp-2 text-sm', unread ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
-          {n.body}
-        </p>
-      </div>
+        </span>
+      ) : (
+        <span className={cn('flex size-14 shrink-0 items-center justify-center rounded-full border border-border bg-card', unread ? 'text-[var(--accent-ink)]' : 'text-muted-foreground')}>
+          <Icon className="size-6" aria-hidden="true" />
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className={cn('block truncate text-[15px]', unread ? 'font-extrabold' : 'font-semibold')}>
+          {unread ? <span className="sr-only">{t('Unread:')}{' '}</span> : null}
+          {n.title}
+        </span>
+        <span className={cn('mt-px line-clamp-2 text-sm', unread ? 'text-foreground' : 'text-muted-foreground')}>{n.body}</span>
+        <span className={cn('mt-0.5 block text-xs', unread ? 'font-bold text-[var(--accent-ink)]' : 'text-muted-foreground')}>{timeAgo(n.createdAt)}</span>
+      </span>
+      {unread ? <span className="size-2.5 shrink-0 rounded-full bg-primary" aria-hidden="true" /> : null}
     </button>
   )
 }

@@ -80,7 +80,7 @@ export function PropertyDetailPage() {
   if (error || !property) {
     return (
       <>
-        <PageHeader title={t('Property not found')} action={<Link to="/explore?tab=properties" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('Explore')}</Link>} />
+        <PageHeader title={t('Property not found')} action={<Link to="/explore?tab=properties" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('Stays')}</Link>} />
         <p role="alert" className="m-4 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
           {error?.message ?? t('This property may have been removed.')}
         </p>

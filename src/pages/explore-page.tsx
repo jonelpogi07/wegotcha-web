@@ -404,7 +404,7 @@ export function ExplorePage() {
   const refreshFeeds = useRefreshFeeds()
   useBrowseRevalidate()
 
-  useDocumentTitle(t('Explore'))
+  useDocumentTitle('Home')
 
   function clearVoiceSearchSilenceTimeout() {
     if (voiceSearchSilenceTimeoutRef.current !== null) {

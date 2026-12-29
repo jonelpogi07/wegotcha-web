@@ -261,7 +261,7 @@ export function PostJobModalContent() {
         cardDesign: look.design ?? undefined,
         isNegotiable,
       })
-      toast.success(t('Gig posted'), { description: t('Your gig is live on Explore for part-timers to discover.') })
+      toast.success(t('Gig posted'), { description: t('Your gig is live on Home for part-timers to discover.') })
       rememberLandmark()
       await saveHomePin(venue ?? null, saveAsHome)
       await refreshAll()

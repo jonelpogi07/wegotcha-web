@@ -1,21 +1,22 @@
 import { t } from '@/lib/t'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { BrandLoader } from '@/components/brand-loader'
 import { useGoBack } from '@/hooks/use-go-back'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
-import { ArrowLeft, AlertCircle, Loader2, MessageCircle, Send, ShieldAlert, ShieldCheck, X } from 'lucide-react'
+import { ArrowLeft, AlertCircle, Flag, Loader2, MessageCircle, Send, ShieldAlert, ShieldCheck, UserRound, X } from 'lucide-react'
 import { ChatAboutBar } from '@/components/chat-about-bar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { RequireAuth } from '@/components/require-auth'
+import { MoreMenu } from '@/components/more-menu'
 import { UserAvatar } from '@/components/user-avatar'
 import { AppealModal } from '@/components/appeal-modal'
 import { CHAT_THREADS_KEY, useChatMessages, useChatThread, useChatThreads, useCrossTabRevalidation, useRefreshAll } from '@/hooks/use-api'
-import { canChat, isOrderThread, isStayThread as isStayThreadId } from '@/lib/application-access'
+import { canChat, isDeliveryThread, isOrderThread, isStayThread as isStayThreadId } from '@/lib/application-access'
 import { useAuth } from '@/lib/auth'
 import { chatAbout } from '@/lib/chat-about'
 import { parseManilaDateTime } from '@/lib/date-time'
@@ -38,6 +39,7 @@ export function ChatPage() {
 
 function ChatConversation() {
   const { threadId: raw } = useParams()
+  const navigate = useNavigate()
   const goBack = useGoBack('/messages')
   const { user } = useAuth()
   const parsedId = Number(raw)
@@ -263,6 +265,9 @@ function ChatConversation() {
   const isLocked = isStayThread ? false : !canChat(thread.applicationStatus)
   const isSystemThread = thread.id < 0 && !isStayThread
   const canQuickReport = !isSystemThread && !isStayThread && !thread.asStaff && thread.otherUser.id !== user?.id
+  // A store or stay chat is with the business, not with the person who answers it.
+  const hasProfile = !isSystemThread && thread.otherUser.id !== user?.id && (!isStayThread || isDeliveryThread(thread.id))
+  const openProfile = () => void navigate(`/gigsters/${thread.otherUser.id}`)
   const isAccepted = isStayThread || thread.applicationStatus === 'ACCEPTED' || thread.jobStatus === 'IN_PROGRESS'
   const safetyNoticeKey = `${thread.id}:${isAccepted ? 'accepted' : 'before-acceptance'}`
   const isSafetyNoticeDismissed = dismissedSafetyNoticeKeys.has(safetyNoticeKey)
@@ -287,6 +292,7 @@ function ChatConversation() {
               </>
             ) : (
               <>
+                <button type="button" disabled={!hasProfile} onClick={openProfile} aria-label={t('View the profile of {0}', thread.otherUser.fullName)} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                 <UserAvatar user={thread.otherUser} className="size-9" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">{thread.otherUser.fullName?.trim() || t('System Notification')}</p>
@@ -294,25 +300,20 @@ function ChatConversation() {
                     {thread.otherUser.idVerified ? t('ID verified') : thread.otherUser.phoneVerified ? t('Phone verified') : t('wegotcha member')}
                   </p>
                 </div>
+                </button>
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-soft px-2 py-1 text-[10px] font-bold text-success-ink">
                   <span className="size-1.5 animate-pulse rounded-full bg-success" aria-hidden="true" />
                   {t('Live')}
                 </span>
               </>
             )}
-            {canQuickReport ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t('Quick Report')}
-                title={t('Quick Report')}
-                className="shrink-0 text-destructive-ink hover:text-destructive-ink"
-                onClick={() => setReportOpen(true)}
-              >
-                <ShieldAlert aria-hidden="true" />
-              </Button>
-            ) : null}
+            <MoreMenu
+              title={thread.otherUser.fullName?.trim() || t('Chat')}
+              items={[
+                ...(hasProfile ? [{ label: t('View profile'), icon: UserRound, onClick: openProfile }] : []),
+                ...(canQuickReport ? [{ label: t('Report'), icon: Flag, onClick: () => setReportOpen(true) }] : []),
+              ]}
+            />
           </div>
         </header>
 
@@ -363,7 +364,7 @@ function ChatConversation() {
                 ? t('Messaging opens once they accept.')
                 : t('Open the gig below to accept or decline.')
               : user && user.id === thread.posterId
-              ? t('Screen the applicants of this gig for free in Explore → Gigs → Posted to message them.')
+              ? t('Screen the applicants of this gig for free in Home → Gigs → Posted to message them.')
               : t('Waiting for the client to screen your application to unlock messaging.')}
           </div>
         ) : null}

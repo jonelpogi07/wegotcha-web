@@ -16,11 +16,11 @@ import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { BrandLoader } from '@/components/brand-loader'
 
 export function MessagesPage() {
-  useDocumentTitle(t('Inbox'))
+  useDocumentTitle(t('Chats'))
   return (
     <>
       <PageHeader
-        title={t('Inbox')}
+        title={t('Chats')}
         action={
           <>
             <GigCoinBadge />

@@ -58,7 +58,7 @@ export function MerchantDetailPage() {
   if (error || !merchant) {
     return (
       <>
-        <PageHeader title={t('Store not found')} action={<Link to="/explore?tab=merchant" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('Explore')}</Link>} />
+        <PageHeader title={t('Store not found')} action={<Link to="/explore?tab=merchant" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('Stores')}</Link>} />
         <p role="alert" className="m-4 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
           {error?.message ?? t('This store may have been removed.')}
         </p>

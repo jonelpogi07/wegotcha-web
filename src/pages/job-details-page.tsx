@@ -8,6 +8,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { ArrowLeft,
   CalendarDays,
   CheckCircle2,
+  ChevronRight,
   Clock,
   HelpCircle,
   Hourglass,
@@ -141,7 +142,7 @@ export function JobDetailsPage() {
         <p className="text-lg font-bold">{t('Gig not found')}</p>
         <p className="text-sm text-muted-foreground">{t('It may have been removed or filled already.')}</p>
         <Link to="/explore" className={buttonVariants({ variant: 'outline' })}>
-          {t('Back to Explore')}
+          {t('Back to Home')}
         </Link>
       </div>
     )
@@ -201,14 +202,15 @@ export function JobDetailsPage() {
           <h2 id="poster-heading" className="text-xs font-semibold text-muted-foreground">
             {isBooking ? t('Booked by') : t('Posted by')}
           </h2>
-          <div className="flex items-center gap-3">
+          <Link to={`/gigsters/${job.poster.id}`} aria-label={t('View the profile of {0}', job.poster.fullName)} className="flex min-h-12 items-center gap-3 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
             <UserAvatar user={job.poster} className="size-12 text-base" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-bold">{job.poster.fullName}</p>
               <p className="truncate text-xs text-muted-foreground">{livesIn(job.poster)}</p>
               <RatingInline average={job.poster.ratingAverage} count={job.poster.ratingCount} className="mt-0.5" />
             </div>
-          </div>
+            <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </Link>
           {job.poster.phoneVerified ? (
             <p className="flex flex-wrap items-center gap-1.5">
               {job.poster.idVerified ? <VerifiedBadge kind="id" /> : null}

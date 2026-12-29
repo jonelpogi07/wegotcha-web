@@ -35,7 +35,7 @@ export function RefundsPage() {
             'A cancelled gig stays cancelled.',
             'A no-show or a cancelled booking can be reported. An admin reviews the report and the appeal.',
             'Once the QR code or PIN is used, a no-show or a missing delivery can no longer be reported.',
-            'For store orders paid through GCash, a refund is a separate manual GCash transfer made by an admin. Contact support with your order reference number.',
+            'When you pay a store by GCash, the money goes straight to the store. wegotcha does not hold it, so the store returns it to you if there is a refund. If the store does not, contact support with your order number. An admin reviews it and can suspend the store.',
             "For a stay with a downpayment, the host returns all of it by GCash if the host cancels, if you cancel 3 or more days before check-in, if you cancel before the host confirms your payment, or if the host never confirms it. If you cancel later or do not arrive, the host keeps it.",
             "wegotcha does not hold downpayments. If a host does not return yours, report the host and keep your GCash receipt. An admin reviews it and can suspend the host.",
           ]}

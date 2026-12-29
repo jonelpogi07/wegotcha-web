@@ -12,7 +12,7 @@ export function CrashPage() {
       <h1 className="text-xl font-extrabold">Something went wrong</h1>
       <p className="max-w-xs text-sm text-muted-foreground">This page hit a problem. We were told about it. Reload to keep going.</p>
       <Button className="h-12 px-6" onClick={() => window.location.reload()}>Reload</Button>
-      <a href="/explore" className="flex min-h-11 items-center text-sm font-semibold underline">Go to Explore</a>
+      <a href="/explore" className="flex min-h-11 items-center text-sm font-semibold underline">Go to Home</a>
     </div>
   )
 }

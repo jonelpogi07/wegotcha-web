@@ -1,9 +1,14 @@
 import { t } from '@/lib/t'
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router'
-import { Check, MapPin, Users } from 'lucide-react'
+import { Check, Flag, MapPin, Share2, Users } from 'lucide-react'
 import { NegotiableBadge, PaymentPill, UrgencyBadge, UserBadge } from '@/components/badges'
 import { GigCover } from '@/components/gig-media'
+import { shareLink } from '@/components/listing-actions'
+import { MoreMenu } from '@/components/more-menu'
 import { RatingInline } from '@/components/rating'
+import { ReportTargetSheet } from '@/components/report-target-sheet'
 import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/user-avatar'
 import { useAuth } from '@/lib/auth'
@@ -17,24 +22,48 @@ export function JobCard({ job, apply = null, onApply }: { job: JobPostDTO; apply
   const { user } = useAuth()
   const navigate = useNavigate()
   const isOwner = user?.id === job.poster.id
+  const canReport = user != null && !isOwner && user.role !== 'ADMIN'
+  const [reporting, setReporting] = useState(false)
   const applicants = job.applicantCount === 1 ? t('1 applicant') : t('{0} applicants', job.applicantCount)
   const onColor = gigCover(job).kind === 'color'
   return (
+    <>
     <Link
       to={`/jobs/${job.id}`}
       className="group block overflow-hidden rounded-2xl border border-border/80 bg-card shadow-card transition-all outline-none hover:border-primary/40 hover:shadow-raised focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary/50"
     >
       <article>
-        <div className="flex items-center gap-2.5 px-4 py-3">
-          <UserAvatar user={job.poster} className="size-10 text-sm" />
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1">
-              <span className="truncate text-sm font-bold text-foreground">{job.poster.fullName}</span>
-              <UserBadge user={job.poster} />
-            </p>
-            <RatingInline average={job.poster.ratingAverage} count={job.poster.ratingCount} />
-          </div>
-          <span className="shrink-0 self-start pt-0.5 text-xs text-muted-foreground">{timeAgo(job.createdAt)}</span>
+        <div className="flex items-center gap-2 px-4 py-2">
+          <button
+            type="button"
+            aria-label={t('View the profile of {0}', job.poster.fullName)}
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              navigate(`/gigsters/${job.poster.id}`)
+            }}
+            className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <UserAvatar user={job.poster} className="size-10 text-sm" />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1">
+                <span className="truncate text-sm font-bold text-foreground">{job.poster.fullName}</span>
+                <UserBadge user={job.poster} />
+              </span>
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                {timeAgo(job.createdAt)}
+                {job.poster.ratingCount > 0 ? <><span aria-hidden="true">·</span><RatingInline average={job.poster.ratingAverage} count={job.poster.ratingCount} /></> : null}
+              </span>
+            </span>
+          </button>
+          <MoreMenu
+            title={job.title}
+            className="-mr-2.5"
+            items={[
+              { label: t('Share'), icon: Share2, onClick: () => void shareLink(`/jobs/${job.id}`, t('{0} on wegotcha', job.title)) },
+              ...(canReport ? [{ label: t('Report'), icon: Flag, onClick: () => setReporting(true) }] : []),
+            ]}
+          />
         </div>
 
         <GigCover job={job} />
@@ -112,6 +141,8 @@ export function JobCard({ job, apply = null, onApply }: { job: JobPostDTO; apply
         </div>
       </article>
     </Link>
+    {reporting ? createPortal(<ReportTargetSheet open onClose={() => setReporting(false)} target={{ type: 'LISTING_REPORT', targetKind: 'GIG', targetId: job.id, title: job.title }} />, document.body) : null}
+    </>
   )
 }
 

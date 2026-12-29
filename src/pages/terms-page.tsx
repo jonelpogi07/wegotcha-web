@@ -5,11 +5,39 @@ export function TermsPage() {
   return (
     <LegalPage title="Terms of Use">
       <LegalSection heading="What wegotcha is">
-        <p>
-          wegotcha is a marketplace for barangay gigs. It connects people who need help with people who can do
-          the work. wegotcha is not the employer, and it is not a party to the work agreement. The client and
-          the gigster agree on the job, the price and the schedule themselves.
-        </p>
+        <p>wegotcha is a meeting place for barangay gigs, deliveries, stores, services and stays. We only connect people. The people who use wegotcha make the agreement with each other, and they agree on the work, the price and the schedule themselves. The only price for work that wegotcha sets is the standard delivery rate, explained below. wegotcha is not a party to that agreement, and it does not do the work, sell the goods or run the stays.</p>
+      </LegalSection>
+
+      <LegalSection heading="Independent people, not employees">
+        <LegalList
+          items={[
+            'wegotcha has no employees among the people who earn here. Gigsters, riders, stores, service providers and property hosts are independent. They work for themselves.',
+            'wegotcha is not the employer, agent or partner of anyone who uses it. It does not set your hours, does not tell you how to do the work, and does not promise a number of gigs, orders or bookings.',
+            'You may use other apps and take other work at the same time.',
+            'You bring your own tools, vehicle, licences and permits, and you pay your own taxes and costs.',
+          ]}
+        />
+      </LegalSection>
+
+      <LegalSection heading="Your free choice">
+        <LegalList
+          items={[
+            'You decide when to be available and what to accept. Nobody has to apply, accept a gig, take a delivery, confirm an order or approve a booking.',
+            'You may refuse any offer, order, delivery or booking without a penalty from wegotcha. You do not have to give a reason.',
+            'Clients are free too. They choose who to hire, where to buy and where to stay.',
+            'Once you accept, please keep your word. A no-show or a cancelled booking can be reported by the other person, as explained below.',
+          ]}
+        />
+      </LegalSection>
+
+      <LegalSection heading="Deliveries">
+        <LegalList
+          items={[
+            'Riders are independent. wegotcha sets one standard delivery rate based on distance, so the price is fair and clear for everyone.',
+            'The rate is a base fee for the first kilometers, plus an amount for the distance after that. It is the same for all riders.',
+            'The rider sees the fee before accepting, may refuse any delivery without penalty, and keeps the delivery fee.',
+          ]}
+        />
       </LegalSection>
 
       <LegalSection heading="Your account">

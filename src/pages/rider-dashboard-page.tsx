@@ -35,7 +35,7 @@ export function RiderDashboardPage() {
             <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-5 text-center">
               <Truck className="size-9 text-[var(--accent-ink)]" aria-hidden="true" />
               <p className="font-bold">{t('Earn by delivering store orders')}</p>
-              <p className="text-sm text-muted-foreground">{t('Verify your ID, then apply with your vehicle and GCash. Once admin approves you, open orders appear in Explore → Deliveries.')}</p>
+              <p className="text-sm text-muted-foreground">{t('Verify your ID, then apply with your vehicle and GCash. Once admin approves you, open orders appear in Home → Deliveries.')}</p>
             </div>
             <RiderApplyForm onSaved={async () => { await mutate() }} />
           </>

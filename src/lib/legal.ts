@@ -4,7 +4,7 @@
  * Must match LegalConstants.CURRENT_LEGAL_VERSION in the backend.
  */
 import { t } from './t.ts'
-export const LEGAL_VERSION = '2026-12-23'
+export const LEGAL_VERSION = '2026-12-30'
 
 /** Owner-supplied support address shown on the Help page and in legal pages. */
 export const SUPPORT_EMAIL = 'wegotchaadmin@gmail.com'

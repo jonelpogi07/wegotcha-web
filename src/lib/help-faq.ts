@@ -38,7 +38,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'track-order',
     question: 'Where is my order?',
     answer:
-      'Open Explore, then Stores, then My orders, and tap the order to see its status. When a rider has it, you can also see where the rider is. If something is wrong, use the buttons on the order page or message support.',
+      'Open Home, then Stores, then My orders, and tap the order to see its status. When a rider has it, you can also see where the rider is. If something is wrong, use the buttons on the order page or message support.',
     link: { to: '/explore?tab=merchant&pill=mine', label: 'See my orders' },
   },
   {
@@ -86,7 +86,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'start-earning',
     question: 'How do I start earning?',
     answer:
-      'Verify your phone and your ID first. Then open Profile. My businesses is for a store, home services, a property or being a rider. My gigster work is where you say what you can do, your price and your free days, so clients can book you. To take a gig, open Explore, then Gigs, and apply. An admin checks new stores, services, properties and riders before they go live.',
+      'Verify your phone and your ID first. Then open Profile. My businesses is for a store, home services, a property or being a rider. My gigster work is where you say what you can do, your price and your free days, so clients can book you. To take a gig, open Home, then Gigs, and apply. An admin checks new stores, services, properties and riders before they go live.',
     link: { to: '/profile/businesses', label: 'Open My businesses' },
   },
   {
@@ -152,14 +152,14 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'order-store',
     question: 'How do I order from a store?',
     answer:
-      'Open Explore, then Stores, and pick a store. Add the items you want, then set your delivery pin and how you will pay. The store confirms first. After that a rider brings your order. You can follow it in My orders.',
+      'Open Home, then Stores, and pick a store. Add the items you want, then set your delivery pin and how you will pay. The store confirms first. After that a rider brings your order. You can follow it in My orders.',
     link: { to: '/explore?tab=merchant', label: 'Browse stores' },
   },
   {
     id: 'delivery-fee',
     question: 'How much is the delivery fee?',
     answer:
-      'It depends on the road distance from the store to your pin. You see the exact fee at checkout, before you place the order. If the store is too far from you, it cannot deliver.',
+      'All riders use one standard rate, based on the road distance from the store to your pin. There is a base fee for the first kilometers, then an amount is added for the distance after that. The rider keeps this fee. You see the exact fee at checkout, before you place the order. If the store is too far from you, it cannot deliver.',
   },
   {
     id: 'post-gig',
@@ -183,28 +183,28 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'hire',
     question: 'How do I choose or hire a gigster?',
     answer:
-      'Open Explore, then Gigs, then Posted, and open your gig to see who applied. Screen a person to chat with them, then send an offer. The gig starts after they accept. You can also open Gigsters in Explore to book or invite someone. This is free for you.',
+      'Open Home, then Gigs, then Posted, and open your gig to see who applied. Screen a person to chat with them, then send an offer. The gig starts after they accept. You can also open Gigsters in Home to book or invite someone. This is free for you.',
     link: { to: '/explore?tab=gigs&pill=mine', label: 'See my posted gigs' },
   },
   {
     id: 'apply-gig',
     question: 'How do I apply to a gig?',
     answer:
-      'Your ID must be verified first. Open Explore, then Gigs, open a gig and apply with a short message. You can offer your own price. If the client screens you, you can chat. If they send an offer, accept it to get the gig. See your applications in Applied.',
+      'Your ID must be verified first. Open Home, then Gigs, open a gig and apply with a short message. You can offer your own price. If the client screens you, you can chat. If they send an offer, accept it to get the gig. See your applications in Applied.',
     link: { to: '/explore?tab=gigs&pill=incoming', label: 'See my applications' },
   },
   {
     id: 'book-service',
     question: 'How do I book a home service?',
     answer:
-      'Open Explore, then Services, and pick a provider. Choose a package, then set the place, the date and how you will pay. The provider must accept your request. You pay the provider directly. Booking is free.',
+      'Open Home, then Services, and pick a provider. Choose a package, then set the place, the date and how you will pay. The provider must accept your request. You pay the provider directly. Booking is free.',
     link: { to: '/explore?tab=services', label: 'Browse services' },
   },
   {
     id: 'book-stay',
     question: 'How do I book a stay?',
     answer:
-      'Open Explore, then Stays, and pick a place. Set your dates and guests, choose a room, then tap Book. Dates that are taken cannot be picked. The host must accept. You pay at the property, unless the host asks for a downpayment first.',
+      'Open Home, then Stays, and pick a place. Set your dates and guests, choose a room, then tap Book. Dates that are taken cannot be picked. The host must accept. You pay at the property, unless the host asks for a downpayment first.',
     link: { to: '/explore?tab=properties', label: 'Browse places' },
   },
   {
@@ -218,14 +218,14 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'notifications',
     question: 'Why do I not get notifications?',
     answer:
-      'Open Profile, then Settings, and turn on phone notifications. Also check in the settings of your phone that notifications are allowed. You can always see your alerts in Alerts.',
+      'Open Profile, then Settings, and turn on phone notifications. Also check in the settings of your phone that notifications are allowed. You can always see them in Notifications.',
     link: { to: '/profile/settings', label: 'Open Settings' },
   },
   {
     id: 'chat',
     question: 'Why can I not send a message?',
     answer:
-      'For a gig, the chat opens after the client screens the application. For an order, it opens when a rider has it. A chat closes some time after the work ends. You can find your chats in Inbox.',
+      'For a gig, the chat opens after the client screens the application. For an order, it opens when a rider has it. A chat closes some time after the work ends. You can find them in Chats.',
   },
   {
     id: 'edit-profile',
@@ -257,7 +257,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'not-paid',
     question: 'What if I was not paid?',
     answer:
-      'People on wegotcha pay each other directly, and wegotcha does not hold the money. First check your cash and GCash, then message the person in Inbox. If they still do not pay, report them, or message support with the gig, order or booking and what happened. An admin reviews it.',
+      'People on wegotcha pay each other directly, and wegotcha does not hold the money. First check your cash and GCash, then message the person in Chats. If they still do not pay, report them, or message support with the gig, order or booking and what happened. An admin reviews it.',
   },
   {
     id: 'manage-store',
@@ -277,7 +277,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'edit-gig',
     question: 'How do I edit or remove my gig?',
     answer:
-      'Open Explore, then Gigs, then Posted, and open your gig. Tap Edit gig to change it while it is still open. To remove it, cancel the gig. A cancelled gig stays cancelled.',
+      'Open Home, then Gigs, then Posted, and open your gig. Tap Edit gig to change it while it is still open. To remove it, cancel the gig. A cancelled gig stays cancelled.',
     link: { to: '/explore?tab=gigs&pill=mine', label: 'See my posted gigs' },
   },
   {
