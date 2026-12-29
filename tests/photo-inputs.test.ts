@@ -4,7 +4,7 @@ import { test } from 'node:test'
 
 const page = (name: string) => readFileSync(new URL(`../src/pages/${name}.tsx`, import.meta.url), 'utf8')
 
-// "Post Gig" can open on top of the edit page, so both forms can be on screen at once.
+// The post form can still be open while the edit page loads, so the two never share an id.
 test('each gig form opens its own photo input', () => {
   const ids = ['post-job-page', 'edit-job-page'].map((name) => {
     const source = page(name)

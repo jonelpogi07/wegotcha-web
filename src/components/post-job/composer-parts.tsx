@@ -12,13 +12,13 @@ import type { JobCategory } from '@/types'
 const focusRing = 'outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
 /** X, title and the Post button. */
-export function ComposerHeader({ onClose, disabled, children }: { onClose: () => void; disabled?: boolean; children?: ReactNode }) {
+export function ComposerHeader({ title = t('Post a gig'), onClose, disabled, children }: { title?: string; onClose: () => void; disabled?: boolean; children?: ReactNode }) {
   return (
     <div className="flex h-14 shrink-0 items-center gap-1 border-b border-border pr-4 pl-2">
       <Button type="button" variant="ghost" size="icon" onClick={onClose} disabled={disabled} aria-label={t('Close')} className="size-11 shrink-0">
         <X className="size-6" aria-hidden="true" />
       </Button>
-      <h2 className="min-w-0 flex-1 truncate text-lg font-extrabold">{t('Post a gig')}</h2>
+      <h2 className="min-w-0 flex-1 truncate text-lg font-extrabold">{title}</h2>
       {children}
     </div>
   )
@@ -125,7 +125,7 @@ export function ComposerPhotos({ urls, onRemove, disabled }: { urls: string[]; o
 }
 
 /** Always on screen, above the keyboard too: a gig cannot be posted without it. */
-export function PriceBox({ value, onChange, min, state, hourly, error, disabled }: {
+export function PriceBox({ value, onChange, min, state, hourly, error, errorText = t('Enter the price to post. Minimum ₱{0}.', min), disabled }: {
   value: string
   onChange: (value: string) => void
   min: number
@@ -133,6 +133,7 @@ export function PriceBox({ value, onChange, min, state, hourly, error, disabled 
   hourly: boolean
   /** True after Post was pressed without a valid price. */
   error: boolean
+  errorText?: string
   disabled?: boolean
 }) {
   const ok = state === 'ok'
@@ -168,7 +169,7 @@ export function PriceBox({ value, onChange, min, state, hourly, error, disabled 
         <span className="text-sm font-semibold text-muted-foreground">{hourly ? '/ hour' : t('total')}</span>
       </div>
       {error ? (
-        <p id="amount-note" role="alert" className="text-[13px] font-bold text-destructive-ink">{t('Enter the price to post. Minimum ₱{0}.', min)}</p>
+        <p id="amount-note" role="alert" className="text-[13px] font-bold text-destructive-ink">{errorText}</p>
       ) : state === 'low' ? (
         <p id="amount-note" className="text-[13px] font-semibold text-[var(--accent-ink)]">{t('Minimum ₱{0}', min)}</p>
       ) : null}

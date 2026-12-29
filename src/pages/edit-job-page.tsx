@@ -1,94 +1,60 @@
 import { t } from '@/lib/t'
-import { useEffect, useState, useRef } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { useBlocker, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { Loader2, Plus, Check, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { CardColorPicker } from '@/components/card-color-picker'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { ToggleSwitch } from '@/components/ui/toggle-switch'
-import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
-import { PageHeader } from '@/components/layout/app-shell'
-import { RequireAuth } from '@/components/require-auth'
-import { GigCoinBadge } from '@/components/GigCoinBadge'
-import { useRefreshAll } from '@/hooks/use-api'
-import { useSystemSettings } from '@/hooks/use-system-settings'
-import { GIG_CATEGORIES, CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, PAYMENT_LABELS, PAYMENT_METHODS, TIMING_LABELS, formatPeso } from '@/lib/format'
-import { NO_LOOK, usesCardColor, type CardLook } from '@/lib/card-color'
-import { cn } from '@/lib/utils'
-import { api } from '@/services/api'
-import { manilaDateTimeInputToApi, toManilaDateTimeInput } from '@/lib/date-time'
-import { uploadGigImage } from '@/lib/upload'
-import { useAuth } from '@/lib/auth'
+import { Ellipsis, Images, Loader2, Mic } from 'lucide-react'
+import { BrandLoader } from '@/components/brand-loader'
+import { ConfirmDialog } from '@/components/confirm-dialog'
+import { VoiceToGigSheet, isSpeechRecognitionSupported } from '@/components/explore/voice-to-gig-sheet'
 import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
-import { venueEditFields } from '@/lib/venue'
-import type { CompensationType, JobCategory, JobPostDTO, JobTiming, PaymentMethod, Pin } from '@/types'
-import { isDirectBooking, isServiceBooking } from '@/lib/service-booking'
+import { ComposerHeader, ComposerPhotos, ComposerSheet, ComposerTool, GigWords, LookStrip, PriceBox } from '@/components/post-job/composer-parts'
+import { ComposerWho, MoreRow, MoreSheet, WhenSheet } from '@/components/post-job/form-sheets'
+import { RequireAuth } from '@/components/require-auth'
+import { Button } from '@/components/ui/button'
+import type { PostJobModalDraft } from '@/context/PostJobModalContext'
+import { useRefreshAll } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
-import { BrandLoader } from '@/components/brand-loader'
+import { useGoBack } from '@/hooks/use-go-back'
+import { useKeyboardInset } from '@/hooks/use-keyboard-inset'
+import { useSystemSettings } from '@/hooks/use-system-settings'
+import { useAuth } from '@/lib/auth'
+import { usesCardColor, type CardLook } from '@/lib/card-color'
+import { manilaDateTimeInputToApi, toManilaDateTimeInput } from '@/lib/date-time'
+import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, PAYMENT_LABELS, formatPeso } from '@/lib/format'
+import { guessCategory } from '@/lib/gig-guess'
+import { gigDescription, postAgainFields } from '@/lib/post-again'
+import { firstProblem, priceState } from '@/lib/post-composer'
+import { isDirectBooking, isServiceBooking } from '@/lib/service-booking'
+import { uploadGigImage } from '@/lib/upload'
+import { cn } from '@/lib/utils'
+import { venueEditFields } from '@/lib/venue'
+import { api, polishGigText } from '@/services/api'
+import type { CompensationType, JobCategory, JobPostDTO, JobTiming, PaymentMethod, Pin, UserDTO } from '@/types'
+
+const MAX_IMAGES = 4
 
 type GigImage = { id: string; url: string; file?: File }
 
+/** Edit a posted gig on the same screen it was posted with, already filled in. */
 export function EditJobPage() {
   const { id } = useParams()
   const jobId = Number(id)
   const navigate = useNavigate()
-  const refreshAll = useRefreshAll()
-  const { data: systemSettings } = useSystemSettings()
   const { user, isLoading: authLoading } = useAuth()
-  const homePin: Pin | null = user?.homeLat != null && user?.homeLng != null ? { lat: user.homeLat, lng: user.homeLng } : null
-
   const [job, setJob] = useState<JobPostDTO | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [submitting, setSubmitting] = useState(false)
-
-  const [title, setTitle] = useState('')
-  const [category, setCategory] = useState<JobCategory | null>(null)
-  const [description, setDescription] = useState('')
-  const [compensationType, setCompensationType] = useState<CompensationType>('FIXED')
-  const [amount, setAmount] = useState('')
-  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(['CASH'])
-  const [landmark, setLandmark] = useState('')
-  const [venue, setVenue] = useState<Pin | null | undefined>(null)
-  const [venueTouched, setVenueTouched] = useState(false)
-  const [timing, setTiming] = useState<JobTiming>('URGENT')
-  const [scheduledAt, setScheduledAt] = useState('')
-  const [duration, setDuration] = useState('')
-  const [images, setImages] = useState<GigImage[]>([])
-  const [isNegotiable, setIsNegotiable] = useState(false)
-  const [look, setLook] = useState<CardLook>(NO_LOOK)
-  const [isUploading, setIsUploading] = useState(false)
-  const imagesScrollRef = useRef<HTMLDivElement>(null)
-  const [showErrors, setShowErrors] = useState(false)
 
   useEffect(() => {
     if (!Number.isFinite(jobId)) {
       navigate('/explore')
       return
     }
+    setJob(null)
     setIsLoading(true)
     api.jobs
       .getById(jobId)
-      .then((j) => {
-        setJob(j)
-        setTitle(j.title)
-        setCategory(j.category)
-        setDescription(j.description)
-        setCompensationType(j.compensationType)
-        setAmount(String(j.amount))
-        setPaymentMethods(j.paymentMethods)
-        setLandmark(j.landmark)
-        setVenue(j.location ? { lat: j.location.lat, lng: j.location.lng, label: j.location.label ?? null } : null)
-        setTiming(j.timing)
-        setScheduledAt(toManilaDateTimeInput(j.scheduledAt))
-        setDuration(j.estimatedDuration ?? '')
-        setIsNegotiable(j.isNegotiable ?? false)
-        setLook({ color: j.cardColor ?? null, design: j.cardDesign ?? null })
-        setImages((j.images ?? []).map((url, i) => ({ id: `existing-${i}`, url })))
-      })
+      .then(setJob)
       .catch(() => toast.error(t('Could not load gig')))
       .finally(() => setIsLoading(false))
   }, [jobId, navigate])
@@ -96,17 +62,7 @@ export function EditJobPage() {
   useDocumentTitle(job?.title ? t('Edit: {0}', job.title) : t('Edit Gig'))
 
   useEffect(() => {
-    return () => {
-      images.forEach((img) => {
-        if (img.file) URL.revokeObjectURL(img.url)
-      })
-    }
-  }, [images])
-
-  useEffect(() => {
-    if (!isLoading && !authLoading && job && user?.id !== job.poster.id) {
-      navigate(`/jobs/${jobId}`, { replace: true })
-    }
+    if (!isLoading && !authLoading && job && user && user.id !== job.poster.id) navigate(`/jobs/${jobId}`, { replace: true })
   }, [isLoading, authLoading, job, user, jobId, navigate])
 
   if (isLoading || authLoading) {
@@ -118,374 +74,234 @@ export function EditJobPage() {
     )
   }
 
-  if (!job) return null
+  return (
+    <RequireAuth title={t('Log in to edit this gig')}>
+      {job && user?.id === job.poster.id ? <EditForm key={job.id} job={job} user={user} /> : null}
+    </RequireAuth>
+  )
+}
+
+function EditForm({ job, user }: { job: JobPostDTO; user: UserDTO }) {
+  const navigate = useNavigate()
+  const goBack = useGoBack(`/jobs/${job.id}`)
+  const refreshAll = useRefreshAll()
+  const { data: systemSettings } = useSystemSettings()
+  const keyboardInset = useKeyboardInset()
+  const homePin: Pin | null = user.homeLat != null && user.homeLng != null ? { lat: user.homeLat, lng: user.homeLng } : null
+
+  const [saved] = useState(() => ({ ...postAgainFields(job), at: toManilaDateTimeInput(job.scheduledAt) }))
+  const [title, setTitle] = useState(saved.title)
+  const [pickedCategory, setPickedCategory] = useState<JobCategory | null>(saved.category)
+  const [description, setDescription] = useState(saved.description)
+  const category = pickedCategory ?? guessCategory(title) ?? guessCategory(description) ?? 'OTHER'
+  const [compensationType, setCompensationType] = useState<CompensationType>(saved.compensationType)
+  const [amount, setAmount] = useState(saved.amount)
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>(saved.paymentMethods)
+  const [landmark, setLandmark] = useState(saved.landmark)
+  const [venue, setVenue] = useState<Pin | null | undefined>(saved.venue)
+  const [venueTouched, setVenueTouched] = useState(false)
+  const [timing, setTiming] = useState<JobTiming>(saved.timing)
+  const [scheduledAt, setScheduledAt] = useState(saved.at)
+  const [duration, setDuration] = useState(saved.duration)
+  const [isNegotiable, setIsNegotiable] = useState(saved.isNegotiable)
+  const [look, setLook] = useState<CardLook>({ color: saved.cardColor, design: saved.cardDesign })
+  const [images, setImages] = useState<GigImage[]>(() => saved.images.map((url) => ({ id: url, url })))
+  const [sheet, setSheet] = useState<'place' | 'time' | 'more' | null>(null)
+  const [voiceOpen, setVoiceOpen] = useState(false)
+  const [showErrors, setShowErrors] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const lock = useRef(false)
+
+  const now = JSON.stringify([title, pickedCategory, description, compensationType, amount, paymentMethods, landmark, venue, timing, scheduledAt, duration, isNegotiable, look, images.map((img) => img.id)])
+  const [before] = useState(now)
+  const done = useRef(false)
+  // The X, the phone's back button and links all ask before typed changes are lost.
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => now !== before && !done.current && currentLocation.pathname !== nextLocation.pathname)
+
+  // Previews live until the page closes.
+  const imagesRef = useRef(images)
+  imagesRef.current = images
+  useEffect(() => () => imagesRef.current.forEach((img) => img.file && URL.revokeObjectURL(img.url)), [])
 
   const fixedPrice = isServiceBooking(job)
-  const amountNum = Number(amount)
   const minGigAmount = systemSettings?.minGigRate ?? 20
+  // A price that was not touched is sent back as it was, even one under today's minimum.
+  const samePrice = fixedPrice || amount === saved.amount
+  const price = samePrice ? 'ok' : priceState(amount, minGigAmount)
   const errors = {
     title: title.trim().length < 5 ? t('Give your gig a short, clear title.') : null,
-    category: !category ? t('Pick a category.') : null,
-    amount: !fixedPrice && (!amountNum || amountNum < minGigAmount) ? t('Enter an amount of at least ₱{0}.', minGigAmount) : null,
-    payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
+    amount: price !== 'ok',
+    venue: venue === undefined ? t('Choose where the work happens, or pick No fixed place.') : null,
     schedule: timing === 'SCHEDULED' && !scheduledAt ? t('Pick a date and time.') : null,
+    pastDate: timing === 'SCHEDULED' && scheduledAt && scheduledAt < toManilaDateTimeInput(new Date()) ? t('Cannot schedule a gig in the past.') : null,
+    payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
   }
-  const hasErrors = Object.values(errors).some(Boolean)
+  const problem = firstProblem(errors)
+  const err = (key: Exclude<keyof typeof errors, 'amount'>) =>
+    showErrors && errors[key] ? <p className="text-[13px] font-semibold text-destructive-ink" role="alert">{errors[key]}</p> : null
 
-  function togglePayment(m: PaymentMethod) {
-    setPaymentMethods((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]))
-  }
-
-  const MAX_IMAGES = 4
-
-  async function onPickImages(e: React.ChangeEvent<HTMLInputElement>) {
+  function onPickImages(e: React.ChangeEvent<HTMLInputElement>) {
     const input = e.currentTarget
     const files = Array.from(input.files ?? [])
     input.value = ''
-    if (files.length === 0) return
     const remaining = MAX_IMAGES - images.length
-    if (remaining <= 0) {
-      toast.error(t('Maximum {0} photos allowed.', MAX_IMAGES))
-      return
-    }
-    if (files.length > remaining) {
-      toast.error(t('Only {0} photos allowed. Extra files were skipped.', MAX_IMAGES))
-    }
-    const selected = files.slice(0, remaining)
-    const next = [...images]
-    for (const file of selected) {
-      const objectUrl = URL.createObjectURL(file)
-      next.push({ id: crypto.randomUUID(), url: objectUrl, file })
-    }
-    setImages(next)
+    if (files.length > remaining) toast.error(t('Only {0} photos allowed. Extra files were skipped.', MAX_IMAGES))
+    const added = files.slice(0, remaining).map((file) => ({ id: crypto.randomUUID(), url: URL.createObjectURL(file), file }))
+    setImages((prev) => [...prev, ...added])
   }
 
   function removeImage(index: number) {
-    const container = imagesScrollRef.current
-    const scrollLeft = container?.scrollLeft ?? 0
     const removed = images[index]
-    if (removed?.file) {
-      URL.revokeObjectURL(removed.url)
-    }
+    if (removed?.file) URL.revokeObjectURL(removed.url)
     setImages((prev) => prev.filter((_, i) => i !== index))
-    requestAnimationFrame(() => {
-      if (container) container.scrollLeft = scrollLeft
-    })
   }
 
-  async function resolveEditImageUrls(): Promise<string[]> {
-    const existing = images.filter((img) => !img.file).map((img) => img.url)
-    const toUpload = images.filter((img): img is GigImage & { file: File } => Boolean(img.file))
-    if (toUpload.length === 0) return existing
-    const uploaded = await Promise.all(toUpload.map((img) => uploadGigImage(img.file)))
-    return [...existing, ...uploaded]
+  function applyVoiceDraft(draft: PostJobModalDraft) {
+    setTitle(draft.title)
+    setDescription(draft.description)
+    if (draft.amount) setAmount(draft.amount)
+    if (draft.paymentMethods) setPaymentMethods(draft.paymentMethods)
+    if (draft.timing) setTiming(draft.timing)
+    if (draft.scheduledAt) setScheduledAt(draft.scheduledAt)
+    if (draft.isNegotiable !== undefined) setIsNegotiable(draft.isNegotiable)
+    if (draft.landmark) setLandmark(draft.landmark)
+    // Better wording when it arrives, unless the text was edited meanwhile. Without it the spoken words stay.
+    void polishGigText({ title: draft.title, details: draft.description })
+      .then((polished) => {
+        setTitle((current) => (current === draft.title ? polished.title : current))
+        setDescription((current) => (current === draft.description ? polished.details : current))
+      })
+      .catch(() => undefined)
   }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (hasErrors) {
+    if (lock.current) return
+    if (problem) {
       setShowErrors(true)
+      if (problem === 'title' || problem === 'amount') document.getElementById(problem)?.focus()
+      else setSheet(problem === 'venue' ? 'place' : problem === 'payment' ? 'more' : 'time')
       return
     }
-    setSubmitting(true)
-    setIsUploading(true)
+    lock.current = true
+    setSaving(true)
     try {
-      const imageUrls = await resolveEditImageUrls()
-      await api.jobs.update(jobId, {
+      await api.jobs.update(job.id, {
         title: title.trim(),
-        category: category!,
-        description: description.trim(),
+        category,
+        description: gigDescription(title, description),
         compensationType,
-        amount: amountNum,
+        amount: samePrice ? job.amount : Number(amount),
         paymentMethods,
         landmark: landmark.trim(),
         timing,
         scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
         estimatedDuration: duration.trim() || null,
-        images: imageUrls,
+        images: await Promise.all(images.map((img) => (img.file ? uploadGigImage(img.file) : img.url))),
         cardColor: look.color ?? undefined,
         cardDesign: look.design ?? undefined,
         isNegotiable,
         ...venueEditFields(venueTouched, venue),
       })
+      done.current = true
       toast.success(t('Gig updated'))
       await refreshAll()
-      navigate(`/jobs/${jobId}`)
-    } catch (err) {
+      navigate(`/jobs/${job.id}`, { replace: true })
+    } catch (e) {
       toast.error(t('Could not update gig'), {
-        description: err instanceof Error ? err.message : t('Please review your details and try again.'),
+        description: e instanceof Error ? e.message : t('Please review your details and try again.'),
       })
     } finally {
-      setSubmitting(false)
-      setIsUploading(false)
+      lock.current = false
+      setSaving(false)
     }
   }
 
-  const err = (key: keyof typeof errors) =>
-    showErrors && errors[key] ? (
-      <p className="text-xs font-medium text-destructive" role="alert">
-        {errors[key]}
-      </p>
-    ) : null
+  const hasPhotos = images.length > 0
+  const colored = usesCardColor(job)
+  const moreSummary = [
+    CATEGORY_LABELS[category],
+    ...(fixedPrice ? [] : [COMPENSATION_TYPE_LABELS[compensationType], isNegotiable ? t('Negotiable rate') : t('Fixed price')]),
+    ...paymentMethods.map((m) => PAYMENT_LABELS[m]),
+    duration.trim(),
+  ].filter(Boolean).join(' · ')
+  const closeSheet = () => setSheet(null)
 
   return (
     <>
-      <PageHeader
-        title={job && isDirectBooking(job) ? t('Edit booking') : t('Edit gig')}
-        action={
-          <>
-            <GigCoinBadge />
-            <span className="text-xs text-muted-foreground hidden sm:inline ml-2">{t('Changes are saved to your posted gig')}</span>
-          </>
-        }
-      />
-      <RequireAuth title={t('Log in to edit this gig')}>
-        <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-6 px-4 pt-4 pb-6">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="title">{t('What do you need done?')}</Label>
-            <Input
-              id="title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={t('e.g. Magpa-deliver ng kape sa Upaya Cafe')}
-              className="h-11 bg-card"
-              aria-invalid={showErrors && Boolean(errors.title)}
-            />
-            {err('title')}
-          </div>
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">{t('Gig photos')}</legend>
-            <p className="text-xs text-muted-foreground">
-              {t('Up to {0} photos. Remove photos you no longer need or add new ones.', MAX_IMAGES)}
-            </p>
-            <div ref={imagesScrollRef} className="grid grid-cols-3 gap-2 w-full" role="region" aria-label={t('Gig photos')}>
-              {images.map((img, i) => (
-                <div key={i} className="relative group aspect-square w-full rounded-xl overflow-hidden border border-border bg-secondary">
-                  <img
-                    src={img.url}
-                    alt={t('Gig photo {0}', i + 1)}
-                    className="object-cover w-full h-full"
-                  />
-                  {i === 0 && (
-                    <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
-                      {t('Cover')}
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => removeImage(i)}
-                    aria-label={t('Remove photo {0}', i + 1)}
-                    className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
-                  >
-                    <span className="sr-only">{t('Remove')}</span>
-                    <Trash2 className="size-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              ))}
-              {images.length < MAX_IMAGES && (
-                <div className="aspect-square w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary hover:border-primary/50 transition-colors cursor-pointer group">
-                  <input
-                    id="edit-images"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={onPickImages}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => document.getElementById('edit-images')?.click()}
-                    className="flex flex-col items-center justify-center w-full h-full"
-                  >
-                    <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />
-                    <span className="text-xs text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors">
-                      {t('Add photos')}
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
-          </fieldset>
-
-          {job && usesCardColor(job) && images.length === 0 ? (
-            <CardColorPicker title={title} category={category ?? job.category} value={look} onChange={setLook} disabled={submitting} />
+      <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col bg-card" style={{ paddingBottom: keyboardInset || undefined }}>
+        <ComposerHeader title={isDirectBooking(job) ? t('Edit booking') : t('Edit gig')} onClose={goBack} disabled={saving}>
+          <Button type="submit" variant="pill" className={cn('px-5', problem && 'opacity-50')} disabled={saving}>
+            {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {saving ? t('Saving…') : t('Save')}
+          </Button>
+        </ComposerHeader>
+        <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto pt-3 pb-3">
+          <ComposerWho user={user} venue={venue} homePin={homePin} landmark={landmark} timing={timing} scheduledAt={scheduledAt} badPlace={showErrors && Boolean(errors.venue)} badTime={showErrors && Boolean(errors.schedule || errors.pastDate)} disabled={saving} onPlace={() => setSheet('place')} onTime={() => setSheet('time')} />
+          <GigWords value={title} onChange={setTitle} look={look} category={category} plain={hasPhotos || !colored} invalid={showErrors && Boolean(errors.title)} disabled={saving} onDone={() => document.getElementById('amount')?.focus()} />
+          <div className="px-4 empty:hidden">{err('title')}</div>
+          {hasPhotos ? (
+            <ComposerPhotos urls={images.map((img) => img.url)} onRemove={removeImage} disabled={saving} />
+          ) : colored ? (
+            <LookStrip value={look} category={category} onChange={setLook} disabled={saving} />
           ) : null}
+          <MoreRow description={description} summary={moreSummary} disabled={saving} onClick={() => setSheet('more')} />
+        </div>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">{t('Category')}</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {GIG_CATEGORIES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-pressed={category === c}
-                  onClick={() => setCategory(c)}
-                  className={cn('h-10 rounded-xl border px-3 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 text-left', category === c ? 'border-primary bg-primary-soft text-[var(--accent-ink)]' : 'border-border bg-card text-foreground hover:border-foreground/30')}
-                >
-                  {CATEGORY_LABELS[c]}
-                </button>
-              ))}
-            </div>
-            {err('category')}
-          </fieldset>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="description">{t('Details')}</Label>
-            <Textarea
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder={t('Ano ang kailangan, gaano kalaki, may kailangan bang dalhin?')}
-              rows={4}
-              className="bg-card"
+        {fixedPrice ? (
+          <div className="mx-3.5 my-2.5 rounded-2xl border border-border px-3.5 py-2.5">
+            <p className="text-sm font-bold">{t('Fixed price')}</p>
+            <p className="text-2xl font-extrabold">{formatPeso(job.amount)}</p>
+            <p className="text-xs text-muted-foreground">{t("The service provider sets this price. It can't be changed.")}</p>
+          </div>
+        ) : (
+          <PriceBox value={amount} onChange={setAmount} min={minGigAmount} state={price} hourly={compensationType === 'HOURLY'} error={showErrors && price !== 'ok'} errorText={t('Enter an amount of at least ₱{0}.', minGigAmount)} disabled={saving} />
+        )}
+        {/* Hidden while the phone keyboard is open, so the words and the price both fit. */}
+        {keyboardInset ? null : (
+          <div className="flex shrink-0 border-t border-border px-1.5 pt-0.5 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+            <input
+              id="edit-images"
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={onPickImages}
+              disabled={saving}
             />
+            <ComposerTool icon={Images} tint="text-success-ink" label={t('Photo')} disabled={saving || images.length >= MAX_IMAGES} onClick={() => document.getElementById('edit-images')?.click()} />
+            {colored && isSpeechRecognitionSupported() ? <ComposerTool icon={Mic} tint="text-[var(--accent-ink)]" label={t('Say it')} disabled={saving} onClick={() => setVoiceOpen(true)} /> : null}
+            <ComposerTool icon={Ellipsis} tint="text-muted-foreground" label={t('More')} disabled={saving} onClick={() => setSheet('more')} />
           </div>
+        )}
+      </form>
 
-          {fixedPrice ? (
-            <div className="flex flex-col gap-1.5">
-              <p className="text-sm font-medium">{t('Fixed price')}</p>
-              <p className="text-lg font-bold">{formatPeso(job.amount)}</p>
-              <p className="text-xs text-muted-foreground">{t("The service provider sets this price. It can't be changed.")}</p>
-            </div>
-          ) : (
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-2 text-sm font-medium">{t('Compensation')}</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {(['FIXED', 'HOURLY'] as const).map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    aria-pressed={compensationType === t}
-                    onClick={() => setCompensationType(t)}
-                    className={cn('h-10 rounded-xl border px-3 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50', compensationType === t ? 'border-primary bg-primary-soft text-[var(--accent-ink)]' : 'border-border bg-card text-foreground hover:border-foreground/30')}
-                  >
-                    {COMPENSATION_TYPE_LABELS[t]}
-                  </button>
-                ))}
-              </div>
-              <Label htmlFor="amount" className="sr-only">
-                {t('Amount in pesos')}
-              </Label>
-              <div className="relative">
-                <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg font-bold text-muted-foreground">
-                  ₱
-                </span>
-                <Input
-                  id="amount"
-                  inputMode="numeric"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder={compensationType === 'HOURLY' ? '150' : '500'}
-                  className="h-12 bg-card pr-16 pl-8 text-lg font-bold"
-                  aria-invalid={showErrors && Boolean(errors.amount)}
-                />
-                <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted-foreground">
-                  {compensationType === 'HOURLY' ? '/ hour' : t('total')}
-                </span>
-              </div>
-              {err('amount')}
-              <div className="flex items-center gap-2 pt-1">
-                <span id="edit-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
-                <ToggleSwitch aria-labelledby="edit-negotiable-label" checked={isNegotiable} onChange={setIsNegotiable} />
-                <span className="text-[11px] text-muted-foreground">{t('Open to counter-offers from Gigsters')}</span>
-              </div>
-            </fieldset>
-          )}
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">{t('Payment method')}</legend>
-            <div className="grid grid-cols-3 gap-2">
-              {PAYMENT_METHODS.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={paymentMethods.includes(m)}
-                  onClick={() => togglePayment(m)}
-                  className={cn('h-10 rounded-xl border px-3 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50', paymentMethods.includes(m) ? 'border-primary bg-primary-soft text-[var(--accent-ink)]' : 'border-border bg-card text-foreground hover:border-foreground/30')}
-                >
-                  {PAYMENT_LABELS[m]}
-                </button>
-              ))}
-            </div>
-            {err('payment')}
-          </fieldset>
-
-          <div className="flex flex-col gap-3">
-            {job.applicantCount > 0 ? (
-              <p className="text-xs text-muted-foreground">{t('The exact place can\'t change once someone has applied.')}</p>
-            ) : (
-              <VenuePinField
-                kind="gig"
-                allowBlank
-                hideSaveHome
-                homePin={homePin}
-                value={venue}
-                onChange={(pin) => {
-                  setVenue(pin)
-                  setVenueTouched(true)
-                }}
-                saveAsHome={false}
-                onSaveAsHomeChange={() => {}}
-              />
-            )}
-            <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} />
-          </div>
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium">{t('When?')}</legend>
-            <div className="grid grid-cols-3 gap-2">
-              {(['URGENT', 'SCHEDULED', 'FLEXIBLE'] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  aria-pressed={timing === t}
-                  onClick={() => setTiming(t)}
-                  className={cn('h-10 rounded-xl border px-3 text-xs font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50', timing === t ? 'border-primary bg-primary-soft text-[var(--accent-ink)]' : 'border-border bg-card text-foreground hover:border-foreground/30')}
-                >
-                  {TIMING_LABELS[t]}
-                </button>
-              ))}
-            </div>
-            {timing === 'SCHEDULED' ? (
-              <ScheduledDateTime
-                  id="scheduledAt"
-                  value={scheduledAt}
-                  onChange={setScheduledAt}
-                  restrictPastDates={false}
-                  aria-invalid={showErrors && Boolean(errors.schedule)}
-                  error={showErrors ? errors.schedule : null}
-                />
-            ) : null}
-              <>
-                <Label htmlFor="duration" className="mt-2">
-                  {t('Estimated duration (optional)')}
-                </Label>
-                <Input
-                  id="duration"
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  placeholder={t('e.g. 2-3 hours')}
-                  className="h-11 bg-card"
-                />
-              </>
-          </fieldset>
-
-          <div className="flex gap-3">
-            <Button type="button" variant="outline" onClick={() => navigate(`/jobs/${jobId}`)} className="h-12 text-base font-bold flex-1">
-              {t('Cancel')}
-            </Button>
-            <Button type="submit" className="h-12 text-base font-bold flex-1" disabled={submitting || isUploading}>
-              {submitting || isUploading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Check aria-hidden="true" />}
-              {t('Save changes')}
-            </Button>
-          </div>
-        </form>
-      </RequireAuth>
+      <ComposerSheet open={sheet === 'place'} title={t('Location')} onClose={closeSheet}>
+        {err('venue')}
+        {job.applicantCount > 0 ? (
+          <p className="text-sm text-muted-foreground">{t('The exact place can\'t change once someone has applied.')}</p>
+        ) : (
+          <VenuePinField
+            hideTitle
+            kind="gig"
+            allowBlank
+            hideSaveHome
+            homePin={homePin}
+            value={venue}
+            onChange={(pin) => {
+              setVenue(pin)
+              setVenueTouched(true)
+            }}
+            saveAsHome={false}
+            onSaveAsHomeChange={() => {}}
+          />
+        )}
+        <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} />
+      </ComposerSheet>
+      <WhenSheet open={sheet === 'time'} onClose={closeSheet} timing={timing} onTiming={setTiming} scheduledAt={scheduledAt} onScheduledAt={setScheduledAt} error={(showErrors && (errors.schedule || errors.pastDate)) || null} />
+      <MoreSheet open={sheet === 'more'} onClose={closeSheet} description={description} onDescription={setDescription} category={category} onCategory={setPickedCategory} pay={fixedPrice ? null : { type: compensationType, onType: setCompensationType, negotiable: isNegotiable, onNegotiable: setIsNegotiable }} methods={paymentMethods} onMethods={setPaymentMethods} methodsError={err('payment')} duration={duration} onDuration={setDuration} />
+      <VoiceToGigSheet open={voiceOpen} autoStart submitLabel={t('Use these words')} onOpenChange={setVoiceOpen} onContinue={applyVoiceDraft} />
+      <ConfirmDialog open={blocker.state === 'blocked'} onOpenChange={(open) => { if (!open) blocker.reset?.() }} title={t('Discard your changes?')} description={t('The gig stays as it was.')} confirmLabel={t('Discard')} cancelLabel={t('Keep editing')} intent="destructive" onConfirm={() => blocker.proceed?.()} />
     </>
   )
 }
-
-
-
-

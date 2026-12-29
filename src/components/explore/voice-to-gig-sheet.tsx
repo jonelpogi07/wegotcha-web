@@ -646,11 +646,13 @@ function getRecognitionErrorMessage(error: string) {
 export function VoiceToGigSheet({
   open,
   autoStart = false,
+  submitLabel = t('Continue to Post Gig'),
   onOpenChange,
   onContinue,
 }: {
   open: boolean
   autoStart?: boolean
+  submitLabel?: string
   onOpenChange: (open: boolean) => void
   onContinue: (draft: PostJobModalDraft) => void
 }) {
@@ -1045,7 +1047,7 @@ export function VoiceToGigSheet({
               {t('Cancel')}
             </Button>
             <Button type="button" className="min-h-11 flex-1" disabled={!transcript.trim() || isListening || isStopping} onClick={continueToPost}>
-              {t('Continue to Post Gig')}
+              {submitLabel}
             </Button>
           </SheetFooter>
         </div>

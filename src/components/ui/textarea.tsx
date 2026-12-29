@@ -5,7 +5,7 @@ type TextareaProps = React.ComponentProps<"textarea"> & {
   showCount?: boolean
 }
 
-function Textarea({ className, onChange, value, defaultValue, showCount = true, ...props }: TextareaProps) {
+function Textarea({ className, onChange, value, defaultValue, showCount = true, maxLength = 500, ...props }: TextareaProps) {
   const [len, setLen] = React.useState<number>(
     typeof value === "string" ? value.length : typeof defaultValue === "string" ? defaultValue.length : 0
   )
@@ -21,7 +21,7 @@ function Textarea({ className, onChange, value, defaultValue, showCount = true, 
         value={value}
         defaultValue={defaultValue}
         onChange={(e) => {
-          const v = e.target.value.slice(0, 500)
+          const v = e.target.value.slice(0, maxLength)
           if (v !== e.target.value) e.target.value = v
           setLen(v.length)
           onChange?.(e)
@@ -32,11 +32,11 @@ function Textarea({ className, onChange, value, defaultValue, showCount = true, 
           "rounded-lg border-input bg-background dark:bg-background"
         )}
         {...props}
-        maxLength={500}
+        maxLength={maxLength}
       />
       {showCount ? (
         <span className="pointer-events-none absolute bottom-1 right-2 text-xs text-muted-foreground">
-          {len}/500
+          {len}/{maxLength}
         </span>
       ) : null}
     </div>

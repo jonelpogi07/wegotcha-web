@@ -2,17 +2,13 @@ import { t } from '@/lib/t'
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { ChevronRight, Clock, Ellipsis, HelpCircle, Images, Loader2, MapPin, Mic, RefreshCw } from 'lucide-react'
+import { Ellipsis, HelpCircle, Images, Loader2, Mic } from 'lucide-react'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { ComposerChip, ComposerHeader, ComposerPhotos, ComposerSheet, ComposerTool, GigWords, LookStrip, PriceBox } from '@/components/post-job/composer-parts'
-import { UserAvatar } from '@/components/user-avatar'
+import { ComposerHeader, ComposerPhotos, ComposerSheet, ComposerTool, GigWords, LookStrip, PriceBox } from '@/components/post-job/composer-parts'
+import { ComposerWho, MoreRow, MoreSheet, WhenSheet } from '@/components/post-job/form-sheets'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
 import { NO_LOOK, type CardLook } from '@/lib/card-color'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { useRefreshAll } from '@/hooks/use-api'
@@ -29,21 +25,15 @@ import { gigDescription } from '@/lib/post-again'
 import { firstProblem, hasDraft, priceState } from '@/lib/post-composer'
 import { placeKey, venueCreateFields } from '@/lib/venue'
 import {
-  GIG_CATEGORIES,
   CATEGORY_LABELS,
   COMPENSATION_TYPE_LABELS,
   PAYMENT_LABELS,
-  PAYMENT_METHODS,
-  TIMING_LABELS,
-  formatClock,
-  formatDayLabel,
 } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api, polishGigText } from '@/services/api'
 import { manilaDateTimeInputToApi, getManilaDateTimeParts } from '@/lib/date-time'
 import { uploadGigImage } from '@/lib/upload'
 import type { CompensationType, JobCategory, JobTiming, PaymentMethod, Pin } from '@/types'
-import { ScheduledDateTime } from '@/components/post-job/ScheduledDateTime'
 import { usePostJobModal } from '@/context/PostJobModalContext'
 import { isSpeechRecognitionSupported } from '@/components/explore/voice-to-gig-sheet'
 import {
@@ -51,10 +41,6 @@ import {
   POST_GIG_TUTORIAL_STEPS,
   VOICE_TO_GIG_TUTORIAL_STEPS,
 } from '@/components/feature-tutorial-modal'
-
-const chip = 'min-h-10 rounded-xl border px-3 py-1 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
-const chipOn = 'border-primary bg-primary-soft text-[var(--accent-ink)]'
-const chipOff = 'border-border bg-card text-foreground hover:border-foreground/30'
 
 const MAX_IMAGES = 4
 
@@ -189,10 +175,6 @@ export function PostJobModalContent() {
   imagesRef.current = images
   useEffect(() => () => imagesRef.current.forEach((img) => img.file && URL.revokeObjectURL(img.url)), [])
 
-  function togglePayment(m: PaymentMethod) {
-    setPaymentMethods((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]))
-  }
-
   async function onPickImages(e: React.ChangeEvent<HTMLInputElement>) {
     const input = e.currentTarget
     const files = Array.from(input.files ?? [])
@@ -300,10 +282,6 @@ export function PostJobModalContent() {
     setDescription(rawVoiceDraft.description)
   }
 
-  const isHome = Boolean(venue && homePin && venue.lat === homePin.lat && venue.lng === homePin.lng)
-  const placeLabel = venue === undefined ? t('Place required') : venue === null ? t('No fixed place') : isHome ? t('Home') : landmark.trim() || venue.label || t('Pinned place')
-  // Short, so it shows whole beside the place: "Today, 7:30 AM" or "Jan 5, 7:30 AM", without the weekday.
-  const timeLabel = timing === 'SCHEDULED' && scheduledAt ? `${formatDayLabel(scheduledAt).replace(/^\w+, /, '')}, ${formatClock(scheduledAt)}` : TIMING_LABELS[timing]
   const hasPhotos = images.length > 0
   const moreSummary = [
     title.trim() || pickedCategory ? CATEGORY_LABELS[category] : null,
@@ -329,16 +307,7 @@ export function PostJobModalContent() {
           {user ? (
             <form id="post-gig-form" onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
               <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto pt-3 pb-3">
-                <div className="flex items-center gap-3 px-4">
-                  <UserAvatar user={user} className="size-11.5" />
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <p className="truncate font-bold">{user.fullName}</p>
-                    <div className="flex gap-1.5">
-                      <ComposerChip icon={MapPin} name={t('Change place')} label={placeLabel} bad={showErrors && Boolean(errors.venue)} disabled={isFormDisabled} onClick={() => setSheet('place')} />
-                      <ComposerChip whole icon={Clock} name={t('When?')} label={timeLabel} bad={showErrors && Boolean(errors.schedule || errors.pastDate)} disabled={isFormDisabled} onClick={() => setSheet('time')} />
-                    </div>
-                  </div>
-                </div>
+                <ComposerWho user={user} venue={venue} homePin={homePin} landmark={landmark} timing={timing} scheduledAt={scheduledAt} badPlace={showErrors && Boolean(errors.venue)} badTime={showErrors && Boolean(errors.schedule || errors.pastDate)} disabled={isFormDisabled} onPlace={() => setSheet('place')} onTime={() => setSheet('time')} />
 
                 <GigWords value={title} onChange={setTitle} look={look} category={category} plain={hasPhotos} invalid={showErrors && Boolean(errors.title)} disabled={isFormDisabled} onDone={() => document.getElementById('amount')?.focus()} />
                 <div className="px-4 empty:hidden">{err('title')}</div>
@@ -366,13 +335,7 @@ export function PostJobModalContent() {
                   </div>
                 ) : null}
 
-                <button type="button" aria-label={`${t('Add more details')}. ${moreSummary}`} disabled={isFormDisabled} onClick={() => setSheet('more')} className="flex min-h-11 w-full items-center gap-2 px-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-                  <span className="min-w-0 flex-1">
-                    {description.trim() ? <span className="line-clamp-2 text-sm">{description.trim()}</span> : null}
-                    <span className="block text-xs text-muted-foreground">{moreSummary}</span>
-                  </span>
-                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                </button>
+                <MoreRow description={description} summary={moreSummary} disabled={isFormDisabled} onClick={() => setSheet('more')} />
                 <p className="text-center text-xs text-muted-foreground">{t('Free to post. You choose who to hire.')}</p>
               </div>
 
@@ -405,106 +368,15 @@ export function PostJobModalContent() {
         <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} />
       </ComposerSheet>
 
-      <ComposerSheet open={sheet === 'time'} title={t('When?')} onClose={closeSheet}>
-        <div className="grid grid-cols-3 gap-2">
-          {(['URGENT', 'SCHEDULED', 'FLEXIBLE'] as const).map((when) => (
-            <button key={when} type="button" aria-pressed={timing === when} onClick={() => setTiming(when)} className={cn(chip, 'px-2 text-xs', timing === when ? chipOn : chipOff)}>
-              {TIMING_LABELS[when]}
-            </button>
-          ))}
-        </div>
-        {timing === 'SCHEDULED' ? (
-          <ScheduledDateTime
-            value={scheduledAt}
-            onChange={setScheduledAt}
-            aria-invalid={showErrors && Boolean(errors.schedule || errors.pastDate)}
-            error={(showErrors && (errors.schedule || errors.pastDate)) || undefined}
-          />
-        ) : null}
-      </ComposerSheet>
-
-      <ComposerSheet open={sheet === 'more'} title={t('Add more details')} onClose={closeSheet}>
-        <div className="space-y-1.5">
-          <Label htmlFor="description">{t('Details')}</Label>
-          <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('Ano ang kailangan, gaano kalaki, may kailangan bang dalhin?')} rows={4} maxLength={2000} className="bg-card" />
-        </div>
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">{t('Category')}</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {GIG_CATEGORIES.map((c) => (
-              <button key={c} type="button" aria-pressed={category === c} onClick={() => setPickedCategory(c)} className={cn(chip, 'text-left', category === c ? chipOn : chipOff)}>
-                {CATEGORY_LABELS[c]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">{t('Pay type')}</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {(['FIXED', 'HOURLY'] as const).map((type) => (
-              <button
-                key={type}
-                type="button"
-                aria-pressed={compensationType === type}
-                onClick={() => !isFormDisabled && setCompensationType(type)}
-                className={cn(chip, compensationType === type ? chipOn : chipOff)}
-                disabled={isFormDisabled}
-              >
-                {COMPENSATION_TYPE_LABELS[type]}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <span id="post-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
-            <ToggleSwitch
-              aria-labelledby="post-negotiable-label"
-              checked={isNegotiable}
-              onChange={setIsNegotiable}
-              disabled={isFormDisabled}
-            />
-          </div>
-          <div className="text-[11px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><RefreshCw className="size-3.5" aria-hidden="true" />{t('Open to counter-offers from Gigsters')}</span>
-          </div>
-        </fieldset>
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">{t('Payment method')}</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {PAYMENT_METHODS.map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={paymentMethods.includes(m)}
-                onClick={() => !isFormDisabled && togglePayment(m)}
-                className={cn(chip, paymentMethods.includes(m) ? chipOn : chipOff)}
-                disabled={isFormDisabled}
-              >
-                {PAYMENT_LABELS[m]}
-              </button>
-            ))}
-          </div>
-          {err('payment')}
-        </fieldset>
-        <div className="space-y-1.5">
-          <Label htmlFor="duration">
-            {t('Estimated duration (optional)')}
-          </Label>
-          <Input
-            id="duration"
-            value={duration}
-            onChange={(e) => setDuration(e.target.value)}
-            placeholder={t('e.g. 2-3 hours')}
-            className="h-11 bg-card"
-            disabled={isFormDisabled}
-          />
-        </div>
+      <WhenSheet open={sheet === 'time'} onClose={closeSheet} timing={timing} onTiming={setTiming} scheduledAt={scheduledAt} onScheduledAt={setScheduledAt} error={(showErrors && (errors.schedule || errors.pastDate)) || null} />
+      <MoreSheet open={sheet === 'more'} onClose={closeSheet} description={description} onDescription={setDescription} category={category} onCategory={setPickedCategory} pay={{ type: compensationType, onType: setCompensationType, negotiable: isNegotiable, onNegotiable: setIsNegotiable }} methods={paymentMethods} onMethods={setPaymentMethods} methodsError={err('payment')} duration={duration} onDuration={setDuration}>
         <div className="flex flex-wrap gap-2">
           <FeatureTutorialModal tutorialId="post-gig" title={t('Posting a Gig')} description={t('A quick guide to creating and publishing your gig.')} steps={POST_GIG_TUTORIAL_STEPS} />
           {speechRecognitionSupported ? (
             <FeatureTutorialModal tutorialId="voice-to-gig" title={t('Voice-to-Gig')} description={t('Create a gig with your voice.')} steps={VOICE_TO_GIG_TUTORIAL_STEPS} triggerLabel={t('How Voice-to-Gig works')} triggerIcon={HelpCircle} />
           ) : null}
         </div>
-      </ComposerSheet>
+      </MoreSheet>
 
       <ConfirmDialog open={askDiscard} onOpenChange={setAskDiscard} title={t('Discard this gig?')} description={t('What you typed and added will be removed.')} confirmLabel={t('Discard')} cancelLabel={t('Keep editing')} intent="destructive" onConfirm={closeModal} />
       {phoneGate}

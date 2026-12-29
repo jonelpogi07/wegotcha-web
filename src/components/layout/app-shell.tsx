@@ -64,7 +64,9 @@ export function AppShell() {
 function AppShellInner() {
   const { pathname } = useLocation()
   const isAdminRoute = pathname.startsWith('/admin')
-  const isSubPage = pathname === '/top-up'
+  // Edit gig has its own row of buttons at the bottom, like the phone app.
+  const isEditGig = /^\/jobs\/[^/]+\/edit$/.test(pathname)
+  const isSubPage = pathname === '/top-up' || isEditGig
 
   return (
     <div className="min-h-dvh overflow-x-hidden bg-background sm:py-6">
@@ -74,7 +76,7 @@ function AppShellInner() {
           isAdminRoute && 'md:max-w-7xl',
         )}
       >
-        <main className={cn('no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto pb-[calc(5rem+env(safe-area-inset-bottom))]', isAdminRoute && 'md:pb-0')}>
+        <main className={cn('no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto', !isEditGig && 'pb-[calc(5rem+env(safe-area-inset-bottom))]', isAdminRoute && 'md:pb-0')}>
           <Suspense fallback={<PageLoading />}>
             <Outlet />
           </Suspense>
