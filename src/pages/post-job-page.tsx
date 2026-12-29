@@ -35,7 +35,8 @@ import {
   PAYMENT_LABELS,
   PAYMENT_METHODS,
   TIMING_LABELS,
-  formatSchedule,
+  formatClock,
+  formatDayLabel,
 } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api, polishGigText } from '@/services/api'
@@ -300,8 +301,9 @@ export function PostJobModalContent() {
   }
 
   const isHome = Boolean(venue && homePin && venue.lat === homePin.lat && venue.lng === homePin.lng)
-  const placeLabel = venue === undefined ? t('Place required') : venue === null ? t('No fixed place') : isHome ? t('Your home pin') : t('Pinned place')
-  const timeLabel = timing === 'SCHEDULED' && scheduledAt ? formatSchedule({ timing, scheduledAt }) : TIMING_LABELS[timing]
+  const placeLabel = venue === undefined ? t('Place required') : venue === null ? t('No fixed place') : isHome ? t('Home') : landmark.trim() || venue.label || t('Pinned place')
+  // Short, so it shows whole beside the place: "Today, 7:30 AM" or "Jan 5, 7:30 AM", without the weekday.
+  const timeLabel = timing === 'SCHEDULED' && scheduledAt ? `${formatDayLabel(scheduledAt).replace(/^\w+, /, '')}, ${formatClock(scheduledAt)}` : TIMING_LABELS[timing]
   const hasPhotos = images.length > 0
   const moreSummary = [
     title.trim() || pickedCategory ? CATEGORY_LABELS[category] : null,
@@ -333,7 +335,7 @@ export function PostJobModalContent() {
                     <p className="truncate font-bold">{user.fullName}</p>
                     <div className="flex gap-1.5">
                       <ComposerChip icon={MapPin} name={t('Change place')} label={placeLabel} bad={showErrors && Boolean(errors.venue)} disabled={isFormDisabled} onClick={() => setSheet('place')} />
-                      <ComposerChip icon={Clock} name={t('When?')} label={timeLabel} bad={showErrors && Boolean(errors.schedule || errors.pastDate)} disabled={isFormDisabled} onClick={() => setSheet('time')} />
+                      <ComposerChip whole icon={Clock} name={t('When?')} label={timeLabel} bad={showErrors && Boolean(errors.schedule || errors.pastDate)} disabled={isFormDisabled} onClick={() => setSheet('time')} />
                     </div>
                   </div>
                 </div>

@@ -430,7 +430,7 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
         <div className="rounded-xl border border-border bg-card p-3">
           <p className="flex items-center gap-2 text-xs font-bold text-foreground">
             <FileText className="size-4 text-[var(--accent-ink)]" aria-hidden="true" />
-            {t('What do you need done?')}
+            {t('What do you need help with?')}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">{t('Example: Linis ng bahay, dalawang kwarto')}</p>
         </div>

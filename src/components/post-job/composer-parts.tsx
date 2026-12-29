@@ -25,14 +25,14 @@ export function ComposerHeader({ onClose, disabled, children }: { onClose: () =>
 }
 
 /** Place and time under the poster's name, side by side on one line. */
-export function ComposerChip({ icon: Icon, label, name, bad, disabled, onClick }: { icon: LucideIcon; label: string; name: string; bad: boolean; disabled?: boolean; onClick: () => void }) {
+export function ComposerChip({ icon: Icon, label, name, bad, whole, disabled, onClick }: { icon: LucideIcon; label: string; name: string; bad: boolean; /** Never cut short; the other one gives way. */ whole?: boolean; disabled?: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       aria-label={`${name} ${label}`}
       disabled={disabled}
       onClick={onClick}
-      className={cn('relative inline-flex min-h-7 min-w-0 items-center gap-1 rounded-lg border px-2 text-xs font-bold after:absolute after:-inset-y-2 after:inset-x-0', focusRing, bad ? 'border-destructive-ink bg-card text-destructive-ink' : 'border-[var(--accent-border)] bg-primary-soft text-[var(--accent-ink)]')}
+      className={cn('relative inline-flex min-h-7 min-w-0 items-center gap-1 rounded-lg border px-2 text-xs font-bold after:absolute after:-inset-y-2 after:inset-x-0', focusRing, whole && 'shrink-0', bad ? 'border-destructive-ink bg-card text-destructive-ink' : 'border-[var(--accent-border)] bg-primary-soft text-[var(--accent-ink)]')}
     >
       <Icon className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="truncate">{label}</span>
@@ -58,12 +58,12 @@ export function GigWords({ value, onChange, look, category, plain, invalid, disa
   return (
     <label htmlFor="title" className={cn('grid w-full cursor-text items-center', plain ? 'px-4 py-1' : 'aspect-[16/10] min-h-fit content-center px-7 py-6')} style={plain ? undefined : lookBackground(color, cardDesign(look.design))}>
       {/* Same text, unseen: it gives the typing box its height, so the words stay in the middle. */}
-      <span aria-hidden="true" className={cn(text, 'invisible')} style={style}>{value || t('What do you need done?')}{' '}</span>
+      <span aria-hidden="true" className={cn(text, 'invisible')} style={style}>{value || t('What do you need help with?')}{' '}</span>
       <textarea
         id="title"
         data-big-text
         rows={1}
-        aria-label={t('What do you need done?')}
+        aria-label={t('What do you need help with?')}
         aria-invalid={invalid}
         value={value}
         maxLength={200}
@@ -75,7 +75,7 @@ export function GigWords({ value, onChange, look, category, plain, invalid, disa
           e.preventDefault()
           onDone()
         }}
-        placeholder={t('What do you need done?')}
+        placeholder={t('What do you need help with?')}
         className={cn(text, 'h-full resize-none overflow-hidden outline-none', plain ? 'placeholder:text-muted-foreground' : 'placeholder:text-current placeholder:opacity-70')}
         style={style}
       />
