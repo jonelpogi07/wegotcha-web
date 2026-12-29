@@ -13,6 +13,19 @@ export function GuidelinesPage() {
         />
       </LegalSection>
 
+      <LegalSection heading="What you cannot post, sell or ask for">
+        <LegalList
+          items={[
+            'Illegal drugs, and medicine that needs a permit or a prescription.',
+            'Guns, ammunition and other weapons.',
+            'Fireworks and explosives.',
+            'Fake or stolen goods.',
+            'Alcohol, cigarettes or vapes for anyone under the legal age.',
+            'Anything else that is illegal, or that needs a permit you do not have.',
+          ]}
+        />
+      </LegalSection>
+
       <LegalSection heading="Keep payments clear">
         <LegalList
           items={[
@@ -45,8 +58,8 @@ export function GuidelinesPage() {
 
       <LegalSection heading="What happens when a rule is broken">
         <p>
-          Any user can report a profile or a listing and can block another user. Admins review the report. The
-          admin can dismiss it, resolve it, or suspend the reported account. A suspended account cannot log in.
+          Any user can report a profile or a listing and can block another user. Admins review the report
+          and answer within 7 days. The admin can dismiss it, remove a product, or suspend the reported account. A suspended account cannot log in.
           Reports about a gig keep their appeal window; user and listing reports do not.
         </p>
       </LegalSection>

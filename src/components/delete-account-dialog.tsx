@@ -82,7 +82,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
               className="mt-0.5 size-4 shrink-0 accent-[var(--accent-primary)]"
             />
             <span>
-              {t('I give up my {0} GigCoins. GigCoins cannot be refunded or cashed out.', coins)}
+              {t('I give up my {0} GigCoins. They will not be paid back.', coins)}
             </span>
           </label>
         ) : null}

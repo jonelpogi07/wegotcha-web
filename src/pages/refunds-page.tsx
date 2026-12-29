@@ -4,15 +4,18 @@ import { SUPPORT_EMAIL } from '@/lib/legal'
 export function RefundsPage() {
   return (
     <LegalPage title="Refund Policy">
-      <LegalSection heading="GigCoins are not refundable">
-        <p>
-          GigCoins are prepaid credits. Top-ups and purchased GigCoins cannot be refunded and cannot be cashed
-          out, converted to pesos, or transferred to another account. This rule is a business decision of the
-          owner and applies to every top-up.
-        </p>
+      <LegalSection heading="When GigCoins are refunded">
+        <LegalList
+          items={[
+            'GigCoins are prepaid credits. They never expire.',
+            `We refund a top-up that was wrong: you paid twice, you paid the wrong amount, or you paid and the GigCoins were never added. Write to ${SUPPORT_EMAIL} with your account email and your GCash receipt. We answer within 7 days.`,
+            'When a top-up was wrong, we send the money back or add the missing GigCoins. GigCoins that were added by mistake are taken back.',
+            'Other top-ups cannot be refunded. GigCoins cannot be cashed out, converted to pesos, or transferred to another account.',
+          ]}
+        />
       </LegalSection>
 
-      <LegalSection heading="Post costs and completion fees">
+      <LegalSection heading="Fees">
         <LegalList
           items={[
             'Posting a gig and booking a gigster or a service are free for the client, so there are no GigCoins to return when you cancel.',
@@ -24,9 +27,20 @@ export function RefundsPage() {
 
       <LegalSection heading="Unused balance">
         <p>
-          If you delete your account while you still hold GigCoins, you must confirm that you give them up. Because
-          GigCoins cannot be refunded or cashed out, an unused balance has no peso value and is not paid out.
+          If you delete your account while you still hold GigCoins, you must confirm that you give them up. An
+          unused balance is not paid out. If a top-up was wrong, ask for the refund before you delete the account.
         </p>
+      </LegalSection>
+
+      <LegalSection heading="Wrong or defective products and services">
+        <LegalList
+          items={[
+            'If a product is defective, fake, or not what you ordered, tell the store as soon as you can and send a photo. The store must repair it, replace it, or give your money back, as the law requires.',
+            'If a service was not done as agreed, the provider must fix it or give back a fair part of the price.',
+            'This also applies after the QR code or PIN is used.',
+            `If the seller does not help you, write to ${SUPPORT_EMAIL} with the order or booking number. An admin reviews it and can suspend the seller.`,
+          ]}
+        />
       </LegalSection>
 
       <LegalSection heading="Cancellations, no-shows and orders">
@@ -42,12 +56,15 @@ export function RefundsPage() {
         />
       </LegalSection>
 
-      <LegalSection heading="Disputes">
-        <p>
-          If you think a charge is wrong, write to{' '}
-          <a className="underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with your account email, the
-          gig or order number, and what happened. An admin will review it.
-        </p>
+      <LegalSection heading="Complaints">
+        <LegalList
+          items={[
+            `If you think a charge is wrong, or something went wrong with an order, a gig, a service or a stay, write to ${SUPPORT_EMAIL} with your account email, the gig or order number, and what happened.`,
+            'We answer within 7 days.',
+            'If we do not answer in 7 days, or you do not agree with our answer, you can bring your complaint to the Department of Trade and Industry (DTI).',
+            'Nothing in this policy takes away the rights you have under Philippine law.',
+          ]}
+        />
       </LegalSection>
     </LegalPage>
   )

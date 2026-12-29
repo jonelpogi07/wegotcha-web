@@ -44,7 +44,7 @@ export function ReportTargetSheet({
         reason,
         note: note.trim() || undefined,
       })
-      toast.success(t('Report sent'), { description: t('An admin will review it.') })
+      toast.success(t('Report sent'), { description: t('We will answer within 7 days.') })
       setReason(null)
       setNote('')
       onClose()

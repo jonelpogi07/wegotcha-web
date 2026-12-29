@@ -12,7 +12,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'gigcoins',
     question: 'What are GigCoins for?',
     answer:
-      'GigCoins are prepaid credits with one use: paying the wegotcha system fee for real-world jobs, services, store orders and stays completed through the app. Clients are not charged: posting a gig, screening applicants, and booking a gigster or a service are free. When the work is completed, the gigster pays a flat fee (currently 25 GigCoins), and a store, property or service provider pays a service fee. You top up with GCash on the website, and an admin checks the payment. GigCoins cannot be refunded or cashed out.',
+      'GigCoins are prepaid credits with one use: paying the wegotcha system fee for real-world jobs, services, store orders and stays completed through the app. Clients are not charged: posting a gig, screening applicants, and booking a gigster or a service are free. When the work is completed, the gigster pays a flat fee (currently 25 GigCoins), and a store, property or service provider pays a service fee. You top up with GCash on the website, and an admin checks the payment. GigCoins never expire. A wrong, double or missing top-up is refunded. Other GigCoins cannot be refunded or cashed out.',
     link: { to: '/top-up', label: 'Open my GigCoins' },
   },
   {
@@ -145,7 +145,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'report-block',
     question: 'How do reporting and blocking work?',
     answer:
-      'Tap Report on a profile or a listing and pick a reason. Tap Block user to stop all new contact: their gigs stay out of your feed, you cannot apply to their gigs and they cannot send you new messages. Manage blocked users in Profile, then Account and security.',
+      'Tap Report on a profile or a listing and pick a reason. We answer within 7 days. Tap Block user to stop all new contact: their gigs stay out of your feed, you cannot apply to their gigs and they cannot send you new messages. Manage blocked users in Profile, then Account and security.',
     link: { to: '/profile/account', label: 'Open Account and security' },
   },
   {

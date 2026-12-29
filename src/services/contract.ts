@@ -603,5 +603,7 @@ export interface WegotchaApi {
     productCounts(): Promise<{ inStock: number; outOfStock: number }>
     /** PUT /admin/products/{id}/stock */
     setProductStock(id: number, inStock: boolean): Promise<AdminProductDTO>
+    /** DELETE /admin/products/{id} */
+    removeProduct(id: number): Promise<void>
   }
 }

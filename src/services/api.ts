@@ -587,6 +587,7 @@ const springBootApi: WegotchaApi = {
     products: (params) => data(http.get<Page<AdminProductDTO>>('/admin/products', { params })),
     productCounts: () => data(http.get<{ inStock: number; outOfStock: number }>('/admin/products/counts')),
     setProductStock: (id, inStock) => data(http.put<AdminProductDTO>(`/admin/products/${id}/stock`, { inStock })),
+    removeProduct: (id) => data(http.delete<void>(`/admin/products/${id}`)),
   },
 }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Package, Search, X } from 'lucide-react'
+import { Package, Search, Trash2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useSWRConfig } from 'swr'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -16,13 +16,14 @@ import { Choices, EmptyState, Loading, Pagination, useDebouncedValue } from './a
 
 type Stock = 'all' | 'in' | 'out'
 
-/** Every store's products in one list. The only change allowed here is in or out of stock. */
+/** Every store's products in one list. The admin can switch stock or remove one that breaks the rules. */
 export function AdminProductsTab() {
   const [query, setQuery] = useState('')
   const [stock, setStock] = useState<Stock>('all')
   const [store, setStore] = useState<{ id: number; name: string } | null>(null)
   const [page, setPage] = useState(0)
   const [markingOut, setMarkingOut] = useState<AdminProductDTO | null>(null)
+  const [removing, setRemoving] = useState<AdminProductDTO | null>(null)
   const [savingId, setSavingId] = useState<number | null>(null)
   const { mutate: refresh } = useSWRConfig()
   const q = useDebouncedValue(query).trim()
@@ -45,6 +46,21 @@ export function AdminProductsTab() {
       await Promise.all([mutate(), refresh('/admin/products/counts')])
     } catch (cause) {
       toast.error('Could not change the stock', { description: cause instanceof Error ? cause.message : 'Please try again.' })
+    } finally {
+      setSavingId(null)
+    }
+  }
+
+  async function remove(product: AdminProductDTO) {
+    setSavingId(product.id)
+    try {
+      await api.admin.removeProduct(product.id)
+      toast.success(`${product.name} was removed`)
+      setRemoving(null)
+      if (rows.length === 1 && page > 0) setPage(page - 1)
+      await Promise.all([mutate(), refresh('/admin/products/counts')])
+    } catch (cause) {
+      toast.error('Could not remove the product', { description: cause instanceof Error ? cause.message : 'Please try again.' })
     } finally {
       setSavingId(null)
     }
@@ -118,6 +134,9 @@ export function AdminProductsTab() {
                 />
                 <span className={cn('text-xs font-semibold', product.inStock ? 'text-success-ink' : 'text-warning-ink')}>{product.inStock ? 'In stock' : 'Out'}</span>
               </div>
+              <Button variant="destructive" size="icon" className="size-11 shrink-0" disabled={savingId === product.id} onClick={() => setRemoving(product)} aria-label={`Remove ${product.name}`}>
+                <Trash2 aria-hidden="true" />
+              </Button>
             </li>
           ))}
         </ul>
@@ -133,6 +152,17 @@ export function AdminProductsTab() {
         confirmLabel="Mark out of stock"
         loading={savingId !== null}
         onConfirm={() => { if (markingOut) void setInStock(markingOut, false) }}
+      />
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title={`Remove ${removing?.name}?`}
+        description={`It is deleted from ${removing?.merchantName} and you cannot undo it. The rest of the store stays open. The store will be told that it breaks the rules.`}
+        cancelLabel="Go back"
+        confirmLabel="Remove product"
+        intent="destructive"
+        loading={savingId !== null}
+        onConfirm={() => { if (removing) void remove(removing) }}
       />
     </div>
   )

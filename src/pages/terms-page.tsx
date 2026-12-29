@@ -61,7 +61,7 @@ export function TermsPage() {
             'A store, service provider or property host sets its own prices. When you pay through wegotcha, the receipt shows the price plus a service fee (10% by default, rounded up to the nearest peso). You pay that total to the partner. When the order, job or stay is completed, the partner pays the same service fee to wegotcha in GigCoins. A gigster pays a flat fee (currently 25 GigCoins) when a gig they were hired for is completed, whether it was a direct booking or a regular gig; the person who posts or books pays nothing extra, and screening applicants is free.',
             'If a partner or gigster has fewer GigCoins than the fee, their balance is reduced to zero and the shortfall is logged for admin review.',
             'You can top up GigCoins with GCash on the website. An admin checks the payment before the GigCoins are added.',
-            'GigCoins cannot be refunded or cashed out. See the Refund Policy for the full rule.',
+            'GigCoins never expire. A wrong, double or missing top-up is refunded. Other GigCoins cannot be refunded or cashed out. See the Refund Policy for the full rule.',
             "A property host may ask for a downpayment to hold your dates. After the host accepts, you have 24 hours to send it to the host's own GCash. The host must return all of it if the host cancels, if you cancel 3 or more days before check-in, if you cancel before the host confirms your payment, or if the host never confirms it. If you cancel later or do not arrive, the host keeps it. wegotcha does not hold this money and cannot return it for the host, but it can suspend a host who breaks this rule.",
           ]}
         />
@@ -76,12 +76,33 @@ export function TermsPage() {
         <p>Before the code is used, you can report that the other party is not there. After it is used, a no-show or a missing delivery can no longer be reported, but a cancellation still can. Only show your code when you are together, and for a delivery only when you have your order.</p>
       </LegalSection>
 
+      <LegalSection heading="Selling and offering on wegotcha">
+        <LegalList
+          items={[
+            'You may only offer what the law allows, and you need your own permits for it. The Community Guidelines list what is not allowed.',
+            'Show the true price, photo and description. The store, provider or host is responsible for what they sell, do or rent out.',
+            'If a product is wrong or defective, the store must repair it, replace it, or give the money back. See the Refund Policy.',
+            'An admin can remove a product or listing that breaks the rules.',
+          ]}
+        />
+      </LegalSection>
+
       <LegalSection heading="Reports, blocks and enforcement">
         <p>
           You can report a user or a listing and you can block a user. Blocked users cannot apply to your gigs,
           appear in your feed, or send you new messages. Admins review reports. An admin may dismiss a report,
           resolve it, or suspend the reported account. See the Community Guidelines for the rules we enforce.
         </p>
+      </LegalSection>
+
+      <LegalSection heading="Complaints and your rights">
+        <LegalList
+          items={[
+            `Write to ${SUPPORT_EMAIL} if you have a complaint. We answer complaints and reports within 7 days.`,
+            'If we do not answer in 7 days, or you do not agree with our answer, you can bring a consumer complaint to the Department of Trade and Industry (DTI).',
+            'Nothing in these terms takes away the rights you have under Philippine law, or removes a responsibility that the law gives to wegotcha.',
+          ]}
+        />
       </LegalSection>
 
       <LegalSection heading="Changes to these terms">

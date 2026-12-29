@@ -5,11 +5,25 @@ export function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy">
       <LegalSection heading="Your rights under RA 10173">
-        <p>
-          This policy follows the Data Privacy Act of 2012 (Republic Act No. 10173). You have the right to be
-          informed, to object, to access, to correct, to erase or block, and to complain to the National Privacy
-          Commission. You can download a copy of your data and delete your account from the Profile page.
-        </p>
+        <LegalList
+          items={[
+            'This policy follows the Data Privacy Act of 2012 (Republic Act No. 10173).',
+            'You have the right to know how your data is used, to say no to it, to see it, to correct it, and to have it erased or blocked.',
+            'You also have the right to get a copy of your data that you can take with you, to be paid for damage caused by wrong use of your data, and to complain to the National Privacy Commission.',
+            'You can download a copy of your data and delete your account from the Profile page.',
+          ]}
+        />
+      </LegalSection>
+
+      <LegalSection heading="Who is responsible for your data">
+        <LegalList
+          items={[
+            `wegotcha decides how your data is used and is responsible for keeping it safe. For any question or request about your data, write to ${SUPPORT_EMAIL}.`,
+            'We use your data to give you the service you asked for, because you agreed, to keep people safe, or because the law asks for it.',
+            'We always ask for your consent before you send an ID and a selfie. You can say no, and you can still book and order.',
+            'You can take back your consent at any time by writing to us or deleting your account.',
+          ]}
+        />
       </LegalSection>
 
       <LegalSection heading="What we collect">
@@ -21,7 +35,7 @@ export function PrivacyPage() {
             'Voice input: when you use voice-to-gig, your speech is turned into text to fill the gig form.',
             'Your vehicle details when you apply as a rider, and one GCash account (name, number and QR code) if people pay you.',
             'Messages you send in gig chats and the reports and appeals you file.',
-            'GigCoin activity and receipts: top-ups, proof of payment, post costs and service fees.',
+            'GigCoin activity and receipts: top-ups, proof of payment and service fees.',
             'At sign-up you confirm that you are 18 or older. We ask for your birth date only when you verify your ID.',
             "A rider's live location while the app is open and the rider is available or delivering.",
             'What broke when the app or website has a problem, without your name or account.',
@@ -44,6 +58,7 @@ export function PrivacyPage() {
             'Your ID photo and selfie are private. Only admins can open them, and only until they decide.',
             "The client and the store can see the rider's location during their delivery.",
             "Companies that help us run the app get only what they need: hosting and photo storage, maps and address search, phone notifications, sending email codes, and your phone's speech service when you use voice. When you use voice to write a gig, or ask us to polish it, its text goes to an AI service that improves the wording. If you type a question in Ask wegotcha, it may go to an AI service to find the right Help topic, without your name and with emails and long numbers removed.",
+            'Some of these companies keep or process data on computers outside the Philippines. We stay responsible for your data there.',
             'We do not sell your data and we do not show it to advertisers.',
           ]}
         />
