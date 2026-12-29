@@ -300,7 +300,7 @@ export function PostJobModalContent() {
   }
 
   const isHome = Boolean(venue && homePin && venue.lat === homePin.lat && venue.lng === homePin.lng)
-  const placeLabel = venue === undefined ? t('Set the place (required)') : venue === null ? t('No fixed place') : isHome ? t('Your home pin') : t('Pinned place')
+  const placeLabel = venue === undefined ? t('Place required') : venue === null ? t('No fixed place') : isHome ? t('Your home pin') : t('Pinned place')
   const timeLabel = timing === 'SCHEDULED' && scheduledAt ? formatSchedule({ timing, scheduledAt }) : TIMING_LABELS[timing]
   const hasPhotos = images.length > 0
   const moreSummary = [
@@ -331,7 +331,7 @@ export function PostJobModalContent() {
                   <UserAvatar user={user} className="size-11.5" />
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <p className="truncate font-bold">{user.fullName}</p>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex gap-1.5">
                       <ComposerChip icon={MapPin} name={t('Change place')} label={placeLabel} bad={showErrors && Boolean(errors.venue)} disabled={isFormDisabled} onClick={() => setSheet('place')} />
                       <ComposerChip icon={Clock} name={t('When?')} label={timeLabel} bad={showErrors && Boolean(errors.schedule || errors.pastDate)} disabled={isFormDisabled} onClick={() => setSheet('time')} />
                     </div>

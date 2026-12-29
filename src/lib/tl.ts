@@ -11,7 +11,7 @@ export const tl: Record<string, string> = {
   "More": "Iba pa",
   "Post": "I-post",
   "Say it": "Sabihin",
-  "Set the place (required)": "Ilagay ang lugar (kailangan)",
+  "Place required": "Kailangan ang lugar",
   "Tap “Say it” when you post a gig, or press and hold + Post Gig. Speak naturally in English, Tagalog, or a mix of both.": "I-tap ang “Sabihin” kapag nagpo-post ng gig, o pindutin nang matagal ang + Post Gig. Magsalita sa English, Tagalog, o Taglish.",
   "Teal": "Teal",
   "Blue": "Asul",

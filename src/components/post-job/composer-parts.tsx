@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Check, ChevronDown, CircleCheck, X, type LucideIcon } from 'lucide-react'
+import { Check, CircleCheck, X, type LucideIcon } from 'lucide-react'
 import { lookBackground } from '@/components/gig-media'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
@@ -24,7 +24,7 @@ export function ComposerHeader({ onClose, disabled, children }: { onClose: () =>
   )
 }
 
-/** Place and time under the poster's name. */
+/** Place and time under the poster's name, side by side on one line. */
 export function ComposerChip({ icon: Icon, label, name, bad, disabled, onClick }: { icon: LucideIcon; label: string; name: string; bad: boolean; disabled?: boolean; onClick: () => void }) {
   return (
     <button
@@ -32,11 +32,10 @@ export function ComposerChip({ icon: Icon, label, name, bad, disabled, onClick }
       aria-label={`${name} ${label}`}
       disabled={disabled}
       onClick={onClick}
-      className={cn('relative inline-flex min-h-8 max-w-full items-center gap-1 rounded-lg border px-2.5 text-[13px] font-bold after:absolute after:-inset-y-1.5 after:inset-x-0', focusRing, bad ? 'border-destructive-ink bg-card text-destructive-ink' : 'border-[var(--accent-border)] bg-primary-soft text-[var(--accent-ink)]')}
+      className={cn('relative inline-flex min-h-7 min-w-0 items-center gap-1 rounded-lg border px-2 text-xs font-bold after:absolute after:-inset-y-2 after:inset-x-0', focusRing, bad ? 'border-destructive-ink bg-card text-destructive-ink' : 'border-[var(--accent-border)] bg-primary-soft text-[var(--accent-ink)]')}
     >
       <Icon className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="truncate">{label}</span>
-      <ChevronDown className="size-3 shrink-0" aria-hidden="true" />
     </button>
   )
 }
