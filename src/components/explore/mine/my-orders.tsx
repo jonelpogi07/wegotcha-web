@@ -45,7 +45,7 @@ function MyOrderCard({ order }: { order: MerchantOrderDTO }) {
       </div>
       <SummaryCard
         href={`/orders/${order.id}`}
-        cover={orderCover(order)}
+        cover={orderCover({ merchantImage: order.merchantImage })}
         title={orderTitle(order.items)}
         label={t('You ordered from')}
         person={{ id: order.merchantId, fullName: order.merchantName, avatarUrl: order.merchantImage ?? null }}

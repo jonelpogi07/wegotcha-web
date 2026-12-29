@@ -87,7 +87,7 @@ export function stayCover(stay: Pick<StayBookingDTO, 'property' | 'roomType'>): 
   return photo ? { kind: 'photos', photos: [photo] } : { kind: 'color', color: CARD_COLORS[1], design: 'PAPER' }
 }
 
-/** An order shows what was ordered, else the store, else the names on a color. Riders get only the store: that is where they go. */
+/** An order shows what was ordered, else the store, else the names on a color. Clients and riders pass only the store picture: a store is easier to remember than a dish. */
 export function orderCover(order: { photo?: string | null; merchantImage?: string | null }): GigCoverContent {
   const photo = order.photo || order.merchantImage
   return photo ? { kind: 'photos', photos: [photo] } : { kind: 'color', color: CARD_COLORS[6], design: 'PAPER' }
