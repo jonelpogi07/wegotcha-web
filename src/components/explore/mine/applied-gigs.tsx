@@ -137,6 +137,13 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
           // An invitation on a gig that is already over can no longer be answered.
           const open = !app.job || app.job.status === 'OPEN'
           const answering = open && (app.status === 'INVITED' || app.status === 'OFFERED')
+          const canReport = !app.reportedByMe &&
+            app.status !== 'REJECTED' &&
+            app.job?.status !== 'COMPLETED' &&
+            (app.job?.status === 'CANCELLED' || (app.status === 'ACCEPTED' && (!app.job || awaitingArrival(app.job))))
+          const pitch = app.pitch === 'Invited by client to apply for this gig.' ? null : app.pitch
+          const over = app.status === 'REJECTED' || app.status === 'CANCELLED' || app.job?.status === 'CANCELLED'
+          const hasMore = !over || Boolean(pitch || app.quoteAmount || canReport)
           const working = app.status === 'ACCEPTED' && app.job?.status === 'IN_PROGRESS'
           return (
           <li key={app.id}>
@@ -160,9 +167,10 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                 chatId={canChat(app.status) ? app.id : null}
                 to={working ? app.job?.location : null}
               />
+              {hasMore ? (
               <div className="flex flex-col gap-3 border-t border-border p-4">
-              {app.pitch && app.pitch !== 'Invited by client to apply for this gig.' ? (
-                <p className="rounded-lg bg-secondary px-3 py-2 text-sm text-muted-foreground italic">{`"${app.pitch}"`}</p>
+              {pitch ? (
+                <p className="rounded-lg bg-secondary px-3 py-2 text-sm text-muted-foreground italic">{`"${pitch}"`}</p>
               ) : null}
               {app.job && isNegotiating(app) && (app.status === 'PENDING' || app.status === 'SCREENING' || isBooking(app)) && app.job.status === 'OPEN' ? (
                 <OfferNegotiationPanel
@@ -188,9 +196,11 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                  ) : null
                ) : answering ? (
                  <>
+                   {direct ? null : (
                    <p className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
-                     {direct ? t('Waiting for your answer') : app.status === 'OFFERED' ? t('The client offered you this gig.') : t('The client invited you to apply.')}
+                     {app.status === 'OFFERED' ? t('The client offered you this gig.') : t('The client invited you to apply.')}
                    </p>
+                   )}
                    <p className="text-xs text-muted-foreground">
                      {direct
                        ? t('Accept to take this booking. Contact numbers and the exact place show after you accept.')
@@ -257,10 +267,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                       {app.status === 'ACCEPTED' ? t('Withdraw from Gig') : withdrawLabel(app)}
                     </Button>
                   ) : null}
-                  {!app.reportedByMe &&
-                    app.status !== 'REJECTED' &&
-                    app.job?.status !== 'COMPLETED' &&
-                    (app.job?.status === 'CANCELLED' || (app.status === 'ACCEPTED' && (!app.job || awaitingArrival(app.job)))) ? (
+                  {canReport ? (
                     <Button variant="destructive" className="h-11 w-full font-bold" onClick={() => setReportTarget(app)}>
                       {app.job?.status === 'CANCELLED' ? t('Report Client Cancelled / No-Show') : t('Report Cancelled / Client No-Show')}
                     </Button>
@@ -278,6 +285,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                   )}
                 </div>
               </div>
+              ) : null}
             </article>
           </li>
           )

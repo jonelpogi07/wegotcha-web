@@ -12,6 +12,7 @@ import { formatPay, formatSchedule, toE164 } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { JobPostDTO } from '@/types'
 
+// An urgent job can be days old here, so it does not say "today".
 /** The part people remember a gig or booking by: its picture, the other person, the price, the time and the place. */
 export function BookingSummary({ job, label, person, place, negotiable }: {
   job: JobPostDTO
@@ -43,7 +44,7 @@ export function BookingSummary({ job, label, person, place, negotiable }: {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
             <span className="text-xl leading-tight font-extrabold tracking-tight text-success-ink">{formatPay(job.amount, job.compensationType)}</span>
             {negotiable ? <NegotiableBadge /> : null}
-            {job.timing ? <span className="text-sm font-semibold">{formatSchedule(job)}</span> : null}
+            {job.timing ? <span className="text-sm font-semibold">{job.timing === 'URGENT' ? t('Urgent') : formatSchedule(job)}</span> : null}
           </div>
           <p className="mt-0.5 flex items-center gap-1 text-[13px] text-muted-foreground">
             <MapPin className="size-3 shrink-0" aria-hidden="true" />
