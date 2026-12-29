@@ -6,3 +6,17 @@ export function navigationUrls(dest: { lat: number; lng: number }): { googleMaps
     waze: `https://waze.com/ul?ll=${ll}&navigate=yes`,
   }
 }
+
+/**
+ * The rider's links for the current leg (same rule as the app). Before pickup, Google starts at the rider's
+ * location and stops at the store on the way to the client; Waze takes one destination, so it goes to the store.
+ */
+export function riderNavigation(status: string, store: { lat: number; lng: number }, client: { lat: number; lng: number }): { googleMaps: string; waze: string; toClient: boolean } {
+  const toClient = status === 'PICKED_UP'
+  const google = navigationUrls(client).googleMaps
+  return {
+    googleMaps: toClient ? `${google}&travelmode=driving` : `${google}&waypoints=${store.lat},${store.lng}&travelmode=driving`,
+    waze: navigationUrls(toClient ? client : store).waze,
+    toClient,
+  }
+}

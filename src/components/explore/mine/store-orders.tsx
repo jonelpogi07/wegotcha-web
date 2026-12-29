@@ -4,18 +4,19 @@ import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { Link } from 'react-router'
 import { toast } from 'sonner'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { OrderStepTracker } from '@/components/rider-order/order-step-tracker'
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useOrderRoute, useRefreshAll, useStoreOrders } from '@/hooks/use-api'
+import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-parts'
+import { orderCover, orderTitle } from '@/lib/card-color'
+import { timeAgo } from '@/lib/format'
 import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, pickupReady, secondsLeft, storeReceives } from '@/lib/rider-order'
 import { ASK_OWNER } from '@/lib/staff'
-import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { MerchantOrderDTO, MerchantOrderStatus, WorkplaceDTO } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
@@ -78,16 +79,24 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
   }
 
   return (
-    <li className="space-y-2 rounded-2xl border border-border bg-card p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-xs font-bold text-muted-foreground">{t('Order #{0}', order.id)}</p>
-          <p className="font-semibold">{order.clientName || t('Customer')}</p>
-          <p className="truncate text-xs text-muted-foreground">{t('Deliver to {0}', dropoffText(order))}</p>
-        </div>
-        <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">{STATUS_LABELS[order.status]}</span>
+    <li className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="flex items-center justify-between gap-2 px-4 py-3">
+        <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">{STATUS_LABELS[order.status]}</span>
+        <span className="text-xs text-muted-foreground">{t('Order #{0}', order.id)} · {timeAgo(order.createdAt)}</span>
       </div>
-
+      <SummaryCard
+        href={`/orders/${order.id}`}
+        cover={orderCover(order)}
+        title={orderTitle(order.items)}
+        label={t('Ordered by')}
+        person={{ id: order.clientId, fullName: order.clientName || t('Customer'), avatarUrl: order.clientAvatarUrl ?? null }}
+        price={formatPeso(closed ? order.totalPayable : storeReceives(order))}
+        negotiable={false}
+        when={null}
+        place={t('Deliver to {0}', dropoffText(order))}
+      />
+      <ContactRow name={order.clientName || t('Customer')} chatId={order.storeChatThreadId} />
+      <div className="space-y-2 border-t border-border p-4">
       <ul className="space-y-0.5 text-sm">
         {order.items.map((item) => (
           <li key={item.productId}>{item.quantity} × {item.productName}{item.notes ? <span className="text-xs text-muted-foreground"> · {item.notes}</span> : null}</li>
@@ -211,9 +220,6 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
           {t('Rider: {0}{1}{2}', order.rider.name, order.rider.plateNumber ? ` · ${order.rider.plateNumber}` : '', order.rider.idVerified ? ' ' + t('· ID verified') : '')}
         </p>
       ) : null}
-      {order.storeChatThreadId ? (
-        <Link to={`/messages/${order.storeChatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>{t('Message the customer')}</Link>
-      ) : null}
       {closed && order.declineReason ? <p className="text-xs text-muted-foreground">{order.declineReason}</p> : null}
 
       <Dialog open={declineOpen} onOpenChange={setDeclineOpen}>
@@ -232,6 +238,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </li>
   )
 }

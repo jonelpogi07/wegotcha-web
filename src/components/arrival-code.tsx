@@ -123,7 +123,7 @@ export function CodeButton({ side, kind, id, label, disabled }: Meeting & { side
   const CodeDialog = side === 'show' ? ShowCodeDialog : EnterCodeDialog
   return (
     <>
-      <Button className="h-auto min-h-11 w-full whitespace-normal font-bold" disabled={disabled} onClick={() => setOpen(true)}>
+      <Button className="h-auto min-h-11 w-full py-2 whitespace-normal font-bold" disabled={disabled} onClick={() => setOpen(true)}>
         {label ?? (side === 'show' ? SHOW_COPY : ENTER_COPY)[kind].button}
       </Button>
       <CodeDialog kind={kind} id={id} open={open} onClose={() => setOpen(false)} />

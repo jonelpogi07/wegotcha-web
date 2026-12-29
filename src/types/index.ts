@@ -1670,6 +1670,11 @@ interface RiderOrderBase {
 export interface MerchantOrderDTO extends RiderOrderBase {
   merchantId: number
   merchantName: string
+  /** The store's banner. This and the two pictures below are missing on an older server. */
+  merchantImage?: string | null
+  /** The first ordered product that has a picture. */
+  photo?: string | null
+  clientAvatarUrl?: string | null
   merchantPrepTimeMin: number | null
   merchantPrepTimeMax: number | null
   /** The store's GCash: filled only for the order's client while the order waits for payment. */
@@ -1715,6 +1720,9 @@ export interface RiderJobDTO {
   /** Handed over; waiting for the client to confirm. */
   riderDeliveredAt?: string | null
   items: OrderItemDTO[]
+  /** Missing on an older server. */
+  merchantImage?: string | null
+  photo?: string | null
 }
 
 export type IdType = 'NATIONAL_ID' | 'DRIVERS_LICENSE' | 'PASSPORT' | 'UMID' | 'POSTAL_ID' | 'PRC_ID' | 'VOTERS_ID'

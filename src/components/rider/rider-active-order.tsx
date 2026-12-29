@@ -3,16 +3,16 @@ import { t } from '@/lib/t'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { useState } from 'react'
-import { MessageCircle, Navigation } from 'lucide-react'
-import { Link } from 'react-router'
 import { toast } from 'sonner'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
+import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-parts'
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useMerchantOrder, useOrderRoute } from '@/hooks/use-api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { deliverySteps, formatPeso, isMoving, pickupReady, stepIndex, storeReceives } from '@/lib/rider-order'
+import { orderCover, orderTitle } from '@/lib/card-color'
+import { riderNavigation } from '@/lib/navigate-links'
 import { api } from '@/services/api'
-import { cn } from '@/lib/utils'
 import type { MerchantOrderDTO, RiderJobDTO } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
 
@@ -46,27 +46,40 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
   const riderSteps = deliverySteps('rider', cod)
   const dispute = disputeLine(order)
   const statusLabel = riderSteps[stepIndex(riderSteps, status)]?.label ?? status.replaceAll('_', ' ').toLowerCase()
-  // Free deep links: open the installed Google Maps / Waze app (or their website), no API key.
-  const toClient = status === 'PICKED_UP'
-  const client = `${order.dropoffLat},${order.dropoffLng}`
-  const store = `${order.merchantLat},${order.merchantLng}`
-  // Google starts from the rider's current location (no origin) and stops at the store first; Waze takes one destination only.
-  const googleUrl = `https://www.google.com/maps/dir/?api=1&destination=${client}${toClient ? '' : `&waypoints=${store}`}&travelmode=driving`
-  const wazeUrl = `https://waze.com/ul?ll=${toClient ? client : store}&navigate=yes`
+  const store = { lat: order.merchantLat, lng: order.merchantLng }
+  const client = { lat: order.dropoffLat, lng: order.dropoffLng }
+  const nav = riderNavigation(status, store, client)
+  const toClient = nav.toClient
+  const clientName = order.clientName || t('Customer')
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3" aria-label={t('Active order')}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t('Delivery · Order #{0}', order.id)}</p>
-          <p className="truncate font-semibold">{dropoffText(order)}</p>
-          <p className="truncate text-xs text-muted-foreground">
-            {order.rider ? `${cod ? t('COD') : t('Paid to store')} · ${formatPeso(order.totalPayable)}` : order.status}
-          </p>
-        </div>
-        <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">{statusLabel}</span>
+    <section className="overflow-hidden rounded-2xl border border-border bg-card" aria-label={t('Active order')}>
+      <div className="flex items-center justify-between gap-2 px-4 py-3">
+        <span className="min-w-0 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold">{statusLabel}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{t('Order #{0}', order.id)}</span>
       </div>
-
+      <SummaryCard
+        href={`/orders/${order.id}`}
+        cover={orderCover(order)}
+        title={orderTitle(order.items)}
+        label={t('Pick up from')}
+        person={{ id: order.merchantId, fullName: order.merchantName, avatarUrl: order.merchantImage ?? null }}
+        other={{ label: t('Deliver to'), person: { id: order.clientId, fullName: clientName, avatarUrl: order.clientAvatarUrl ?? null } }}
+        price={formatPeso(order.deliveryFee)}
+        negotiable={false}
+        when={t('Runner fee')}
+        place={dropoffText(order)}
+        detail={cod ? t('COD · collect {0} from the client', formatPeso(order.totalPayable)) : t('Client pays the store online')}
+      />
+      <ContactRow
+        name={clientName}
+        phone={order.clientPhone}
+        chatId={order.chatThreadId}
+        to={order.riderDeliveredAt ? null : toClient ? client : store}
+        toName={toClient ? clientName : order.merchantName}
+        trip={{ ...nav, note: toClient ? t('Navigate to the client') : t('Google Maps: you → store → client · Waze: you → store') }}
+      />
+      <div className="flex flex-col gap-3 border-t border-border p-4">
       <RiderLiveMap
         pickup={{ lat: order.merchantLat, lng: order.merchantLng, label: order.merchantName }}
         dropoff={{ lat: order.dropoffLat, lng: order.dropoffLng, label: order.dropoffLabel }}
@@ -132,31 +145,6 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         />
       ) : null}
 
-      <div className="flex flex-col gap-1">
-        <p className="text-xs font-semibold text-muted-foreground">
-          <Navigation className="mr-1 inline size-3" aria-hidden="true" />
-          {toClient ? t('Navigate to the client') : t('Google Maps: you → store → client · Waze: you → store')}
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          <a href={googleUrl} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 font-bold')}>
-            {t('Google Maps')}
-          </a>
-          <a href={wazeUrl} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: 'outline' }), 'h-10 font-bold')}>
-            {t('Waze')}
-          </a>
-        </div>
-      </div>
-
-      {order.chatThreadId ? (
-        <Link to={`/messages/${order.chatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-10 font-bold')}>
-          <MessageCircle aria-hidden="true" />
-          {t('Message your client')}
-        </Link>
-      ) : null}
-
-      <Link to={`/orders/${job.id}`} className="text-center text-xs font-semibold text-[var(--accent-ink)]">
-        {t('Open the order')}
-      </Link>
       <ConfirmDialog
         open={confirmDrop}
         onOpenChange={setConfirmDrop}
@@ -171,6 +159,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
           await run(() => api.merchantOrders.drop(job.id), t('Order dropped'))
         }}
       />
+      </div>
     </section>
   )
 }

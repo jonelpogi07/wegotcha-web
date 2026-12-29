@@ -31,17 +31,21 @@ function Directions({ to, noPin }: { to: { lat: number; lng: number } | null | u
   )
 }
 
-/** The same choice in a pop-up, for a card with one Directions button. */
-export function DirectionsSheet({ to, open, onClose }: { to: { lat: number; lng: number }; open: boolean; onClose: () => void }) {
+/** The same choice in a pop-up, for a card with one Directions button. `trip` replaces the plain links, for a way with a stop. */
+export function DirectionsSheet({ to, trip, open, onClose }: { to: { lat: number; lng: number }; trip?: Trip; open: boolean; onClose: () => void }) {
   return (
     <BottomSheetModal isOpen={open} onClose={onClose} title={t('Get directions')}>
-      <div className="p-4"><MapLinks to={to} /></div>
+      <div className="p-4">
+        {trip ? <p className="mb-2.5 text-[13px] text-muted-foreground">{trip.note}</p> : null}
+        <MapLinks to={to} nav={trip} />
+      </div>
     </BottomSheetModal>
   )
 }
 
-function MapLinks({ to }: { to: { lat: number; lng: number } }) {
-  const nav = navigationUrls(to)
+export type Trip = { googleMaps: string; waze: string; note: string }
+
+function MapLinks({ to, nav = navigationUrls(to) }: { to: { lat: number; lng: number }; nav?: { googleMaps: string; waze: string } }) {
   const link = cn(buttonVariants({ variant: 'outline' }), 'h-11 font-bold')
   return (
     <div className="grid grid-cols-2 gap-2">

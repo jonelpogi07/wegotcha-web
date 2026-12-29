@@ -1,7 +1,9 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
-import { Loader2, MapPin } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SummaryCard } from '@/components/explore/mine/booking-card-parts'
+import { orderCover, orderTitle } from '@/lib/card-color'
 import { formatPeso } from '@/lib/rider-order'
 import type { RiderJobDTO } from '@/types'
 
@@ -23,22 +25,24 @@ export function RiderJobCard({ job, onAccept }: { job: RiderJobDTO; onAccept: (j
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-3">
-      <div className="flex items-center justify-between gap-2">
+    <li className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="flex items-center justify-between gap-2 px-4 py-3">
         <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-bold">
           {t('Delivery · Order #{0}', job.id)}
         </span>
-        {job.distanceToPickupKm > 0 ? <span className="text-[11px] text-muted-foreground">{t('{0} km to pickup', job.distanceToPickupKm.toFixed(1))}</span> : null}
+        {job.distanceToPickupKm > 0 ? <span className="text-xs text-muted-foreground">{t('{0} km to pickup', job.distanceToPickupKm.toFixed(1))}</span> : null}
       </div>
-      <div className="flex items-start gap-2 text-sm">
-        <MapPin className="mt-0.5 size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
-        <div className="min-w-0">
-          <p className="truncate font-semibold">{job.pickupLabel ?? t('Pickup')}</p>
-          <p className="truncate text-xs text-muted-foreground">
-            {t('→ {0} · {1} km', [job.dropoffBarangay, job.dropoffCity].filter(Boolean).join(', ') || job.dropoffLabel || t('Drop-off'), job.tripKm.toFixed(1))}
-          </p>
-        </div>
-      </div>
+      <SummaryCard
+        cover={orderCover(job)}
+        title={orderTitle(job.items)}
+        label={t('Pick up from')}
+        person={{ id: job.id, fullName: job.pickupLabel ?? t('Pickup'), avatarUrl: job.merchantImage ?? null }}
+        price={formatPeso(job.deliveryFee)}
+        negotiable={false}
+        when={t('Runner fee')}
+        place={t('Deliver to {0} · {1} km', [job.dropoffBarangay, job.dropoffCity].filter(Boolean).join(', ') || job.dropoffLabel || t('Drop-off'), job.tripKm.toFixed(1))}
+      />
+      <div className="flex flex-col gap-2 border-t border-border p-4">
       <div className="rounded-xl bg-secondary/60 px-3 py-2 text-xs">
         {job.items?.length ? (
           <ul className="space-y-0.5">
@@ -79,10 +83,11 @@ export function RiderJobCard({ job, onAccept }: { job: RiderJobDTO; onAccept: (j
           ? t('Bring {0} cash to pay the store at pickup. Collect {1} from the client at the door.', formatPeso(job.orderTotal - job.deliveryFee), formatPeso(job.orderTotal))
           : t('Collect {0} cash from the store at pickup.', formatPeso(job.deliveryFee))}
       </p>
-      <Button className="h-10 w-full font-bold" disabled={busy} onClick={() => void accept()}>
+      <Button className="h-11 w-full font-bold" disabled={busy} onClick={() => void accept()}>
         {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
         {t('Accept')}
       </Button>
+      </div>
     </li>
   )
 }

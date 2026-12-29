@@ -87,6 +87,20 @@ export function stayCover(stay: Pick<StayBookingDTO, 'property' | 'roomType'>): 
   return photo ? { kind: 'photos', photos: [photo] } : { kind: 'color', color: CARD_COLORS[1], design: 'PAPER' }
 }
 
+/** An order shows what was ordered, else the store, else the names on a color. */
+export function orderCover(order: { photo?: string | null; merchantImage?: string | null }): GigCoverContent {
+  const photo = order.photo || order.merchantImage
+  return photo ? { kind: 'photos', photos: [photo] } : { kind: 'color', color: CARD_COLORS[6], design: 'PAPER' }
+}
+
+/** "2× Sisig, Rice +3 more" */
+export function orderTitle(items: readonly { productName: string; quantity: number }[] | null | undefined): string {
+  const names = (items ?? []).map((i) => (i.quantity > 1 ? `${i.quantity}× ${i.productName}` : i.productName))
+  if (!names.length) return t('Order')
+  const shown = names.slice(0, 2).join(', ')
+  return names.length > 2 ? t('{0} +{1} more', shown, names.length - 2) : shown
+}
+
 /** Longer titles get smaller letters. */
 export function coverTitleSize(title: string): 26 | 20 | 17 {
   return title.length <= 40 ? 26 : title.length <= 90 ? 20 : 17
