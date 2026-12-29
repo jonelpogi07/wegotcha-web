@@ -5,7 +5,7 @@ export function TermsPage() {
   return (
     <LegalPage title="Terms of Use">
       <LegalSection heading="What wegotcha is">
-        <p>wegotcha is a meeting place for barangay gigs, deliveries, stores, services and stays. We only connect people. The people who use wegotcha make the agreement with each other, and they agree on the work, the price and the schedule themselves. The only price for work that wegotcha sets is the standard delivery rate, explained below. wegotcha is not a party to that agreement, and it does not do the work, sell the goods or run the stays.</p>
+        <p>wegotcha is a meeting place for barangay gigs, deliveries, stores, services and stays. We only connect people. The people who use wegotcha make the agreement with each other, and they agree on the work, the price and the schedule themselves. wegotcha sets only two things about price: the lowest pay a gig can have, and the standard delivery rate explained below. wegotcha is not a party to that agreement, and it does not do the work, sell the goods or run the stays.</p>
       </LegalSection>
 
       <LegalSection heading="Independent people, not employees">
