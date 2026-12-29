@@ -11,11 +11,13 @@ export function WorkDirections({ job }: { job: JobPostDTO }) {
   return <Directions to={job.location} noPin={t('This gig has no pin on the map. Ask the client in chat where to go.')} />
 }
 
-/** For the guest while the stay is confirmed or checked in: the way to the property. */
-export function StayDirections({ stay }: { stay: StayBookingDTO }) {
-  if ((stay.status !== 'CONFIRMED' && stay.status !== 'CHECKED_IN') || stay.property.location === undefined) return null
-  return <Directions to={stay.property.location} noPin={t('This stay has no pin on the map. Ask the host in chat where to go.')} />
+/** For the guest while the stay is on and has no pin; with one, the card has a Directions button. */
+export function StayNoPin({ stay }: { stay: StayBookingDTO }) {
+  if (!stayHasNoPin(stay)) return null
+  return <Directions to={null} noPin={t('This stay has no pin on the map. Ask the host in chat where to go.')} />
 }
+
+export const stayHasNoPin = (stay: StayBookingDTO) => (stay.status === 'CONFIRMED' || stay.status === 'CHECKED_IN') && stay.property.location === null
 
 function Directions({ to, noPin }: { to: { lat: number; lng: number } | null | undefined; noPin: string }) {
   if (!to) {

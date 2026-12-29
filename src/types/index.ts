@@ -522,7 +522,8 @@ export interface StayBookingDTO {
     /** For directions; only while the stay is confirmed or checked in. Null: the stay has no pin. Missing on an older server. */
     location?: { lat: number; lng: number } | null
   }
-  roomType: { id: number; name: string }
+  /** photo: missing on an older server. */
+  roomType: { id: number; name: string; photo?: string | null }
   /** phone: only for the host, while the stay is confirmed or checked in. */
   guest: { id: number; fullName: string; avatarUrl: string | null; phone?: string | null }
   ownerId: number

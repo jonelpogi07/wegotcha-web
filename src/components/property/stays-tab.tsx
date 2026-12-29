@@ -1,25 +1,24 @@
 import { t } from '@/lib/t'
 import { PhotoField } from '@/components/photo-field'
 import { MAX_REVIEW_PHOTOS, uploadReviewPhoto } from '@/lib/upload'
-import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
+import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-parts'
 import { GcashPaySheet } from '@/components/gcash'
-import { StayDirections } from '@/components/location/work-directions'
+import { StayNoPin, stayHasNoPin } from '@/components/location/work-directions'
 ﻿import { EnterCodeDialog, ShowCodeDialog } from '@/components/arrival-code'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
-import { BedDouble, MapPin, MessageCircle } from 'lucide-react'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { BedDouble } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { NegotiableBadge } from '@/components/badges'
 import { CounterOfferSheet } from '@/components/offer-negotiation'
 import { StarInput } from '@/components/rating'
-import { UserAvatar } from '@/components/user-avatar'
 import { useMyStays } from '@/hooks/use-api'
 import { api } from '@/services/api'
+import { stayCover } from '@/lib/card-color'
 import { manilaDateKey } from '@/lib/date-time'
 import { formatPeso, formatStayDates, STAY_STATUS_LABELS, timeAgo } from '@/lib/format'
 import { cancelNote, downpaymentNote, REFUND_RULE } from '@/lib/stay-downpayment'
@@ -113,68 +112,41 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
   if (stay.status === 'COMPLETED' && !staff) quiet.push({ label: t('Rate'), onClick: () => onRate(stay) })
 
   const others = quiet.filter((action) => !action.destructive)
+  const feeLine = (awaitingPayment || stay.status === 'CONFIRMED' || stay.status === 'CHECKED_IN' || stay.status === 'COMPLETED') && (stay.serviceFee > 0 || stay.downpaymentAmount > 0)
+  const hasMore = Boolean(feeLine || stay.cancelReason || moneyNote || stay.status === 'PENDING' || primary || quiet.length || (!ownerView && stayHasNoPin(stay)))
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="flex flex-col gap-2 p-4">
-        <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 px-4 py-3">
           <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${STATUS_STYLES[stay.status]}`}>
             {STAY_STATUS_LABELS[stay.status]}
           </span>
           <span className="text-xs text-muted-foreground">{timeAgo(stay.createdAt)}</span>
-        </div>
-        {stay.negotiable && <NegotiableBadge className="self-start" />}
-        <Link to={`/properties/${stay.property.id}`} className="font-bold leading-snug hover:text-[var(--accent-ink)]">
-          {stay.property.name}
-        </Link>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          {counterTotal != null ? (
-            <>
-              <span className="font-bold text-success-ink">{formatPeso(counterTotal)}</span>
-              <span className="line-through">{formatPeso(stay.originalTotal)}</span>
-            </>
-          ) : (
-            <span className="font-bold text-success-ink">{formatPeso(stay.totalPrice)}</span>
-          )}
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="size-3 shrink-0" aria-hidden="true" />
-            {stay.property.barangay}
-          </span>
-          <span>{formatStayDates(stay.checkIn, stay.checkOut)}</span>
-        </div>
       </div>
+      <SummaryCard
+        href={`/properties/${stay.property.id}`}
+        cover={stayCover(stay)}
+        title={stay.roomType.name}
+        label={ownerView ? t('Booked by') : t('You booked')}
+        person={ownerView ? stay.guest : { id: stay.property.id, fullName: stay.property.name, avatarUrl: stay.property.thumbnailImage }}
+        price={formatPeso(counterTotal ?? stay.totalPrice)}
+        wasPrice={counterTotal != null ? formatPeso(stay.originalTotal) : null}
+        negotiable={stay.negotiable}
+        when={formatStayDates(stay.checkIn, stay.checkOut)}
+        place={ownerView ? `${stay.property.name} · ${stay.property.barangay}` : stay.property.barangay}
+        detail={`${t('{0} room{1} · {2} guest{3} · {4}', stay.quantity, stay.quantity === 1 ? '' : 's', stay.guests, stay.guests === 1 ? '' : 's', nights)}${ownerView && !(stay.downpaymentAmount > 0) ? ` ${t('· pay at the property')}` : ''}`}
+      />
+      <ContactRow
+        name={ownerView ? stay.guest.fullName : stay.property.name}
+        phone={ownerView ? stay.guest.phone : null}
+        chatId={stay.threadId}
+        to={ownerView ? null : stay.property.location}
+      />
 
-      <div className="border-t border-border bg-secondary/50 px-4 py-2.5 text-sm font-semibold">
-        {ownerView ? t('Guest') : t('Room')}
-      </div>
-
+      {hasMore ? (
       <div className="flex flex-col gap-3 border-t border-border p-4">
-        {ownerView ? (
-          <div className="flex items-start gap-3 rounded-xl border border-border p-3">
-            <UserAvatar user={stay.guest} className="size-10" />
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <p className="truncate text-sm font-bold">{stay.guest.fullName}</p>
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <BedDouble className="size-3 shrink-0" aria-hidden="true" />
-                {t('{0} · {1} room{2}', stay.roomType.name, stay.quantity, stay.quantity === 1 ? '' : 's')}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {t('{0} guest{1} · {2}{3}', stay.guests, stay.guests === 1 ? '' : 's', nights, stay.downpaymentAmount > 0 ? '' : ' ' + t('· pay at the property'))}
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
-            <BedDouble className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
-            <span>
-              {t('{0} · {1} room{2} · {3} guest{4} · {5}', stay.roomType.name, stay.quantity, stay.quantity === 1 ? '' : 's', stay.guests, stay.guests === 1 ? '' : 's', nights)}
-            </span>
-          </div>
-        )}
-
-        {ownerView && stay.guest.phone ? <ContactBar contact={{ ...NO_CONTACT, phoneNumber: stay.guest.phone }} name={stay.guest.fullName} /> : null}
-        {ownerView ? null : <StayDirections stay={stay} />}
-        {(awaitingPayment || stay.status === 'CONFIRMED' || stay.status === 'CHECKED_IN' || stay.status === 'COMPLETED') && (stay.serviceFee > 0 || stay.downpaymentAmount > 0) ? (
+        {ownerView ? null : <StayNoPin stay={stay} />}
+        {feeLine ? (
           <div className="space-y-1 rounded-xl bg-secondary/60 px-3 py-2 text-sm">
             <p className="flex justify-between"><span>{t('Stay total')}</span><span>{formatPeso(stay.totalPrice)}</span></p>
             <p className="flex justify-between"><span>{t('Service fee ({0}%)', stay.serviceFeePercent ?? 10)}</span><span>{formatPeso(stay.serviceFee)}</span></p>
@@ -231,13 +203,6 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
           </div>
         ) : null}
 
-        {stay.threadId != null ? (
-          <Link to={`/messages/${stay.threadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>
-            <MessageCircle aria-hidden="true" />
-            {t('Message')}
-          </Link>
-        ) : null}
-
         {primary ? (
           <Button className="h-11 w-full text-sm font-bold" disabled={busy} onClick={() => void primary.run()}>
             {primary.label}
@@ -252,6 +217,7 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
           ? <EnterCodeDialog kind="STAY" id={stay.id} open={codeOpen} onClose={() => setCodeOpen(false)} />
           : <ShowCodeDialog kind="STAY" id={stay.id} open={codeOpen} onClose={() => setCodeOpen(false)} />}
       </div>
+      ) : null}
     </article>
   )
 }

@@ -1,4 +1,4 @@
-import type { CardColor, CardDesign, JobCategory, JobPostDTO } from '@/types'
+import type { CardColor, CardDesign, JobCategory, JobPostDTO, StayBookingDTO } from '@/types'
 import { t } from './t.ts'
 
 /** `base` fills the box while the picture loads; `ink` is the title on it. The pictures live in gig-media. */
@@ -79,6 +79,12 @@ export function listCover(job: JobPostDTO): GigCoverContent {
 export function listTitle(job: JobPostDTO): string {
   const booked = job.targetGigsterId || job.targetProviderId ? job.orderItems?.map((i) => i.productName).join(', ') : ''
   return booked || job.title
+}
+
+/** A booked stay shows its room, else the property, else the room's name on a color. */
+export function stayCover(stay: Pick<StayBookingDTO, 'property' | 'roomType'>): GigCoverContent {
+  const photo = stay.roomType.photo || stay.property.thumbnailImage
+  return photo ? { kind: 'photos', photos: [photo] } : { kind: 'color', color: CARD_COLORS[1], design: 'PAPER' }
 }
 
 /** Longer titles get smaller letters. */

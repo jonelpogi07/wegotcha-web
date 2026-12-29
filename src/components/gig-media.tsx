@@ -36,13 +36,12 @@ export function ColorCover({ title, color, design, short = false, heading: Headi
 }
 
 /** Top of a gig card: the first photo, or the title on a color. */
-export function GigCover({ job, cover = gigCover(job), title = job.title, low = false }: {
-  job: JobPostDTO
-  cover?: GigCoverContent
-  title?: string
-  /** Half as high as wide, for the person's own lists. */
-  low?: boolean
-}) {
+export function GigCover({ job }: { job: JobPostDTO }) {
+  return <Cover cover={gigCover(job)} title={job.title} />
+}
+
+/** low: half as high as wide, for the person's own lists. */
+export function Cover({ cover, title, low = false }: { cover: GigCoverContent; title: string; low?: boolean }) {
   if (cover.kind === 'none') return null
   if (cover.kind === 'color') return <ColorCover title={title} color={cover.color} design={cover.design} heading="h3" short className={low ? 'aspect-[2/1]' : undefined} />
   return (

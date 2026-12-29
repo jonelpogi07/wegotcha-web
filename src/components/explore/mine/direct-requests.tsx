@@ -1,21 +1,20 @@
 import { t } from '@/lib/t'
 import { isServiceBookingOfMe } from '@/lib/explore-pills'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { toast } from 'sonner'
-import { CheckCircle2, Loader2, MessageCircle, X } from 'lucide-react'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { CheckCircle2, Loader2, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { WorkDirections } from '@/components/location/work-directions'
 import { gigPlace } from '@/lib/geo'
 import { CodeButton } from '@/components/arrival-code'
 import { ApplicationStatusBadge } from '@/components/badges'
 import { useMyApplications, useProviderBookings, useRefreshAll } from '@/hooks/use-api'
-import { canChat } from '@/lib/application-access'
-import { formatPay, formatSchedule } from '@/lib/format'
+import { canChat, contactShared } from '@/lib/application-access'
+import { formatPeso, timeAgo } from '@/lib/format'
 import { awaitingArrival, shownStatus } from '@/lib/service-booking'
-import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { ApplicationDTO } from '@/types'
+import { BookingSummary, ContactRow } from '@/components/explore/mine/booking-card-parts'
 import { Loading, Empty } from '@/components/explore/mine/shared'
 
 /** staff: the caller helps run this provider, so read its bookings instead of their own. */
@@ -70,27 +69,35 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
       {requests.map((application) => {
         const job = application.job
         if (!job) return null
+        const accepted = application.status === 'ACCEPTED'
+        const working = accepted && job.status === 'IN_PROGRESS'
+        const answering = job.status === 'OPEN' && (application.status === 'INVITED' || application.status === 'OFFERED')
+        const items = job.orderItems ?? []
+        const enterCode = accepted && awaitingArrival(job)
+        const canComplete = staff && working && job.arrivedAt
+        const noPin = working && !job.location
         return (
           <li key={application.id}>
-            <article className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <Link to={`/jobs/${job.id}`} className="font-bold hover:text-[var(--accent-ink)]">{job.title}</Link>
-                  <p className="mt-1 text-xs text-muted-foreground">{job.landmark || gigPlace(job)}</p>
-                  <p className="mt-1 text-xs">{t('Booked by {0} · {1}', job.poster.fullName, formatSchedule(job))}</p>
-                </div>
+            <article className="overflow-hidden rounded-2xl border border-border bg-card">
+              <div className="flex items-center justify-between gap-2 px-4 py-3">
                 <ApplicationStatusBadge status={shownStatus(application.status, job.status)} />
+                <span className="text-xs text-muted-foreground">{`${t('Booked')} ${timeAgo(application.createdAt)}`}</span>
               </div>
-              <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="text-muted-foreground">{t('Service rate')}</span>
-                <strong>{formatPay(job.serviceFee ?? job.amount, job.compensationType)}</strong>
-              </div>
-              {job.orderItems?.length ? (
+              <BookingSummary job={job} label={t('Booked by')} person={job.poster} place={job.landmark || gigPlace(job)} negotiable={false} />
+              <ContactRow
+                name={job.poster.fullName}
+                phone={contactShared(application.status) && job.status !== 'COMPLETED' ? application.posterContact?.phoneNumber : null}
+                chatId={canChat(application.status) ? application.id : null}
+                to={working ? job.location : null}
+              />
+              {items.length > 1 || answering || noPin || enterCode || canComplete ? (
+              <div className="flex flex-col gap-3 border-t border-border p-4">
+              {items.length > 1 ? (
                 <ul className="rounded-xl bg-secondary p-3 text-xs">
-                  {job.orderItems.map((item) => <li key={item.productId}>{item.productName} · ₱{item.unitPrice.toFixed(2)}</li>)}
+                  {items.map((item) => <li key={item.productId}>{item.productName} · {formatPeso(item.unitPrice)}</li>)}
                 </ul>
               ) : null}
-              {job.status === 'OPEN' && (application.status === 'INVITED' || application.status === 'OFFERED') ? (
+              {answering ? (
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="destructive" onClick={() => void respond(application, false)} disabled={responding?.id === application.id}>
                     {responding?.id === application.id && !responding.accept ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X aria-hidden="true" />}
@@ -102,15 +109,10 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
                   </Button>
                 </div>
               ) : null}
-              {application.status === 'ACCEPTED' ? <WorkDirections job={job} /> : null}
-              {application.status === 'ACCEPTED' && awaitingArrival(job) ? <CodeButton side="enter" kind="GIG" id={job.id} /> : null}
-              {staff && application.status === 'ACCEPTED' && job.status === 'IN_PROGRESS' && job.arrivedAt ? (
-                <Button disabled={completing} onClick={() => void complete(job.id)}>{t('Mark as completed')}</Button>
-              ) : null}
-              {canChat(application.status) ? (
-                <Link to={`/messages/${application.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'w-full')}>
-                  <MessageCircle aria-hidden="true" />{' '}{t('Message client')}
-                </Link>
+              {noPin ? <WorkDirections job={job} /> : null}
+              {enterCode ? <CodeButton side="enter" kind="GIG" id={job.id} /> : null}
+              {canComplete ? <Button disabled={completing} onClick={() => void complete(job.id)}>{t('Mark as completed')}</Button> : null}
+              </div>
               ) : null}
             </article>
           </li>

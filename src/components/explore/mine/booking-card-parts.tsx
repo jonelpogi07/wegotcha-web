@@ -3,31 +3,55 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { MapPin, Phone } from 'lucide-react'
 import { NegotiableBadge } from '@/components/badges'
-import { GigCover } from '@/components/gig-media'
+import { Cover } from '@/components/gig-media'
 import { DirectionsSheet } from '@/components/location/work-directions'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { UserAvatar } from '@/components/user-avatar'
-import { listCover, listTitle } from '@/lib/card-color'
+import { listCover, listTitle, type GigCoverContent } from '@/lib/card-color'
 import { formatPay, formatSchedule, toE164 } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { JobPostDTO } from '@/types'
 
-// An urgent job can be days old here, so it does not say "today".
-/** The part people remember a gig or booking by: its picture, the other person, the price, the time and the place. */
-export function BookingSummary({ job, label, person, place, negotiable }: {
-  job: JobPostDTO
+type Person = { id: number; fullName: string; avatarUrl: string | null } | null | undefined
+
+/** A gig or a booking of a service. */
+export function BookingSummary({ job, label, person, place, negotiable }: { job: JobPostDTO; label: string; person: Person; place: string; negotiable: boolean }) {
+  return (
+    <SummaryCard
+      href={`/jobs/${job.id}`}
+      cover={listCover(job)}
+      title={listTitle(job)}
+      label={label}
+      person={person}
+      price={formatPay(job.amount, job.compensationType)}
+      negotiable={negotiable}
+      // An urgent job can be days old here, so it does not say "today".
+      when={!job.timing ? null : job.timing === 'URGENT' ? t('Urgent') : formatSchedule(job)}
+      place={place}
+    />
+  )
+}
+
+/** The part people remember a booking by: its picture, the other person, the price, the time and the place. */
+export function SummaryCard({ href, cover, title, label, person, price, wasPrice, negotiable, when, place, detail }: {
+  href: string
+  cover: GigCoverContent
+  title: string
   /** How the person is connected to it, such as "You booked". */
   label: string
-  person: { id: number; fullName: string; avatarUrl: string | null } | null | undefined
-  place: string
+  person: Person
+  price: string
+  /** The price before a counter offer, crossed out. */
+  wasPrice?: string | null
   negotiable: boolean
+  when: string | null
+  place: string
+  detail?: string
 }) {
-  const cover = listCover(job)
-  const title = listTitle(job)
   return (
     <>
-      <Link to={`/jobs/${job.id}`} className="block outline-none hover:text-[var(--accent-ink)] focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50">
-        <GigCover job={job} cover={cover} title={title} low />
+      <Link to={href} className="block outline-none hover:text-[var(--accent-ink)] focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50">
+        <Cover cover={cover} title={title} low />
         {cover.kind === 'color' ? null : <h3 className="px-4 pt-3 text-lg leading-snug font-bold [overflow-wrap:anywhere]">{title}</h3>}
       </Link>
       <div className={cn('flex flex-col gap-2 px-4 pb-3.5', cover.kind === 'color' ? 'pt-3' : 'pt-2')}>
@@ -42,14 +66,16 @@ export function BookingSummary({ job, label, person, place, negotiable }: {
         ) : null}
         <div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-            <span className="text-xl leading-tight font-extrabold tracking-tight text-success-ink">{formatPay(job.amount, job.compensationType)}</span>
+            <span className="text-xl leading-tight font-extrabold tracking-tight text-success-ink">{price}</span>
+            {wasPrice ? <span className="text-[13px] text-muted-foreground line-through">{wasPrice}</span> : null}
             {negotiable ? <NegotiableBadge /> : null}
-            {job.timing ? <span className="text-sm font-semibold">{job.timing === 'URGENT' ? t('Urgent') : formatSchedule(job)}</span> : null}
+            {when ? <span className="text-sm font-semibold">{when}</span> : null}
           </div>
           <p className="mt-0.5 flex items-center gap-1 text-[13px] text-muted-foreground">
             <MapPin className="size-3 shrink-0" aria-hidden="true" />
             {place}
           </p>
+          {detail ? <p className="mt-0.5 text-[13px] text-muted-foreground">{detail}</p> : null}
         </div>
       </div>
     </>

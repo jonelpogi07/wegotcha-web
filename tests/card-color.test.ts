@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { CARD_COLORS, CARD_DESIGNS, cardColor, cardDesign, coverTitleSize, gigCover, listCover, listTitle, usesCardColor } from '../src/lib/card-color.ts'
+import { CARD_COLORS, CARD_DESIGNS, cardColor, cardDesign, coverTitleSize, gigCover, listCover, listTitle, stayCover, usesCardColor } from '../src/lib/card-color.ts'
 import { postAgainFields } from '../src/lib/post-again.ts'
 
 const gig = (over: object = {}) => ({ title: 'Math tutor', description: 'x', category: 'TUTORING_LESSONS', amount: 350, images: [], ...over }) as never
@@ -71,4 +71,11 @@ test('my own lists show the booked service: its photo, or its name on a color', 
   assert.equal(listTitle(booking({ orderItems: [] })), 'Mika Torres: House cleaning')
   assert.equal(listTitle(gig({ title: 'Deliver lunch', sourceType: 'MERCHANT', orderItems: [{ productName: 'Pancit' }] })), 'Deliver lunch')
   assert.deepEqual(listCover(gig({ images: ['a'] })), { kind: 'photos', photos: ['a'] })
+})
+
+test('a booked stay shows its room, else the property, else a color', () => {
+  const cover = (photo: string | null | undefined, thumbnailImage: string | null) => stayCover({ roomType: { photo }, property: { thumbnailImage } } as never)
+  assert.deepEqual(cover('bed', 'house'), { kind: 'photos', photos: ['bed'] })
+  for (const none of [undefined, null, '']) assert.deepEqual(cover(none, 'house'), { kind: 'photos', photos: ['house'] })
+  assert.equal(cover(null, null).kind, 'color')
 })
