@@ -23,5 +23,8 @@ export function gigsterPreview(user: UserDTO, services: GigsterServiceDTO[]): Ne
   }
 }
 
-/** Store and partner-service owners belong in their own tabs, so the server keeps them out of the Gigsters list. */
-export const listedAsGigster = ({ merchant, provider }: { merchant: unknown; provider: unknown }) => !merchant && !provider
+/** Store and partner-service owners belong in their own tabs, so the server keeps them out of the Gigsters list. Undefined means not known yet. */
+export function listedAsGigster({ merchant, provider }: { merchant: unknown; provider: unknown }): boolean | undefined {
+  if (merchant || provider) return false
+  return merchant === undefined || provider === undefined ? undefined : true
+}

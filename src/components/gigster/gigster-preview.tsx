@@ -30,13 +30,16 @@ function BusinessLink({ to, title, name }: { to: string; title: string; name: st
 /** My own card and profile, as clients see them in Gigsters. */
 export function GigsterPreview({ user }: { user: UserDTO }) {
   const services = useMyGigsterServices()
-  const { data: merchant, isLoading: loadingStore } = useMyMerchant()
-  const { data: provider, isLoading: loadingProvider } = useMyServiceProvider()
+  const store = useMyMerchant()
+  const business = useMyServiceProvider()
+  const merchant = store.data
+  const provider = business.data
+  const listed = listedAsGigster({ merchant, provider })
+  const retry = () => { for (const request of [services, store, business]) if (request.error) void request.mutate() }
   const [open, setOpen] = useState<{ serviceId?: number } | null>(null)
   const [editing, setEditing] = useState(false)
 
-  if (loadingStore || loadingProvider) return <BrandLoader />
-  if (!listedAsGigster({ merchant, provider })) {
+  if (listed === false) {
     return (
       <>
         <p className="text-sm text-muted-foreground">{t('Clients find you through your business, so you are not in the Gigsters list.')}</p>
@@ -45,12 +48,12 @@ export function GigsterPreview({ user }: { user: UserDTO }) {
       </>
     )
   }
-  if (!services.data) {
-    if (!services.error) return <BrandLoader />
+  if (!services.data || !listed) {
+    if (!services.error && !store.error && !business.error) return <BrandLoader />
     return (
       <>
-        <p className="text-sm text-muted-foreground">{t('Could not load your services.')}</p>
-        <Button variant="outline" className="h-11" onClick={() => void services.mutate()}>{t('Try again')}</Button>
+        <p className="text-sm text-muted-foreground">{t('Could not load this page.')}</p>
+        <Button variant="outline" className="h-11" onClick={retry}>{t('Try again')}</Button>
       </>
     )
   }

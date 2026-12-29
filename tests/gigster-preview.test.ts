@@ -42,3 +42,10 @@ test('the photo circle opens my card, and the preview cannot book, invite or blo
   assert.equal(sheet.match(/disabled=\{preview\}/g)?.length, 2)
   assert.match(sheet, /onInvite && !preview \?/)
 })
+
+test('while a business check is loading or failed, the page makes no claim about the list', () => {
+  assert.equal(listedAsGigster({ merchant: undefined, provider: null }), undefined)
+  assert.equal(listedAsGigster({ merchant: null, provider: undefined }), undefined)
+  assert.equal(listedAsGigster({ merchant: { id: 1 }, provider: undefined }), false)
+  assert.match(read('src/components/gigster/gigster-preview.tsx'), /Could not load this page/)
+})
