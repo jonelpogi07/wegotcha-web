@@ -126,3 +126,11 @@ export function secondsLeft(deadline: string | null | undefined, now: Date): num
 export function pickupReady(order: { paymentMethod: string; riderFeePaidAt?: string | null; riderFeeReportedAt?: string | null }): boolean {
   return order.paymentMethod === 'COD' || Boolean(order.riderFeePaidAt || order.riderFeeReportedAt)
 }
+
+/** The two small labels on a rider's delivery, with the km. Once the food is picked up, the way to the store no longer matters; 0 km means unknown. */
+export function deliveryLabels(job: { distanceToPickupKm: number; tripKm: number }, status?: string): { store: string; client: string } {
+  return {
+    store: job.distanceToPickupKm > 0 && status !== 'PICKED_UP' ? t('Pick up from · {0} km away', job.distanceToPickupKm.toFixed(1)) : t('Pick up from'),
+    client: job.tripKm > 0 ? t('Deliver to · {0} km from the store', job.tripKm.toFixed(1)) : t('Deliver to'),
+  }
+}

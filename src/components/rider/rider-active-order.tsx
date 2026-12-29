@@ -10,7 +10,7 @@ import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useMerchantOrder, useOrderRoute } from '@/hooks/use-api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { deliverySteps, formatPeso, isMoving, pickupReady, stepIndex, storeReceives } from '@/lib/rider-order'
+import { deliveryLabels, deliverySteps, formatPeso, isMoving, pickupReady, stepIndex, storeReceives } from '@/lib/rider-order'
 import { orderCover, orderTitle } from '@/lib/card-color'
 import { riderNavigation } from '@/lib/navigate-links'
 import { api } from '@/services/api'
@@ -51,6 +51,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
   const client = { lat: order.dropoffLat, lng: order.dropoffLng }
   const nav = riderNavigation(status, store, client)
   const toClient = nav.toClient
+  const labels = deliveryLabels(job, status)
   const clientName = order.clientName || t('Customer')
 
   return (
@@ -63,9 +64,9 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         href={`/orders/${order.id}`}
         cover={orderCover({ merchantImage: order.merchantImage })}
         title={orderTitle(order.items)}
-        label={t('Pick up from')}
+        label={labels.store}
         person={{ id: order.merchantId, fullName: order.merchantName, avatarUrl: order.merchantImage ?? null }}
-        other={{ label: t('Deliver to'), person: { id: order.clientId, fullName: clientName, avatarUrl: order.clientAvatarUrl ?? null } }}
+        other={{ label: labels.client, person: { id: order.clientId, fullName: clientName, avatarUrl: order.clientAvatarUrl ?? null } }}
         price={formatPeso(order.deliveryFee)}
         negotiable={false}
         when={t('Runner fee')}
