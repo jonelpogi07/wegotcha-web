@@ -1,11 +1,12 @@
 import { t } from '@/lib/t'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBlocker, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { Ellipsis, Images, Loader2, Mic } from 'lucide-react'
 import { BrandLoader } from '@/components/brand-loader'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { VoiceToGigSheet, isSpeechRecognitionSupported } from '@/components/explore/voice-to-gig-sheet'
+import { PageHeader } from '@/components/layout/app-shell'
 import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { ComposerHeader, ComposerPhotos, ComposerSheet, ComposerTool, GigWords, LookStrip, PriceBox } from '@/components/post-job/composer-parts'
@@ -45,19 +46,20 @@ export function EditJobPage() {
   const [job, setJob] = useState<JobPostDTO | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  useEffect(() => {
-    if (!Number.isFinite(jobId)) {
-      navigate('/explore')
-      return
-    }
+  const load = useCallback(() => {
     setJob(null)
     setIsLoading(true)
     api.jobs
       .getById(jobId)
       .then(setJob)
-      .catch(() => toast.error(t('Could not load gig')))
+      .catch(() => undefined)
       .finally(() => setIsLoading(false))
-  }, [jobId, navigate])
+  }, [jobId])
+
+  useEffect(() => {
+    if (Number.isFinite(jobId)) load()
+    else navigate('/explore')
+  }, [jobId, navigate, load])
 
   useDocumentTitle(job?.title ? t('Edit: {0}', job.title) : t('Edit Gig'))
 
@@ -65,19 +67,28 @@ export function EditJobPage() {
     if (!isLoading && !authLoading && job && user && user.id !== job.poster.id) navigate(`/jobs/${jobId}`, { replace: true })
   }, [isLoading, authLoading, job, user, jobId, navigate])
 
-  if (isLoading || authLoading) {
-    return (
-      <div className="flex flex-1 items-center justify-center" role="status">
-        <BrandLoader />
-        <span className="sr-only">{t('Loading gig')}</span>
-      </div>
-    )
-  }
+  if (!isLoading && !authLoading && job && user?.id === job.poster.id) return <EditForm key={job.id} job={job} user={user} />
 
+  // The bottom tabs are hidden here, so every other state needs its own way back.
   return (
-    <RequireAuth title={t('Log in to edit this gig')}>
-      {job && user?.id === job.poster.id ? <EditForm key={job.id} job={job} user={user} /> : null}
-    </RequireAuth>
+    <>
+      <PageHeader title={t('Edit gig')} backTo={`/jobs/${jobId}`} />
+      {isLoading || authLoading ? (
+        <div className="flex flex-1 items-center justify-center" role="status">
+          <BrandLoader />
+          <span className="sr-only">{t('Loading gig')}</span>
+        </div>
+      ) : (
+        <RequireAuth title={t('Log in to edit this gig')}>
+          {job ? null : (
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+              <p role="alert">{t('Could not load gig')}</p>
+              <Button className="h-11" onClick={load}>{t('Try again')}</Button>
+            </div>
+          )}
+        </RequireAuth>
+      )}
+    </>
   )
 }
 
@@ -229,7 +240,7 @@ function EditForm({ job, user }: { job: JobPostDTO; user: UserDTO }) {
 
   return (
     <>
-      <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col bg-card" style={{ paddingBottom: keyboardInset || undefined }}>
+      <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col bg-card pt-[env(safe-area-inset-top)]" style={{ paddingBottom: keyboardInset || undefined }}>
         <ComposerHeader title={isDirectBooking(job) ? t('Edit booking') : t('Edit gig')} onClose={goBack} disabled={saving}>
           <Button type="submit" variant="pill" className={cn('px-5', problem && 'opacity-50')} disabled={saving}>
             {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
