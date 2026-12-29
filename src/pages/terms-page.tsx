@@ -22,7 +22,7 @@ export function TermsPage() {
       <LegalSection heading="Your free choice">
         <LegalList
           items={[
-            'You decide when to be available and what to accept. Nobody has to apply, accept a gig, take a delivery, confirm an order or approve a booking.',
+            'You decide when to be available and what to accept. It is your choice to apply for a gig, take a delivery, confirm an order or approve a booking. wegotcha will never force you.',
             'You may refuse any offer, order, delivery or booking without a penalty from wegotcha. You do not have to give a reason.',
             'Clients are free too. They choose who to hire, where to buy and where to stay.',
             'Once you accept, please keep your word. A no-show or a cancelled booking can be reported by the other person, as explained below.',

@@ -43,7 +43,7 @@ export function PrivacyPage() {
             'Admins see account details, documents, reports and top-up proofs to moderate the platform.',
             'Your ID photo and selfie are private. Only admins can open them, and only until they decide.',
             "The client and the store can see the rider's location during their delivery.",
-            "Companies that help us run the app get only what they need: hosting and photo storage, maps and address search, phone notifications, sending email codes, and your phone's speech service when you use voice. If you ask us to polish a gig, its text goes to an AI service. If you type a question in Ask wegotcha, it may go to an AI service to find the right Help topic, without your name and with emails and long numbers removed.",
+            "Companies that help us run the app get only what they need: hosting and photo storage, maps and address search, phone notifications, sending email codes, and your phone's speech service when you use voice. When you use voice to write a gig, or ask us to polish it, its text goes to an AI service that improves the wording. If you type a question in Ask wegotcha, it may go to an AI service to find the right Help topic, without your name and with emails and long numbers removed.",
             'We do not sell your data and we do not show it to advertisers.',
           ]}
         />
