@@ -4,6 +4,7 @@ import { Check, MapPin, Users } from 'lucide-react'
 import { NegotiableBadge, PaymentPill, UrgencyBadge, UserBadge } from '@/components/badges'
 import { GigCover } from '@/components/gig-media'
 import { RatingInline } from '@/components/rating'
+import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/user-avatar'
 import { useAuth } from '@/lib/auth'
 import type { CardApply } from '@/lib/card-apply'
@@ -93,8 +94,9 @@ export function JobCard({ job, apply = null, onApply }: { job: JobPostDTO; apply
                 {apply.sent === 'PENDING' ? t('Applied') : APPLICATION_STATUS_LABELS[apply.sent]}
               </span>
             ) : (
-              <button
-                type="button"
+              <Button
+                variant="pill"
+                size={null}
                 aria-label={t('Apply for {0}', job.title)}
                 onClick={(event) => {
                   // The whole card is a link to the gig.
@@ -102,10 +104,9 @@ export function JobCard({ job, apply = null, onApply }: { job: JobPostDTO; apply
                   event.stopPropagation()
                   onApply?.()
                 }}
-                className="inline-flex h-10 shrink-0 items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {t('Apply now')}
-              </button>
+              </Button>
             )}
           </div>
         </div>

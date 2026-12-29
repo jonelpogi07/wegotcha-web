@@ -892,6 +892,7 @@ export const tl: Record<string, string> = {
   "Invalid conversation.": "Maling usapan.",
   "Invitation received": "May natanggap na imbitasyon",
   "Invitation sent to {0}!": "Naipadala ang imbitasyon kay {0}!",
+  "Invite": "Imbitahan",
   "Invite a friend": "Mag-imbita ng kaibigan",
   "Invite declined": "Tinanggihan ang imbitasyon",
   "Invite gigsters": "Mag-imbita ng mga gigster",

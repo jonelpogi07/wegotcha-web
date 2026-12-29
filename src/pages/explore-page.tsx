@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { Search, SearchX, X, Briefcase, Users, Store, Wrench, Mic, HelpCircle, Package, BedDouble, Home, Zap } from 'lucide-react'
+import { ArrowUpDown, Search, SearchX, X, Briefcase, Users, Store, Wrench, Mic, HelpCircle, Package, BedDouble, Home, Zap } from 'lucide-react'
 import { OrdersPaymentChips, OrdersTab } from '@/components/rider/orders-tab'
 import { CategoryPills, FilterButton, type FeedFilters } from '@/components/explore/explore-controls'
 import { BrandLogo } from '@/components/brand-logo'
@@ -1535,7 +1535,8 @@ setAppsByGig(map)
               value={gigsterSort}
               onValueChange={(value) => setGigsterSort((value as GigsterSort) ?? 'recommended')}
             >
-              <SelectTrigger aria-label={t('Sort gigsters')} className="h-10 max-w-[58vw] shrink-0 rounded-2xl px-3 text-xs font-medium">
+              <SelectTrigger aria-label={t('Sort gigsters')} className="h-9 w-auto max-w-[58vw] shrink-0 gap-1.5 rounded-full border-border px-3 text-xs font-semibold data-[size=default]:h-9">
+                <ArrowUpDown className="size-3.5" aria-hidden="true" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">

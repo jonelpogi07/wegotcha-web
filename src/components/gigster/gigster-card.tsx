@@ -1,4 +1,5 @@
 import { t } from '@/lib/t'
+import { UserPlus } from 'lucide-react'
 import { Link } from 'react-router'
 import { loginHref } from '@/components/require-auth'
 import { aboutKm } from '@/lib/geo'
@@ -7,6 +8,7 @@ import { CATEGORY_LABELS, formatPeso, livesIn, RATE_TYPE_VIEW_LABELS, WEEKDAYS }
 import { plural } from '@/lib/plural'
 import { RatingInline } from '@/components/rating'
 import { UserBadge } from '@/components/badges'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { PhotoPager } from '@/components/photo-pager'
 import { UserAvatar } from '@/components/user-avatar'
 import { serviceCovers } from '@/lib/service-covers'
@@ -67,32 +69,27 @@ export function GigsterCard({
         {gigster.bio ? <p className="line-clamp-2 text-sm break-words">{gigster.bio}</p> : null}
         {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}
 
-      <div className="mt-1.5 flex gap-2">
-        {services.length > 0 ? (
-          <button
-            type="button"
-            className="flex-1 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
-            onClick={() => onOpen()}
-          >
-            {t('Book')}
-          </button>
-        ) : null}
+      <div className="mt-1.5 flex gap-2.5">
         {onInvite ? (
-          <button
-            type="button"
-            className="flex-1 rounded-xl border border-border px-4 py-2 text-sm font-bold"
-            onClick={onInvite}
-          >
-            {t('Invite to Gig')}
-          </button>
+          <Button variant="pillSoft" size={null} className="min-w-0 flex-1 gap-1.5" aria-label={t('Invite to Gig')} onClick={onInvite}>
+            <UserPlus aria-hidden="true" />
+            {services.length > 0 ? t('Invite') : t('Invite to Gig')}
+          </Button>
         ) : (
           <Link
             to={loginHref('/explore?tab=gigsters')}
-            className="flex-1 rounded-xl border border-border px-4 py-2 text-center text-sm font-bold"
+            aria-label={t('Log in to Invite')}
+            className={cn(buttonVariants({ variant: 'pillSoft', size: null }), 'min-w-0 flex-1 gap-1.5')}
           >
-            {t('Log in to Invite')}
+            <UserPlus aria-hidden="true" />
+            {services.length > 0 ? t('Invite') : t('Log in to Invite')}
           </Link>
         )}
+        {services.length > 0 ? (
+          <Button variant="pill" size={null} className="min-w-0 flex-[1.5]" onClick={() => onOpen()}>
+            {t('Book')}
+          </Button>
+        ) : null}
       </div>
       </div>
     </article>

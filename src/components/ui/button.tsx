@@ -19,6 +19,11 @@ const buttonVariants = cva(
           "border-border bg-background text-destructive-ink hover:border-destructive/40 hover:bg-destructive/5 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:border-input dark:bg-input/30 dark:hover:bg-destructive/15",
         destructiveSolid:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:border-destructive/40 focus-visible:ring-destructive/40",
+        // Main card action in the colour theme's deep shade (pale in dark mode); pillSoft is the quieter one beside it.
+        pill:
+          "h-11 rounded-full bg-[var(--accent-ink)] px-6 font-bold text-card hover:bg-[var(--accent-ink)]/90",
+        pillSoft:
+          "h-11 rounded-full border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 font-bold text-[var(--accent-ink)] hover:border-[var(--accent-ink)]",
         link: "text-[var(--accent-ink)] underline-offset-4 hover:underline",
       },
       size: {
