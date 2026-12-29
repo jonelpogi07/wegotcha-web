@@ -279,7 +279,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
             {t('Reject')}
           </Button>
           <Button
-            className="h-11 bg-success px-3 text-xs font-bold whitespace-nowrap hover:bg-success/90 sm:text-sm"
+            className="h-11 px-3 text-xs font-bold whitespace-nowrap sm:text-sm"
             onClick={accept}
             disabled={accepting || declining}
           >

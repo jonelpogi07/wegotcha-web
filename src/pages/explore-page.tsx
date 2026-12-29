@@ -1193,7 +1193,7 @@ setAppsByGig(map)
             ) : (
               <Link
                 to="/login"
-                className="shrink-0 rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background hover:bg-foreground/90"
+                className="shrink-0 rounded-full bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-button-foreground hover:bg-[var(--accent-primary)]/85"
               >
                 {t('Log in')}
               </Link>

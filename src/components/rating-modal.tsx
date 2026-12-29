@@ -137,7 +137,7 @@ export function RatingModal({
 
         <DialogFooter>
           <Button
-            className="h-11 min-h-[44px] w-full bg-success text-success-foreground hover:bg-success/90"
+            className="h-11 min-h-[44px] w-full"
             disabled={rating === 0 || submitting || uploading}
             onClick={submit}
           >

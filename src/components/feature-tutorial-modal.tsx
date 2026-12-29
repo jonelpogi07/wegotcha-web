@@ -273,13 +273,13 @@ export function FeatureTutorialModal({
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <Button type="button" variant="outline" className="min-h-10 rounded-xl" disabled={activeStep === 0} onClick={() => moveToStep(activeStep - 1)}>
+              <Button type="button" variant="outline" className="min-h-10 " disabled={activeStep === 0} onClick={() => moveToStep(activeStep - 1)}>
                 {t('Back')}
               </Button>
-              <Button type="button" variant="ghost" className="min-h-10 rounded-xl text-muted-foreground" onClick={dismiss}>
+              <Button type="button" variant="ghost" className="min-h-10 text-muted-foreground" onClick={dismiss}>
                 {t('Skip')}
               </Button>
-              <Button type="button" className="min-h-10 min-w-24 rounded-xl font-bold" onClick={() => activeStep === steps.length - 1 ? dismiss() : moveToStep(activeStep + 1)}>
+              <Button type="button" className="min-h-10 min-w-24 font-bold" onClick={() => activeStep === steps.length - 1 ? dismiss() : moveToStep(activeStep + 1)}>
                 {activeStep === steps.length - 1 ? t('Got it') : t('Next')}
               </Button>
             </div>

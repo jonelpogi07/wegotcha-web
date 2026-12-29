@@ -36,7 +36,7 @@ export function GenerateReportButton({
       type="button"
       variant="outline"
       className={cn(
-        'h-11 w-full rounded-2xl flex shrink justify-center items-center gap-2 whitespace-nowrap px-3',
+        'h-11 w-full flex shrink justify-center items-center gap-2 whitespace-nowrap px-3',
         className,
       )}
       onClick={generate}

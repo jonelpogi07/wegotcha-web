@@ -13,6 +13,7 @@
   --color-border-strong: var(--border-strong);
   --color-destructive: var(--destructive);
   --color-destructive-ink: var(--destructive-ink);
+  --color-button-foreground: var(--button-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -95,6 +96,8 @@
   --info-border: #c9dcff;
   --destructive: #dc2626;
   --destructive-ink: #b91c1c;
+  /* Text on a main button: dark on every accent, white is too faint on them */
+  --button-foreground: #0f172a;
   /* Admin chart colours, checked for colour blindness in this order. Orange stays for buttons. */
   --chart-gigs: #2a78d6;
   --chart-services: #1baf7a;

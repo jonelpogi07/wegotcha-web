@@ -287,7 +287,7 @@ function BottomNav() {
               >
                 <span
                   className={cn(
-                    'relative z-10 flex shrink-0 h-13 w-13 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-raised ring-4 ring-background transition-all duration-200',
+                    'relative z-10 flex shrink-0 h-13 w-13 items-center justify-center rounded-full bg-[var(--accent-primary)] text-button-foreground shadow-raised ring-4 ring-background transition-all duration-200',
                   )}
                 >
                   <Icon className="size-7 stroke-2" aria-hidden="true" />

@@ -689,7 +689,7 @@ function ReportNotice({
         </div>
       </div>
        {canAppeal ? (
-                   <Button onClick={() => onAppeal(Number(data.reportId))} className="mt-2 h-9 rounded-lg bg-foreground px-3 text-xs font-bold text-background hover:bg-foreground/90">
+                   <Button onClick={() => onAppeal(Number(data.reportId))} className="mt-2 h-9 px-3 text-xs font-bold">
            {t('Appeal')}
          </Button>
        ) : appealUnderReview ? (

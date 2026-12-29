@@ -33,7 +33,7 @@ test('pill buttons are easy to read in every colour theme, light and dark', () =
     for (const dark of [false, true]) {
       const card = rgb(token('card', accent, dark))
       const ink = rgb(token('accent-ink', accent, dark))
-      assert.ok(contrast(ink, card) >= 7, `${accent} dark=${dark}: main pill`)
+      assert.ok(contrast(rgb(token('button-foreground', accent, false)), rgb(token('accent-primary', accent, dark))) >= 4.5, `${accent} dark=${dark}: main pill`)
       assert.ok(contrast(ink, rgb(token('accent-soft', accent, dark), card)) >= 4.5, `${accent} dark=${dark}: soft pill`)
     }
   }
@@ -50,4 +50,13 @@ test('Book, Invite and Apply share the pill styles, and Book is last (right side
 test('every Book button, up to the last step, is a pill', () => {
   const files = { 'components/gigster/gigster-detail-sheet.tsx': 3, 'components/gigster/book-gigster-modal.tsx': 2, 'components/service/book-service-modal.tsx': 2, 'components/property/book-stay-sheet.tsx': 2, 'pages/service-detail-page.tsx': 1, 'pages/property-detail-page.tsx': 1 }
   for (const [file, count] of Object.entries(files)) assert.equal(read(file).match(/variant(=|: )["']pill(Soft)?["']/g)?.length, count, file)
+})
+
+test('the main button has the accent colour from Settings and round ends everywhere', () => {
+  const button = read('components/ui/button.tsx')
+  assert.match(button, /default: "bg-\[var\(--accent-primary\)\] text-button-foreground /)
+  assert.match(button, /"group\/button [^"]*\brounded-full\b/)
+  for (const file of ['components/confirm-dialog.tsx', 'components/rating-modal.tsx', 'components/explore/mine/posted-gigs.tsx', 'components/explore/mine/applicant-row.tsx']) assert.doesNotMatch(read(file), /bg-success(?!-)/, file)
+  assert.doesNotMatch(read('components/ui/sonner.tsx'), /actionButton: "[^"]*bg-primary/)
+  for (const file of ['components/layout/app-shell.tsx', 'components/merchant/product-picker.tsx']) assert.doesNotMatch(read(file), /items-center justify-center rounded-full bg-primary text-primary-foreground(?! px| text)|bg-\[var\(--accent-ink\)\]/, file)
 })

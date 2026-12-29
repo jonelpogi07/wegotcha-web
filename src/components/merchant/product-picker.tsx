@@ -47,7 +47,7 @@ export function ProductPicker({
                     <span className="w-4 text-center text-xs font-bold">{quantity}</span>
                     <button
                       type="button"
-                      className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                      className="flex size-7 items-center justify-center rounded-full bg-[var(--accent-primary)] text-button-foreground"
                       aria-label={t('Add one {0}', product.name)}
                       onClick={() => onChange(product.id, { quantity: quantity + 1, notes: selection[product.id]?.notes ?? '' })}
                     >

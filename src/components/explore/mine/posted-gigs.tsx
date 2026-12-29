@@ -369,7 +369,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                  </>
                ) : null}
                {accepted && inProgress && job.arrivedAt ? (
-                 <Button className="h-11 bg-success font-bold hover:bg-success/90" onClick={() => setReviewOpen(true)}>
+                 <Button className="h-11 font-bold" onClick={() => setReviewOpen(true)}>
                    <CheckCircle2 aria-hidden="true" />
                    {t('Mark Completed & Rate')}
                  </Button>

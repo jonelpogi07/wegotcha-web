@@ -35,7 +35,7 @@ export function GoogleButton({ onToken, busy = false }: { onToken: (idToken: str
         disabled={busy}
         onClick={goToGoogle}
         className={cn(
-          'flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border px-3 text-base font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60',
+          'flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border px-3 text-base font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60',
           dark ? 'border-[#8E918F] bg-[#131314] text-[#E3E3E3]' : 'border-[#747775] bg-white text-[#1F1F1F]',
         )}
       >
