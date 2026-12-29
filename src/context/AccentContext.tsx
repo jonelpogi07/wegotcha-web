@@ -26,7 +26,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     swatch: '#f97316',
     light: {
       primary: '#f97316',
-      foreground: '#ffffff',
+      foreground: '#431407',
       ink: '#9a3412',
       soft: '#fff1e6',
       border: 'rgba(249, 115, 22, 0.35)',
@@ -34,7 +34,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     },
     dark: {
       primary: '#f97316',
-      foreground: '#0f172a',
+      foreground: '#431407',
       ink: '#fdba74',
       soft: '#2d1a06',
       border: 'rgba(249, 115, 22, 0.35)',
@@ -47,7 +47,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     swatch: '#fca5a5',
     light: {
       primary: '#f87171',
-      foreground: '#ffffff',
+      foreground: '#450a0a',
       ink: '#7f1d1d',
       soft: '#fef2f2',
       border: 'rgba(252, 165, 165, 0.4)',
@@ -55,7 +55,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     },
     dark: {
       primary: '#f87171',
-      foreground: '#0f172a',
+      foreground: '#450a0a',
       ink: '#fca5a5',
       soft: 'rgba(127, 29, 29, 0.1)',
       border: 'rgba(248, 113, 113, 0.35)',
@@ -68,7 +68,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     swatch: '#a7f3d0',
     light: {
       primary: '#34d399',
-      foreground: '#ffffff',
+      foreground: '#022c22',
       ink: '#064e3b',
       soft: '#ecfdf5',
       border: 'rgba(167, 243, 208, 0.4)',
@@ -76,7 +76,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     },
     dark: {
       primary: '#34d399',
-      foreground: '#0f172a',
+      foreground: '#022c22',
       ink: '#a7f3d0',
       soft: 'rgba(6, 78, 59, 0.1)',
       border: 'rgba(52, 211, 153, 0.35)',
@@ -89,7 +89,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     swatch: '#93c5fd',
     light: {
       primary: '#60a5fa',
-      foreground: '#ffffff',
+      foreground: '#172554',
       ink: '#1e3a8a',
       soft: '#eff6ff',
       border: 'rgba(147, 197, 253, 0.4)',
@@ -97,7 +97,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     },
     dark: {
       primary: '#60a5fa',
-      foreground: '#0f172a',
+      foreground: '#172554',
       ink: '#93c5fd',
       soft: 'rgba(30, 58, 138, 0.1)',
       border: 'rgba(96, 165, 250, 0.35)',
@@ -110,7 +110,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     swatch: '#c4b5fd',
     light: {
       primary: '#a78bfa',
-      foreground: '#ffffff',
+      foreground: '#2e1065',
       ink: '#3b0764',
       soft: '#f5f3ff',
       border: 'rgba(196, 181, 253, 0.4)',
@@ -118,7 +118,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     },
     dark: {
       primary: '#a78bfa',
-      foreground: '#0f172a',
+      foreground: '#2e1065',
       ink: '#c4b5fd',
       soft: 'rgba(59, 7, 100, 0.1)',
       border: 'rgba(167, 139, 250, 0.35)',
@@ -131,7 +131,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     swatch: '#fef08a',
     light: {
       primary: '#fcd34d',
-      foreground: '#ffffff',
+      foreground: '#451a03',
       ink: '#713f12',
       soft: '#fefce8',
       border: 'rgba(254, 240, 138, 0.4)',
@@ -139,7 +139,7 @@ export const ACCENT_PRESETS: AccentPreset[] = [
     },
     dark: {
       primary: '#fcd34d',
-      foreground: '#0f172a',
+      foreground: '#451a03',
       ink: '#fef08a',
       soft: 'rgba(113, 63, 18, 0.1)',
       border: 'rgba(252, 211, 77, 0.35)',

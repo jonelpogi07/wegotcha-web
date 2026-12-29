@@ -8,7 +8,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // The accent colour from Settings, with text that stays readable on it.
-        default: "bg-[var(--accent-primary)] text-button-foreground hover:bg-[var(--accent-primary)]/85",
+        default: "bg-[var(--accent-primary)] text-primary-foreground hover:bg-[var(--accent-primary)]/85",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
@@ -22,7 +22,7 @@ const buttonVariants = cva(
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:border-destructive/40 focus-visible:ring-destructive/40",
         // The main button at full height; pillSoft is the quieter one beside it.
         pill:
-          "h-11 bg-[var(--accent-primary)] px-6 font-bold text-button-foreground hover:bg-[var(--accent-primary)]/85",
+          "h-11 bg-[var(--accent-primary)] px-6 font-bold text-primary-foreground hover:bg-[var(--accent-primary)]/85",
         pillSoft:
           "h-11 border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 font-bold text-[var(--accent-ink)] hover:border-[var(--accent-ink)]",
         link: "text-[var(--accent-ink)] underline-offset-4 hover:underline",

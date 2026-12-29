@@ -13,7 +13,6 @@
   --color-border-strong: var(--border-strong);
   --color-destructive: var(--destructive);
   --color-destructive-ink: var(--destructive-ink);
-  --color-button-foreground: var(--button-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -76,7 +75,7 @@
   --border-strong: #ccd4e1;
   /* Accent color tokens — follow the selected accent preset (data-accent) */
   --accent-primary: #f97316;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #431407;
   --accent-ink: #9a3412;
   --accent-soft: #fff1e6;
   --accent-border: rgba(249, 115, 22, 0.35);
@@ -96,8 +95,6 @@
   --info-border: #c9dcff;
   --destructive: #dc2626;
   --destructive-ink: #b91c1c;
-  /* Text on a main button: dark on every accent, white is too faint on them */
-  --button-foreground: #0f172a;
   /* Admin chart colours, checked for colour blindness in this order. Orange stays for buttons. */
   --chart-gigs: #2a78d6;
   --chart-services: #1baf7a;
@@ -128,7 +125,7 @@
   --border-strong: #36445e;
   /* Accent color tokens — follow the selected accent preset (data-accent) */
   --accent-primary: #f97316;
-  --accent-foreground: #0f172a;
+  --accent-foreground: #431407;
   --accent-ink: #fdba74;
   --accent-soft: #2d1a06;
   --accent-border: rgba(249, 115, 22, 0.35);
@@ -159,17 +156,18 @@
   --shadow-float: 0 16px 40px -16px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.4);
 }
 
+/* accent-foreground is a very dark shade of the accent: white is too faint on them, and it is the same in light and dark. */
 /* Accent color presets — applied via data-accent on documentElement */
 [data-accent='orange'] {
   --accent-primary: #f97316;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #431407;
   --accent-soft: #fff1e6;
   --accent-border: rgba(249, 115, 22, 0.35);
   --accent-ring: rgba(249, 115, 22, 0.5);
 }
 .dark[data-accent='orange'] {
   --accent-primary: #f97316;
-  --accent-foreground: #0f172a;
+  --accent-foreground: #431407;
   --accent-soft: #2d1a06;
   --accent-border: rgba(249, 115, 22, 0.35);
   --accent-ring: rgba(249, 115, 22, 0.5);
@@ -177,7 +175,7 @@
 
 [data-accent='coral'] {
   --accent-primary: #f87171;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #450a0a;
   --accent-ink: #7f1d1d;
   --accent-soft: #fef2f2;
   --accent-border: rgba(252, 165, 165, 0.4);
@@ -185,7 +183,7 @@
 }
 .dark[data-accent='coral'] {
   --accent-primary: #f87171;
-  --accent-foreground: #0f172a;
+  --accent-foreground: #450a0a;
   --accent-ink: #fca5a5;
   --accent-soft: rgba(127, 29, 29, 0.1);
   --accent-border: rgba(248, 113, 113, 0.35);
@@ -194,7 +192,7 @@
 
 [data-accent='mint'] {
   --accent-primary: #34d399;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #022c22;
   --accent-ink: #064e3b;
   --accent-soft: #ecfdf5;
   --accent-border: rgba(167, 243, 208, 0.4);
@@ -202,7 +200,7 @@
 }
 .dark[data-accent='mint'] {
   --accent-primary: #34d399;
-  --accent-foreground: #0f172a;
+  --accent-foreground: #022c22;
   --accent-ink: #a7f3d0;
   --accent-soft: rgba(6, 78, 59, 0.1);
   --accent-border: rgba(52, 211, 153, 0.35);
@@ -211,7 +209,7 @@
 
 [data-accent='sky'] {
   --accent-primary: #60a5fa;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #172554;
   --accent-ink: #1e3a8a;
   --accent-soft: #eff6ff;
   --accent-border: rgba(147, 197, 253, 0.4);
@@ -219,7 +217,7 @@
 }
 .dark[data-accent='sky'] {
   --accent-primary: #60a5fa;
-  --accent-foreground: #0f172a;
+  --accent-foreground: #172554;
   --accent-ink: #93c5fd;
   --accent-soft: rgba(30, 58, 138, 0.1);
   --accent-border: rgba(96, 165, 250, 0.35);
@@ -228,7 +226,7 @@
 
 [data-accent='lavender'] {
   --accent-primary: #a78bfa;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #2e1065;
   --accent-ink: #3b0764;
   --accent-soft: #f5f3ff;
   --accent-border: rgba(196, 181, 253, 0.4);
@@ -236,7 +234,7 @@
 }
 .dark[data-accent='lavender'] {
   --accent-primary: #a78bfa;
-  --accent-foreground: #0f172a;
+  --accent-foreground: #2e1065;
   --accent-ink: #c4b5fd;
   --accent-soft: rgba(59, 7, 100, 0.1);
   --accent-border: rgba(167, 139, 250, 0.35);
@@ -245,7 +243,7 @@
 
 [data-accent='lemon'] {
   --accent-primary: #fcd34d;
-  --accent-foreground: #ffffff;
+  --accent-foreground: #451a03;
   --accent-ink: #713f12;
   --accent-soft: #fefce8;
   --accent-border: rgba(254, 240, 138, 0.4);
@@ -253,7 +251,7 @@
 }
 .dark[data-accent='lemon'] {
   --accent-primary: #fcd34d;
-  --accent-foreground: #0f172a;
+  --accent-foreground: #451a03;
   --accent-ink: #fef08a;
   --accent-soft: rgba(113, 63, 18, 0.1);
   --accent-border: rgba(252, 211, 77, 0.35);

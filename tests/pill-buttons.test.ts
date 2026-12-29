@@ -33,7 +33,9 @@ test('pill buttons are easy to read in every colour theme, light and dark', () =
     for (const dark of [false, true]) {
       const card = rgb(token('card', accent, dark))
       const ink = rgb(token('accent-ink', accent, dark))
-      assert.ok(contrast(rgb(token('button-foreground', accent, false)), rgb(token('accent-primary', accent, dark))) >= 4.5, `${accent} dark=${dark}: main pill`)
+      const text = token('accent-foreground', accent, dark)
+      assert.ok(contrast(rgb(text), rgb(token('accent-primary', accent, dark))) >= 4.5, `${accent} dark=${dark}: main pill`)
+      assert.ok(!['#ffffff', '#0f172a'].includes(text), `${accent} dark=${dark}: text is a dark shade of the accent`)
       assert.ok(contrast(ink, rgb(token('accent-soft', accent, dark), card)) >= 4.5, `${accent} dark=${dark}: soft pill`)
     }
   }
@@ -54,7 +56,7 @@ test('every Book button, up to the last step, is a pill', () => {
 
 test('the main button has the accent colour from Settings and round ends everywhere', () => {
   const button = read('components/ui/button.tsx')
-  assert.match(button, /default: "bg-\[var\(--accent-primary\)\] text-button-foreground /)
+  assert.match(button, /default: "bg-\[var\(--accent-primary\)\] text-primary-foreground /)
   assert.match(button, /"group\/button [^"]*\brounded-full\b/)
   for (const file of ['components/confirm-dialog.tsx', 'components/rating-modal.tsx', 'components/explore/mine/posted-gigs.tsx', 'components/explore/mine/applicant-row.tsx']) assert.doesNotMatch(read(file), /bg-success(?!-)/, file)
   assert.doesNotMatch(read('components/ui/sonner.tsx'), /actionButton: "[^"]*bg-primary/)
