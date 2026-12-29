@@ -122,9 +122,13 @@ export interface UserSummaryDTO {
   isNegotiable?: boolean
   availableDays?: string[]
   rateType?: GigsterRateType
+  /** 0 = active now, 1 to 60 = that many minutes ago. Nothing when hidden or longer ago. */
+  activeMinutesAgo?: number | null
 }
 
 export interface UserDTO extends UserSummaryDTO {
+  /** Off = others do not see when this person is active. Only on the user's own profile. */
+  showActive?: boolean
   /** False when they joined with Google and have not set a password. */
   hasPassword?: boolean
   email: string | null
@@ -907,6 +911,7 @@ export interface UpdateUserRequest {
   availableDays?: string[]
   rateType?: GigsterRateType
   isNegotiable?: boolean
+  showActive?: boolean
 }
 
 export interface CreateJobPostRequest {
@@ -1116,6 +1121,7 @@ export interface NearbyGigsterDTO {
   availableDays: string[]
   rateType: GigsterRateType | null
   isNegotiable: boolean
+  activeMinutesAgo?: number | null
   /** Active service items with pictures and rates; empty when the gigster has not added any. */
   services: GigsterServiceDTO[]
 }

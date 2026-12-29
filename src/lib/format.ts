@@ -174,6 +174,12 @@ export function formatPay(amount: number, type: CompensationType) {
   return type === 'HOURLY' ? `${formatPeso(amount)}/hr` : formatPeso(amount)
 }
 
+/** "Active now", "Active 5m ago", or null when there is nothing to show. */
+export function activeLabel(minutes: number | null | undefined) {
+  if (minutes == null) return null
+  return minutes === 0 ? t('Active now') : t('Active {0}m ago', minutes)
+}
+
 export function timeAgo(iso: string) {
   const date = parseManilaDateTime(iso)
   if (!date) return ''

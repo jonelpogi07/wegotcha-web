@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { t } from '@/lib/t'
 import { cn, initials } from '@/lib/utils'
 
 const PALETTE = [
@@ -14,7 +15,7 @@ export function UserAvatar({
   user,
   className,
 }: {
-  user: { id: number; fullName: string; avatarUrl: string | null }
+  user: { id: number; fullName: string; avatarUrl: string | null; activeMinutesAgo?: number | null }
   className?: string
 }) {
   return (
@@ -23,6 +24,9 @@ export function UserAvatar({
       <AvatarFallback className={cn('font-semibold', PALETTE[user.id % PALETTE.length])}>
         {initials(user.fullName)}
       </AvatarFallback>
+      {user.activeMinutesAgo === 0 ? (
+        <span role="img" aria-label={t('Active now')} className="absolute right-0 bottom-0 z-1 size-[28%] max-h-5 max-w-5 rounded-full border-2 border-card bg-success" />
+      ) : null}
     </Avatar>
   )
 }

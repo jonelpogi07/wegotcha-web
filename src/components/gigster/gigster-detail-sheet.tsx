@@ -14,7 +14,7 @@ import { ListingReviews } from '@/components/listing-reviews'
 import { VerifiedBadge } from '@/components/badges'
 import { cn } from '@/lib/utils'
 import type { JobCategory, NearbyGigsterDTO } from '@/types'
-import { CATEGORY_LABELS, formatPeso, livesIn, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
+import { activeLabel, CATEGORY_LABELS, formatPeso, livesIn, RATE_TYPE_VIEW_LABELS, WEEKDAYS } from '@/lib/format'
 import { toast } from 'sonner'
 import { api } from '@/services/api'
 import { useSWRConfig } from 'swr'
@@ -65,6 +65,7 @@ export function GigsterDetailSheet({
     </div>
   )
 
+  const active = activeLabel(gigster.activeMinutesAgo)
   const body = (
         <div className={cn('space-y-4 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]', !page && 'min-h-0 flex-1 overflow-y-auto overscroll-contain')}>
           <section className="space-y-3">
@@ -82,6 +83,7 @@ export function GigsterDetailSheet({
               {gigster.idVerified || gigster.phoneVerified ? <VerifiedBadge kind={gigster.idVerified ? 'id' : 'phone'} /> : null}
               {gigster.bio ? <p className="text-sm leading-relaxed">{gigster.bio}</p> : null}
               {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}
+              {active ? <p className="text-xs font-semibold text-success-ink">{active}</p> : null}
             </div>
             {onInvite ? (
               <Button variant="pillSoft" size={null} className="w-full gap-1.5" disabled={preview} onClick={() => onInvite(gigster)}>

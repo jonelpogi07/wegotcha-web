@@ -20,7 +20,7 @@ import { canChat, isDeliveryThread, isOrderThread, isStayThread as isStayThreadI
 import { useAuth } from '@/lib/auth'
 import { chatAbout } from '@/lib/chat-about'
 import { parseManilaDateTime } from '@/lib/date-time'
-import { formatClock, formatDayLabel } from '@/lib/format'
+import { activeLabel, formatClock, formatDayLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { ApiError } from '@/services/token'
@@ -297,14 +297,10 @@ function ChatConversation() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">{thread.otherUser.fullName?.trim() || t('System Notification')}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {thread.otherUser.idVerified ? t('ID verified') : thread.otherUser.phoneVerified ? t('Phone verified') : t('wegotcha member')}
+                    {activeLabel(thread.otherUser.activeMinutesAgo) ?? (thread.otherUser.idVerified ? t('ID verified') : thread.otherUser.phoneVerified ? t('Phone verified') : t('wegotcha member'))}
                   </p>
                 </div>
                 </button>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-soft px-2 py-1 text-[10px] font-bold text-success-ink">
-                  <span className="size-1.5 animate-pulse rounded-full bg-success" aria-hidden="true" />
-                  {t('Live')}
-                </span>
               </>
             )}
             <MoreMenu

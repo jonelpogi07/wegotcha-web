@@ -618,6 +618,36 @@ function AppPwaUtilitiesSection() {
 }
 const LANGUAGES = [['en', 'English'], ['tl', 'Tagalog']] as const
 
+/** Off = nobody sees when you are active. Saved on the account, so it counts on every device. */
+function ShowActiveSetting() {
+  const { user } = useAuth()
+  const { mutate } = useSWRConfig()
+  const [saving, setSaving] = useState(false)
+  if (!user || user.role === 'ADMIN') return null
+
+  async function save(showActive: boolean) {
+    setSaving(true)
+    try {
+      await api.users.updateMe({ showActive })
+      await mutate([ME_KEY, tokenStorage.get()])
+    } catch {
+      toast.error(t('Could not save. Please try again.'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
+      <div className="min-w-0 flex-1">
+        <p id="show-active-label" className="text-sm font-medium">{t('Show when you are active')}</p>
+        <p className="text-xs text-muted-foreground">{t('Others see a green dot while you use wegotcha')}</p>
+      </div>
+      <ToggleSwitch checked={user.showActive !== false} disabled={saving} onChange={(on) => void save(on)} aria-labelledby="show-active-label" />
+    </div>
+  )
+}
+
 function AppAppearanceSection() {
   const { accent, setAccent, presets } = useAccent()
   const [hideTutorialButtons, setHideTutorialButtons] = useHideTutorialButtons()
@@ -657,6 +687,7 @@ function AppAppearanceSection() {
             aria-labelledby="hide-tutorial-buttons-label"
           />
         </div>
+        <ShowActiveSetting />
         <div className="border-t border-border pt-3">
           <AccentColorSection accent={accent} setAccent={setAccent} presets={presets} />
         </div>
