@@ -630,6 +630,7 @@ export const tl: Record<string, string> = {
   "COD · collect {0} from the client": "COD · singilin ng {0} ang client",
   "{0} +{1} more": "{0} +{1} pa",
   "Order": "Order",
+  "Open the order": "Buksan ang order",
   "Deliver to {0}": "Ihatid sa {0}",
   "Deliver to {0} · {1} km": "Ihatid sa {0} · {1} km",
   "Delivered": "Naihatid na",

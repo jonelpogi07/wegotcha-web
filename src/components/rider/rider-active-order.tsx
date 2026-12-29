@@ -2,6 +2,7 @@ import { dropoffText } from '@/lib/geo'
 import { t } from '@/lib/t'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
+import { Link } from 'react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -144,6 +145,10 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
           onReport={() => api.merchantOrders.notThere(job.id)}
         />
       ) : null}
+
+      <Link to={`/orders/${job.id}`} className="flex min-h-11 items-center justify-center text-sm font-semibold text-[var(--accent-ink)]">
+        {t('Open the order')}
+      </Link>
 
       <ConfirmDialog
         open={confirmDrop}
