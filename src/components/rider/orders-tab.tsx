@@ -60,7 +60,7 @@ export function OrdersPaymentChips({ value, onChange }: {
   )
 }
 
-/** Explore → Orders: the rider's side of merchant deliveries (apply, go available, accept, run active orders). */
+/** Explore → Deliveries: the rider's side of merchant deliveries (apply, go available, accept, run active orders). */
 export function OrdersTab({ query = '', payment }: { query?: string; payment: RiderPaymentMethod | null }) {
   const { isAuthenticated, user } = useAuth()
   const { data: rider, isLoading, error, mutate } = useMyPartnerRider()

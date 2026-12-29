@@ -117,7 +117,7 @@ export function PropertyDashboardPage() {
   )
 }
 
-/** Compact read-only list of the owner's pending / confirmed / checked-in stays; actions live in Explore > Properties > Guests. */
+/** Compact read-only list of the owner's pending / confirmed / checked-in stays; actions live in Explore > Stays > Guests. */
 function UpcomingBookings() {
   const { data } = useMyStays({ role: 'owner' })
   const stays = (data ?? [])

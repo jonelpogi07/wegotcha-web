@@ -38,7 +38,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'track-order',
     question: 'Where is my order?',
     answer:
-      'Open Explore, then Merchant, then My orders, and tap the order to see its status. When a rider has it, you can also see where the rider is. If something is wrong, use the buttons on the order page or message support.',
+      'Open Explore, then Stores, then My orders, and tap the order to see its status. When a rider has it, you can also see where the rider is. If something is wrong, use the buttons on the order page or message support.',
     link: { to: '/explore?tab=merchant&pill=mine', label: 'See my orders' },
   },
   {
@@ -152,7 +152,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'order-store',
     question: 'How do I order from a store?',
     answer:
-      'Open Explore, then Merchant, and pick a store. Add the items you want, then set your delivery pin and how you will pay. The store confirms first. After that a rider brings your order. You can follow it in My orders.',
+      'Open Explore, then Stores, and pick a store. Add the items you want, then set your delivery pin and how you will pay. The store confirms first. After that a rider brings your order. You can follow it in My orders.',
     link: { to: '/explore?tab=merchant', label: 'Browse stores' },
   },
   {
@@ -204,7 +204,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'book-stay',
     question: 'How do I book a stay?',
     answer:
-      'Open Explore, then Properties, and pick a place. Set your dates and guests, choose a room, then tap Book. Dates that are taken cannot be picked. The host must accept. You pay at the property, unless the host asks for a downpayment first.',
+      'Open Explore, then Stays, and pick a place. Set your dates and guests, choose a room, then tap Book. Dates that are taken cannot be picked. The host must accept. You pay at the property, unless the host asks for a downpayment first.',
     link: { to: '/explore?tab=properties', label: 'Browse places' },
   },
   {

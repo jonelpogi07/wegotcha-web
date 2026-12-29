@@ -527,7 +527,7 @@ export const VOICE_SEARCH_TUTORIAL_STEPS: FeatureTutorialStep[] = [
           {[
             { label: t('Gigs'), icon: Briefcase },
             { label: t('Gigsters'), icon: UserRound },
-            { label: t('Merchant'), icon: Store },
+            { label: t('Stores'), icon: Store },
             { label: t('Services'), icon: Wrench },
           ].map(({ label, icon: Icon }) => (
             <span key={label} className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2.5 text-sm font-semibold text-foreground">

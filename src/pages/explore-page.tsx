@@ -886,10 +886,10 @@ export function ExplorePage() {
   const exploreTabs: { id: ExploreTab; label: string; Icon: typeof Briefcase }[] = ([
     { id: 'gigs', label: t('Gigs'), Icon: Briefcase },
     { id: 'gigsters', label: t('Gigsters'), Icon: Users },
-    { id: 'orders', label: t('Orders'), Icon: Package },
-    { id: 'merchant', label: t('Merchant'), Icon: Store },
+    { id: 'orders', label: t('Deliveries'), Icon: Package },
+    { id: 'merchant', label: t('Stores'), Icon: Store },
     { id: 'services', label: t('Services'), Icon: Wrench },
-    { id: 'properties', label: t('Properties'), Icon: Home },
+    { id: 'properties', label: t('Stays'), Icon: Home },
   ] satisfies { id: ExploreTab; label: string; Icon: typeof Briefcase }[]).filter(({ id }) =>
     (id !== 'merchant' || systemSettings?.merchantsEnabled !== false) &&
     (id !== 'services' || systemSettings?.servicesEnabled !== false) &&

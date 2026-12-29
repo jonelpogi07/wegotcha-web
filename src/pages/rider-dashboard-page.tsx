@@ -18,7 +18,7 @@ const STATUS_COPY: Record<PartnerRiderStatus, string> = {
   SUSPENDED: t('Your rider account is suspended.'),
 }
 
-/** Profile → Partner Rider: apply, see approval status. Approved riders work from Explore → Orders. */
+/** Profile → Partner Rider: apply, see approval status. Approved riders work from Explore → Deliveries. */
 export function RiderDashboardPage() {
   const { data: rider, isLoading, error, mutate } = useMyPartnerRider()
   useDocumentTitle(t('Rider Dashboard'))
@@ -35,7 +35,7 @@ export function RiderDashboardPage() {
             <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-5 text-center">
               <Truck className="size-9 text-[var(--accent-ink)]" aria-hidden="true" />
               <p className="font-bold">{t('Earn by delivering store orders')}</p>
-              <p className="text-sm text-muted-foreground">{t('Verify your ID, then apply with your vehicle and GCash. Once admin approves you, open orders appear in Explore → Orders.')}</p>
+              <p className="text-sm text-muted-foreground">{t('Verify your ID, then apply with your vehicle and GCash. Once admin approves you, open orders appear in Explore → Deliveries.')}</p>
             </div>
             <RiderApplyForm onSaved={async () => { await mutate() }} />
           </>
@@ -48,7 +48,7 @@ export function RiderDashboardPage() {
             {rider.status === 'APPROVED' ? (
               <Link to="/explore?tab=orders" className={cn(buttonVariants(), 'h-11 w-full font-bold')}>
                 <Truck aria-hidden="true" />
-                {t('Go to Orders')}
+                {t('Go to Deliveries')}
               </Link>
             ) : null}
             {rider.status === 'REJECTED' ? <RiderApplyForm rider={rider} onSaved={async () => { await mutate() }} /> : null}

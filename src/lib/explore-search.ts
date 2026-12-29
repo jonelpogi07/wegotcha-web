@@ -5,7 +5,7 @@ export const EXPLORE_TAB_KEYWORDS: Record<ExploreTab, readonly string[]> = {
   gigsters: ['gigster', 'gigsters', 'helper', 'helpers', 'worker', 'workers', 'freelancer', 'gig worker', 'gig workers', 'maglilinis', 'magluluto'],
   services: ['service', 'services', 'serbisyo', 'repair', 'cleaning', 'tutor', 'tutoring', 'plumbing', 'aircon', 'electrical', 'pa-ayos', 'pa-linis'],
   properties: ['property', 'properties', 'hotel', 'resort', 'apartment', 'stay', 'stays', 'tuluyan', 'pahingahan'],
-  orders: ['orders', 'order', 'rider', 'deliver', 'delivery', 'padala'],
+  orders: ['orders', 'order', 'rider', 'deliver', 'delivery', 'deliveries', 'padala'],
   gigs: ['gig', 'gigs', 'job', 'jobs', 'raket', 'task', 'tasks'],
 }
 
@@ -46,7 +46,7 @@ export function cleanSearchLeadIns(query: string) {
 export const TAB_NAME_KEYWORDS: readonly string[] = [
   'merchant', 'merchants', 'store', 'stores', 'shop', 'shops',
   'gigster', 'gigsters', 'service', 'services', 'serbisyo',
-  'orders', 'rider', 'gig', 'gigs', 'job', 'jobs',
+  'orders', 'deliveries', 'rider', 'gig', 'gigs', 'job', 'jobs',
   'property', 'properties', 'hotel', 'resort', 'apartment', 'stay', 'stays',
 ]
 
