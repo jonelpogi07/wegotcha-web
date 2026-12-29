@@ -517,6 +517,8 @@ export interface StayBookingDTO {
     barangay: string
     checkInTime: string | null
     checkOutTime: string | null
+    /** For directions; only while the stay is confirmed or checked in. Null: the stay has no pin. Missing on an older server. */
+    location?: { lat: number; lng: number } | null
   }
   roomType: { id: number; name: string }
   /** phone: only for the host, while the stay is confirmed or checked in. */

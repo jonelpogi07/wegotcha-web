@@ -3,6 +3,7 @@ import { PhotoField } from '@/components/photo-field'
 import { MAX_REVIEW_PHOTOS, uploadReviewPhoto } from '@/lib/upload'
 import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { GcashPaySheet } from '@/components/gcash'
+import { StayDirections } from '@/components/location/work-directions'
 ﻿import { EnterCodeDialog, ShowCodeDialog } from '@/components/arrival-code'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -170,6 +171,7 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
         )}
 
         {ownerView && stay.guest.phone ? <ContactBar contact={{ ...NO_CONTACT, phoneNumber: stay.guest.phone }} name={stay.guest.fullName} /> : null}
+        {ownerView ? null : <StayDirections stay={stay} />}
         {(awaitingPayment || stay.status === 'CONFIRMED' || stay.status === 'CHECKED_IN' || stay.status === 'COMPLETED') && (stay.serviceFee > 0 || stay.downpaymentAmount > 0) ? (
           <div className="space-y-1 rounded-xl bg-secondary/60 px-3 py-2 text-sm">
             <p className="flex justify-between"><span>{t('Stay total')}</span><span>{formatPeso(stay.totalPrice)}</span></p>

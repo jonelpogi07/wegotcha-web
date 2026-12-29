@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { Search, SearchX, X, Briefcase, Users, Store, Wrench, Mic, HelpCircle, Package, BedDouble, Home } from 'lucide-react'
+import { Search, SearchX, X, Briefcase, Users, Store, Wrench, Mic, HelpCircle, Package, BedDouble, Home, Zap } from 'lucide-react'
 import { OrdersPaymentChips, OrdersTab } from '@/components/rider/orders-tab'
 import { CategoryPills, FilterButton, type FeedFilters } from '@/components/explore/explore-controls'
 import { BrandLogo } from '@/components/brand-logo'
@@ -18,7 +18,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useJobSearch, useMyJobs, useNearbyGigsters, useRefreshAll, useRefreshFeeds, useBrowseRevalidate, useMerchants, useServiceProviders, useProperties } from '@/hooks/use-api'
 import { formatPay, formatSchedule, CATEGORY_LABELS, MERCHANT_CATEGORIES, MERCHANT_CATEGORY_LABELS, SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS, PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from '@/lib/format'
 import { cn, initials } from '@/lib/utils'
-import { NearestChip } from '@/components/location/nearest-chip'
+import { NearestChip, ToggleChip } from '@/components/location/nearest-chip'
+import { toggleUrgent, urgentOnly } from '@/lib/urgent'
 import { AreaCard } from '@/components/explore/area-card'
 import { areaCard, countLabel, isNear, nothingChosen } from '@/lib/area'
 import { gigPlace, homeOf, nearestFirst, pinKm, withinKm } from '@/lib/geo'
@@ -787,7 +788,7 @@ setAppsByGig(map)
   const gigsError = jobSearchError ?? jobCandidatesError ??
     (Boolean(searchQuery) && !['exact', 'closest'].includes(jobSearchResults.mode) ? jobFallbackError : undefined)
   const gigsNotice = getSearchNotice(jobSearchResults.mode, deferredQuery, 'gigs')
-  const urgentCount = jobs.filter((j) => j.timing === 'URGENT').length
+  const urgent = urgentOnly(filters.timing)
 
   const gigsterSearchResults = useMemo(() => {
     const categoryMatches = gigsters.filter((gigster) => !category || gigster.skills.includes(category))
@@ -1468,12 +1469,10 @@ setAppsByGig(map)
                   ? t('1 gig')
                   : t('{0} gigs', jobs.length)}
             </h2>
-            {urgentCount > 0 ? (
-              <span className="inline-flex items-center whitespace-nowrap rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-[var(--accent-ink)]">
-                {t('⚡ {0} urgent today', urgentCount)}
-              </span>
-            ) : null}
-            <NearestChip on={nearest} onChange={setNearestOn} />
+            <div className="flex gap-2">
+              <ToggleChip on={urgent} icon={Zap} label={t('Urgent')} onClick={() => setFilters((f) => ({ ...f, timing: toggleUrgent(f.timing) }))} />
+              <NearestChip on={nearest} onChange={setNearestOn} />
+            </div>
           </div>
 
           {gigsNotice && (
@@ -1496,7 +1495,7 @@ setAppsByGig(map)
             gigsError || gigsCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
               <p className="font-semibold">{t('No gigs match yet')}</p>
-              <p className="text-sm text-muted-foreground">{gigKm != null ? nothingNear(gigKm) : t('Try another category, or post your own.')}</p>
+              <p className="text-sm text-muted-foreground">{gigKm != null ? nothingNear(gigKm) : urgent ? t('No urgent gigs here now. Tap Urgent again to see all gigs.') : t('Try another category, or post your own.')}</p>
             </div>
           ) : (
             <>

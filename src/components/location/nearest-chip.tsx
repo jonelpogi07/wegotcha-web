@@ -1,4 +1,4 @@
-import { MapPin } from 'lucide-react'
+import { MapPin, type LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { openHomePinSheet } from '@/components/home-location-sheet'
 import { useAuth } from '@/lib/auth'
@@ -11,22 +11,34 @@ export function NearestChip({ on, onChange }: { on: boolean; onChange: (on: bool
   const { user } = useAuth()
   const navigate = useNavigate()
   return (
-    <button
-      type="button"
-      aria-pressed={on}
+    <ToggleChip
+      on={on}
+      icon={MapPin}
+      label={t('Nearest first')}
       onClick={() => {
         if (homeOf(user)) return onChange(!on)
         onChange(true)
         if (!user) return void navigate('/login')
         openHomePinSheet()
       }}
+    />
+  )
+}
+
+/** A small on/off button above a list. */
+export function ToggleChip({ on, icon: Icon, label, onClick }: { on: boolean; icon: LucideIcon; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
       className={cn(
         'inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border px-3 text-xs font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         on ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]' : 'border-border bg-card text-foreground',
       )}
     >
-      <MapPin className="size-3.5" aria-hidden="true" />
-      {t('Nearest first')}
+      <Icon className="size-3.5" aria-hidden="true" />
+      {label}
     </button>
   )
 }
