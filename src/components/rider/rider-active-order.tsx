@@ -61,7 +61,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
       </div>
       <SummaryCard
         href={`/orders/${order.id}`}
-        cover={orderCover(order)}
+        cover={orderCover({ merchantImage: order.merchantImage })}
         title={orderTitle(order.items)}
         label={t('Pick up from')}
         person={{ id: order.merchantId, fullName: order.merchantName, avatarUrl: order.merchantImage ?? null }}

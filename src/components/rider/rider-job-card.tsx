@@ -33,7 +33,7 @@ export function RiderJobCard({ job, onAccept }: { job: RiderJobDTO; onAccept: (j
         {job.distanceToPickupKm > 0 ? <span className="text-xs text-muted-foreground">{t('{0} km to pickup', job.distanceToPickupKm.toFixed(1))}</span> : null}
       </div>
       <SummaryCard
-        cover={orderCover(job)}
+        cover={orderCover({ merchantImage: job.merchantImage })}
         title={orderTitle(job.items)}
         label={t('Pick up from')}
         person={{ id: job.id, fullName: job.pickupLabel ?? t('Pickup'), avatarUrl: job.merchantImage ?? null }}
