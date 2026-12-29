@@ -302,10 +302,15 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
+  /* data-big-text: fields that set their own size, always above 16px, so iPhones still do not zoom in. */
+  input:not([data-big-text]),
+  textarea:not([data-big-text]),
+  select {
+    font-size: 16px !important;
+  }
   input,
   textarea,
   select {
-    font-size: 16px !important;
     -webkit-user-select: text;
     user-select: text;
     -webkit-touch-callout: default;

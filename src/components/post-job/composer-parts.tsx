@@ -62,6 +62,7 @@ export function GigWords({ value, onChange, look, category, plain, invalid, disa
       <span aria-hidden="true" className={cn(text, 'invisible')} style={style}>{value || t('What do you need done?')}{' '}</span>
       <textarea
         id="title"
+        data-big-text
         rows={1}
         aria-label={t('What do you need done?')}
         aria-invalid={invalid}
@@ -109,7 +110,7 @@ export function LookStrip({ value, category, onChange, disabled }: { value: Card
 /** The first photo big, the others in a row under it. */
 export function ComposerPhotos({ urls, onRemove, disabled }: { urls: string[]; onRemove: (index: number) => void; disabled?: boolean }) {
   const tile = (url: string, i: number) => (
-    <div key={url} className={cn('relative min-w-0 overflow-hidden bg-secondary', i ? 'aspect-square flex-1' : 'aspect-[16/10] w-full')}>
+    <div key={url} className={cn('relative min-w-0 overflow-hidden bg-secondary', i ? 'aspect-square' : 'aspect-[16/10] w-full')}>
       <img src={url} alt={t('Gig photo {0}', i + 1)} className="size-full object-cover" />
       <button type="button" disabled={disabled} onClick={() => onRemove(i)} aria-label={t('Remove photo {0}', i + 1)} className={cn('absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-black/65 text-white after:absolute after:-inset-1.5 hover:bg-black/80', focusRing)}>
         <X className="size-4.5" aria-hidden="true" />
@@ -119,7 +120,7 @@ export function ComposerPhotos({ urls, onRemove, disabled }: { urls: string[]; o
   return (
     <div role="region" aria-label={t('Gig photos')} className="space-y-1">
       {urls.slice(0, 1).map(tile)}
-      {urls.length > 1 ? <div className="flex gap-1">{urls.slice(1).map((url, i) => tile(url, i + 1))}</div> : null}
+      {urls.length > 1 ? <div className="grid grid-cols-3 gap-1">{urls.slice(1).map((url, i) => tile(url, i + 1))}</div> : null}
     </div>
   )
 }
@@ -153,6 +154,7 @@ export function PriceBox({ value, onChange, min, state, hourly, error, disabled 
         <span className="text-2xl font-extrabold text-muted-foreground" aria-hidden="true">₱</span>
         <input
           id="amount"
+          data-big-text
           inputMode="numeric"
           autoComplete="off"
           value={value}
