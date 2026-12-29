@@ -46,3 +46,8 @@ test('Book, Invite and Apply share the pill styles, and Book is last (right side
   assert.match(card, /variant="pill"/)
   assert.match(read('components/job-card.tsx'), /variant="pill"/)
 })
+
+test('every Book button, up to the last step, is a pill', () => {
+  const files = { 'components/gigster/gigster-detail-sheet.tsx': 3, 'components/gigster/book-gigster-modal.tsx': 2, 'components/service/book-service-modal.tsx': 2, 'components/property/book-stay-sheet.tsx': 2, 'pages/service-detail-page.tsx': 1, 'pages/property-detail-page.tsx': 1 }
+  for (const [file, count] of Object.entries(files)) assert.equal(read(file).match(/variant(=|: )["']pill(Soft)?["']/g)?.length, count, file)
+})

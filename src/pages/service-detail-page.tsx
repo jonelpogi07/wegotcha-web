@@ -103,7 +103,7 @@ export function ServiceDetailPage() {
       </main>
       {provider.isAvailable ? (
         <div className="sticky bottom-0 border-t border-border bg-background/95 p-4 backdrop-blur">
-          <Button className="h-12 w-full font-bold" disabled={selected.length === 0} onClick={() => setConfirming(true)}>
+          <Button variant="pill" size={null} className="w-full" disabled={selected.length === 0} onClick={() => setConfirming(true)}>
             {t('Book Service{0}', selected.length ? ' ' + t('· {0} package{1}', selected.length, selected.length === 1 ? '' : 's') : '')}
           </Button>
           {selected.length === 0 ? <p className="mt-1 text-center text-xs text-muted-foreground">{t('Choose at least one package to continue.')}</p> : null}

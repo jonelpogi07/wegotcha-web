@@ -176,12 +176,12 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
 
         <div className="border-t border-border p-4">
           {user ? (
-            <Button className="h-12 w-full font-bold" disabled={submitting}
+            <Button variant="pill" size={null} className="w-full" disabled={submitting}
               onClick={() => void submit()}>
               {submitting ? t('Booking…') : t('Confirm booking')}
             </Button>
           ) : (
-            <Link to={loginHref(`/properties/${property.id}`)} className={cn(buttonVariants(), 'h-12 w-full font-bold')}>
+            <Link to={loginHref(`/properties/${property.id}`)} className={cn(buttonVariants({ variant: 'pill', size: null }), 'w-full')}>
               {t('Log in to book')}
             </Link>
           )}

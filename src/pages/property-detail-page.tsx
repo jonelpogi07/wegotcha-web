@@ -215,7 +215,7 @@ export function PropertyDetailPage() {
                           <span className={cn('text-xs font-medium', soldOut ? 'text-destructive' : room.freeUnits == null ? 'text-muted-foreground' : 'text-success-ink')}>
                             {room.freeUnits == null ? t('Add dates to see availability') : soldOut ? t('Sold out') : t('{0} left', room.freeUnits)}
                           </span>
-                          <Button size="sm" className="font-bold" disabled={!dated || soldOut || tooSmall}
+                          <Button variant="pill" size={null} disabled={!dated || soldOut || tooSmall}
                             onClick={() => setBooking(room)}>
                             {tooSmall ? t('Too many guests') : t('Book')}
                           </Button>

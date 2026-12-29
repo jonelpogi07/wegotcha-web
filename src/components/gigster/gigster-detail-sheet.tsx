@@ -1,5 +1,6 @@
 import { t } from '@/lib/t'
 import { useEffect, useRef, useState } from 'react'
+import { UserPlus } from 'lucide-react'
 import { Link } from 'react-router'
 import { loginHref } from '@/components/require-auth'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
@@ -78,11 +79,13 @@ export function GigsterDetailSheet({
               {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}
             </div>
             {onInvite ? (
-              <Button variant="outline" className="h-11 w-full font-bold" onClick={() => onInvite(gigster)}>
+              <Button variant="pillSoft" size={null} className="w-full gap-1.5" onClick={() => onInvite(gigster)}>
+                <UserPlus aria-hidden="true" />
                 {t('Invite to Gig')}
               </Button>
             ) : (
-              <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>
+              <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants({ variant: 'pillSoft', size: null }), 'w-full gap-1.5')}>
+                <UserPlus aria-hidden="true" />
                 {t('Log in to Invite')}
               </Link>
             )}
@@ -114,7 +117,7 @@ export function GigsterDetailSheet({
                           <span className="text-xs text-muted-foreground">
                             {[service.estimatedDuration, service.skill ? CATEGORY_LABELS[service.skill] : null].filter(Boolean).join(' · ')}
                           </span>
-                          <Button className="h-11 shrink-0 px-6 font-bold" aria-label={`${t('Book')} ${service.name}`} onClick={() => setBookingId(service.id)}>
+                          <Button variant="pill" size={null} aria-label={`${t('Book')} ${service.name}`} onClick={() => setBookingId(service.id)}>
                             {t('Book')}
                           </Button>
                         </div>

@@ -100,7 +100,7 @@ export function BookGigsterModal({
               </p>
             </div>
             <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <Button className="h-12 w-full font-bold" type="submit" disabled={submitting || selected.length === 0}>
+              <Button variant="pill" size={null} className="w-full gap-1.5" type="submit" disabled={submitting || selected.length === 0}>
                 {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
                 {t('Send direct booking request')}
               </Button>
@@ -109,7 +109,7 @@ export function BookGigsterModal({
         ) : (
           <div className="space-y-4 p-5 text-center">
             <p className="text-sm text-muted-foreground">{t('Log in to book this gigster.')}</p>
-            <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants(), 'w-full')}>{t('Log in to continue')}</Link>
+            <Link to={loginHref('/explore?tab=gigsters')} className={cn(buttonVariants({ variant: 'pill', size: null }), 'w-full')}>{t('Log in to continue')}</Link>
           </div>
         )}
       </BottomSheetModal>
