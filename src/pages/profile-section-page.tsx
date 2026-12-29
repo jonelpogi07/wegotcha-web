@@ -9,6 +9,7 @@ import {
   BedDouble,
   Check,
   CheckCircle2,
+  ChevronRight,
   Clock,
   Download,
   KeyRound,
@@ -35,6 +36,7 @@ import { hasGoogleAnswer } from '@/lib/google'
 import { EditProfileDialog } from '@/components/edit-profile-dialog'
 import { useHideTutorialButtons } from '@/components/feature-tutorial-modal'
 import { EarningsSection } from '@/components/earnings-section'
+import { GigsterPreview } from '@/components/gigster/gigster-preview'
 import { GigsterSetupCard } from '@/components/gigster/gigster-setup'
 import { MyGigsterServices } from '@/components/gigster/my-gigster-services'
 import { GcashAccountForm } from '@/components/gcash-account'
@@ -70,8 +72,11 @@ export function ProfileSectionPage() {
   const { section } = useParams()
   const [params] = useSearchParams()
   const { user } = useAuth()
-  const row = profileMenu({ admin: user?.role === 'ADMIN' }).find((r) => r.id === section)
-  useDocumentTitle(row?.title ?? t('Profile'))
+  // Part of My gigster work, so the same people can open it.
+  const preview = section === 'preview'
+  const row = profileMenu({ admin: user?.role === 'ADMIN' }).find((r) => r.id === (preview ? 'work' : section))
+  const title = preview ? t('See how clients see me') : row?.title ?? t('Profile')
+  useDocumentTitle(title)
 
   // The page scroller stays mounted between pages, so a new page would open partway down.
   useEffect(() => {
@@ -80,11 +85,11 @@ export function ProfileSectionPage() {
 
   return (
     <>
-      <PageHeader title={row?.title ?? t('Profile')} backTo={params.get('kind') === 'DELIVERY' ? '/explore?tab=orders&pill=mine' : '/profile'} />
+      <PageHeader title={title} backTo={params.get('kind') === 'DELIVERY' ? '/explore?tab=orders&pill=mine' : '/profile'} />
       <RequireAuth title={section === 'invite' ? t('Sign up to use your code') : t('Log in to view your profile')}>
         {!user ? null : row ? (
           <div className="flex flex-col gap-4 px-4 pt-4 pb-6">
-            <SectionBody id={row.id} user={user} />
+            {preview ? <GigsterPreview user={user} /> : <SectionBody id={row.id} user={user} />}
           </div>
         ) : (
           <Navigate to="/profile" replace />
@@ -181,6 +186,13 @@ function GigsterWork({ user }: { user: UserDTO }) {
   return (
     <>
       <GigsterSetupCard />
+      <Link to="/profile/preview" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-secondary">
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">{t('See how clients see me')}</span>
+          <span className="block text-xs text-muted-foreground">{t('Your card, photos and prices.')}</span>
+        </span>
+        <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
+      </Link>
       <section aria-labelledby="skills-heading" className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
         <h2 id="skills-heading" className="text-sm font-bold">{t('Skills')}</h2>
         {user.skills.length ? (

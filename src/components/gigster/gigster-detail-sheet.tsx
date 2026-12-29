@@ -24,6 +24,7 @@ export function GigsterDetailSheet({
   startAt,
   onClose,
   onInvite,
+  preview = false,
 }: {
   gigster: NearbyGigsterDTO
   /** The service whose photo was tapped: the profile scrolls to it. */
@@ -31,6 +32,8 @@ export function GigsterDetailSheet({
   onClose: () => void
   /** Missing for guests: they get a login link instead. */
   onInvite?: (gigster: NearbyGigsterDTO) => void
+  /** My own card: looks the same, but nobody can be booked or invited from it. */
+  preview?: boolean
 }) {
   const [bookingId, setBookingId] = useState<number | null>(null)
   const [lightbox, setLightbox] = useState<{ items: LightboxItem[]; index: number } | null>(null)
@@ -79,7 +82,7 @@ export function GigsterDetailSheet({
               {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}
             </div>
             {onInvite ? (
-              <Button variant="pillSoft" size={null} className="w-full gap-1.5" onClick={() => onInvite(gigster)}>
+              <Button variant="pillSoft" size={null} className="w-full gap-1.5" disabled={preview} onClick={() => onInvite(gigster)}>
                 <UserPlus aria-hidden="true" />
                 {t('Invite to Gig')}
               </Button>
@@ -117,7 +120,7 @@ export function GigsterDetailSheet({
                           <span className="text-xs text-muted-foreground">
                             {[service.estimatedDuration, service.skill ? CATEGORY_LABELS[service.skill] : null].filter(Boolean).join(' · ')}
                           </span>
-                          <Button variant="pill" size={null} aria-label={`${t('Book')} ${service.name}`} onClick={() => setBookingId(service.id)}>
+                          <Button variant="pill" size={null} disabled={preview} aria-label={`${t('Book')} ${service.name}`} onClick={() => setBookingId(service.id)}>
                             {t('Book')}
                           </Button>
                         </div>
@@ -145,7 +148,7 @@ export function GigsterDetailSheet({
             </div>
           )}
           {onInvite && gigster.ratingCount > 0 ? <ListingReviews kind="users" id={gigster.id} /> : null}
-          {onInvite ? (
+          {onInvite && !preview ? (
             <div className="flex gap-2">
               <Button variant="destructive" className="h-11 flex-1" onClick={() => setReporting(true)}>
                 {t('Report user')}

@@ -18,12 +18,15 @@ export function GigsterCard({
   gigster,
   onOpen,
   onInvite,
+  preview = false,
 }: {
   gigster: NearbyGigsterDTO
   /** With a service id, the profile opens at that service. */
   onOpen: (serviceId?: number) => void
   /** Omitted when signed out: the invite action then links to login. */
   onInvite?: () => void
+  /** My own card: looks the same, but nobody can be booked or invited from it. */
+  preview?: boolean
 }) {
   const services = (gigster.services ?? []).filter((service) => service.isActive)
   const covers = serviceCovers(gigster.services)
@@ -71,7 +74,7 @@ export function GigsterCard({
 
       <div className="mt-1.5 flex gap-2.5">
         {onInvite ? (
-          <Button variant="pillSoft" size={null} className="min-w-0 flex-1 gap-1.5" aria-label={t('Invite to Gig')} onClick={onInvite}>
+          <Button variant="pillSoft" size={null} className="min-w-0 flex-1 gap-1.5" aria-label={t('Invite to Gig')} disabled={preview} onClick={onInvite}>
             <UserPlus aria-hidden="true" />
             {services.length > 0 ? t('Invite') : t('Invite to Gig')}
           </Button>
@@ -86,7 +89,7 @@ export function GigsterCard({
           </Link>
         )}
         {services.length > 0 ? (
-          <Button variant="pill" size={null} className="min-w-0 flex-[1.5]" onClick={() => onOpen()}>
+          <Button variant="pill" size={null} className="min-w-0 flex-[1.5]" disabled={preview} onClick={() => onOpen()}>
             {t('Book')}
           </Button>
         ) : null}

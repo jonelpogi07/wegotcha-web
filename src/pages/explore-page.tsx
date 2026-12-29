@@ -1186,7 +1186,7 @@ setAppsByGig(map)
             {user ? (
               <>
                 <GigCoinBadge showLabel={true} className="min-w-0" />
-                <Link to="/profile" aria-label={t('Your profile')} className="shrink-0 rounded-full">
+                <Link to={user.role === 'ADMIN' ? '/profile' : '/profile/preview'} aria-label={user.role === 'ADMIN' ? t('Your profile') : t('See how clients see me')} className="shrink-0 rounded-full">
                   <UserAvatar user={user} />
                 </Link>
               </>
