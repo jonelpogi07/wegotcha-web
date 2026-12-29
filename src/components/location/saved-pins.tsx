@@ -118,7 +118,7 @@ export function SavedPinList() {
             <li key={p.id} className="flex min-h-12 items-center gap-2 rounded-xl border border-border pl-3">
               <Bookmark className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.name}</span>
-              <Button type="button" variant="ghost" className="h-11 text-destructive" aria-label={t('Remove {0}', p.name)} onClick={() => void remove(p.id)}>{t('Remove')}</Button>
+              <Button type="button" variant="ghost" className="h-11 text-destructive-ink hover:text-destructive-ink" aria-label={t('Remove {0}', p.name)} onClick={() => void remove(p.id)}>{t('Remove')}</Button>
             </li>
           ))}
         </ul>

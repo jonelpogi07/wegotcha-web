@@ -363,14 +363,14 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
                 {t('Message your rider')}
               </Link>
             ) : null}
+            {order.canReportRider && order.rider ? (
+              <Button variant="destructive" className="h-11 font-semibold" onClick={() => setReportOpen(true)}>
+                {t('Report rider')}
+              </Button>
+            ) : null}
             {canCancel ? (
               <Button variant="destructive" className="h-11 font-semibold" onClick={() => setConfirmCancel(true)} disabled={cancelling}>
                 {t('Cancel order')}
-              </Button>
-            ) : null}
-            {order.canReportRider && order.rider ? (
-              <Button variant="outline" className="h-11 font-semibold" onClick={() => setReportOpen(true)}>
-                {t('Report rider')}
               </Button>
             ) : null}
           </div>

@@ -165,7 +165,7 @@ export function EditProfileDialog({
                 <button
                   type="button"
                   onClick={() => setProfileImage(null)}
-                  className="text-left text-xs text-destructive hover:underline"
+                  className="text-left text-xs text-destructive-ink hover:underline"
                 >
                   {t('Remove photo')}
                 </button>

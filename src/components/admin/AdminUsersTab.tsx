@@ -574,7 +574,7 @@ function ResetPasswordDialog({ user, onClose }: { user: AdminUserDTO; onClose: (
           ) : (
             <>
               <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
-              <Button variant="destructive" onClick={() => void reset()} disabled={saving}>
+              <Button variant="destructiveSolid" onClick={() => void reset()} disabled={saving}>
                 {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
                 Reset password
               </Button>

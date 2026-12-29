@@ -99,18 +99,20 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
   if (awaitingMe && stay.negotiable && !staff) quiet.push({ label: roundsLeft > 0 ? t('Counter') : t('No counters left'), onClick: () => onCounter(stay), disabled: roundsLeft <= 0 })
   if (ownerView && stay.status === 'PENDING') quiet.push({ label: t('Decline'), onClick: () => onOwnerCancel(stay), destructive: true })
   if (awaitingPayment && ownerView && paymentSent && canPay) quiet.push({ label: t('Not received'), onClick: () => onAsk(stay, 'notreceived') })
-  if (awaitingPayment && !ownerView && paymentSent && today >= stay.checkIn) quiet.push({ label: t('The host is not here'), onClick: () => onAsk(stay, 'hostnoshow') })
+  if (awaitingPayment && !ownerView && paymentSent && today >= stay.checkIn) quiet.push({ label: t('The host is not here'), onClick: () => onAsk(stay, 'hostnoshow'), destructive: true })
   if (canCancel) quiet.push({
-    label: t('Cancel'),
+    label: !ownerView && stay.status === 'PENDING' ? t('Withdraw request') : t('Cancel stay'),
     onClick: () => ownerView ? onOwnerCancel(stay) : onAsk(stay, 'withdraw'),
-    destructive: ownerView,
+    destructive: true,
   })
   if (stay.status === 'CONFIRMED' && today >= stay.checkIn) {
     quiet.push(ownerView
       ? { label: t('No-show'), onClick: () => onAsk(stay, 'noshow'), destructive: true }
-      : { label: t('The host is not here'), onClick: () => onAsk(stay, 'hostnoshow') })
+      : { label: t('The host is not here'), onClick: () => onAsk(stay, 'hostnoshow'), destructive: true })
   }
   if (stay.status === 'COMPLETED' && !staff) quiet.push({ label: t('Rate'), onClick: () => onRate(stay) })
+
+  const others = quiet.filter((action) => !action.destructive)
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
@@ -213,13 +215,13 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
           </p>
         ) : null}
 
-        {quiet.length ? (
-          <div className={cn('grid gap-2', quiet.length > 1 ? 'grid-cols-2' : 'grid-cols-1')}>
-            {quiet.map((action) => (
+        {others.length ? (
+          <div className={cn('grid gap-2', others.length > 1 ? 'grid-cols-2' : 'grid-cols-1')}>
+            {others.map((action) => (
               <Button
                 key={action.label}
-                variant={action.destructive ? 'destructive' : 'outline'}
-                className="h-10 w-full px-3 text-xs font-bold"
+                variant="outline"
+                className="h-11 w-full px-3 text-xs font-bold"
                 disabled={busy || action.disabled}
                 onClick={() => action.onClick()}
               >
@@ -230,7 +232,7 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
         ) : null}
 
         {stay.threadId != null ? (
-          <Link to={`/messages/${stay.threadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full font-bold')}>
+          <Link to={`/messages/${stay.threadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>
             <MessageCircle aria-hidden="true" />
             {t('Message')}
           </Link>
@@ -241,6 +243,11 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
             {primary.label}
           </Button>
         ) : null}
+        {quiet.filter((action) => action.destructive).map((action) => (
+          <Button key={action.label} variant="destructive" className="h-11 w-full font-bold" disabled={busy || action.disabled} onClick={() => action.onClick()}>
+            {action.label}
+          </Button>
+        ))}
         {ownerView
           ? <EnterCodeDialog kind="STAY" id={stay.id} open={codeOpen} onClose={() => setCodeOpen(false)} />
           : <ShowCodeDialog kind="STAY" id={stay.id} open={codeOpen} onClose={() => setCodeOpen(false)} />}
@@ -492,7 +499,7 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
               placeholder={t('The room is under repair...')} />
           </div>
           <DialogFooter>
-            <Button className="w-full" disabled={!cancelReason.trim()} onClick={() => void submitCancel()}>
+            <Button variant="destructiveSolid" className="w-full" disabled={!cancelReason.trim()} onClick={() => void submitCancel()}>
               {cancelTarget?.status === 'PENDING' ? t('Decline request') : t('Cancel the stay')}
             </Button>
           </DialogFooter>

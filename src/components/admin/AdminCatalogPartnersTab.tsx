@@ -348,7 +348,7 @@ export function AdminCatalogPartnersTab({ kind, waitingOnly }: { kind: 'merchant
                     )}
                     <div className="flex flex-wrap gap-2 pt-2">
                       {partner.isVerified ? (
-                        <Button type="button" variant="outline" className="h-11" disabled={isBusy} onClick={() => setTurnOff({ partner, update: { isVerified: false } })}>Remove approval</Button>
+                        <Button type="button" variant="destructive" className="h-11" disabled={isBusy} onClick={() => setTurnOff({ partner, update: { isVerified: false } })}>Remove approval</Button>
                       ) : null}
                       <Button type="button" className="h-11" variant={partner.isActive ? 'destructive' : 'default'} disabled={isBusy} onClick={() => partner.isActive ? setTurnOff({ partner, update: { isActive: false } }) : void updateModeration(partner, { isActive: true })}>
                         {partner.isActive ? 'Suspend' : 'Reactivate'}

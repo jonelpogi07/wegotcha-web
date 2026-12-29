@@ -153,7 +153,7 @@ export function NotThereButton({ label, who, onReport }: { label: string; who: s
 
   return (
     <>
-      <Button variant="outline" className="h-10 w-full font-semibold text-destructive" onClick={() => setOpen(true)}>{label}</Button>
+      <Button variant="destructive" className="h-11 w-full font-semibold" onClick={() => setOpen(true)}>{label}</Button>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}

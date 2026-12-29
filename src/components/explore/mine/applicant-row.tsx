@@ -192,7 +192,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
          <button
            type="button"
            onClick={() => { void globalMutate('/chat/threads'); navigate(`/messages/${app.id}`) }}
-           className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full font-bold')}
+           className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}
          >
            <MessageCircle aria-hidden="true" />
            {t('Message')}
@@ -209,7 +209,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
            <div className="grid grid-cols-[1fr_1.35fr] gap-2">
              <Button
                variant="destructive"
-               className="h-10 px-3 text-xs font-bold whitespace-nowrap sm:text-sm"
+               className="h-11 px-3 text-xs font-bold whitespace-nowrap sm:text-sm"
                onClick={() => setConfirmDecline(true)}
                disabled={declining}
              >
@@ -217,7 +217,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
                {isOffered ? t('Cancel Offer') : t('Cancel Invite')}
              </Button>
              <Button
-               className="h-10 px-3 text-xs font-bold whitespace-nowrap sm:text-sm bg-muted text-muted-foreground"
+               className="h-11 px-3 text-xs font-bold whitespace-nowrap sm:text-sm bg-muted text-muted-foreground"
                disabled
              >
                <Lock className="size-4 shrink-0" />
@@ -233,7 +233,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
           <div className="grid grid-cols-[1fr_1.35fr] gap-2">
             <Button
               variant="destructive"
-              className="h-10 px-3 text-xs font-bold whitespace-nowrap sm:text-sm"
+              className="h-11 px-3 text-xs font-bold whitespace-nowrap sm:text-sm"
               onClick={() => setConfirmDecline(true)}
               disabled={declining || screening}
             >
@@ -241,7 +241,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
               {t('Reject')}
             </Button>
             <Button
-              className="h-10 px-3 text-xs font-bold whitespace-nowrap sm:text-sm"
+              className="h-11 px-3 text-xs font-bold whitespace-nowrap sm:text-sm"
               onClick={() => setConfirmScreen(true)}
               disabled={screening || declining}
             >
@@ -260,7 +260,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
         // Counter Offer in the price box replaces Send Offer while a price is on the table.
         <Button
           variant="destructive"
-          className="h-10 w-full px-3 text-xs font-bold sm:text-sm"
+          className="h-11 w-full px-3 text-xs font-bold sm:text-sm"
           onClick={() => setConfirmDecline(true)}
           disabled={declining}
         >
@@ -271,7 +271,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
         <div className="grid grid-cols-[1fr_1.35fr] gap-2">
           <Button
             variant="destructive"
-            className="h-10 px-3 text-xs font-bold whitespace-nowrap sm:text-sm"
+            className="h-11 px-3 text-xs font-bold whitespace-nowrap sm:text-sm"
             onClick={() => setConfirmDecline(true)}
             disabled={declining || accepting}
           >
@@ -279,7 +279,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
             {t('Reject')}
           </Button>
           <Button
-            className="h-10 bg-success px-3 text-xs font-bold whitespace-nowrap hover:bg-success/90 sm:text-sm"
+            className="h-11 bg-success px-3 text-xs font-bold whitespace-nowrap hover:bg-success/90 sm:text-sm"
             onClick={accept}
             disabled={accepting || declining}
           >

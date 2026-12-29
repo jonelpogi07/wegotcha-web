@@ -276,7 +276,7 @@ export function ServiceDashboardPage() {
                       </div>
                       <div className="flex items-center gap-2">
                         <Button variant="outline" className="min-h-11 gap-1.5 px-3" aria-label={t('Edit {0}', item.name)} onClick={() => setEditingPackage(item)}><Pencil className="size-3.5" aria-hidden="true" /><span className="text-xs font-medium">{t('Edit')}</span></Button>
-                        <Button variant="destructive" className="min-h-11 gap-1.5 border-destructive/25 bg-destructive/10 px-3 text-destructive hover:bg-destructive/20" aria-label={t('Delete {0}', item.name)} onClick={() => void deletePackage(item)}><Trash2 className="size-3.5" aria-hidden="true" /><span className="text-xs font-medium">{t('Delete')}</span></Button>
+                        <Button variant="destructive" className="min-h-11 gap-1.5 px-3" aria-label={t('Delete {0}', item.name)} onClick={() => void deletePackage(item)}><Trash2 className="size-3.5" aria-hidden="true" /><span className="text-xs font-medium">{t('Delete')}</span></Button>
                       </div>
                     </div>
                   </li>

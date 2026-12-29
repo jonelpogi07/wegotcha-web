@@ -211,7 +211,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                    <div className={cn('grid w-full gap-2', isBooking(app) && isNegotiating(app) ? 'grid-cols-1' : 'grid-cols-2')}>
                      <Button
                        variant="destructive"
-                       className="h-10 font-bold"
+                       className="h-11 font-bold"
                        onClick={() => respond(app, false)}
                        disabled={responding?.id === app.id}
                      >
@@ -224,7 +224,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                      </Button>
                      {isBooking(app) && isNegotiating(app) ? null : (
                      <Button
-                       className="h-10 font-bold"
+                       className="h-11 font-bold"
                        onClick={() => respond(app, true)}
                        disabled={responding?.id === app.id}
                      >
@@ -239,7 +239,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                    </div>
                  ) : null}
                  {isBooking(app) && app.job?.isNegotiable && !isNegotiating(app) && app.job?.status === 'OPEN' ? (
-                   <Button variant="outline" className="h-10 w-full font-bold" onClick={() => setCounterTarget(app)} disabled={responding?.id === app.id}>
+                   <Button variant="outline" className="h-11 w-full font-bold" onClick={() => setCounterTarget(app)} disabled={responding?.id === app.id}>
                      <ArrowRightLeft className="size-4" aria-hidden="true" />
                      {t('Counter Offer')}
                    </Button>
@@ -253,14 +253,14 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                   {app.job && app.status === 'ACCEPTED' && awaitingArrival(app.job) ? <CodeButton side="enter" kind="GIG" id={app.job.id} /> : null}
 {canChat(app.status) ? (
                     <>
-                      <Link to={`/messages/${app.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full font-bold')}>
+                      <Link to={`/messages/${app.id}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>
                         <MessageCircle aria-hidden="true" />
                         {app.job ? t('Message {0}', (app.job.poster?.fullName ?? t('Client')).split(' ')[0]) : t('Message client')}
                       </Link>
                       {app.job?.status !== 'COMPLETED' && app.job?.status !== 'CANCELLED' ? (
                         <Button
                           variant="destructive"
-                          className="h-10 w-full font-bold"
+                          className="h-11 w-full font-bold"
                           onClick={() => setCancelTarget(app)}
                           disabled={cancellingId === app.id}
                         >
@@ -274,14 +274,14 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                     app.status !== 'REJECTED' &&
                     app.job?.status !== 'COMPLETED' &&
                     (app.job?.status === 'CANCELLED' || (app.status === 'ACCEPTED' && (!app.job || awaitingArrival(app.job)))) ? (
-                    <Button variant="destructive" className="h-10 w-full font-bold" onClick={() => setReportTarget(app)}>
+                    <Button variant="destructive" className="h-11 w-full font-bold" onClick={() => setReportTarget(app)}>
                       {app.job?.status === 'CANCELLED' ? t('Report Client Cancelled / No-Show') : t('Report Cancelled / Client No-Show')}
                     </Button>
                   ) : null}
                   {app.status === 'PENDING' && open && (
                     <Button
                       variant="destructive"
-                      className="h-10 w-full font-bold"
+                      className="h-11 w-full font-bold"
                       onClick={() => setCancelTarget(app)}
                       disabled={cancellingId === app.id}
                     >

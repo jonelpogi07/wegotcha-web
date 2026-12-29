@@ -107,7 +107,7 @@ export function ReportNoShowModal({
           <Button variant="outline" className="flex-1 min-h-[44px]" onClick={() => onOpenChange(false)} disabled={loading}>
             {t('Cancel')}
           </Button>
-          <Button className="min-h-[44px] flex-1 bg-destructive text-white hover:bg-destructive/90" onClick={submit} disabled={loading}>
+          <Button variant="destructiveSolid" className="min-h-[44px] flex-1" onClick={submit} disabled={loading}>
             {loading ? t('Submitting...') : t('Submit')}
           </Button>
         </DialogFooter>

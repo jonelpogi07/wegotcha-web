@@ -88,7 +88,7 @@ function StaffList({ kind, id }: { kind: BusinessKind; id: number }) {
                   <p className="truncate font-semibold">{s.name ?? s.email}</p>
                   <p className="truncate text-xs text-muted-foreground">{s.active ? s.email : t('Waiting for them to accept')}</p>
                 </div>
-                <Button size="sm" variant="outline" disabled={busy} onClick={() => setRemoving(s)}>{t('Remove')}</Button>
+                <Button size="sm" variant="destructive" disabled={busy} onClick={() => setRemoving(s)}>{t('Remove')}</Button>
               </div>
               {kind !== 'SERVICE' ? (
                 <div className="flex items-center justify-between gap-3">

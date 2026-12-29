@@ -51,7 +51,7 @@ export function Invite({ invite }: { invite: WorkplaceDTO }) {
     <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3">
       <p className="text-sm"><strong>{invite.ownerName}</strong>{' '}{t('wants you to help run')}{' '}<strong>{invite.name}</strong>{t('. You will answer orders or bookings for them.')}</p>
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="outline" disabled={busy} onClick={() => void answer(false)}>{t('Decline')}</Button>
+        <Button variant="destructive" disabled={busy} onClick={() => void answer(false)}>{t('Decline')}</Button>
         <Button disabled={busy} onClick={() => void answer(true)}>{t('Accept')}</Button>
       </div>
     </div>

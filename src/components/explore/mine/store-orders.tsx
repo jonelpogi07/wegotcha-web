@@ -123,7 +123,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
             <Button className="flex-1 font-bold" disabled={busy} onClick={() => void run(() => api.merchantOrders.confirm(order.id), t('Order confirmed'))}>
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}{t('Confirm')}
             </Button>
-            <Button className="flex-1" variant="outline" disabled={busy} onClick={() => setDeclineOpen(true)}>{t('Reject')}</Button>
+            <Button className="flex-1" variant="destructive" disabled={busy} onClick={() => setDeclineOpen(true)}>{t('Reject')}</Button>
           </div>
         </>
       ) : null}
@@ -228,7 +228,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeclineOpen(false)}>{t('Keep')}</Button>
-            <Button variant="destructive" disabled={!reason.trim() || busy} onClick={() => void run(() => api.merchantOrders.reject(order.id, reason.trim()), t('Order rejected'))}>{t('Reject order')}</Button>
+            <Button variant="destructiveSolid" disabled={!reason.trim() || busy} onClick={() => void run(() => api.merchantOrders.reject(order.id, reason.trim()), t('Order rejected'))}>{t('Reject order')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

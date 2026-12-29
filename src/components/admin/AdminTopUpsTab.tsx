@@ -247,7 +247,7 @@ export function AdminTopUpsTab({ waitingOnly }: { waitingOnly: boolean }) {
             <Button variant="outline" className="h-10" onClick={() => setRejectId(null)}>
               Cancel
             </Button>
-            <Button className="h-10 font-bold" variant="destructive" onClick={() => void handleReject(rejectId!)} disabled={rejectId === null}>
+            <Button className="h-10 font-bold" variant="destructiveSolid" onClick={() => void handleReject(rejectId!)} disabled={rejectId === null}>
               {rejectId === null ? <Loader2 className="animate-spin size-3.5 mr-2" aria-hidden="true" /> : null}
               Reject
             </Button>

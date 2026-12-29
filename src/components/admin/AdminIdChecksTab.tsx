@@ -95,7 +95,7 @@ export function AdminIdChecksTab() {
             {item.status === 'PENDING' ? (
               <div className="flex gap-2">
                 <Button className="font-bold" disabled={saving} onClick={() => setApproving(item)}>Approve</Button>
-                <Button variant="outline" disabled={saving} onClick={() => { setRejecting(item); setReason('') }}>Reject</Button>
+                <Button variant="destructive" disabled={saving} onClick={() => { setRejecting(item); setReason('') }}>Reject</Button>
               </div>
             ) : null}
           </li>
@@ -132,7 +132,7 @@ export function AdminIdChecksTab() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRejecting(null)}>Cancel</Button>
-            <Button variant="destructive" disabled={!reason.trim() || saving} onClick={() => rejecting && void decide(() => api.admin.rejectIdCheck(rejecting.id, reason.trim()), 'ID rejected')}>
+            <Button variant="destructiveSolid" disabled={!reason.trim() || saving} onClick={() => rejecting && void decide(() => api.admin.rejectIdCheck(rejecting.id, reason.trim()), 'ID rejected')}>
               {saving ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
               Reject
             </Button>

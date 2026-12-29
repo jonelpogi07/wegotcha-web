@@ -241,8 +241,8 @@ function Account({ user }: { user: UserDTO }) {
             <BlockedUsersList />
           </section>
           <Button
-            variant="ghost"
-            className="h-11 w-full justify-start bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive"
+            variant="destructive"
+            className="h-11 w-full justify-start"
             onClick={() => setDeleteOpen(true)}
           >
             <ShieldAlert aria-hidden="true" />

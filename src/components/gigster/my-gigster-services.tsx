@@ -93,7 +93,7 @@ export function MyGigsterServices() {
                 <Button size="icon-sm" variant="outline" aria-label={t('Edit {0}', service.name)} onClick={() => setEditing(service)}>
                   <Pencil aria-hidden="true" />
                 </Button>
-                <Button size="icon-sm" variant="outline" aria-label={t('Delete {0}', service.name)} disabled={busy} onClick={() => void remove(service)}>
+                <Button size="icon-sm" variant="destructive" aria-label={t('Delete {0}', service.name)} disabled={busy} onClick={() => void remove(service)}>
                   <Trash2 aria-hidden="true" />
                 </Button>
               </div>

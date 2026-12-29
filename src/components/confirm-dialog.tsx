@@ -66,7 +66,7 @@ export function ConfirmDialog({
           </Button>
           <Button
             type="button"
-            variant={intent === 'destructive' ? 'destructive' : 'default'}
+            variant={intent === 'destructive' ? 'destructiveSolid' : 'default'}
             className={cn(
               'h-11 w-full font-bold sm:flex-1 min-h-[44px]',
               intent === 'success' && 'bg-success text-success-foreground hover:bg-success/90',

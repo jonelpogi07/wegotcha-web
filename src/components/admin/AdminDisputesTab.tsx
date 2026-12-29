@@ -607,7 +607,7 @@ return (
             </Button>
             <Button
               className="h-10 font-bold"
-              variant={action === 'REJECT' ? 'destructive' : 'default'}
+              variant={action === 'REJECT' ? 'destructiveSolid' : 'default'}
               onClick={submit}
               disabled={saving || loadingDetail || Boolean(detailError) || !detail}
             >

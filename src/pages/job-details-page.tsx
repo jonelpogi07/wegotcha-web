@@ -388,7 +388,7 @@ export function JobDetailsPage() {
               <div className={cn('grid gap-2', pricing ? 'grid-cols-1' : 'grid-cols-2')}>
                 <Button
                   variant="destructive"
-                  className="h-10 font-bold"
+                  className="h-11 font-bold"
                   onClick={() => respondToInvitation(myApplication.id, false)}
                   disabled={responding !== null}
                 >
@@ -396,7 +396,7 @@ export function JobDetailsPage() {
                   {t('Decline')}
                 </Button>
                 {pricing ? null : <Button
-                  className="h-10 font-bold"
+                  className="h-11 font-bold"
                   onClick={() => respondToInvitation(myApplication.id, true)}
                   disabled={responding !== null}
                 >
@@ -408,7 +408,7 @@ export function JobDetailsPage() {
             {canChat(myApplication.status) ? (
               <Link
                 to={`/messages/${myApplication.id}`}
-                className={cn(buttonVariants({ variant: 'outline' }), 'h-10 w-full font-bold')}
+                className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}
               >
                 <MessageCircle aria-hidden="true" />
                 {t('Message {0}', job.poster.fullName.split(' ')[0])}

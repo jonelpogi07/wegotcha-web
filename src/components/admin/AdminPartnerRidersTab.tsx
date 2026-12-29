@@ -138,7 +138,7 @@ export function AdminPartnerRidersTab() {
                 {rider.status === 'PENDING_ADMIN' ? (
                   <>
                     <Button size="sm" className="font-bold" disabled={saving} onClick={() => void moderate(rider, 'APPROVE')}>Approve</Button>
-                    <Button size="sm" variant="outline" disabled={saving} onClick={() => { setPending({ rider, action: 'REJECT' }); setNote('') }}>Reject</Button>
+                    <Button size="sm" variant="destructive" disabled={saving} onClick={() => { setPending({ rider, action: 'REJECT' }); setNote('') }}>Reject</Button>
                   </>
                 ) : null}
                 {rider.status === 'APPROVED' ? (
@@ -172,7 +172,7 @@ export function AdminPartnerRidersTab() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setPending(null)}>Cancel</Button>
             <Button
-              variant="destructive"
+              variant="destructiveSolid"
               disabled={!note.trim() || saving}
               onClick={() => pending && void moderate(pending.rider, pending.action, note.trim())}
             >

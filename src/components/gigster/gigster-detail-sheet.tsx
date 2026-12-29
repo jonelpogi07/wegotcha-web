@@ -144,12 +144,12 @@ export function GigsterDetailSheet({
           {onInvite && gigster.ratingCount > 0 ? <ListingReviews kind="users" id={gigster.id} /> : null}
           {onInvite ? (
             <div className="flex gap-2">
-              <Button variant="ghost" className="h-9 flex-1 text-xs" onClick={() => setReporting(true)}>
+              <Button variant="destructive" className="h-11 flex-1" onClick={() => setReporting(true)}>
                 {t('Report user')}
               </Button>
               <Button
-                variant="ghost"
-                className="h-9 flex-1 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                variant="destructive"
+                className="h-11 flex-1"
                 disabled={blocking}
                 onClick={async () => {
                   setBlocking(true)

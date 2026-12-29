@@ -102,7 +102,7 @@ export function PropertyDashboardPage() {
                   </div>
                   <div className="flex flex-col gap-1">
                     <Button size="icon-sm" variant="outline" aria-label={t('Edit {0}', property.name)} onClick={() => setEditing(property)}><Pencil aria-hidden="true" /></Button>
-                    <Button size="icon-sm" variant="outline" aria-label={t('Delete {0}', property.name)} onClick={() => void remove(property)}><Trash2 aria-hidden="true" /></Button>
+                    <Button size="icon-sm" variant="destructive" aria-label={t('Delete {0}', property.name)} onClick={() => void remove(property)}><Trash2 aria-hidden="true" /></Button>
                   </div>
                 </div>
                 <Link to={staffPath('PROPERTY', property.id)} className="block text-sm font-semibold text-[var(--accent-ink)]">{t('Staff')}</Link>
@@ -206,7 +206,7 @@ function RoomsSection({ property, onChange }: { property: PropertyDTO; onChange:
                   </p>
                 </div>
                 <Button size="icon-sm" variant="outline" aria-label={t('Edit {0}', room.name)} onClick={() => setEditingRoom(room)}><Pencil aria-hidden="true" /></Button>
-                <Button size="icon-sm" variant="outline" aria-label={t('Delete {0}', room.name)} onClick={() => void removeRoom(room)}><Trash2 aria-hidden="true" /></Button>
+                <Button size="icon-sm" variant="destructive" aria-label={t('Delete {0}', room.name)} onClick={() => void removeRoom(room)}><Trash2 aria-hidden="true" /></Button>
               </div>
               <Button size="sm" variant="ghost" className="mt-1 h-8 px-2 text-xs" onClick={() => setBlocksFor(room)}>
                 {t('Block dates')}

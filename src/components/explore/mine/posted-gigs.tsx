@@ -251,7 +251,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
     <div className="mt-2 flex flex-col gap-1">
       <Button
         variant="destructive"
-        className="h-10 font-semibold"
+        className="h-11 font-semibold"
         onClick={() => setConfirmCancel(true)}
         disabled={cancelling}
       >
@@ -375,7 +375,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                  </Button>
                ) : null}
                {canReport && awaitingArrival(job) ? (
-                 <Button variant="destructive" className="h-10 font-semibold" onClick={() => setReportOpen(true)}>
+                 <Button variant="destructive" className="h-11 font-semibold" onClick={() => setReportOpen(true)}>
                    {t('Report Cancelled / {0} No-Show', worker)}
                  </Button>
                ) : null}
@@ -385,7 +385,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                  </p>
                ) : null}
                {canReport && job.status === 'CANCELLED' && !job.reportId ? (
-                 <Button variant="destructive" className="h-10 font-semibold" onClick={() => setReportOpen(true)}>
+                 <Button variant="destructive" className="h-11 font-semibold" onClick={() => setReportOpen(true)}>
                    {t('Report {0} Cancelled', worker)}
                  </Button>
                ) : null}

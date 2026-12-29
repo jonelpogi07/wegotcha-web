@@ -118,14 +118,14 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
               ? t('Accepting sends them an offer at this price. Your gig budget only changes once they accept it.')
               : t('Accepting hires you at this price and starts the gig.')}
           </p>
-          <Button className="h-10 text-xs font-bold sm:text-sm" onClick={() => run('accept')} disabled={busy != null}>
+          <Button className="h-11 text-xs font-bold sm:text-sm" onClick={() => run('accept')} disabled={busy != null}>
             {busy === 'accept' ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="size-4" aria-hidden="true" />}
             {t('Accept {0}', formatPay(amount, compensationType))}
           </Button>
           {fixedPrice ? null : (
           <Button
             variant="outline"
-            className="h-10 text-xs font-bold sm:text-sm"
+            className="h-11 text-xs font-bold sm:text-sm"
             onClick={() => setCounterOpen(true)}
             disabled={busy != null || roundsLeft <= 0}
           >
@@ -135,7 +135,7 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
           )}
         </>
       ) : sentByMe && viewer === 'POSTER' && offerId > 0 ? (
-        <Button variant="outline" className="h-10 text-xs font-bold sm:text-sm" onClick={() => run('withdraw')} disabled={busy != null}>
+        <Button variant="destructive" className="h-11 text-xs font-bold sm:text-sm" onClick={() => run('withdraw')} disabled={busy != null}>
           {busy === 'withdraw' ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Undo2 className="size-4" aria-hidden="true" />}
           {t('Withdraw Offer')}
         </Button>

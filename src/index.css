@@ -12,6 +12,7 @@
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-destructive: var(--destructive);
+  --color-destructive-ink: var(--destructive-ink);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -93,6 +94,7 @@
   --info-ink: #1d4ed8;
   --info-border: #c9dcff;
   --destructive: #dc2626;
+  --destructive-ink: #b91c1c;
   /* Admin chart colours, checked for colour blindness in this order. Orange stays for buttons. */
   --chart-gigs: #2a78d6;
   --chart-services: #1baf7a;
@@ -142,6 +144,7 @@
   --info-ink: #93c5fd;
   --info-border: rgba(96, 165, 250, 0.3);
   --destructive: #dc2626;
+  --destructive-ink: #f87171;
   --chart-gigs: #338ced;
   --chart-services: #00a888;
   --chart-orders: #d28e05;

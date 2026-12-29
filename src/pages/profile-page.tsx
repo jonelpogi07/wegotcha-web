@@ -139,7 +139,7 @@ function ProfileContent() {
 
       <Button
         variant="ghost"
-        className="h-11 self-start bg-transparent px-4 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        className="h-11 self-start bg-transparent px-4 text-destructive-ink hover:text-destructive-ink"
         onClick={() => setConfirmLogout(true)}
       >
         <LogOut aria-hidden="true" />

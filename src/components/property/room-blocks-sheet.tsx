@@ -89,7 +89,7 @@ export function RoomBlocksSheet({ propertyId, room, onClose }: { propertyId: num
           {blocks.map((block) => (
             <li key={block.id} className="flex items-center justify-between gap-2 text-xs">
               <span>{t('{0} to {1} · {2} unit{3}{4}', block.startDate, block.endDate, block.units, block.units === 1 ? '' : 's', block.note ? ` · ${block.note}` : '')}</span>
-              <Button size="icon-sm" variant="outline" aria-label={t('Remove block')} disabled={busy} onClick={() => void removeBlock(block)}><Trash2 aria-hidden="true" /></Button>
+              <Button size="icon-sm" variant="destructive" aria-label={t('Remove block')} disabled={busy} onClick={() => void removeBlock(block)}><Trash2 aria-hidden="true" /></Button>
             </li>
           ))}
         </ul>

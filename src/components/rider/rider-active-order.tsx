@@ -83,7 +83,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
               : t('Waiting for the client to pay the store')}
           </p>
           {!order.paymentSubmittedAt ? (
-            <Button variant="ghost" className="h-9 text-destructive" disabled={busy} onClick={() => setConfirmDrop(true)}>
+            <Button variant="destructive" className="h-11" disabled={busy} onClick={() => setConfirmDrop(true)}>
               {t('Drop order')}
             </Button>
           ) : null}

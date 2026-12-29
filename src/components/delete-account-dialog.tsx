@@ -97,7 +97,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
           </Button>
           <Button
             type="button"
-            variant="destructive"
+            variant="destructiveSolid"
             className="h-11 font-bold"
             onClick={confirm}
             disabled={loading || (byGoogle ? !googleIdToken : password.length === 0) || (coins > 0 && !forfeit)}

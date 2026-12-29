@@ -307,7 +307,7 @@ function ChatConversation() {
                 size="icon-sm"
                 aria-label={t('Quick Report')}
                 title={t('Quick Report')}
-                className="shrink-0 text-warning-ink hover:bg-warning-soft"
+                className="shrink-0 text-destructive-ink hover:text-destructive-ink"
                 onClick={() => setReportOpen(true)}
               >
                 <ShieldAlert aria-hidden="true" />
@@ -572,7 +572,7 @@ function QuickReportSheet({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
               {t('Cancel')}
             </Button>
-            <Button type="submit" className="bg-destructive text-white hover:bg-destructive/90" disabled={loading || !reason}>
+            <Button type="submit" variant="destructiveSolid" disabled={loading || !reason}>
               {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <ShieldAlert aria-hidden="true" />}
               {t('Submit Report')}
             </Button>
