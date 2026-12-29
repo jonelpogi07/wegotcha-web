@@ -66,3 +66,9 @@ test('a visitor who is not logged in can read the reviews', () => {
   assert.match(read('src/components/gigster/gigster-detail-sheet.tsx'), /\{gigster\.ratingCount > 0 \? <ListingReviews kind="gigsters"/)
   assert.match(read('src/services/api.ts'), /\/jobs\/gigsters\/\$\{id\}\/reviews/)
 })
+
+test('Share sits at the top beside the X, like on store pages', () => {
+  // Not on my own preview: the page behind it has Share, and only when my link opens.
+  assert.match(read('src/components/gigster/gigster-detail-sheet.tsx'), /action=\{preview \? null : <ShareButton path=/)
+  assert.match(read('src/pages/gigster-page.tsx'), /action=\{(gigster \? )?<ShareButton path=/)
+})

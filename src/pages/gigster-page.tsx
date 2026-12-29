@@ -5,6 +5,7 @@ import { BrandLoader } from '@/components/brand-loader'
 import { GigsterDetailSheet } from '@/components/gigster/gigster-detail-sheet'
 import { InviteGigsterModal } from '@/components/gigster/invite-gigster-modal'
 import { PageHeader } from '@/components/layout/app-shell'
+import { ShareButton } from '@/components/listing-actions'
 import { Button } from '@/components/ui/button'
 import { useGigster } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
@@ -40,7 +41,7 @@ export function GigsterPage() {
   }
   return (
     <>
-      <PageHeader title={gigster.fullName} backTo={LIST} />
+      <PageHeader title={gigster.fullName} backTo={LIST} action={<ShareButton path={`/gigsters/${gigster.id}`} name={gigster.fullName} />} />
       <GigsterDetailSheet page gigster={gigster} preview={user?.id === gigster.id} onClose={() => void navigate(LIST, { replace: true })} onInvite={user ? () => setInviting(true) : undefined} />
       {inviting ? <InviteGigsterModal gigster={gigster} onClose={() => setInviting(false)} /> : null}
     </>

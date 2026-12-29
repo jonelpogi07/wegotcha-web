@@ -9,13 +9,15 @@ interface BottomSheetModalProps {
   onClose: () => void
   children: React.ReactNode
   title?: string
+  /** A small button beside the X, such as Share. The title then sits on the left to leave it room. */
+  action?: React.ReactNode
   className?: string
 }
 
 // Open sheets, oldest first: Escape closes only the one on top.
 const openSheets: object[] = []
 
-export function BottomSheetModal({ isOpen, onClose, children, title, className }: BottomSheetModalProps) {
+export function BottomSheetModal({ isOpen, onClose, children, title, action, className }: BottomSheetModalProps) {
   const titleId = useId()
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
@@ -51,22 +53,25 @@ export function BottomSheetModal({ isOpen, onClose, children, title, className }
             className
           )}
         >
-          <div className="grid h-14 shrink-0 grid-cols-[40px_minmax(0,1fr)_40px] items-center gap-2 border-b border-border px-3">
-            <span className="size-10" aria-hidden="true" />
+          <div className={cn('grid h-14 shrink-0 items-center gap-2 border-b border-border px-3', action ? 'grid-cols-[4px_minmax(0,1fr)_auto]' : 'grid-cols-[40px_minmax(0,1fr)_40px]')}>
+            <span aria-hidden="true" />
             {title && (
-              <h2 id={titleId} className="col-start-2 truncate text-center text-lg font-bold text-foreground">
+              <h2 id={titleId} className={cn('col-start-2 truncate text-lg font-bold text-foreground', !action && 'text-center')}>
                 {title}
               </h2>
             )}
+            <div className="col-start-3 flex items-center gap-2">
+            {action}
             <Button
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="col-start-3 size-10 min-h-[40px] min-w-[40px] shrink-0 rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted/80"
+              className="size-10 min-h-[40px] min-w-[40px] shrink-0 rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted/80"
               aria-label={t('Close')}
             >
               <X className="size-5" aria-hidden="true" />
             </Button>
+            </div>
           </div>
           <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
             {children}

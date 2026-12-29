@@ -83,20 +83,17 @@ export function GigsterDetailSheet({
               {gigster.bio ? <p className="text-sm leading-relaxed">{gigster.bio}</p> : null}
               {meta ? <p className="text-xs text-muted-foreground">{meta}</p> : null}
             </div>
-            <div className="flex items-center gap-1">
             {onInvite ? (
-              <Button variant="pillSoft" size={null} className="min-w-0 flex-1 gap-1.5" disabled={preview} onClick={() => onInvite(gigster)}>
+              <Button variant="pillSoft" size={null} className="w-full gap-1.5" disabled={preview} onClick={() => onInvite(gigster)}>
                 <UserPlus aria-hidden="true" />
                 {t('Invite to Gig')}
               </Button>
             ) : (
-              <Link to={loginHref(`/gigsters/${gigster.id}`)} className={cn(buttonVariants({ variant: 'pillSoft', size: null }), 'min-w-0 flex-1 gap-1.5')}>
+              <Link to={loginHref(`/gigsters/${gigster.id}`)} className={cn(buttonVariants({ variant: 'pillSoft', size: null }), 'w-full gap-1.5')}>
                 <UserPlus aria-hidden="true" />
                 {t('Log in to Invite')}
               </Link>
             )}
-            <ShareButton path={`/gigsters/${gigster.id}`} name={gigster.fullName} />
-            </div>
           </section>
 
           {services.length ? (
@@ -188,7 +185,7 @@ export function GigsterDetailSheet({
 
   return (
     <>
-      {page ? body : <BottomSheetModal isOpen onClose={onClose} title={gigster.fullName}>{body}</BottomSheetModal>}
+      {page ? body : <BottomSheetModal isOpen onClose={onClose} title={gigster.fullName} action={preview ? null : <ShareButton path={`/gigsters/${gigster.id}`} name={gigster.fullName} />}>{body}</BottomSheetModal>}
       <ReportTargetSheet
         open={reporting}
         onClose={() => setReporting(false)}
