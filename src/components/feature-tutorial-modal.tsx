@@ -293,7 +293,7 @@ export function FeatureTutorialModal({
 export const VOICE_TO_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   {
     title: t('Tap and speak naturally'),
-    description: t('Tap “Say it instead” when you post a gig, or press and hold + Post Gig. Speak naturally in English, Tagalog, or a mix of both.'),
+    description: t('Tap “Say it” when you post a gig, or press and hold + Post Gig. Speak naturally in English, Tagalog, or a mix of both.'),
     icon: Mic,
     badge: 'Voice-to-Gig',
     visual: (
@@ -422,7 +422,7 @@ export const APPLY_TO_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
 export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   {
     title: t('Describe the task'),
-    description: t('Type what you need done, or tap “Say it instead”. We pick the category from your words, and you can change it.'),
+    description: t('Type what you need done, or tap “Say it”. We pick the category from your words, and you can change it.'),
     icon: FileText,
     badge: t('Post a Gig'),
     visual: (
@@ -453,7 +453,7 @@ export const POST_GIG_TUTORIAL_STEPS: FeatureTutorialStep[] = [
   },
   {
     title: t('Say how much, where, and when'),
-    description: t('Enter the pay, check the place, and choose the day. Your home place is filled in for you. Payment method and pay per hour are under “Add more details”.'),
+    description: t('Enter the pay, check the place, and choose the day. Your home place is filled in for you. Payment method and pay per hour are under “More”.'),
     icon: Wallet,
     visual: (
       <div className="grid grid-cols-2 gap-2">

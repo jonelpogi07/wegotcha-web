@@ -2,9 +2,12 @@ import { t } from '@/lib/t'
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { HelpCircle, Loader2, MapPin, Mic, Minus, Plus, RefreshCw } from 'lucide-react'
+import { ChevronRight, Clock, Ellipsis, HelpCircle, Images, Loader2, MapPin, Mic, RefreshCw } from 'lucide-react'
+import { ConfirmDialog } from '@/components/confirm-dialog'
+import { ComposerChip, ComposerHeader, ComposerPhotos, ComposerSheet, ComposerTool, GigWords, LookStrip, PriceBox } from '@/components/post-job/composer-parts'
+import { UserAvatar } from '@/components/user-avatar'
+import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
-import { CardColorPicker } from '@/components/card-color-picker'
 import { NO_LOOK, type CardLook } from '@/lib/card-color'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -13,6 +16,7 @@ import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { LandmarkInput } from '@/components/location/landmark-input'
 import { VenuePinField } from '@/components/location/venue-pin-field'
 import { useRefreshAll } from '@/hooks/use-api'
+import { useKeyboardInset } from '@/hooks/use-keyboard-inset'
 import { useLandmark } from '@/hooks/use-landmark'
 import { useSaveHomePin } from '@/hooks/use-save-home-pin'
 import { useSystemSettings } from '@/hooks/use-system-settings'
@@ -22,7 +26,8 @@ import { usePhoneGate } from '@/components/phone-gate'
 import { guessCategory } from '@/lib/gig-guess'
 import { defaultLocationKey } from '@/lib/locations'
 import { gigDescription } from '@/lib/post-again'
-import { VENUE_COPY, placeKey, venueCreateFields } from '@/lib/venue'
+import { firstProblem, hasDraft, priceState } from '@/lib/post-composer'
+import { placeKey, venueCreateFields } from '@/lib/venue'
 import {
   GIG_CATEGORIES,
   CATEGORY_LABELS,
@@ -30,6 +35,7 @@ import {
   PAYMENT_LABELS,
   PAYMENT_METHODS,
   TIMING_LABELS,
+  formatSchedule,
 } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api, polishGigText } from '@/services/api'
@@ -45,16 +51,15 @@ import {
   VOICE_TO_GIG_TUTORIAL_STEPS,
 } from '@/components/feature-tutorial-modal'
 
-const chip = 'h-10 rounded-xl border px-3 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+const chip = 'min-h-10 rounded-xl border px-3 py-1 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 const chipOn = 'border-primary bg-primary-soft text-[var(--accent-ink)]'
 const chipOff = 'border-border bg-card text-foreground hover:border-foreground/30'
-const textLink = 'min-h-8 rounded-md text-sm font-bold text-[var(--accent-ink)] hover:underline outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
 const MAX_IMAGES = 4
 
 type GigImage = { id: string; url: string; file?: File }
 
-/** One screen: what, how much, where, when. Everything else has a default and sits under "more details". */
+/** Posting like on Facebook: words on a color or a photo, with the price always in view. The rest has defaults and opens in pop-ups. */
 export function PostJobModalContent() {
   const { close: closeModal, draft, openVoiceToGig } = usePostJobModal()
   const navigate = useNavigate()
@@ -66,7 +71,6 @@ export function PostJobModalContent() {
   const [description, setDescription] = useState('')
   // Picked by hand; until then the words decide.
   const [pickedCategory, setPickedCategory] = useState<JobCategory | null>(null)
-  const [categoryOpen, setCategoryOpen] = useState(false)
   const category = pickedCategory ?? guessCategory(title) ?? guessCategory(description) ?? 'OTHER'
   const [compensationType, setCompensationType] = useState<CompensationType>('FIXED')
   const [amount, setAmount] = useState('')
@@ -79,19 +83,18 @@ export function PostJobModalContent() {
   // Null until picked by hand; until then the category decides the color.
   const [look, setLook] = useState<CardLook>(NO_LOOK)
   const [isNegotiable, setIsNegotiable] = useState(false)
-  const [placeOpen, setPlaceOpen] = useState(false)
-  const [moreOpen, setMoreOpen] = useState(false)
+  const [sheet, setSheet] = useState<'place' | 'time' | 'more' | null>(null)
+  const [askDiscard, setAskDiscard] = useState(false)
+  const keyboardInset = useKeyboardInset()
   const homePin: Pin | null = user?.homeLat != null && user?.homeLng != null
     ? { lat: user.homeLat, lng: user.homeLng }
     : null
   // Null until the user chooses; inside it, undefined = not chosen yet and null = no fixed place.
   const [venuePick, setVenuePick] = useState<{ pin: Pin | null | undefined } | null>(null)
   const venue: Pin | null | undefined = venuePick ? venuePick.pin : (homePin ?? undefined)
-  const [venueKey, setVenueKey] = useState(0)
   const [saveAsHome, setSaveAsHome] = useState(true)
   const { landmark, setLandmark, remember: rememberLandmark } = useLandmark(placeKey(venue, homePin, saveAsHome))
   const saveHomePin = useSaveHomePin()
-  const imagesScrollRef = useRef<HTMLDivElement>(null)
   const [showErrors, setShowErrors] = useState(false)
   const [isFormDisabled, setPosting] = useState(false)
   const lock = useRef(false) // flips at once so a double click cannot post twice
@@ -104,25 +107,22 @@ export function PostJobModalContent() {
   const amountNum = amount.trim() === '' ? NaN : Number(amount)
   // Admin-configurable floor (System Settings → Gig Settings), default ₱20.
   const minGigAmount = systemSettings?.minGigRate ?? 20
-  const amountRequiredMessage = t('Please enter a rate or budget (minimum ₱{0}) before continuing.', minGigAmount)
+  const price = priceState(amount, minGigAmount)
 
   const nowManila = new Date()
   const manilaParts = getManilaDateTimeParts(nowManila)
   const pad = (n: number) => String(n).padStart(2, '0')
   const minDateTimeLocal = `${manilaParts.year}-${pad(manilaParts.month)}-${pad(manilaParts.day)}T${pad(manilaParts.hour)}:${pad(manilaParts.minute)}`
 
-  // In screen order: the first one is scrolled to.
   const errors = {
     title: title.trim().length < 5 ? t('Give your gig a short, clear title.') : null,
-    amount: Number.isNaN(amountNum) || amountNum < minGigAmount ? amountRequiredMessage : null,
+    amount: price !== 'ok',
     venue: venue === undefined ? t('Choose where the work happens, or pick No fixed place.') : null,
     schedule: timing === 'SCHEDULED' && !scheduledAt ? t('Pick a date and time.') : null,
     pastDate: timing === 'SCHEDULED' && scheduledAt && scheduledAt < minDateTimeLocal ? t('Cannot schedule a gig in the past.') : null,
     payment: paymentMethods.length === 0 ? t('Choose at least one payment method.') : null,
   }
-  const ERROR_PLACE: Record<keyof typeof errors, string> = {
-    title: 'title', amount: 'amount', venue: 'post-venue', schedule: 'post-schedule', pastDate: 'post-schedule', payment: 'post-payment',
-  }
+  const problem = firstProblem(errors)
 
   // A spoken draft or "Post again" fills the form.
   useEffect(() => {
@@ -158,9 +158,8 @@ export function PostJobModalContent() {
       setVenuePick({ pin: draft.venue })
       // The old gig may have been at someone else's place: never make it the home pin unless ticked.
       setSaveAsHome(false)
-      setVenueKey((k) => k + 1)
     }
-    setMoreOpen(true)
+    setSheet(null)
     setShowErrors(false)
 
     if (!isVoiceDraft) return
@@ -189,11 +188,6 @@ export function PostJobModalContent() {
   imagesRef.current = images
   useEffect(() => () => imagesRef.current.forEach((img) => img.file && URL.revokeObjectURL(img.url)), [])
 
-  function pickCategory(c: JobCategory) {
-    setPickedCategory(c)
-    setCategoryOpen(false)
-  }
-
   function togglePayment(m: PaymentMethod) {
     setPaymentMethods((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]))
   }
@@ -221,16 +215,11 @@ export function PostJobModalContent() {
   }
 
   function removeImage(index: number) {
-    const container = imagesScrollRef.current
-    const scrollLeft = container?.scrollLeft ?? 0
     const removed = images[index]
     if (removed?.file) {
       URL.revokeObjectURL(removed.url)
     }
     setImages((prev) => prev.filter((_, i) => i !== index))
-    requestAnimationFrame(() => {
-      if (container) container.scrollLeft = scrollLeft
-    })
   }
 
   async function resolveImageUrls(): Promise<string[]> {
@@ -244,17 +233,10 @@ export function PostJobModalContent() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (lock.current) return
-    const problem = (Object.keys(errors) as (keyof typeof errors)[]).find((key) => errors[key])
     if (problem) {
       setShowErrors(true)
-      if (errors.venue) setPlaceOpen(true)
-      if (errors.payment) setMoreOpen(true)
-      // A part that just opened is only on the page after the next render.
-      setTimeout(() => {
-        const field = document.getElementById(ERROR_PLACE[problem])
-        field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        field?.focus({ preventScroll: true })
-      }, 50)
+      if (problem === 'title' || problem === 'amount') document.getElementById(problem)?.focus()
+      else setSheet(problem === 'venue' ? 'place' : problem === 'payment' ? 'more' : 'time')
       return
     }
     lock.current = true
@@ -294,9 +276,16 @@ export function PostJobModalContent() {
     }
   }
 
-  const err = (key: keyof typeof errors) =>
+  /** The X, the dark area and Escape all come here. */
+  function requestClose() {
+    if (isFormDisabled || askDiscard) return
+    if (hasDraft({ title, description, amount, photos: images.length })) setAskDiscard(true)
+    else closeModal()
+  }
+
+  const err = (key: Exclude<keyof typeof errors, 'amount'>) =>
     showErrors && errors[key] ? (
-      <p className="text-xs font-medium text-destructive" role="alert">
+      <p className="text-[13px] font-semibold text-destructive-ink" role="alert">
         {errors[key]}
       </p>
     ) : null
@@ -310,364 +299,213 @@ export function PostJobModalContent() {
     setDescription(rawVoiceDraft.description)
   }
 
-  const needsPlace = venue === undefined
-  const showPlace = placeOpen || needsPlace
   const isHome = Boolean(venue && homePin && venue.lat === homePin.lat && venue.lng === homePin.lng)
+  const placeLabel = venue === undefined ? t('Set the place (required)') : venue === null ? t('No fixed place') : isHome ? t('Your home pin') : t('Pinned place')
+  const timeLabel = timing === 'SCHEDULED' && scheduledAt ? formatSchedule({ timing, scheduledAt }) : TIMING_LABELS[timing]
+  const hasPhotos = images.length > 0
   const moreSummary = [
-    ...paymentMethods.map((m) => PAYMENT_LABELS[m]),
+    title.trim() || pickedCategory ? CATEGORY_LABELS[category] : null,
     COMPENSATION_TYPE_LABELS[compensationType],
     isNegotiable ? t('Negotiable rate') : t('Fixed price'),
-  ].join(' · ')
+    ...paymentMethods.map((m) => PAYMENT_LABELS[m]),
+    duration.trim(),
+  ].filter(Boolean).join(' · ')
+  const closeSheet = () => setSheet(null)
 
   return (
-    <RequireAuth title={t('Log in to post a gig')}>
-      <div className="flex min-h-0 flex-1 flex-col">
-      <form id="post-gig-form" onSubmit={onSubmit} noValidate className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="title">{t('What do you need done?')}</Label>
-            <div className="flex items-center gap-2">
-              {isPolishingVoiceText ? (
-                <span role="status" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-                  {t('Polishing text…')}
-                </span>
-              ) : voicePolishUnavailable ? (
-                <span role="status" className="text-[11px] text-muted-foreground">{t('Using cleaned text')}</span>
-              ) : null}
-              {rawVoiceDraft !== null ? (
-                <button
-                  type="button"
-                  className="text-[11px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                  onClick={revertToRawVoiceText}
-                >
-                  {t('Revert to raw voice text')}
-                </button>
-              ) : null}
-              <FeatureTutorialModal
-                tutorialId="post-gig"
-                title={t('Posting a Gig')}
-                description={t('A quick guide to creating and publishing your gig.')}
-                steps={POST_GIG_TUTORIAL_STEPS}
-              />
-            </div>
-          </div>
-          <Input
-            id="title"
-            value={title}
-            maxLength={200}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder={t('e.g. Linis ng bahay, dalawang kwarto')}
-            className="h-11 bg-card"
-            aria-invalid={showErrors && Boolean(errors.title)}
-            disabled={isFormDisabled}
-          />
-          {err('title')}
-          {speechRecognitionSupported ? (
-            <div className="flex items-center gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => openVoiceToGig(true)} disabled={isFormDisabled} className="min-h-10 border-[var(--accent-border)] bg-primary-soft font-bold text-[var(--accent-ink)]">
-                <Mic className="size-4" aria-hidden="true" />
-                {t('Say it instead')}
-              </Button>
-              <FeatureTutorialModal
-                tutorialId="voice-to-gig"
-                title={t('Voice-to-Gig')}
-                description={t('Create a gig with your voice.')}
-                steps={VOICE_TO_GIG_TUTORIAL_STEPS}
-                triggerLabel=""
-                triggerAriaLabel={t('How Voice-to-Gig works')}
-                triggerIcon={HelpCircle}
-                triggerClassName="h-10 w-10 rounded-lg p-0 text-muted-foreground hover:bg-muted hover:text-foreground"
-              />
-            </div>
+    <>
+      <BottomSheetModal isOpen bare onClose={requestClose} title={t('Post a gig')} keyboardInset={keyboardInset} className="h-[86dvh] max-h-[86dvh]">
+        <ComposerHeader onClose={requestClose} disabled={isFormDisabled}>
+          {user ? (
+            <Button type="submit" form="post-gig-form" variant="pill" aria-label={isFormDisabled ? undefined : t('Post gig')} className={cn('px-5', problem && 'opacity-50')} disabled={isFormDisabled}>
+              {isFormDisabled ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+              {isFormDisabled ? t('Posting…') : t('Post')}
+            </Button>
           ) : null}
-        </div>
-
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">{t('Gig photos')}</legend>
-          <p className="text-xs text-muted-foreground">
-            {t('Up to {0} photos. These help nearby helpers see what the gig involves.', MAX_IMAGES)}
-          </p>
-          <div ref={imagesScrollRef} className="grid grid-cols-3 gap-2 w-full" role="region" aria-label={t('Gig photos')}>
-            {images.map((img, i) => (
-              <div key={i} className="relative group aspect-square w-full rounded-xl overflow-hidden border border-border bg-secondary">
-                <img
-                  src={img.url}
-                  alt={t('Gig photo {0}', i + 1)}
-                  className="object-cover w-full h-full"
-                />
-                {i === 0 && (
-                  <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white">
-                    {t('Cover')}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => !isFormDisabled && removeImage(i)}
-                  aria-label={t('Remove photo {0}', i + 1)}
-                  className="absolute top-2 right-2 p-1.5 bg-black/60 rounded-full text-white hover:bg-black/80 transition-colors"
-                  disabled={isFormDisabled}
-                >
-                  <span className="sr-only">{t('Remove')}</span>
-                  <span aria-hidden="true">×</span>
-                </button>
-              </div>
-            ))}
-            {images.length < MAX_IMAGES && (
-              <div className="aspect-square w-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-secondary hover:border-primary/50 transition-colors cursor-pointer group">
-                <input
-                  id="images"
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="hidden"
-                  onChange={onPickImages}
-                  disabled={isFormDisabled}
-                />
-                <button
-                  type="button"
-                  onClick={() => !isFormDisabled && document.getElementById('images')?.click()}
-                  className="flex flex-col items-center justify-center w-full h-full"
-                  disabled={isFormDisabled}
-                >
-                  <Plus className="size-6 mb-1.5 text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors" aria-hidden="true" />
-                  <span className="text-xs text-muted-foreground group-hover:text-[var(--accent-ink)] transition-colors">
-                    {t('Add photos')}
-                  </span>
-                </button>
-              </div>
-            )}
-          </div>
-        </fieldset>
-
-        {images.length === 0 ? (
-          <CardColorPicker title={title} category={category} value={look} onChange={setLook} disabled={isFormDisabled} />
-        ) : null}
-
-        {title.trim() || categoryOpen ? (
-          <div className="space-y-2">
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>{t('Category')}: <strong className="text-foreground">{CATEGORY_LABELS[category]}</strong></span>
-              <button type="button" className={textLink} aria-label={t('Change category')} aria-expanded={categoryOpen} disabled={isFormDisabled} onClick={() => setCategoryOpen((open) => !open)}>
-                {categoryOpen ? t('Close') : t('Change')}
-              </button>
-            </p>
-            {categoryOpen ? (
-              <div className="grid grid-cols-2 gap-2">
-                {GIG_CATEGORIES.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    aria-pressed={category === c}
-                    onClick={() => pickCategory(c)}
-                    className={cn(chip, 'text-left', category === c ? chipOn : chipOff)}
-                    disabled={isFormDisabled}
-                  >
-                    {CATEGORY_LABELS[c]}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-
-        <div className="space-y-2">
-          <p className="text-sm font-medium" aria-hidden="true">{t('How much will you pay?')}</p>
-          <Label htmlFor="amount" className="sr-only">
-            {t('Amount in pesos (required)')}
-          </Label>
-          <div className="relative">
-            <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg font-bold text-muted-foreground">
-              ₱
-            </span>
-            <Input
-                            id="amount"
-              inputMode="numeric"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder={compensationType === 'HOURLY' ? '150' : '500'}
-              className={cn(
-                'h-12 bg-card pr-16 pl-8 text-lg font-bold',
-                showErrors && errors.amount && 'border-destructive focus-visible:ring-destructive/40',
-              )}
-              aria-invalid={showErrors && Boolean(errors.amount)}
-              disabled={isFormDisabled}
-            />
-            <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted-foreground">
-              {compensationType === 'HOURLY' ? '/ hour' : t('total')}
-            </span>
-          </div>
-          {err('amount') ??
-            (amount === '' ? (
-              <p className="text-xs text-muted-foreground">{t('Required · minimum ₱{0}', minGigAmount)}</p>
-            ) : null)}
-        </div>
-
-        <fieldset className="space-y-3">
-          <legend className="sr-only">{VENUE_COPY.gig.title}</legend>
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-medium" aria-hidden="true">{VENUE_COPY.gig.title}</p>
-            {needsPlace ? null : (
-              <button type="button" className={textLink} aria-label={t('Change place')} aria-expanded={showPlace} disabled={isFormDisabled} onClick={() => setPlaceOpen((open) => !open)}>
-                {showPlace ? t('Done') : t('Change')}
-              </button>
-            )}
-          </div>
-          {showPlace ? (
-            <>
-              <div id="post-venue" tabIndex={-1} className="space-y-2 outline-none">
-                <VenuePinField
-                  hideTitle
-                  key={`${venueKey}-${homePin ? 'home' : ''}`}
-                  kind="gig"
-                  allowBlank
-                  homePin={homePin}
-                  value={venue}
-                  onChange={(pin) => {
-                    setVenuePick({ pin })
-                    setPlaceOpen(true)
-                  }}
-                  saveAsHome={saveAsHome}
-                  onSaveAsHomeChange={setSaveAsHome}
-                />
-                {err('venue')}
-              </div>
-              <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} disabled={isFormDisabled} />
-            </>
-          ) : (
-            <p className="flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm">
-              <MapPin className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
-              <span className="min-w-0 break-words">
-                {[venue === null ? t('No fixed place') : isHome ? t('Your home pin') : t('Pinned place'), landmark.trim()].filter(Boolean).join(' · ')}
-              </span>
-            </p>
-          )}
-        </fieldset>
-
-        <fieldset id="post-schedule" tabIndex={-1} className="space-y-2">
-          <legend className="text-sm font-medium">{t('When?')}</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {(['URGENT', 'SCHEDULED', 'FLEXIBLE'] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={timing === t}
-                onClick={() => !isFormDisabled && setTiming(t)}
-                className={cn(chip, 'px-2 text-xs', timing === t ? chipOn : chipOff)}
-                disabled={isFormDisabled}
-              >
-                {TIMING_LABELS[t]}
-              </button>
-            ))}
-          </div>
-          {timing === 'SCHEDULED' ? (
-            <ScheduledDateTime
-              value={scheduledAt}
-              onChange={setScheduledAt}
-              disabled={isFormDisabled}
-              aria-invalid={showErrors && Boolean(errors.schedule || errors.pastDate)}
-              error={(showErrors && (errors.schedule || errors.pastDate)) || undefined}
-            />
-          ) : null}
-        </fieldset>
-
-        <div className="rounded-2xl border border-border p-3.5">
-          <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)} className="flex min-h-10 w-full items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-            {moreOpen ? <Minus className="size-5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" /> : <Plus className="size-5 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />}
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold">{t('Add more details')}</span>
-              <span className="block text-xs text-muted-foreground">{moreSummary}</span>
-            </span>
-          </button>
-          {moreOpen ? (
-            <div className="mt-4 space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="description">{t('Details')}</Label>
-                <Textarea
-                  id="description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder={t('Ano ang kailangan, gaano kalaki, may kailangan bang dalhin?')}
-                  rows={4}
-                  maxLength={2000}
-                  className="bg-card"
-                  disabled={isFormDisabled}
-                />
-              </div>
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">{t('Pay type')}</legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['FIXED', 'HOURLY'] as const).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      aria-pressed={compensationType === t}
-                      onClick={() => !isFormDisabled && setCompensationType(t)}
-                      className={cn(chip, compensationType === t ? chipOn : chipOff)}
-                      disabled={isFormDisabled}
-                    >
-                      {COMPENSATION_TYPE_LABELS[t]}
-                    </button>
-                  ))}
+        </ComposerHeader>
+        <RequireAuth title={t('Log in to post a gig')}>
+          {user ? (
+            <form id="post-gig-form" onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
+              <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto pt-3 pb-3">
+                <div className="flex items-center gap-3 px-4">
+                  <UserAvatar user={user} className="size-11.5" />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <p className="truncate font-bold">{user.fullName}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <ComposerChip icon={MapPin} name={t('Change place')} label={placeLabel} bad={showErrors && Boolean(errors.venue)} disabled={isFormDisabled} onClick={() => setSheet('place')} />
+                      <ComposerChip icon={Clock} name={t('When?')} label={timeLabel} bad={showErrors && Boolean(errors.schedule || errors.pastDate)} disabled={isFormDisabled} onClick={() => setSheet('time')} />
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between gap-3 pt-1">
-                  <span id="post-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
-                  <ToggleSwitch
-                    aria-labelledby="post-negotiable-label"
-                    checked={isNegotiable}
-                    onChange={setIsNegotiable}
+
+                <GigWords value={title} onChange={setTitle} look={look} category={category} plain={hasPhotos} invalid={showErrors && Boolean(errors.title)} disabled={isFormDisabled} onDone={() => document.getElementById('amount')?.focus()} />
+                <div className="px-4 empty:hidden">{err('title')}</div>
+                {hasPhotos ? (
+                  <ComposerPhotos urls={images.map((img) => img.url)} onRemove={removeImage} disabled={isFormDisabled} />
+                ) : (
+                  <LookStrip value={look} category={category} onChange={setLook} disabled={isFormDisabled} />
+                )}
+
+                {isPolishingVoiceText || voicePolishUnavailable || rawVoiceDraft ? (
+                  <div className="flex flex-wrap items-center gap-3 px-4 text-xs text-muted-foreground">
+                    {isPolishingVoiceText ? (
+                      <span role="status" className="inline-flex items-center gap-1">
+                        <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                        {t('Polishing text…')}
+                      </span>
+                    ) : voicePolishUnavailable ? (
+                      <span role="status">{t('Using cleaned text')}</span>
+                    ) : null}
+                    {rawVoiceDraft ? (
+                      <button type="button" disabled={isFormDisabled} className="min-h-8 font-medium underline underline-offset-2 hover:text-foreground" onClick={revertToRawVoiceText}>
+                        {t('Revert to raw voice text')}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                <button type="button" aria-label={`${t('Add more details')}. ${moreSummary}`} disabled={isFormDisabled} onClick={() => setSheet('more')} className="flex min-h-11 w-full items-center gap-2 px-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                  <span className="min-w-0 flex-1">
+                    {description.trim() ? <span className="line-clamp-2 text-sm">{description.trim()}</span> : null}
+                    <span className="block text-xs text-muted-foreground">{moreSummary}</span>
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </button>
+                <p className="text-center text-xs text-muted-foreground">{t('Free to post. You choose who to hire.')}</p>
+              </div>
+
+              <PriceBox value={amount} onChange={setAmount} min={minGigAmount} state={price} hourly={compensationType === 'HOURLY'} error={showErrors && price !== 'ok'} disabled={isFormDisabled} />
+              {/* Hidden while the phone keyboard is open, so the words and the price both fit. */}
+              {keyboardInset ? null : (
+                <div className="flex shrink-0 border-t border-border px-1.5 pt-0.5 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+                  <input
+                    id="images"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={onPickImages}
                     disabled={isFormDisabled}
                   />
+                  <ComposerTool icon={Images} tint="text-success-ink" label={t('Photo')} disabled={isFormDisabled || images.length >= MAX_IMAGES} onClick={() => document.getElementById('images')?.click()} />
+                  {speechRecognitionSupported ? <ComposerTool icon={Mic} tint="text-[var(--accent-ink)]" label={t('Say it')} disabled={isFormDisabled} onClick={() => openVoiceToGig(true)} /> : null}
+                  <ComposerTool icon={Ellipsis} tint="text-muted-foreground" label={t('More')} disabled={isFormDisabled} onClick={() => setSheet('more')} />
                 </div>
-                <div className="text-[11px] text-muted-foreground">
-                  <span className="inline-flex items-center gap-1"><RefreshCw className="size-3.5" aria-hidden="true" />{t('Open to counter-offers from Gigsters')}</span>
-                </div>
-              </fieldset>
-              <fieldset id="post-payment" tabIndex={-1} className="space-y-2">
-                <legend className="text-sm font-medium">{t('Payment method')}</legend>
-                <div className="grid grid-cols-3 gap-2">
-                  {PAYMENT_METHODS.map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      aria-pressed={paymentMethods.includes(m)}
-                      onClick={() => !isFormDisabled && togglePayment(m)}
-                      className={cn(chip, paymentMethods.includes(m) ? chipOn : chipOff)}
-                      disabled={isFormDisabled}
-                    >
-                      {PAYMENT_LABELS[m]}
-                    </button>
-                  ))}
-                </div>
-                {err('payment')}
-              </fieldset>
-              <div className="space-y-1.5">
-                <Label htmlFor="duration">
-                  {t('Estimated duration (optional)')}
-                </Label>
-                <Input
-                  id="duration"
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  placeholder={t('e.g. 2-3 hours')}
-                  className="h-11 bg-card"
-                  disabled={isFormDisabled}
-                />
-              </div>
-            </div>
+              )}
+            </form>
+          ) : null}
+        </RequireAuth>
+      </BottomSheetModal>
+
+      <ComposerSheet open={sheet === 'place'} title={t('Location')} onClose={closeSheet}>
+        {err('venue')}
+        <VenuePinField hideTitle kind="gig" allowBlank homePin={homePin} value={venue} onChange={(pin) => setVenuePick({ pin })} saveAsHome={saveAsHome} onSaveAsHomeChange={setSaveAsHome} />
+        <LandmarkInput id="landmark" label={t('Landmark')} value={landmark} onChange={setLandmark} />
+      </ComposerSheet>
+
+      <ComposerSheet open={sheet === 'time'} title={t('When?')} onClose={closeSheet}>
+        <div className="grid grid-cols-3 gap-2">
+          {(['URGENT', 'SCHEDULED', 'FLEXIBLE'] as const).map((when) => (
+            <button key={when} type="button" aria-pressed={timing === when} onClick={() => setTiming(when)} className={cn(chip, 'px-2 text-xs', timing === when ? chipOn : chipOff)}>
+              {TIMING_LABELS[when]}
+            </button>
+          ))}
+        </div>
+        {timing === 'SCHEDULED' ? (
+          <ScheduledDateTime
+            value={scheduledAt}
+            onChange={setScheduledAt}
+            aria-invalid={showErrors && Boolean(errors.schedule || errors.pastDate)}
+            error={(showErrors && (errors.schedule || errors.pastDate)) || undefined}
+          />
+        ) : null}
+      </ComposerSheet>
+
+      <ComposerSheet open={sheet === 'more'} title={t('Add more details')} onClose={closeSheet}>
+        <div className="space-y-1.5">
+          <Label htmlFor="description">{t('Details')}</Label>
+          <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('Ano ang kailangan, gaano kalaki, may kailangan bang dalhin?')} rows={4} maxLength={2000} className="bg-card" />
+        </div>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">{t('Category')}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {GIG_CATEGORIES.map((c) => (
+              <button key={c} type="button" aria-pressed={category === c} onClick={() => setPickedCategory(c)} className={cn(chip, 'text-left', category === c ? chipOn : chipOff)}>
+                {CATEGORY_LABELS[c]}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">{t('Pay type')}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(['FIXED', 'HOURLY'] as const).map((type) => (
+              <button
+                key={type}
+                type="button"
+                aria-pressed={compensationType === type}
+                onClick={() => !isFormDisabled && setCompensationType(type)}
+                className={cn(chip, compensationType === type ? chipOn : chipOff)}
+                disabled={isFormDisabled}
+              >
+                {COMPENSATION_TYPE_LABELS[type]}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <span id="post-negotiable-label" className="text-sm font-medium">{t('Negotiable rate')}</span>
+            <ToggleSwitch
+              aria-labelledby="post-negotiable-label"
+              checked={isNegotiable}
+              onChange={setIsNegotiable}
+              disabled={isFormDisabled}
+            />
+          </div>
+          <div className="text-[11px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1"><RefreshCw className="size-3.5" aria-hidden="true" />{t('Open to counter-offers from Gigsters')}</span>
+          </div>
+        </fieldset>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">{t('Payment method')}</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {PAYMENT_METHODS.map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={paymentMethods.includes(m)}
+                onClick={() => !isFormDisabled && togglePayment(m)}
+                className={cn(chip, paymentMethods.includes(m) ? chipOn : chipOff)}
+                disabled={isFormDisabled}
+              >
+                {PAYMENT_LABELS[m]}
+              </button>
+            ))}
+          </div>
+          {err('payment')}
+        </fieldset>
+        <div className="space-y-1.5">
+          <Label htmlFor="duration">
+            {t('Estimated duration (optional)')}
+          </Label>
+          <Input
+            id="duration"
+            value={duration}
+            onChange={(e) => setDuration(e.target.value)}
+            placeholder={t('e.g. 2-3 hours')}
+            className="h-11 bg-card"
+            disabled={isFormDisabled}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <FeatureTutorialModal tutorialId="post-gig" title={t('Posting a Gig')} description={t('A quick guide to creating and publishing your gig.')} steps={POST_GIG_TUTORIAL_STEPS} />
+          {speechRecognitionSupported ? (
+            <FeatureTutorialModal tutorialId="voice-to-gig" title={t('Voice-to-Gig')} description={t('Create a gig with your voice.')} steps={VOICE_TO_GIG_TUTORIAL_STEPS} triggerLabel={t('How Voice-to-Gig works')} triggerIcon={HelpCircle} />
           ) : null}
         </div>
-        <p className="text-center text-xs text-muted-foreground">{t('Free to post. You choose who to hire.')}</p>
-      </form>
+      </ComposerSheet>
 
-      <div className="shrink-0 border-t border-border bg-background/95 px-4 py-3 backdrop-blur">
-        <Button type="submit" form="post-gig-form" className="h-12 w-full text-base font-bold" disabled={isFormDisabled}>
-          {isFormDisabled ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-          {isFormDisabled ? t('Posting…') : t('Post gig')}
-        </Button>
-      </div>
+      <ConfirmDialog open={askDiscard} onOpenChange={setAskDiscard} title={t('Discard this gig?')} description={t('What you typed and added will be removed.')} confirmLabel={t('Discard')} cancelLabel={t('Keep editing')} intent="destructive" onConfirm={closeModal} />
       {phoneGate}
-      </div>
-    </RequireAuth>
+    </>
   )
 }

@@ -119,17 +119,11 @@ function VoiceToGigModal() {
 function PostJobModal() {
   const { isOpen, close } = usePostJobModal()
 
+  if (!isOpen) return null
   return (
-    <BottomSheetModal
-      isOpen={isOpen}
-      onClose={close}
-      title={t('Post a gig')}
-      className="h-[86dvh] max-h-[86dvh]"
-    >
-      <Suspense fallback={<PageLoading />}>
-        <PostJobModalContent />
-      </Suspense>
-    </BottomSheetModal>
+    <Suspense fallback={<BottomSheetModal isOpen onClose={close} title={t('Post a gig')} className="h-[86dvh] max-h-[86dvh]"><PageLoading /></BottomSheetModal>}>
+      <PostJobModalContent />
+    </Suspense>
   )
 }
 
