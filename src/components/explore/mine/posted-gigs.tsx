@@ -1,4 +1,6 @@
 import { t } from '@/lib/t'
+import { GigCover } from '@/components/gig-media'
+import { gigCover } from '@/lib/card-color'
 import { gigPlace } from '@/lib/geo'
 import { CodeButton } from '@/components/arrival-code'
 import { awaitingArrival, cancelGigNote, declinedLine, isDirectBooking, isServiceBooking, noShowRefundNote } from '@/lib/service-booking'
@@ -195,6 +197,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   const visibleApps = applications
     .filter((a) => a.status !== 'REJECTED' && a.status !== 'CANCELLED' && (!inProgress || a.status === 'ACCEPTED'))
     .sort((a, b) => applicantRank(a) - applicantRank(b) || b.createdAt.localeCompare(a.createdAt))
+  const cover = gigCover(job).kind
   const panelId = `applicants-${job.id}`
   const refreshAll = useRefreshAll()
   const canCancel = job.status === 'OPEN' || job.status === 'IN_PROGRESS'
@@ -264,24 +267,10 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
 
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="flex flex-col gap-2 p-4">
-        <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-2 px-4 py-3">
+        <div className="flex items-center gap-3">
           <JobStatusBadge status={job.status} />
-          <span className="text-xs text-muted-foreground">{timeAgo(job.createdAt)}</span>
-        </div>
-        {job.status === 'CANCELLED' && (
-          <p className="text-xs text-muted-foreground">
-            {declinedLine(job) ?? (job.gigCoinRefunded
-              ? t('1 GigCoin refunded to your balance.')
-              : job.reportId
-                ? t('Reported · appeal window {0}', reportWindowOpen ? t('open') : t('closed'))
-                : '')}
-          </p>
-        )}
-        <div className="flex items-center gap-2">
-          <Link to={`/jobs/${job.id}`} className="font-bold leading-snug hover:text-[var(--accent-ink)]">
-            {job.title}
-          </Link>
+          <span className="ml-auto text-xs text-muted-foreground">{timeAgo(job.createdAt)}</span>
           {job.status === 'OPEN' && (
             <Link
               to={`/jobs/${job.id}/edit`}
@@ -292,8 +281,27 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
             </Link>
           )}
         </div>
+        {job.status === 'CANCELLED' && (
+          <p className="text-xs text-muted-foreground">
+            {declinedLine(job) ?? (job.gigCoinRefunded
+              ? t('1 GigCoin refunded to your balance.')
+              : job.reportId
+                ? t('Reported · appeal window {0}', reportWindowOpen ? t('open') : t('closed'))
+                : '')}
+          </p>
+        )}
+      </div>
+
+      {/* The same picture or color other people see in the feed. */}
+      <Link to={`/jobs/${job.id}`} className="block outline-none hover:text-[var(--accent-ink)] focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50">
+        <GigCover job={job} />
+        {cover === 'color' ? null : (
+          <h3 className={cn('px-4 text-lg leading-snug font-bold [overflow-wrap:anywhere]', cover === 'photos' && 'pt-3')}>{job.title}</h3>
+        )}
+      </Link>
+      <div className={cn('px-4 pb-3.5', cover === 'color' ? 'pt-3' : 'pt-1.5')}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="font-bold text-success-ink">{formatPay(job.amount, job.compensationType)}</span>
+          <span className="text-xl leading-tight font-extrabold tracking-tight text-success-ink">{formatPay(job.amount, job.compensationType)}</span>
           {job.isNegotiable && <NegotiableBadge />}
           <span className="inline-flex items-center gap-1">
             <MapPin className="size-3" aria-hidden="true" />
