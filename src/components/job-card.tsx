@@ -44,7 +44,7 @@ export function JobCard({ job, apply = null, onApply }: { job: JobPostDTO; apply
             <p className="min-w-0 truncate text-xs font-medium text-muted-foreground">
               {job.sourceType === 'MERCHANT' ? t('Merchant order') : job.sourceType === 'SERVICE' ? t('Service booking') : CATEGORY_LABELS[job.category]}
             </p>
-            <UrgencyBadge timing={job.timing} className="shrink-0" />
+            <UrgencyBadge timing={job.timing} scheduledAt={job.scheduledAt} className="shrink-0" />
           </div>
           {onColor ? null : (
             <h3 className="line-clamp-2 text-pretty text-lg leading-snug font-bold text-foreground [overflow-wrap:anywhere] group-hover:text-[var(--accent-ink)]">

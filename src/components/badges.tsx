@@ -1,12 +1,13 @@
 import { t } from '@/lib/t'
 import { BadgeCheck, CalendarClock, Clock, RefreshCw, Zap, ShieldCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { APPLICATION_STATUS_LABELS, JOB_STATUS_LABELS, PAYMENT_LABELS } from '@/lib/format'
+import { APPLICATION_STATUS_LABELS, JOB_STATUS_LABELS, PAYMENT_LABELS, formatSchedule } from '@/lib/format'
 import type { ApplicationStatus, JobStatus, JobTiming, PaymentMethod } from '@/types'
 
 const pill = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold leading-4'
 
-export function UrgencyBadge({ timing, className }: { timing: JobTiming; className?: string }) {
+/** With `scheduledAt`, a scheduled gig shows its date and time. Leave it out where the date is already next to the badge. */
+export function UrgencyBadge({ timing, scheduledAt, className }: { timing: JobTiming; scheduledAt?: string | null; className?: string }) {
   if (timing === 'URGENT') {
     return (
       <span className={cn(pill, 'bg-primary text-primary-foreground', className)}>
@@ -19,7 +20,7 @@ export function UrgencyBadge({ timing, className }: { timing: JobTiming; classNa
     return (
       <span className={cn(pill, 'bg-secondary text-foreground', className)}>
         <CalendarClock className="size-3" aria-hidden="true" />
-        {t('Scheduled')}
+        {scheduledAt ? formatSchedule({ timing, scheduledAt }) : t('Scheduled')}
       </span>
     )
   }
