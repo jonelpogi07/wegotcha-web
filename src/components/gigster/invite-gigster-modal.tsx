@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 import { toast } from 'sonner'
 import { UrgencyBadge } from '@/components/badges'
+import { BrandLoader } from '@/components/brand-loader'
 import { Button } from '@/components/ui/button'
 import { usePostJobModal } from '@/context/PostJobModalContext'
 import { useMyJobs, useRefreshAll } from '@/hooks/use-api'
@@ -19,7 +20,7 @@ export function InviteGigsterModal({ gigster, onClose }: { gigster: NearbyGigste
   const refreshAll = useRefreshAll()
   const [invitingGigId, setInvitingGigId] = useState<number | null>(null)
   const [appsByGig, setAppsByGig] = useState<Record<number, ApplicationDTO[]>>({})
-  const { data: myJobsData } = useMyJobs()
+  const { data: myJobsData, isLoading } = useMyJobs()
   // Past-due scheduled gigs can't be done any more, so nobody should be invited to them.
   // A direct booking already belongs to one gigster, so it is not a gig to invite others to.
   const openGigs = useMemo(() => myJobsData?.content.filter((j) =>
@@ -79,7 +80,7 @@ export function InviteGigsterModal({ gigster, onClose }: { gigster: NearbyGigste
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
-        {openGigs.length === 0 ? (
+        {isLoading ? <BrandLoader /> : openGigs.length === 0 ? (
           <div className="mt-4 flex flex-col items-center gap-3 text-center text-sm text-muted-foreground">
             <p>{t('You don\'t have any open gigs to invite this gigster to.')}</p>
             <Button

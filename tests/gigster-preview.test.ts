@@ -58,4 +58,6 @@ test('a gigster has a page with a link, and people can share it', () => {
   assert.match(read('src/pages/gigster-page.tsx'), /<GigsterDetailSheet page[\s\S]*<InviteGigsterModal/)
   assert.match(read('src/pages/explore-page.tsx'), /<InviteGigsterModal/)
   assert.match(read('src/pages/profile-section-page.tsx'), /<ShareMyCard/)
+  // Never "no open gigs" while they are still loading.
+  assert.match(read('src/components/gigster/invite-gigster-modal.tsx'), /isLoading \? <BrandLoader/)
 })
