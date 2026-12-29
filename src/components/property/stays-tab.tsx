@@ -213,11 +213,11 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
             {action.label}
           </Button>
         ))}
-        {ownerView
-          ? <EnterCodeDialog kind="STAY" id={stay.id} open={codeOpen} onClose={() => setCodeOpen(false)} />
-          : <ShowCodeDialog kind="STAY" id={stay.id} open={codeOpen} onClose={() => setCodeOpen(false)} />}
       </div>
       ) : null}
+      {ownerView
+        ? <EnterCodeDialog kind="STAY" id={stay.id} open={codeOpen} onClose={() => setCodeOpen(false)} />
+        : <ShowCodeDialog kind="STAY" id={stay.id} open={codeOpen} onClose={() => setCodeOpen(false)} />}
     </article>
   )
 }

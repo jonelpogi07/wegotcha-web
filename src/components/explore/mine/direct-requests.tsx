@@ -99,11 +99,11 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
               ) : null}
               {answering ? (
                 <div className="grid grid-cols-2 gap-2">
-                  <Button variant="destructive" onClick={() => void respond(application, false)} disabled={responding?.id === application.id}>
+                  <Button variant="destructive" className="h-11" onClick={() => void respond(application, false)} disabled={responding?.id === application.id}>
                     {responding?.id === application.id && !responding.accept ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X aria-hidden="true" />}
                     {t('Decline')}
                   </Button>
-                  <Button onClick={() => void respond(application, true)} disabled={responding?.id === application.id}>
+                  <Button className="h-11" onClick={() => void respond(application, true)} disabled={responding?.id === application.id}>
                     {responding?.id === application.id && responding.accept ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}
                     {t('Accept')}
                   </Button>
@@ -111,7 +111,7 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
               ) : null}
               {noPin ? <WorkDirections job={job} /> : null}
               {enterCode ? <CodeButton side="enter" kind="GIG" id={job.id} /> : null}
-              {canComplete ? <Button disabled={completing} onClick={() => void complete(job.id)}>{t('Mark as completed')}</Button> : null}
+              {canComplete ? <Button className="h-11" disabled={completing} onClick={() => void complete(job.id)}>{t('Mark as completed')}</Button> : null}
               </div>
               ) : null}
             </article>
