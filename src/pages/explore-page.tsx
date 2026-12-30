@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { startTransition, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent as ReactTouchEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { ArrowUpDown, Search, SearchX, X, Briefcase, Users, Store, Wrench, Mic, HelpCircle, Package, BedDouble, Home, Zap } from 'lucide-react'
+import { ArrowUpDown, Search, SearchX, X, Briefcase, Users, Store, Wrench, Mic, HelpCircle, Package, BedDouble, Home, Zap, Bookmark } from 'lucide-react'
 import { OrdersPaymentChips, OrdersTab } from '@/components/rider/orders-tab'
 import { CategoryPills, FilterButton, type FeedFilters } from '@/components/explore/explore-controls'
 import { BrandLogo } from '@/components/brand-logo'
@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useJobSearch, useNearbyGigsters, useRefreshFeeds, useBrowseRevalidate, useMerchants, useServiceProviders, useProperties } from '@/hooks/use-api'
 import { CATEGORY_LABELS, MERCHANT_CATEGORIES, MERCHANT_CATEGORY_LABELS, SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS, PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { NearestChip, ToggleChip } from '@/components/location/nearest-chip'
+import { NearestChip, SavedChip, ToggleChip } from '@/components/location/nearest-chip'
 import { toggleUrgent, urgentOnly } from '@/lib/urgent'
 import { AreaCard } from '@/components/explore/area-card'
 import { areaCard, countLabel, isNear, nothingChosen } from '@/lib/area'
@@ -57,7 +57,8 @@ import { ExplorePillToggle } from '@/components/explore/explore-pill-toggle'
 import { ExploreMineView } from '@/components/explore/mine/explore-mine-view'
 import { canCollapseHeader, dragTranslation, NEAR_TOP, nextCollapse, pageOffset, swipeTarget, type CollapseState } from '@/lib/header-collapse'
 import { countOffersAwaitingMe, hasPills, parsePill, PILL_ORDER, type ExplorePill } from '@/lib/explore-pills'
-import { useMyApplications, useMyIdCheck, useMyMerchant, useMyPartnerRider, useMyProperties, useMyServiceProvider, useMyStays } from '@/hooks/use-api'
+import { useFavorites, useMyApplications, useMyIdCheck, useMyMerchant, useMyPartnerRider, useMyProperties, useMyServiceProvider, useMyStays } from '@/hooks/use-api'
+import { onlySaved } from '@/lib/saved'
 import { stayAwaitingMe } from '@/lib/stay-negotiation'
 import {
   DEFAULT_PROPERTY_FILTERS,
@@ -230,6 +231,17 @@ function CatalogCategoryPills<Category extends string>({
   )
 }
 
+/** The empty list under the Saved filter, whatever else is chosen. */
+function NothingSaved() {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
+      <Bookmark className="size-8 text-muted-foreground" aria-hidden="true" />
+      <p className="font-semibold">{t('Nothing saved here')}</p>
+      <p className="text-sm text-muted-foreground">{t('Tap the bookmark on a card to save it. Tap Saved again to see everything.')}</p>
+    </div>
+  )
+}
+
 export function ExplorePage() {
   const { user, isAuthenticated } = useAuth()
   const { data: systemSettings } = useSystemSettings()
@@ -395,6 +407,10 @@ export function ExplorePage() {
   // Shared by the lists that have no sort of their own (Gigs, Stores, Services).
   const [nearestOn, setNearestOn] = useState(false)
   const nearest = nearestOn && home != null
+  // One switch per tab: Saved left on in one tab must not empty the next.
+  const [savedTabs, setSavedTabs] = useState<Partial<Record<ExploreTab, boolean>>>({})
+  const savedOn = (id: ExploreTab) => Boolean(user && savedTabs[id])
+  const { data: favorites } = useFavorites()
   const gigsterSorts = GIGSTER_SORT_OPTIONS.filter((o) => o.value !== 'nearest' || home)
   const [gigMaxKm, setGigKm] = useState<number | null>(null)
   const [gigsterMaxKm, setGigsterKm] = useState<number | null>(null)
@@ -561,9 +577,10 @@ export function ExplorePage() {
     ...filters,
     maxKm: gigKm ?? undefined,
     sort: nearest ? 'nearest' : undefined,
+    saved: savedOn('gigs') || undefined,
   } : null
   const jobCandidateParams = jobSearchParams && gigsQuery ? { ...jobSearchParams, q: '' } : null
-  const jobFallbackParams = isLive('gigs') && gigsQuery ? { q: '', size: 50 } : null
+  const jobFallbackParams = isLive('gigs') && gigsQuery ? { q: '', size: 50, saved: savedOn('gigs') || undefined } : null
   const { data, isLoading: jobSearchLoading, isValidating: jobsValidating, error: jobSearchError } = useJobSearch(jobSearchParams, { keepPreviousData: false })
   const {
     data: jobCandidateData,
@@ -583,7 +600,7 @@ export function ExplorePage() {
   useEffect(() => {
     setMoreGigs([])
     setMoreGigsPages(0)
-  }, [gigsQuery, category, JSON.stringify(filters), gigKm, nearest])
+  }, [gigsQuery, category, JSON.stringify(filters), gigKm, nearest, savedTabs.gigs])
   const jobTotalPages = data?.totalPages ?? 1
   const hasMoreGigs = Boolean(jobSearchParams) && moreGigsPages + 1 < jobTotalPages
   async function loadMoreGigs() {
@@ -624,11 +641,12 @@ export function ExplorePage() {
       q: storesQuery,
       categories: merchantCategory,
       size: 50,
+      saved: savedOn('merchant') || undefined,
     } : null
   const merchantCandidateParams = merchantSearchParams && storesQuery
     ? { ...merchantSearchParams, q: '' }
     : null
-  const merchantFallbackParams = isLive('merchant') && storesQuery ? { q: '', size: 50 } : null
+  const merchantFallbackParams = isLive('merchant') && storesQuery ? { q: '', size: 50, saved: savedOn('merchant') || undefined } : null
   const {
     data: merchantData,
     isLoading: merchantSearchLoading,
@@ -650,11 +668,12 @@ export function ExplorePage() {
       q: servicesQuery,
       category: serviceCategory,
       size: 50,
+      saved: savedOn('services') || undefined,
     } : null
   const serviceCandidateParams = serviceSearchParams && servicesQuery
     ? { ...serviceSearchParams, q: '' }
     : null
-  const serviceFallbackParams = isLive('services') && servicesQuery ? { q: '', size: 50 } : null
+  const serviceFallbackParams = isLive('services') && servicesQuery ? { q: '', size: 50, saved: savedOn('services') || undefined } : null
   const {
     data: serviceData,
     isLoading: serviceSearchLoading,
@@ -679,6 +698,7 @@ export function ExplorePage() {
       checkOut: propertyFilters.checkOut || undefined,
       guests: propertyFilters.guests > 1 ? propertyFilters.guests : undefined,
       size: 50,
+      saved: savedOn('properties') || undefined,
     } : null
   const {
     data: propertyData,
@@ -695,7 +715,7 @@ export function ExplorePage() {
     (p) => [p.name, p.description, p.barangay, p.city],
   ), [propertyData?.content, propertyCandidateData?.content, staysQuery])
   const propertyResults = propertySearchResults.items
-  const nearProperties = applyPropertyFilters(propertyResults, propertyFilters).filter((p) => withinKm(pinKm(home, p), home ? propertyFilters.maxKm : null))
+  const nearProperties = applyPropertyFilters(onlySaved(propertyResults, savedOn('properties'), 'PROPERTY', favorites), propertyFilters).filter((p) => withinKm(pinKm(home, p), home ? propertyFilters.maxKm : null))
   const visibleProperties = propertyFilters.sort === 'NEAREST' ? nearestFirst(nearProperties, (p) => pinKm(home, p)) : nearProperties
   const propertiesNotice = visibleProperties.length > 0 ? getSearchNotice(propertySearchResults.mode, staysQuery, 'stays') : null
 
@@ -713,7 +733,7 @@ export function ExplorePage() {
     ],
     merchantFallbackData?.content ?? [],
   ), [merchantCandidateData?.content, merchantData?.content, merchantFallbackData?.content, storesQuery])
-  const nearStores = merchantSearchResults.items.filter((m) => withinKm(pinKm(home, m), merchantKm))
+  const nearStores = onlySaved(merchantSearchResults.items, savedOn('merchant'), 'MERCHANT', favorites).filter((m) => withinKm(pinKm(home, m), merchantKm))
   // The server already sends the nearest stores first; a search ranks by match unless Nearest first is on.
   const merchants = nearest ? nearestFirst(nearStores, (m) => pinKm(home, m)) : nearStores
   const merchantsLoading = merchantSearchLoading || merchantCandidatesLoading ||
@@ -739,7 +759,7 @@ export function ExplorePage() {
     ],
     serviceFallbackData?.content ?? [],
   ), [servicesQuery, serviceCandidateData?.content, serviceData?.content, serviceFallbackData?.content])
-  const nearProviders = providerSearchResults.items.filter((p) => withinKm(p.distanceKm, serviceKm))
+  const nearProviders = onlySaved(providerSearchResults.items, savedOn('services'), 'SERVICE', favorites).filter((p) => withinKm(p.distanceKm, serviceKm))
   const providers = nearest ? nearestFirst(nearProviders, (p) => p.distanceKm) : nearProviders
   const servicesLoading = serviceSearchLoading || serviceCandidatesLoading ||
     (Boolean(servicesQuery) && !['exact', 'closest'].includes(providerSearchResults.mode) && serviceFallbackLoading)
@@ -763,7 +783,7 @@ export function ExplorePage() {
     ],
     jobFallbackData?.content ?? [],
   ), [data?.content, moreGigs, jobCandidateData?.content, jobFallbackData?.content, gigsQuery])
-  const nearGigs = jobSearchResults.items.filter((j) => withinKm(j.distanceKm, gigKm))
+  const nearGigs = onlySaved(jobSearchResults.items, savedOn('gigs'), 'GIG', favorites).filter((j) => withinKm(j.distanceKm, gigKm))
   const jobs = nearest ? nearestFirst(nearGigs, (j) => j.distanceKm) : nearGigs
   const gigsLoading = jobSearchLoading || jobCandidatesLoading ||
     (Boolean(gigsQuery) && !['exact', 'closest'].includes(jobSearchResults.mode) && jobFallbackLoading)
@@ -849,7 +869,8 @@ export function ExplorePage() {
     return (v / (v + MIN_RATINGS)) * g.ratingAverage + (MIN_RATINGS / (v + MIN_RATINGS)) * GLOBAL_MEAN_RATING
   }
 
-  const filteredGigsters = useMemo(() => gigsterSearchResults.items
+  const savedGigsters = savedOn('gigsters')
+  const filteredGigsters = useMemo(() => onlySaved(gigsterSearchResults.items, savedGigsters, 'GIGSTER', favorites)
     .filter((g) => withinKm(g.distanceKm, gigsterKm))
     .filter((g) => matchesGigsterFilters(g, filters))
     .sort((a, b) => {
@@ -883,16 +904,16 @@ export function ExplorePage() {
       const scoreA = bayesianRating(a) * 20 + Math.sqrt(a.completedGigs)
       const scoreB = bayesianRating(b) * 20 + Math.sqrt(b.completedGigs)
       return scoreB - scoreA
-    }), [gigsterSearchResults.items, gigsterKm, filters, gigstersQuery, gigsterSort, GLOBAL_MEAN_RATING])
+    }), [gigsterSearchResults.items, gigsterKm, filters, gigstersQuery, gigsterSort, GLOBAL_MEAN_RATING, savedGigsters, favorites])
 
   const cardFor = (plain: boolean, kms: (number | null | undefined)[]) => areaCard({ user: user?.role === 'ADMIN' ? null : user, hasHome: home != null, plain, kms })
-  const gigsCard = cardFor(nothingChosen([gigsQuery, category, gigKm, ...Object.values(filters)]), jobs.map((j) => j.distanceKm))
-  const gigstersCard = cardFor(nothingChosen([gigstersQuery, category, gigsterKm, ...Object.values(filters)]), filteredGigsters.map((g) => g.distanceKm))
+  const gigsCard = cardFor(nothingChosen([gigsQuery, category, gigKm, savedOn('gigs') || null, ...Object.values(filters)]), jobs.map((j) => j.distanceKm))
+  const gigstersCard = cardFor(nothingChosen([gigstersQuery, category, gigsterKm, savedGigsters || null, ...Object.values(filters)]), filteredGigsters.map((g) => g.distanceKm))
   const storeKms = merchants.map((m) => pinKm(home, m))
-  const storesCard = cardFor(nothingChosen([storesQuery, merchantCategory, merchantKm]), storeKms)
+  const storesCard = cardFor(nothingChosen([storesQuery, merchantCategory, merchantKm, savedOn('merchant') || null]), storeKms)
   const providerKms = providers.map((p) => p.distanceKm)
-  const servicesCard = cardFor(nothingChosen([servicesQuery, serviceCategory, serviceKm]), providerKms)
-  const staysCard = cardFor(!staysQuery && countActivePropertyFilters(propertyFilters) === 0, visibleProperties.map((p) => pinKm(home, p)))
+  const servicesCard = cardFor(nothingChosen([servicesQuery, serviceCategory, serviceKm, savedOn('services') || null]), providerKms)
+  const staysCard = cardFor(!staysQuery && !savedOn('properties') && countActivePropertyFilters(propertyFilters) === 0, visibleProperties.map((p) => pinKm(home, p)))
 
   const exploreTabs: { id: ExploreTab; label: string; Icon: typeof Briefcase }[] = ([
     { id: 'gigs', label: t('Gigs'), Icon: Briefcase },
@@ -1215,7 +1236,7 @@ export function ExplorePage() {
       deferredQueries[id], user, isAuthenticated, home?.lat, home?.lng, nearest, category, filters, gigKm, gigsterKm, merchantKm, serviceKm, gigsterSort,
       merchantCategory, serviceCategory, propertyFilters, myApplications, myIdCheck, data, moreGigsPages, loadingMoreGigs,
       jobSearchResults, gigsLoading, gigsError, gigsterSearchResults, gigstersLoading, gigstersError, merchantSearchResults, merchantsLoading,
-      merchantsError, providerSearchResults, servicesLoading, servicesError, propertySearchResults, propertiesLoading, propertiesError,
+      merchantsError, providerSearchResults, servicesLoading, servicesError, propertySearchResults, propertiesLoading, propertiesError, savedTabs, favorites,
     ]
     const kept = drawnFeedsRef.current.get(id)
     if (kept && kept.shows.every((value, i) => Object.is(value, shows[i]))) return kept.feed
@@ -1527,7 +1548,8 @@ export function ExplorePage() {
                   ? t('1 gig')
                   : t('{0} gigs', jobs.length)}
             </h2>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <SavedChip on={savedOn('gigs')} onChange={(on) => setSavedTabs((tabs) => ({ ...tabs, gigs: on }))} />
               <ToggleChip on={urgent} icon={Zap} label={t('Urgent')} onClick={() => setFilters((f) => ({ ...f, timing: toggleUrgent(f.timing) }))} />
               <NearestChip on={nearest} onChange={setNearestOn} />
             </div>
@@ -1549,6 +1571,7 @@ export function ExplorePage() {
               <JobCardSkeleton />
               <JobCardSkeleton />
             </>
+          ) : jobs.length === 0 && savedOn('gigs') ? (gigsError ? null : <NothingSaved />
           ) : jobs.length === 0 ? (
             gigsError || gigsCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
@@ -1580,14 +1603,15 @@ export function ExplorePage() {
       ) : id === 'gigsters' ? (
         <section aria-labelledby="gigsters-heading" className="flex flex-col gap-3 px-4 pt-4">
           {gigstersLoading || gigstersError ? null : <AreaCard card={gigstersCard} kind="gigsters" />}
-          <div className="flex min-w-0 items-center justify-between gap-3">
-            <h2 id="gigsters-heading" className="min-w-0 flex-1 truncate text-base font-extrabold">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="gigsters-heading" className="w-full text-base font-extrabold">
               {gigstersLoading
                 ? t('Finding gigsters...')
                 : filteredGigsters.length === 1
                 ? t('1 gigster')
                 : t('{0} gigsters', filteredGigsters.length)}
             </h2>
+            <SavedChip on={savedOn('gigsters')} onChange={(on) => setSavedTabs((tabs) => ({ ...tabs, gigsters: on }))} />
             <Select
               items={gigsterSorts}
               value={gigsterSort}
@@ -1617,6 +1641,7 @@ export function ExplorePage() {
           )}
           {gigstersLoading ? (
             <p className="py-6 text-center text-sm text-muted-foreground">{t('Looking for available gigsters…')}</p>
+          ) : filteredGigsters.length === 0 && savedGigsters ? (gigstersError ? null : <NothingSaved />
           ) : filteredGigsters.length === 0 ? (
             gigstersError || gigstersCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
@@ -1650,7 +1675,10 @@ export function ExplorePage() {
             <h2 id="merchant-heading" className="text-base font-extrabold">
               {merchantsLoading ? t('Finding stores...') : countLabel(merchants.length === 1 ? t('1 store') : t('{0} stores', merchants.length), storeKms)}
             </h2>
-            {storesQuery || !home ? <NearestChip on={nearest} onChange={setNearestOn} /> : null}
+            <div className="flex flex-wrap gap-2">
+              <SavedChip on={savedOn('merchant')} onChange={(on) => setSavedTabs((tabs) => ({ ...tabs, merchant: on }))} />
+              {storesQuery || !home ? <NearestChip on={nearest} onChange={setNearestOn} /> : null}
+            </div>
           </div>
           {merchantsNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
@@ -1667,6 +1695,7 @@ export function ExplorePage() {
               <MerchantCardSkeleton />
               <MerchantCardSkeleton />
             </>
+          ) : merchants.length === 0 && savedOn('merchant') ? (merchantsError ? null : <NothingSaved />
           ) : merchants.length === 0 ? (
             merchantsError || storesCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <Store className="size-8 text-muted-foreground" aria-hidden="true" />
@@ -1684,14 +1713,15 @@ export function ExplorePage() {
       ) : id === 'properties' ? (
         <section aria-labelledby="properties-heading" className="flex flex-col gap-3 px-4 pt-4">
           {propertiesLoading || propertiesError ? null : <AreaCard card={staysCard} kind="properties" />}
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="properties-heading" className="text-base font-extrabold">
               {propertiesLoading ? t('Finding stays...') : t('{0} place{1} to stay', visibleProperties.length, visibleProperties.length === 1 ? '' : 's')}
             </h2>
-            {!propertiesLoading && visibleProperties.length > 0 && propertyFilters.checkIn && propertyFilters.checkOut ? (
-              <span className="text-xs text-muted-foreground">{t('Rooms free for your dates')}</span>
-            ) : null}
+            <SavedChip on={savedOn('properties')} onChange={(on) => setSavedTabs((tabs) => ({ ...tabs, properties: on }))} />
           </div>
+          {!propertiesLoading && visibleProperties.length > 0 && propertyFilters.checkIn && propertyFilters.checkOut ? (
+            <p className="text-xs text-muted-foreground">{t('Rooms free for your dates')}</p>
+          ) : null}
           <PropertyActiveFilters filters={propertyFilters} onChange={setPropertyFilters} />
           {propertiesNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
@@ -1708,6 +1738,7 @@ export function ExplorePage() {
               <PropertyCardSkeleton />
               <PropertyCardSkeleton />
             </>
+          ) : visibleProperties.length === 0 && savedOn('properties') ? (propertiesError ? null : <NothingSaved />
           ) : visibleProperties.length === 0 ? (
             propertiesError || staysCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <BedDouble className="size-8 text-muted-foreground" aria-hidden="true" />
@@ -1734,7 +1765,10 @@ export function ExplorePage() {
             <h2 id="services-heading" className="text-base font-extrabold">
               {servicesLoading ? t('Finding providers...') : countLabel(providers.length === 1 ? t('1 service provider') : t('{0} service providers', providers.length), providerKms)}
             </h2>
-            {servicesQuery || !home ? <NearestChip on={nearest} onChange={setNearestOn} /> : null}
+            <div className="flex flex-wrap gap-2">
+              <SavedChip on={savedOn('services')} onChange={(on) => setSavedTabs((tabs) => ({ ...tabs, services: on }))} />
+              {servicesQuery || !home ? <NearestChip on={nearest} onChange={setNearestOn} /> : null}
+            </div>
           </div>
           {servicesNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
@@ -1752,6 +1786,7 @@ export function ExplorePage() {
               <ServiceCardSkeleton />
               <ServiceCardSkeleton />
             </>
+          ) : providers.length === 0 && savedOn('services') ? (servicesError ? null : <NothingSaved />
           ) : providers.length === 0 ? (
             servicesError || servicesCard === 'empty' ? null : <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-6 py-12 text-center">
               <Wrench className="size-8 text-muted-foreground" aria-hidden="true" />

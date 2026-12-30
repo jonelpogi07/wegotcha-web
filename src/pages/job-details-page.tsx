@@ -42,7 +42,7 @@ import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, livesIn, formatPay, formatSc
 import { gigPlace } from '@/lib/geo'
 import { WorkDirections } from '@/components/location/work-directions'
 import { RouteMap } from '@/components/location/route-map'
-import { ShareButton } from '@/components/listing-actions'
+import { SaveButton, ShareButton } from '@/components/listing-actions'
 import { awaitingArrival, bookingLine, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
 import { OfferNegotiationPanel, isNegotiating } from '@/components/offer-negotiation'
@@ -178,7 +178,7 @@ export function JobDetailsPage() {
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {job.status === 'OPEN' && !isBooking ? <ShareButton path={`/jobs/${job.id}`} name={job.title} /> : null}
+          {job.status === 'OPEN' && !isBooking ? <><SaveButton kind="GIG" id={job.id} name={job.title} ownerId={job.poster.id} /><ShareButton path={`/jobs/${job.id}`} name={job.title} /></> : null}
           <GigCoinBadge />
           {user && !isAdmin && !isOwner ? (
             <FeatureTutorialModal

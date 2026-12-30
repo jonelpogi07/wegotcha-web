@@ -1,12 +1,16 @@
 import { t } from '@/lib/t'
-import { useState } from 'react'
-import { Heart, Share2 } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
+import { useSWRConfig } from 'swr'
+import { Bookmark, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useFavorites } from '@/hooks/use-api'
-import type { BusinessKind } from '@/lib/staff'
+import { loginHref } from '@/components/require-auth'
+import { useAuth } from '@/lib/auth'
+import { isSaved, toggleSaved } from '@/lib/saved'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
+import type { SavedKind } from '@/types'
 
 /** The phone's own share list, or a copied link where the browser has none. */
 export async function shareLink(path: string, title: string, text?: string) {
@@ -30,28 +34,57 @@ export function ShareButton({ path, name }: { path: string; name: string }) {
   )
 }
 
-/** The heart on a store, service or stay page. Hidden until the saved list is known, so it never shows the wrong state. */
-export function SaveButton({ kind, id, name }: { kind: BusinessKind; id: number; name: string }) {
+/** Taps go out one at a time, so a quick save and remove reach the server in that order. */
+let lastTap: Promise<unknown> = Promise.resolve()
+
+/**
+ * The bookmark on a card or a page. Hidden on the viewer's own things, and until the saved list is known, so it never
+ * shows the wrong state. Works inside a card that is itself a link.
+ */
+export function SaveButton({ kind, id, name, ownerId, className }: { kind: SavedKind; id: number; name: string; ownerId?: number; className?: string }) {
+  const { user, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+  const { pathname, search } = useLocation()
+  const { mutate: refresh } = useSWRConfig()
   const { data, mutate } = useFavorites()
-  const [busy, setBusy] = useState(false)
-  if (!data) return null
-  const saved = data.some((f) => f.kind === kind && f.id === id)
+  if (isAuthenticated && (!data || user?.role === 'ADMIN' || user?.id === ownerId)) return null
+  const saved = isSaved(data, kind, id)
 
   async function toggle() {
-    setBusy(true)
+    if (!isAuthenticated) return void navigate(loginHref(pathname + search))
+    const request = lastTap.then(() => (saved ? api.favorites.remove(kind, id) : api.favorites.save(kind, id)))
+    lastTap = request.catch(() => {})
     try {
-      await (saved ? api.favorites.remove(kind, id) : api.favorites.save(kind, id))
-      await mutate()
+      await mutate(request.then(() => undefined), {
+        optimisticData: (_, shown) => toggleSaved(shown ?? [], kind, id, name),
+        populateCache: false,
+        rollbackOnError: true,
+      })
+      // Lists already loaded with the Saved filter are now out of date.
+      void refresh((key) => Array.isArray(key) && (key[1] as { saved?: boolean } | undefined)?.saved === true)
     } catch (cause) {
+      void mutate()
       toast.error(saved ? t('Could not remove it') : t('Could not save it'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
-    } finally {
-      setBusy(false)
     }
   }
 
   return (
-    <Button variant="ghost" className="size-11 p-0" disabled={busy} aria-pressed={saved} aria-label={saved ? t('Remove {0} from Saved places', name) : t('Save {0}', name)} onClick={() => void toggle()}>
-      <Heart className={cn('size-5', saved && 'fill-destructive text-destructive')} aria-hidden="true" />
+    <Button
+      type="button"
+      variant="ghost"
+      className={cn('size-11 p-0', className)}
+      aria-pressed={saved}
+      aria-label={saved ? t('Remove {0} from Saved', name) : t('Save {0}', name)}
+      onClick={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        void toggle()
+      }}
+    >
+      <Bookmark className={cn('size-5', saved && 'fill-[var(--accent-ink)] text-[var(--accent-ink)]')} aria-hidden="true" />
     </Button>
   )
 }
+
+/** Where the bookmark sits on a photo. */
+export const SAVE_ON_PHOTO = 'absolute top-2 right-2 bg-background/90 text-foreground shadow-card hover:bg-background dark:hover:bg-background'

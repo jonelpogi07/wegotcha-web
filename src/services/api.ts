@@ -372,7 +372,7 @@ const springBootApi: WegotchaApi = {
     remove: (id) => data(http.delete<void>(`/users/me/pins/${id}`)),
   },
   favorites: {
-    list: () => data(http.get<FavoriteDTO[]>('/favorites')),
+    list: () => data(http.get<FavoriteDTO[]>('/favorites', { params: { all: true } })),
     save: (kind, id) => data(http.put<void>(`/favorites/${kind}/${id}`)),
     remove: (kind, id) => data(http.delete<void>(`/favorites/${kind}/${id}`)),
   },

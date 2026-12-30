@@ -104,7 +104,7 @@ export function PropertyDetailPage() {
         action={
           <>
             <ShareButton path={`/properties/${property.id}`} name={property.name} />
-            <SaveButton kind="PROPERTY" id={property.id} name={property.name} />
+            <SaveButton kind="PROPERTY" id={property.id} name={property.name} ownerId={property.ownerId} />
           </>
         }
       />

@@ -244,15 +244,22 @@ export interface ScreeningUnlockResponse {
   screeningFee: number
 }
 
-/** A saved store, service or stay. */
+export type SavedKind = 'GIG' | 'GIGSTER' | 'MERCHANT' | 'SERVICE' | 'PROPERTY'
+
+/** Something a person saved to find again. */
 export interface FavoriteDTO {
-  kind: BusinessKind
+  kind: SavedKind
   id: number
   name: string
   image: string | null
-  area: string
+  /** Null for a gig: its place is a pin, not an address. */
+  area: string | null
   ratingAverage: number | null
   ratingCount: number | null
+  /** What a gig pays; null for the rest. */
+  amount: number | null
+  /** False for a gig that was taken or closed. */
+  open: boolean
 }
 
 /** Profile > Invites and promo codes. `on` is false while the admin has both amounts at 0. */
@@ -414,6 +421,8 @@ export interface PropertySearchParams {
   guests?: number
   page?: number
   size?: number
+  /** Only stays the viewer saved. */
+  saved?: boolean
 }
 
 export interface RoomTypeDTO {
@@ -946,6 +955,8 @@ export interface CatalogSearchParams {
   isAvailable?: boolean
   page?: number
   size?: number
+  /** Only places the viewer saved. */
+  saved?: boolean
 }
 
 export interface MerchantProfileRequest {
@@ -1101,6 +1112,8 @@ export interface JobSearchParams {
   sort?: string
   /** Only gigs within this many km of the viewer's home pin. */
   maxKm?: number
+  /** Only gigs the viewer saved. */
+  saved?: boolean
 }
 
 export interface NearbyGigsterDTO {

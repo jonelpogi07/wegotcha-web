@@ -4,6 +4,7 @@ import { MapPin, Store } from 'lucide-react'
 import type { MerchantDTO } from '@/types'
 import { MERCHANT_CATEGORY_LABELS } from '@/lib/format'
 import { VerifiedBadge } from '@/components/badges'
+import { SAVE_ON_PHOTO, SaveButton } from '@/components/listing-actions'
 import { RatingInline } from '@/components/rating'
 import { useAuth } from '@/lib/auth'
 import { distanceLabel, homeOf, pinKm } from '@/lib/geo'
@@ -22,11 +23,12 @@ export function MerchantCard({ merchant }: { merchant: MerchantDTO }) {
             <Store className="size-10" aria-hidden="true" />
           </div>
         )}
-        <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-1 text-[10px] font-bold uppercase text-[var(--accent-ink)]">
+        <span className="absolute left-3 top-3 max-w-[calc(100%-4.75rem)] rounded-full bg-background/90 px-2.5 py-1 text-[10px] font-bold uppercase text-[var(--accent-ink)]">
           {merchant.categories.map((cat) => (
             <span key={cat} className="inline-block mr-1">{MERCHANT_CATEGORY_LABELS[cat]}</span>
           ))}
         </span>
+        <SaveButton kind="MERCHANT" id={merchant.id} name={merchant.name} ownerId={merchant.ownerId} className={SAVE_ON_PHOTO} />
       </div>
       <div className="flex flex-col gap-2 p-4">
         <div className="flex min-w-0 items-start justify-between gap-2">
@@ -67,6 +69,6 @@ export function MerchantCard({ merchant }: { merchant: MerchantDTO }) {
   return merchant.acceptingOrders ? (
     <Link to={`/merchants/${merchant.id}`} className={className}>{contents}</Link>
   ) : (
-    <article aria-disabled="true" className={className}>{contents}</article>
+    <article className={className}>{contents}</article>
   )
 }

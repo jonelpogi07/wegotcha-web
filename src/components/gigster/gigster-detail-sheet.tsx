@@ -7,7 +7,7 @@ import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
 import { PhotoPager } from '@/components/photo-pager'
-import { ShareButton } from '@/components/listing-actions'
+import { SaveButton, ShareButton } from '@/components/listing-actions'
 import { UserAvatar } from '@/components/user-avatar'
 import { BookGigsterModal } from '@/components/gigster/book-gigster-modal'
 import { ListingReviews } from '@/components/listing-reviews'
@@ -187,7 +187,7 @@ export function GigsterDetailSheet({
 
   return (
     <>
-      {page ? body : <BottomSheetModal isOpen onClose={onClose} title={gigster.fullName} action={preview ? null : <ShareButton path={`/gigsters/${gigster.id}`} name={gigster.fullName} />}>{body}</BottomSheetModal>}
+      {page ? body : <BottomSheetModal isOpen onClose={onClose} title={gigster.fullName} action={preview ? null : <><SaveButton kind="GIGSTER" id={gigster.id} name={gigster.fullName} ownerId={gigster.id} /><ShareButton path={`/gigsters/${gigster.id}`} name={gigster.fullName} /></>}>{body}</BottomSheetModal>}
       <ReportTargetSheet
         open={reporting}
         onClose={() => setReporting(false)}

@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { BedDouble, MapPin } from 'lucide-react'
 import type { PropertyDTO } from '@/types'
 import { PROPERTY_TYPE_LABELS, formatPeso } from '@/lib/format'
+import { SAVE_ON_PHOTO, SaveButton } from '@/components/listing-actions'
 import { RatingInline } from '@/components/rating'
 import { VerifiedBadge } from '@/components/badges'
 
@@ -35,6 +36,7 @@ export function PropertyCard({ property, dates }: { property: PropertyDTO; dates
         <span className="absolute top-3 left-3 rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-bold text-foreground shadow-card">
           {PROPERTY_TYPE_LABELS[property.type]}
         </span>
+        <SaveButton kind="PROPERTY" id={property.id} name={property.name} ownerId={property.ownerId} className={SAVE_ON_PHOTO} />
       </div>
       <div className="flex flex-col gap-1.5 p-4">
         <div className="flex items-start justify-between gap-3">

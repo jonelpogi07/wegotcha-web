@@ -48,7 +48,7 @@ import { PinPlaceCard } from '@/components/location/pin-place'
 import { RouteMap } from '@/components/location/route-map'
 import { Stars } from '@/components/rating'
 import { Invites } from '@/components/invites'
-import { SavedPlaces } from '@/components/saved-places'
+import { SavedList } from '@/components/saved-list'
 import { RequireAuth } from '@/components/require-auth'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
@@ -104,7 +104,7 @@ function SectionBody({ id, user }: { id: ProfilePageId; user: UserDTO }) {
     case 'businesses':
       return <Businesses />
     case 'saved':
-      return <SavedPlaces />
+      return <SavedList />
     case 'invite':
       return <Invites />
     case 'earnings':

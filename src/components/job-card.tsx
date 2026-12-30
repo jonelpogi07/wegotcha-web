@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { Check, Flag, MapPin, Share2, Users } from 'lucide-react'
 import { NegotiableBadge, PaymentPill, UrgencyBadge, UserBadge } from '@/components/badges'
 import { GigCover } from '@/components/gig-media'
-import { shareLink } from '@/components/listing-actions'
+import { SaveButton, shareLink } from '@/components/listing-actions'
 import { MoreMenu } from '@/components/more-menu'
 import { RatingInline } from '@/components/rating'
 import { ReportTargetSheet } from '@/components/report-target-sheet'
@@ -56,6 +56,7 @@ export function JobCard({ job, apply = null, onApply }: { job: JobPostDTO; apply
               </span>
             </span>
           </button>
+          <SaveButton kind="GIG" id={job.id} name={job.title} ownerId={job.poster.id} className="-mr-2 text-muted-foreground" />
           <MoreMenu
             title={job.title}
             className="-mr-2.5"

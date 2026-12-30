@@ -81,7 +81,7 @@ export function MerchantDetailPage() {
         action={
           <>
             <ShareButton path={`/merchants/${merchant.id}`} name={merchant.name} />
-            <SaveButton kind="MERCHANT" id={merchant.id} name={merchant.name} />
+            <SaveButton kind="MERCHANT" id={merchant.id} name={merchant.name} ownerId={merchant.ownerId} />
           </>
         }
       />

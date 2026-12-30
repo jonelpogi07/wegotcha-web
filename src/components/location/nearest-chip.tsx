@@ -1,4 +1,4 @@
-import { MapPin, type LucideIcon } from 'lucide-react'
+import { Bookmark, MapPin, type LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { openHomePinSheet } from '@/components/home-location-sheet'
 import { useAuth } from '@/lib/auth'
@@ -23,6 +23,14 @@ export function NearestChip({ on, onChange }: { on: boolean; onChange: (on: bool
       }}
     />
   )
+}
+
+/** Shows only what the viewer saved in this list. */
+export function SavedChip({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  if (user?.role === 'ADMIN') return null
+  return <ToggleChip on={on} icon={Bookmark} label={t('Saved')} onClick={() => (user ? onChange(!on) : void navigate('/login'))} />
 }
 
 /** A small on/off button above a list. */

@@ -20,7 +20,7 @@ export function profileMenu({ admin, businesses = [] }: { admin: boolean; busine
   }
   return [
     { id: 'businesses', title: t('My businesses'), detail: businesses.join(', ') || t('Store, services, stays, rider') },
-    { id: 'saved', title: t('Saved places'), detail: t('Stores, services, stays') },
+    { id: 'saved', title: t('Saved'), detail: t('Gigs, gigsters, stores, services, stays') },
     { id: 'invite', title: t('Invites and promo codes'), detail: t('Free GigCoins') },
     { id: 'earnings', title: t('Earnings and schedule'), detail: t('Your ledger') },
     { id: 'work', title: t('My gigster work'), detail: t('Skills, days, rates') },

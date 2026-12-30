@@ -57,7 +57,7 @@ export function ServiceDetailPage() {
         action={
           <>
             <ShareButton path={`/services/${provider.id}`} name={provider.name} />
-            <SaveButton kind="SERVICE" id={provider.id} name={provider.name} />
+            <SaveButton kind="SERVICE" id={provider.id} name={provider.name} ownerId={provider.ownerId} />
           </>
         }
       />

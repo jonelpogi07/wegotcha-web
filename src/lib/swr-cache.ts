@@ -33,7 +33,9 @@ function keyRoot(key: string): string {
  * (`[key, fetcher, config]`), which nests the array key one level deeper.
  */
 export function isPublicFeedKey(key: unknown): boolean {
-  if (Array.isArray(key)) return isPublicFeedKey(key[0])
+  if (Array.isArray(key)) return key[1]?.saved !== true && isPublicFeedKey(key[0])
+  // What a person saved is private: it must not stay on the device after sign-out.
+  if (typeof key === 'string' && /[#,]saved:true,/.test(key)) return false
   return typeof key === 'string' && PUBLIC_ROOTS.has(keyRoot(key))
 }
 

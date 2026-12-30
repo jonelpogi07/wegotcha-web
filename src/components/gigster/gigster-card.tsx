@@ -9,6 +9,7 @@ import { plural } from '@/lib/plural'
 import { RatingInline } from '@/components/rating'
 import { UserBadge } from '@/components/badges'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { SaveButton } from '@/components/listing-actions'
 import { PhotoPager } from '@/components/photo-pager'
 import { UserAvatar } from '@/components/user-avatar'
 import { serviceCovers } from '@/lib/service-covers'
@@ -44,7 +45,8 @@ export function GigsterCard({
 
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-card">
-      <button type="button" onClick={() => onOpen()} className="flex w-full items-center gap-2.5 px-4 py-3 text-left">
+      <div className="flex items-center">
+      <button type="button" onClick={() => onOpen()} className="flex min-w-0 flex-1 items-center gap-2.5 px-4 py-3 text-left">
         <UserAvatar user={gigster} className="size-12 text-sm" />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
@@ -58,6 +60,8 @@ export function GigsterCard({
           </span>
         </span>
       </button>
+      {preview ? null : <SaveButton kind="GIGSTER" id={gigster.id} name={gigster.fullName} ownerId={gigster.id} className="mr-2 text-muted-foreground" />}
+      </div>
 
       {covers.length ? <PhotoPager items={covers} label={t('Services')} photoLabel={(n) => `${t('Photo')} ${n}`} onOpen={(index) => onOpen(covers[index].id)} /> : null}
 

@@ -115,6 +115,7 @@ import type {
   UpdateLocationRequest,
   WorkplaceDTO,
   FavoriteDTO,
+  SavedKind,
   InviteDTO,
   StaffMemberDTO,
   StaffActionDTO,
@@ -341,8 +342,8 @@ export interface WegotchaApi {
   }
   favorites: {
     list(): Promise<FavoriteDTO[]>
-    save(kind: BusinessKind, id: number): Promise<void>
-    remove(kind: BusinessKind, id: number): Promise<void>
+    save(kind: SavedKind, id: number): Promise<void>
+    remove(kind: SavedKind, id: number): Promise<void>
   }
   staff: {
     /** GET /staff/mine: where the caller is staff, invites included. */

@@ -4,6 +4,7 @@ import { MapPin, Wrench } from 'lucide-react'
 import type { ServiceProviderDTO } from '@/types'
 import { aboutKm } from '@/lib/geo'
 import { SERVICE_CATEGORY_LABELS, formatPeso } from '@/lib/format'
+import { SAVE_ON_PHOTO, SaveButton } from '@/components/listing-actions'
 import { Photo } from '@/components/photo-pager'
 import { RatingInline } from '@/components/rating'
 import { VerifiedBadge } from '@/components/badges'
@@ -12,12 +13,13 @@ import { cn } from '@/lib/utils'
 export function ServiceCard({ provider }: { provider: ServiceProviderDTO }) {
   const contents = (
     <>
-      <div className="aspect-[16/11] w-full bg-secondary">
+      <div className="relative aspect-[16/11] w-full bg-secondary">
         {provider.thumbnailImage ? (
           <Photo src={provider.thumbnailImage} alt="" width={1080} />
         ) : (
           <div className="flex size-full items-center justify-center text-muted-foreground"><Wrench className="size-10" aria-hidden="true" /></div>
         )}
+        <SaveButton kind="SERVICE" id={provider.id} name={provider.name} ownerId={provider.ownerId} className={SAVE_ON_PHOTO} />
       </div>
       <div className="flex flex-col gap-1 px-4 pt-3 pb-3.5">
         <div className="flex items-center justify-between gap-2">
@@ -51,6 +53,6 @@ export function ServiceCard({ provider }: { provider: ServiceProviderDTO }) {
   return provider.isAvailable ? (
     <Link to={`/services/${provider.id}`} className={className}>{contents}</Link>
   ) : (
-    <article aria-disabled="true" className={className}>{contents}</article>
+    <article className={className}>{contents}</article>
   )
 }
