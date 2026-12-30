@@ -131,6 +131,8 @@ function normalizeVoiceSearchQuery(results: VoiceSearchResultsLike) {
     .slice(0, 500)
 }
 
+/** One shared empty list, so nothing is worked out again while gigsters are not loaded. */
+const NO_GIGSTERS: NearbyGigsterDTO[] = []
 const EXPLORE_TAB_ORDER: readonly ExploreTab[] = ['gigs', 'gigsters', 'orders', 'merchant', 'services', 'properties']
 // Survive Explore unmounting (opening a detail page), so coming back restores the tab and its scroll.
 let lastExploreTab: ExploreTab = 'gigs'
@@ -144,7 +146,7 @@ const PINNED_SWITCHER_GAP = 8
 /** How long (ms) the page slides after the finger lets go. */
 const SWIPE_SETTLE_MS = 200
 /** Wait (ms) before the tabs next to the current one are prepared, so they never slow the current one down. */
-const NEIGHBOUR_DELAY_MS = 600
+const NEIGHBOUR_DELAY_MS = 200
 
 /** True when the touch started inside something that already scrolls sideways (pills, carousels). */
 function startsInHorizontalScroller(target: Element | null, boundary: Element) {
@@ -697,7 +699,7 @@ export function ExplorePage() {
   const visibleProperties = propertyFilters.sort === 'NEAREST' ? nearestFirst(nearProperties, (p) => pinKm(home, p)) : nearProperties
   const propertiesNotice = visibleProperties.length > 0 ? getSearchNotice(propertySearchResults.mode, staysQuery, 'stays') : null
 
-  const gigsters = nearbyData?.gigsters ?? []
+  const gigsters = nearbyData?.gigsters ?? NO_GIGSTERS
   const merchantSearchResults = useMemo(() => filterAndRankSearchResults(
     mergeSearchResults(merchantData?.content ?? [], merchantCandidateData?.content ?? []),
     storesQuery,
@@ -1084,7 +1086,7 @@ export function ExplorePage() {
       pane.style.top = `${top - nextTop + nextSub - subHeight}px`
     }
     // A short feed must not cut off a longer one next to it.
-    clip.style.minHeight = `${top + scroller.clientHeight}px`
+    clip.style.minHeight = `${top + scroller.clientHeight + parseFloat(getComputedStyle(clip).paddingTop)}px`
   }
   // A swipe that starts before the neighbours were ready draws them first.
   useLayoutEffect(() => {
@@ -1179,7 +1181,7 @@ export function ExplorePage() {
         }
         if (Math.abs(dx) <= HEADER_SCROLL_THRESHOLD || Math.abs(dx) <= Math.abs(dy) * 1.2) return
         drag.active = true
-        if (nearbyTabs.some((id) => !isLive(id))) setReadyTabs(nearbyTabs)
+        if (nearbyTabs.some((id) => !isLive(id))) startTransition(() => setReadyTabs(nearbyTabs))
         placeNeighbours()
       }
       const elapsed = event.timeStamp - drag.at
@@ -1205,23 +1207,20 @@ export function ExplorePage() {
   const shownTabs = exploreTabs.map(({ id }) => id).filter((id) => id === tab || (readyTabs.includes(id) && nearbyTabs.includes(id)))
   if (!shownTabs.includes(tab)) shownTabs.push(tab)
   const paneSide = (id: ExploreTab) => id === tab ? undefined : { left: `${(exploreTabs.findIndex((x) => x.id === id) - tabIndex) * 100}%` }
-  // A waiting feed is redrawn only when what it shows changes, not on every key typed in the search box.
-  const waitingFeedsRef = useRef(new Map<ExploreTab, { shows: unknown[]; feed: ReactNode }>())
+  // A feed is redrawn only when what it shows changes: not when a swipe lands on it, and not on every key typed in the
+  // search box. Anything new that a feed below reads must be added to `shows`.
+  const drawnFeedsRef = useRef(new Map<ExploreTab, { shows: unknown[]; feed: ReactNode }>())
   const feedOf = (id: ExploreTab, draw: () => ReactNode) => {
-    if (id === tab) {
-      waitingFeedsRef.current.delete(id)
-      return draw()
-    }
     const shows = [
-      deferredQueries[id], user, home?.lat, home?.lng, nearest, category, filters, gigKm, gigsterKm, merchantKm, serviceKm, gigsterSort,
-      merchantCategory, serviceCategory, propertyFilters, myApplications, myIdCheck, loadingMoreGigs,
+      deferredQueries[id], user, isAuthenticated, home?.lat, home?.lng, nearest, category, filters, gigKm, gigsterKm, merchantKm, serviceKm, gigsterSort,
+      merchantCategory, serviceCategory, propertyFilters, myApplications, myIdCheck, data, moreGigsPages, loadingMoreGigs,
       jobSearchResults, gigsLoading, gigsError, gigsterSearchResults, gigstersLoading, gigstersError, merchantSearchResults, merchantsLoading,
       merchantsError, providerSearchResults, servicesLoading, servicesError, propertySearchResults, propertiesLoading, propertiesError,
     ]
-    const kept = waitingFeedsRef.current.get(id)
+    const kept = drawnFeedsRef.current.get(id)
     if (kept && kept.shows.every((value, i) => Object.is(value, shows[i]))) return kept.feed
     const feed = draw()
-    waitingFeedsRef.current.set(id, { shows, feed })
+    drawnFeedsRef.current.set(id, { shows, feed })
     return feed
   }
 
@@ -1430,12 +1429,12 @@ export function ExplorePage() {
           </span>
         ) : null}
         </div>
-        <div className="pointer-events-auto overflow-x-clip bg-background transition-opacity duration-250 ease-in-out group-data-hidden/header:pointer-events-none group-data-hidden/header:opacity-0 motion-reduce:transition-none">
+        <div className="pointer-events-none overflow-x-clip transition-opacity duration-250 ease-in-out group-data-hidden/header:opacity-0 motion-reduce:transition-none">
         <div ref={subStripRef} className="relative">
         {shownTabs.map((id) => {
           const pillsOf = pillTabOf(id)
           return (
-        <div key={id} data-pane={id} inert={id !== tab} style={paneSide(id)} className={cn('flex flex-col gap-2 px-4 py-2', id !== tab && 'absolute top-0 w-full')}>
+        <div key={id} data-pane={id} inert={id !== tab} style={paneSide(id)} className={cn('pointer-events-auto flex flex-col gap-2 bg-background px-4 py-2 group-data-hidden/header:pointer-events-none', id !== tab && 'absolute top-0 w-full')}>
         {id === 'gigs' || id === 'gigsters' ? (
           <CategoryPills value={category} onChange={setCategory} />
         ) : id === 'merchant' ? (
@@ -1483,7 +1482,8 @@ export function ExplorePage() {
 
       <div
         // Room to scroll past the space a hidden header leaves, also on a short feed. Fills the page, so a swipe below a short feed works too.
-        className="relative shrink-0 grow touch-pan-y touch-pinch-zoom overflow-clip peer-data-room/header:min-h-dvh"
+        // Starts 4rem higher, behind the header: a tab without pills has a shorter header, and its feed must not be cut off mid-swipe.
+        className="relative -mt-16 shrink-0 grow touch-pan-y touch-pinch-zoom overflow-clip pt-16 peer-data-room/header:min-h-[calc(100dvh+4rem)]"
         {...tabSwipe}
       >
       <div ref={feedStripRef} className="relative">
@@ -1501,7 +1501,6 @@ export function ExplorePage() {
           id === tab && tabEnterFrom === 'left' && 'slide-in-from-left-6',
         )}
       >
-      {feedOf(id, () => (
       <div
         key={!pillTabOf(id) ? 'single' : id === tab ? pill : 'all'}
         className={cn(
@@ -1512,7 +1511,12 @@ export function ExplorePage() {
       >
       {id === tab && pillTab && pill !== 'all' ? (
         <ExploreMineView tab={pillTab} pill={pill} />
-      ) : id === 'gigs' ? (
+      ) : id === 'orders' && id === tab ? (
+        <OrdersTab query={deferredQuery.trim()} payment={orderPayment} />
+      ) : id === 'orders' ? (
+          // The rider's page asks for a location and shows alerts, so it only starts once it is open.
+          <div className="flex flex-col gap-3 px-4 pt-4"><JobCardSkeleton /><JobCardSkeleton /></div>
+      ) : feedOf(id, () => id === 'gigs' ? (
         <section aria-labelledby="feed-heading" className="flex flex-col gap-3 px-4 pt-5">
           {gigsLoading || gigsError ? null : <AreaCard card={gigsCard} kind="gigs" />}
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1639,11 +1643,6 @@ export function ExplorePage() {
             </ul>
           )}
         </section>
-      ) : id === 'orders' ? (
-        id === tab ? <OrdersTab query={deferredQuery.trim()} payment={orderPayment} /> : (
-          // The rider's page asks for a location and shows alerts, so it only starts once it is open.
-          <div className="flex flex-col gap-3 px-4 pt-4"><JobCardSkeleton /><JobCardSkeleton /></div>
-        )
       ) : id === 'merchant' ? (
         <section aria-labelledby="merchant-heading" className="flex flex-col gap-3 px-4 pt-4">
           {merchantsLoading || merchantsError ? null : <AreaCard card={storesCard} kind="merchant" />}
@@ -1767,9 +1766,8 @@ export function ExplorePage() {
             </ul>
           )}
         </section>
-      )}
-      </div>
       ))}
+      </div>
       </div>
       ))}
       </div>
