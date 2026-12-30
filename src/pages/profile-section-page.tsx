@@ -641,7 +641,7 @@ function ShowActiveSetting() {
     <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
       <div className="min-w-0 flex-1">
         <p id="show-active-label" className="text-sm font-medium">{t('Show when you are active')}</p>
-        <p className="text-xs text-muted-foreground">{t('Others see a green dot while you use wegotcha')}</p>
+        <p className="text-xs text-muted-foreground">{t('Others see a green dot, or when you were last active')}</p>
       </div>
       <ToggleSwitch checked={user.showActive !== false} disabled={saving} onChange={(on) => void save(on)} aria-labelledby="show-active-label" />
     </div>

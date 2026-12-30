@@ -174,10 +174,15 @@ export function formatPay(amount: number, type: CompensationType) {
   return type === 'HOURLY' ? `${formatPeso(amount)}/hr` : formatPeso(amount)
 }
 
-/** "Active now", "Active 5m ago", or null when there is nothing to show. */
+/** "Active now", "Active 7 hrs ago", or null when there is nothing to show. */
 export function activeLabel(minutes: number | null | undefined) {
   if (minutes == null) return null
-  return minutes === 0 ? t('Active now') : t('Active {0}m ago', minutes)
+  if (minutes === 0) return t('Active now')
+  if (minutes < 60) return t('Active {0} mins ago', minutes)
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return hours === 1 ? t('Active 1 hr ago') : t('Active {0} hrs ago', hours)
+  const days = Math.floor(hours / 24)
+  return days === 1 ? t('Active 1 day ago') : t('Active {0} days ago', days)
 }
 
 export function timeAgo(iso: string) {

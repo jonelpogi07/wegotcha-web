@@ -122,7 +122,7 @@ export interface UserSummaryDTO {
   isNegotiable?: boolean
   availableDays?: string[]
   rateType?: GigsterRateType
-  /** 0 = active now, 1 to 60 = that many minutes ago. Nothing when hidden or longer ago. */
+  /** 0 = active now, else minutes since they last used wegotcha. Nothing when hidden or over 30 days. */
   activeMinutesAgo?: number | null
 }
 

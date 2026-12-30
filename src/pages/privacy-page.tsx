@@ -51,7 +51,7 @@ export function PrivacyPage() {
         <LegalList
           items={[
             'Other users see your public profile: name, photo, barangay, city, rating and services. They do not see your email, phone or home pin.',
-            'Logged-in users can see when you are active now, or were active in the last hour. You can turn this off in Profile > Settings.',
+            'Logged-in users can see when you are active now, or when you were last active in the past 30 days. You can turn this off in Profile > Settings.',
             'Phone, Viber and WhatsApp numbers, Messenger, Telegram, and the exact place of a gig are shared with the other party only after both sides accept. Before that, others see only about how far away it is.',
             'The rider delivering your order sees your phone number until the order is finished. The host of your stay sees it while the stay is confirmed or you are checked in.',
             'Your GCash account is shown only to a person who needs to pay you, and to admins.',

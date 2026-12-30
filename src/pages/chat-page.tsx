@@ -267,6 +267,8 @@ function ChatConversation() {
   const canQuickReport = !isSystemThread && !isStayThread && !thread.asStaff && thread.otherUser.id !== user?.id
   // A store or stay chat is with the business, not with the person who answers it.
   const hasProfile = !isSystemThread && thread.otherUser.id !== user?.id && (!isStayThread || isDeliveryThread(thread.id))
+  const verified = thread.otherUser.idVerified ? t('ID verified') : thread.otherUser.phoneVerified ? t('Phone verified') : null
+  const active = activeLabel(thread.otherUser.activeMinutesAgo)
   const openProfile = () => void navigate(`/gigsters/${thread.otherUser.id}`)
   const isAccepted = isStayThread || thread.applicationStatus === 'ACCEPTED' || thread.jobStatus === 'IN_PROGRESS'
   const safetyNoticeKey = `${thread.id}:${isAccepted ? 'accepted' : 'before-acceptance'}`
@@ -297,7 +299,9 @@ function ChatConversation() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">{thread.otherUser.fullName?.trim() || t('System Notification')}</p>
                   <p className="truncate text-[11px] text-muted-foreground">
-                    {activeLabel(thread.otherUser.activeMinutesAgo) ?? (thread.otherUser.idVerified ? t('ID verified') : thread.otherUser.phoneVerified ? t('Phone verified') : t('wegotcha member'))}
+                    {verified ? <span className="font-semibold text-success-ink">✓ {verified}</span> : active ? null : t('wegotcha member')}
+                    {verified && active ? ' · ' : null}
+                    {active}
                   </p>
                 </div>
                 </button>
