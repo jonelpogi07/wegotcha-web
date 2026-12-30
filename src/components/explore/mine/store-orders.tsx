@@ -60,7 +60,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
   const rejecting = order.status === 'PENDING_MERCHANT'
   const showMap = isMoving(order)
   const { data: route } = useOrderRoute(order.id, showMap)
-  const eta = order.returnStartedAt ? null : etaLabel('store', order.status, route?.etaMinutes)
+  const eta = order.waitStartedAt ? null : etaLabel('store', order.status, route?.etaMinutes)
 
   async function run(action: () => Promise<unknown>, success: string, gone = false) {
     setBusy(true)
