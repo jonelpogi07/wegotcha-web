@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { canCollapseHeader, nextCollapse, pageOffset } from '../src/lib/header-collapse.ts'
+import { canCollapseHeader, dragTranslation, nextCollapse, pageOffset, swipeDirection, swipeTarget } from '../src/lib/header-collapse.ts'
 
 const start = { collapsed: false, lastY: 0, downTotal: 0 }
 
@@ -50,4 +50,25 @@ test('the header does not hide where the smallest pull would bring it straight b
     if (s.collapsed) assert.equal(nextCollapse(s, y - 1, 110).collapsed, true, `springs back at ${y}`)
   }
   assert.equal(nextCollapse(start, 210, 110).collapsed, true)
+})
+
+test('swipe needs 30px (or a quick flick) and dominance over vertical; left goes to next tab', () => {
+  assert.equal(swipeDirection(-80, 10), 1)
+  assert.equal(swipeDirection(80, 10), -1)
+  assert.equal(swipeDirection(-20, 0), 0)
+  assert.equal(swipeDirection(-40, 50), 0)
+  assert.equal(swipeDirection(-20, 5, -0.8), 1)
+  assert.equal(swipeDirection(-60, 20), 1)
+})
+
+test('swipeTarget commits a real swipe toward an existing neighbour and springs back otherwise', () => {
+  const both = () => true
+  assert.equal(swipeTarget(-80, 5, 0, both), 1)
+  assert.equal(swipeTarget(80, 5, 0, both), -1)
+  assert.equal(swipeTarget(-20, 2, 0.8, both), 1) // quick flick
+  assert.equal(swipeTarget(-10, 2, 0.1, both), 0) // too short and slow
+  assert.equal(swipeTarget(-80, 5, 0, (d) => d === -1), 0) // last tab: nothing to the right
+  assert.equal(dragTranslation(-100, 400, true), -100)
+  assert.equal(dragTranslation(-100, 400, false), -25)
+  assert.equal(dragTranslation(900, 400, true), 400)
 })

@@ -1,5 +1,5 @@
 import { t } from '@/lib/t'
-import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react'
+import { startTransition, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent as ReactTouchEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { ArrowUpDown, Search, SearchX, X, Briefcase, Users, Store, Wrench, Mic, HelpCircle, Package, BedDouble, Home, Zap } from 'lucide-react'
@@ -55,7 +55,7 @@ import { getManilaDateTimeParts } from '@/lib/date-time'
 import { PullToRefresh } from '@/components/ui/pull-to-refresh'
 import { ExplorePillToggle } from '@/components/explore/explore-pill-toggle'
 import { ExploreMineView } from '@/components/explore/mine/explore-mine-view'
-import { canCollapseHeader, NEAR_TOP, nextCollapse, pageOffset, type CollapseState } from '@/lib/header-collapse'
+import { canCollapseHeader, dragTranslation, NEAR_TOP, nextCollapse, pageOffset, swipeTarget, type CollapseState } from '@/lib/header-collapse'
 import { countOffersAwaitingMe, hasPills, parsePill, PILL_ORDER, type ExplorePill } from '@/lib/explore-pills'
 import { useMyApplications, useMyIdCheck, useMyMerchant, useMyPartnerRider, useMyProperties, useMyServiceProvider, useMyStays } from '@/hooks/use-api'
 import { stayAwaitingMe } from '@/lib/stay-negotiation'
@@ -141,7 +141,10 @@ const HEADER_SCROLL_THRESHOLD = 10
 const HEADER_PULL_THRESHOLD = 40
 /** Breathing room kept above the pinned mode switcher when the header collapses. */
 const PINNED_SWITCHER_GAP = 8
-const SWIPE_MIN_DISTANCE = 50
+/** How long (ms) the page slides after the finger lets go. */
+const SWIPE_SETTLE_MS = 200
+/** Wait (ms) before the tabs next to the current one are prepared, so they never slow the current one down. */
+const NEIGHBOUR_DELAY_MS = 600
 
 /** True when the touch started inside something that already scrolls sideways (pills, carousels). */
 function startsInHorizontalScroller(target: Element | null, boundary: Element) {
@@ -235,7 +238,9 @@ export function ExplorePage() {
     return requested && EXPLORE_TAB_ORDER.includes(requested) ? requested : lastExploreTab
   })
   // The pill lives only in the URL, so same-route links (job card → ?pill=mine&gig=…) and back/forward switch it.
-  const pill = parsePill(searchParams.get('pill'))
+  // Right after a tab switch the URL still names the old tab; its pill is not the new tab's.
+  const urlTab = searchParams.get('tab')
+  const pill = EXPLORE_TAB_ORDER.some((id) => id === urlTab) && urlTab !== tab ? 'all' : parsePill(searchParams.get('pill'))
   const setPill = useCallback((next: ExplorePill) => {
     // A list scrolled down would slide in out of view; start the new pill at the top.
     headerRef.current?.closest('main')?.scrollTo({ top: 0 })
@@ -256,15 +261,17 @@ export function ExplorePage() {
     lastPillRef.current = { tab, pill }
   }
   const pillEnterFrom = pillEnterFromRef.current
-  const pillTab = hasPills(tab) && user?.role !== 'ADMIN' ? tab : null
+  const pillTabOf = (id: ExploreTab) => hasPills(id) && user?.role !== 'ADMIN' ? id : null
+  const pillTab = pillTabOf(tab)
   // Store orders / Requests / Guests are for partners only, like the Profile dashboards.
   const { data: myMerchant, isLoading: myMerchantLoading } = useMyMerchant()
   const { data: myProvider, isLoading: myProviderLoading } = useMyServiceProvider()
   const { data: myProperties, isLoading: myPropertiesLoading } = useMyProperties()
-  const hideIncoming = pillTab === 'merchant' ? !myMerchant
-    : pillTab === 'services' ? !myProvider
-    : pillTab === 'properties' ? !myProperties?.length
+  const hidesIncoming = (id: ExploreTab) => id === 'merchant' ? !myMerchant
+    : id === 'services' ? !myProvider
+    : id === 'properties' ? !myProperties?.length
     : false
+  const hideIncoming = pillTab !== null && hidesIncoming(pillTab)
   const partnerLoading = myMerchantLoading || myProviderLoading || myPropertiesLoading
   useEffect(() => {
     if (pill === 'incoming' && hideIncoming && !partnerLoading) setPill('all')
@@ -309,9 +316,10 @@ export function ExplorePage() {
   const voiceSearchStopRequestedRef = useRef(false)
   const voiceSearchSilenceNoticeShownRef = useRef(false)
   const [tabEnterFrom, setTabEnterFrom] = useState<'left' | 'right' | null>(null)
-  const selectExploreTab = useCallback((nextTab: ExploreTab) => {
+  const selectExploreTab = useCallback((nextTab: ExploreTab, swiped = false) => {
     if (nextTab !== activeTabRef.current) {
-      setTabEnterFrom(EXPLORE_TAB_ORDER.indexOf(nextTab) > EXPLORE_TAB_ORDER.indexOf(activeTabRef.current) ? 'right' : 'left')
+      // A swiped page is already in place, so it must not slide in again.
+      setTabEnterFrom(swiped ? null : EXPLORE_TAB_ORDER.indexOf(nextTab) > EXPLORE_TAB_ORDER.indexOf(activeTabRef.current) ? 'right' : 'left')
     }
     activeTabRef.current = nextTab
     if (voiceSearchRecognitionRef.current) voiceSearchSourceTabRef.current = nextTab
@@ -341,8 +349,17 @@ export function ExplorePage() {
     properties: '',
   })
   const query = searchInputs[tab]
-  const deferredQuery = useDeferredValue(queries[tab])
-  const searchQuery = deferredQuery.trim()
+  const deferredQueries = useDeferredValue(queries)
+  const deferredQuery = deferredQueries[tab]
+  // Each tab keeps its own search, also while it waits next to the current one.
+  const gigsQuery = deferredQueries.gigs.trim()
+  const gigstersQuery = deferredQueries.gigsters.trim()
+  const storesQuery = deferredQueries.merchant.trim()
+  const servicesQuery = deferredQueries.services.trim()
+  const staysQuery = deferredQueries.properties.trim()
+  // The tabs next to this one are loaded and drawn ahead (touch screens only), so a swipe has something to show.
+  const [readyTabs, setReadyTabs] = useState<readonly ExploreTab[]>([])
+  const isLive = (id: ExploreTab) => id === tab || readyTabs.includes(id)
 
   // A submitted search that names another tab; resolved once the current tab's results are in.
   const [pendingTabIntent, setPendingTabIntent] = useState<{ sourceTab: ExploreTab; query: string; intent: ExploreTabIntent } | null>(null)
@@ -536,15 +553,15 @@ export function ExplorePage() {
     }
   }
 
-  const jobSearchParams = tab === 'gigs' ? {
-    q: searchQuery,
+  const jobSearchParams = isLive('gigs') ? {
+    q: gigsQuery,
     category,
     ...filters,
     maxKm: gigKm ?? undefined,
     sort: nearest ? 'nearest' : undefined,
   } : null
-  const jobCandidateParams = jobSearchParams && searchQuery ? { ...jobSearchParams, q: '' } : null
-  const jobFallbackParams = tab === 'gigs' && searchQuery ? { q: '', size: 50 } : null
+  const jobCandidateParams = jobSearchParams && gigsQuery ? { ...jobSearchParams, q: '' } : null
+  const jobFallbackParams = isLive('gigs') && gigsQuery ? { q: '', size: 50 } : null
   const { data, isLoading: jobSearchLoading, isValidating: jobsValidating, error: jobSearchError } = useJobSearch(jobSearchParams, { keepPreviousData: false })
   const {
     data: jobCandidateData,
@@ -564,7 +581,7 @@ export function ExplorePage() {
   useEffect(() => {
     setMoreGigs([])
     setMoreGigsPages(0)
-  }, [searchQuery, category, JSON.stringify(filters), gigKm, nearest])
+  }, [gigsQuery, category, JSON.stringify(filters), gigKm, nearest])
   const jobTotalPages = data?.totalPages ?? 1
   const hasMoreGigs = Boolean(jobSearchParams) && moreGigsPages + 1 < jobTotalPages
   async function loadMoreGigs() {
@@ -589,7 +606,7 @@ export function ExplorePage() {
     isValidating: nearbyValidating,
     error: nearbyError,
   } = useNearbyGigsters(
-    tab === 'gigsters'
+    isLive('gigsters')
       ? {
           category,
           anyLocation: true,
@@ -600,16 +617,16 @@ export function ExplorePage() {
     data: gigsterFallbackData,
     isLoading: gigsterFallbackLoading,
     error: gigsterFallbackError,
-  } = useNearbyGigsters(tab === 'gigsters' && searchQuery ? { anyLocation: true } : null)
-  const merchantSearchParams = tab === 'merchant' ? {
-      q: searchQuery,
+  } = useNearbyGigsters(isLive('gigsters') && gigstersQuery ? { anyLocation: true } : null)
+  const merchantSearchParams = isLive('merchant') ? {
+      q: storesQuery,
       categories: merchantCategory,
       size: 50,
     } : null
-  const merchantCandidateParams = merchantSearchParams && searchQuery
+  const merchantCandidateParams = merchantSearchParams && storesQuery
     ? { ...merchantSearchParams, q: '' }
     : null
-  const merchantFallbackParams = tab === 'merchant' && searchQuery ? { q: '', size: 50 } : null
+  const merchantFallbackParams = isLive('merchant') && storesQuery ? { q: '', size: 50 } : null
   const {
     data: merchantData,
     isLoading: merchantSearchLoading,
@@ -627,15 +644,15 @@ export function ExplorePage() {
     error: merchantFallbackError,
   } = useMerchants(merchantFallbackParams, { keepPreviousData: false })
 
-  const serviceSearchParams = tab === 'services' ? {
-      q: searchQuery,
+  const serviceSearchParams = isLive('services') ? {
+      q: servicesQuery,
       category: serviceCategory,
       size: 50,
     } : null
-  const serviceCandidateParams = serviceSearchParams && searchQuery
+  const serviceCandidateParams = serviceSearchParams && servicesQuery
     ? { ...serviceSearchParams, q: '' }
     : null
-  const serviceFallbackParams = tab === 'services' && searchQuery ? { q: '', size: 50 } : null
+  const serviceFallbackParams = isLive('services') && servicesQuery ? { q: '', size: 50 } : null
   const {
     data: serviceData,
     isLoading: serviceSearchLoading,
@@ -653,8 +670,8 @@ export function ExplorePage() {
     error: serviceFallbackError,
   } = useServiceProviders(serviceFallbackParams, { keepPreviousData: false })
 
-  const propertySearchParams = tab === 'properties' ? {
-      q: searchQuery,
+  const propertySearchParams = isLive('properties') ? {
+      q: staysQuery,
       type: propertyFilters.type,
       checkIn: propertyFilters.checkIn || undefined,
       checkOut: propertyFilters.checkOut || undefined,
@@ -668,22 +685,22 @@ export function ExplorePage() {
   } = useProperties(propertySearchParams, { keepPreviousData: false })
   // The same filters without the text, so a near miss (a typo, "upaya_" for "Upaya") still finds the place.
   const { data: propertyCandidateData, isLoading: propertyCandidatesLoading } = useProperties(
-    propertySearchParams && searchQuery ? { ...propertySearchParams, q: '' } : null, { keepPreviousData: false })
+    propertySearchParams && staysQuery ? { ...propertySearchParams, q: '' } : null, { keepPreviousData: false })
   const propertiesLoading = propertySearchLoading || propertyCandidatesLoading
   const propertySearchResults = useMemo(() => filterAndRankSearchResults(
     mergeSearchResults(propertyData?.content ?? [], propertyCandidateData?.content ?? []),
-    searchQuery,
+    staysQuery,
     (p) => [p.name, p.description, p.barangay, p.city],
-  ), [propertyData?.content, propertyCandidateData?.content, searchQuery])
+  ), [propertyData?.content, propertyCandidateData?.content, staysQuery])
   const propertyResults = propertySearchResults.items
   const nearProperties = applyPropertyFilters(propertyResults, propertyFilters).filter((p) => withinKm(pinKm(home, p), home ? propertyFilters.maxKm : null))
   const visibleProperties = propertyFilters.sort === 'NEAREST' ? nearestFirst(nearProperties, (p) => pinKm(home, p)) : nearProperties
-  const propertiesNotice = visibleProperties.length > 0 ? getSearchNotice(propertySearchResults.mode, deferredQuery, 'stays') : null
+  const propertiesNotice = visibleProperties.length > 0 ? getSearchNotice(propertySearchResults.mode, staysQuery, 'stays') : null
 
   const gigsters = nearbyData?.gigsters ?? []
   const merchantSearchResults = useMemo(() => filterAndRankSearchResults(
     mergeSearchResults(merchantData?.content ?? [], merchantCandidateData?.content ?? []),
-    searchQuery,
+    storesQuery,
     (merchant) => [
       merchant.name,
       merchant.tagline,
@@ -693,18 +710,18 @@ export function ExplorePage() {
       ...(merchant.products ?? []).flatMap((product) => [product.name, product.description]),
     ],
     merchantFallbackData?.content ?? [],
-  ), [merchantCandidateData?.content, merchantData?.content, merchantFallbackData?.content, searchQuery])
+  ), [merchantCandidateData?.content, merchantData?.content, merchantFallbackData?.content, storesQuery])
   const nearStores = merchantSearchResults.items.filter((m) => withinKm(pinKm(home, m), merchantKm))
   // The server already sends the nearest stores first; a search ranks by match unless Nearest first is on.
   const merchants = nearest ? nearestFirst(nearStores, (m) => pinKm(home, m)) : nearStores
   const merchantsLoading = merchantSearchLoading || merchantCandidatesLoading ||
-    (Boolean(searchQuery) && !['exact', 'closest'].includes(merchantSearchResults.mode) && merchantFallbackLoading)
+    (Boolean(storesQuery) && !['exact', 'closest'].includes(merchantSearchResults.mode) && merchantFallbackLoading)
   const merchantsError = merchantSearchError ?? merchantCandidatesError ??
-    (Boolean(searchQuery) && !['exact', 'closest'].includes(merchantSearchResults.mode) ? merchantFallbackError : undefined)
-  const merchantsNotice = getSearchNotice(merchantSearchResults.mode, deferredQuery, 'stores')
+    (Boolean(storesQuery) && !['exact', 'closest'].includes(merchantSearchResults.mode) ? merchantFallbackError : undefined)
+  const merchantsNotice = getSearchNotice(merchantSearchResults.mode, storesQuery, 'stores')
   const providerSearchResults = useMemo(() => filterAndRankSearchResults(
     mergeSearchResults(serviceData?.content ?? [], serviceCandidateData?.content ?? []),
-    searchQuery,
+    servicesQuery,
     (provider) => [
       provider.name,
       provider.bio,
@@ -719,18 +736,18 @@ export function ExplorePage() {
       ]),
     ],
     serviceFallbackData?.content ?? [],
-  ), [searchQuery, serviceCandidateData?.content, serviceData?.content, serviceFallbackData?.content])
+  ), [servicesQuery, serviceCandidateData?.content, serviceData?.content, serviceFallbackData?.content])
   const nearProviders = providerSearchResults.items.filter((p) => withinKm(p.distanceKm, serviceKm))
   const providers = nearest ? nearestFirst(nearProviders, (p) => p.distanceKm) : nearProviders
   const servicesLoading = serviceSearchLoading || serviceCandidatesLoading ||
-    (Boolean(searchQuery) && !['exact', 'closest'].includes(providerSearchResults.mode) && serviceFallbackLoading)
+    (Boolean(servicesQuery) && !['exact', 'closest'].includes(providerSearchResults.mode) && serviceFallbackLoading)
   const servicesError = serviceSearchError ?? serviceCandidatesError ??
-    (Boolean(searchQuery) && !['exact', 'closest'].includes(providerSearchResults.mode) ? serviceFallbackError : undefined)
-  const servicesNotice = getSearchNotice(providerSearchResults.mode, deferredQuery, 'services')
+    (Boolean(servicesQuery) && !['exact', 'closest'].includes(providerSearchResults.mode) ? serviceFallbackError : undefined)
+  const servicesNotice = getSearchNotice(providerSearchResults.mode, servicesQuery, 'services')
 
   const jobSearchResults = useMemo(() => filterAndRankSearchResults(
     mergeSearchResults(data?.content ?? [], moreGigs, jobCandidateData?.content ?? []),
-    searchQuery,
+    gigsQuery,
     (job) => [
       job.title,
       job.description,
@@ -743,21 +760,21 @@ export function ExplorePage() {
       ...(job.orderItems?.flatMap((item) => [item.productName, item.notes]) ?? []),
     ],
     jobFallbackData?.content ?? [],
-  ), [data?.content, moreGigs, jobCandidateData?.content, jobFallbackData?.content, searchQuery])
+  ), [data?.content, moreGigs, jobCandidateData?.content, jobFallbackData?.content, gigsQuery])
   const nearGigs = jobSearchResults.items.filter((j) => withinKm(j.distanceKm, gigKm))
   const jobs = nearest ? nearestFirst(nearGigs, (j) => j.distanceKm) : nearGigs
   const gigsLoading = jobSearchLoading || jobCandidatesLoading ||
-    (Boolean(searchQuery) && !['exact', 'closest'].includes(jobSearchResults.mode) && jobFallbackLoading)
+    (Boolean(gigsQuery) && !['exact', 'closest'].includes(jobSearchResults.mode) && jobFallbackLoading)
   const gigsError = jobSearchError ?? jobCandidatesError ??
-    (Boolean(searchQuery) && !['exact', 'closest'].includes(jobSearchResults.mode) ? jobFallbackError : undefined)
-  const gigsNotice = getSearchNotice(jobSearchResults.mode, deferredQuery, 'gigs')
+    (Boolean(gigsQuery) && !['exact', 'closest'].includes(jobSearchResults.mode) ? jobFallbackError : undefined)
+  const gigsNotice = getSearchNotice(jobSearchResults.mode, gigsQuery, 'gigs')
   const urgent = urgentOnly(filters.timing)
 
   const gigsterSearchResults = useMemo(() => {
     const categoryMatches = gigsters.filter((gigster) => !category || gigster.skills.includes(category))
     return filterAndRankSearchResults(
       categoryMatches,
-      searchQuery,
+      gigstersQuery,
       (gigster) => [
         gigster.fullName,
         gigster.barangay,
@@ -766,14 +783,14 @@ export function ExplorePage() {
       ],
       gigsterFallbackData?.gigsters ?? [],
     )
-  }, [category, gigsters, gigsterFallbackData?.gigsters, searchQuery])
-  const gigstersLoading = searchQuery
+  }, [category, gigsters, gigsterFallbackData?.gigsters, gigstersQuery])
+  const gigstersLoading = gigstersQuery
     ? !['exact', 'closest'].includes(gigsterSearchResults.mode) && gigsterFallbackLoading
     : nearbyLoading
-  const gigstersError = searchQuery && !['exact', 'closest'].includes(gigsterSearchResults.mode)
+  const gigstersError = gigstersQuery && !['exact', 'closest'].includes(gigsterSearchResults.mode)
     ? gigsterFallbackError
     : nearbyError
-  const gigstersNotice = getSearchNotice(gigsterSearchResults.mode, deferredQuery, 'gigsters')
+  const gigstersNotice = getSearchNotice(gigsterSearchResults.mode, gigstersQuery, 'gigsters')
 
   const merchantsEnabled = systemSettings?.merchantsEnabled
   const servicesEnabled = systemSettings?.servicesEnabled
@@ -838,11 +855,11 @@ export function ExplorePage() {
         const near = (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity)
         if (near) return near
       }
-      if (searchQuery) {
-        const scoreA = getSearchMatchScore(searchQuery, [
+      if (gigstersQuery) {
+        const scoreA = getSearchMatchScore(gigstersQuery, [
           a.fullName, a.barangay, a.city, ...a.skills.flatMap((skill) => [skill, CATEGORY_LABELS[skill as JobCategory] ?? skill]),
         ])?.score ?? 0
-        const scoreB = getSearchMatchScore(searchQuery, [
+        const scoreB = getSearchMatchScore(gigstersQuery, [
           b.fullName, b.barangay, b.city, ...b.skills.flatMap((skill) => [skill, CATEGORY_LABELS[skill as JobCategory] ?? skill]),
         ])?.score ?? 0
         if (scoreA !== scoreB) return scoreB - scoreA
@@ -864,16 +881,16 @@ export function ExplorePage() {
       const scoreA = bayesianRating(a) * 20 + Math.sqrt(a.completedGigs)
       const scoreB = bayesianRating(b) * 20 + Math.sqrt(b.completedGigs)
       return scoreB - scoreA
-    }), [gigsterSearchResults.items, gigsterKm, filters, searchQuery, gigsterSort, GLOBAL_MEAN_RATING])
+    }), [gigsterSearchResults.items, gigsterKm, filters, gigstersQuery, gigsterSort, GLOBAL_MEAN_RATING])
 
   const cardFor = (plain: boolean, kms: (number | null | undefined)[]) => areaCard({ user: user?.role === 'ADMIN' ? null : user, hasHome: home != null, plain, kms })
-  const gigsCard = cardFor(nothingChosen([searchQuery, category, gigKm, ...Object.values(filters)]), jobs.map((j) => j.distanceKm))
-  const gigstersCard = cardFor(nothingChosen([searchQuery, category, gigsterKm, ...Object.values(filters)]), filteredGigsters.map((g) => g.distanceKm))
+  const gigsCard = cardFor(nothingChosen([gigsQuery, category, gigKm, ...Object.values(filters)]), jobs.map((j) => j.distanceKm))
+  const gigstersCard = cardFor(nothingChosen([gigstersQuery, category, gigsterKm, ...Object.values(filters)]), filteredGigsters.map((g) => g.distanceKm))
   const storeKms = merchants.map((m) => pinKm(home, m))
-  const storesCard = cardFor(nothingChosen([searchQuery, merchantCategory, merchantKm]), storeKms)
+  const storesCard = cardFor(nothingChosen([storesQuery, merchantCategory, merchantKm]), storeKms)
   const providerKms = providers.map((p) => p.distanceKm)
-  const servicesCard = cardFor(nothingChosen([searchQuery, serviceCategory, serviceKm]), providerKms)
-  const staysCard = cardFor(!searchQuery && countActivePropertyFilters(propertyFilters) === 0, visibleProperties.map((p) => pinKm(home, p)))
+  const servicesCard = cardFor(nothingChosen([servicesQuery, serviceCategory, serviceKm]), providerKms)
+  const staysCard = cardFor(!staysQuery && countActivePropertyFilters(propertyFilters) === 0, visibleProperties.map((p) => pinKm(home, p)))
 
   const exploreTabs: { id: ExploreTab; label: string; Icon: typeof Briefcase }[] = ([
     { id: 'gigs', label: t('Gigs'), Icon: Briefcase },
@@ -893,7 +910,6 @@ export function ExplorePage() {
   // returns only back at the top of the feed; the mode switcher stays pinned.
   const headerRef = useRef<HTMLElement>(null)
   const modeSwitcherRef = useRef<HTMLDivElement>(null)
-  const swipeStartRef = useRef<{ x: number; y: number } | null>(null)
   /** How far the header slides up: the brand and search rows. */
   const hideDistanceRef = useRef(0)
   const collapseRef = useRef<CollapseState>({ collapsed: false, lastY: 0, downTotal: 0 })
@@ -1015,7 +1031,82 @@ export function ExplorePage() {
     }
   }, [])
 
+  // The page follows the finger: the feed and its categories + pills are two strips that move together, straight on the
+  // DOM (no redraw per move). The current tab stays in the normal flow; its neighbours wait one page to each side.
+  const feedStripRef = useRef<HTMLDivElement>(null)
+  const subStripRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<{ x: number; y: number; dx: number; dy: number; at: number; vx: number; active: boolean } | null>(null)
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const paneOf = (strip: HTMLElement | null, id: ExploreTab) => strip?.querySelector<HTMLElement>(`:scope > [data-pane="${id}"]`)
+  const tabIndex = exploreTabs.findIndex(({ id }) => id === tab)
+  const neighbourOf = (dir: number) => exploreTabs[tabIndex + dir]?.id
+  const nearbyTabs = [neighbourOf(-1), tab, neighbourOf(1)].filter((id) => id !== undefined)
+  const nearbyKey = nearbyTabs.join()
+  useEffect(() => {
+    if (navigator.maxTouchPoints === 0) return
+    const timer = setTimeout(() => startTransition(() => setReadyTabs(nearbyKey.split(',') as ExploreTab[])), NEIGHBOUR_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [nearbyKey])
+  useEffect(() => () => { if (settleTimerRef.current) clearTimeout(settleTimerRef.current) }, [])
+
+  const moveStrips = (x: number, ms = 0) => {
+    for (const strip of [feedStripRef.current, subStripRef.current]) {
+      if (!strip) continue
+      strip.style.transition = ms ? `transform ${ms}ms ease-out` : 'none'
+      strip.style.transform = `translate3d(${x}px, 0, 0)`
+    }
+  }
+  function resetStrips() {
+    if (settleTimerRef.current) clearTimeout(settleTimerRef.current)
+    settleTimerRef.current = null
+    dragRef.current = null
+    for (const strip of [feedStripRef.current, subStripRef.current]) strip?.removeAttribute('style')
+    if (feedStripRef.current?.parentElement) feedStripRef.current.parentElement.style.minHeight = ''
+    feedStripRef.current?.querySelectorAll<HTMLElement>(':scope > [data-pane]').forEach((pane) => { pane.style.top = '' })
+  }
+  /** Lines the waiting feeds up with where they will be after the switch, so nothing jumps when they take over. */
+  const placeNeighbours = () => {
+    const scroller = headerRef.current?.closest('main')
+    const clip = feedStripRef.current?.parentElement
+    if (!scroller || !clip) return
+    const { collapsed } = collapseRef.current
+    const subHeight = paneOf(subStripRef.current, tab)?.offsetHeight ?? 0
+    const top = scroller.scrollTop
+    const feedTop = headerRef.current?.offsetHeight ?? 0
+    const bottomPad = parseFloat(getComputedStyle(scroller).paddingBottom)
+    for (const id of [neighbourOf(-1), neighbourOf(1)]) {
+      const pane = id && paneOf(feedStripRef.current, id)
+      if (!id || !pane) continue
+      const nextSub = paneOf(subStripRef.current, id)?.offsetHeight ?? 0
+      const height = Math.max(pane.offsetHeight, collapsed ? window.innerHeight : 0)
+      const max = Math.max(0, feedTop + nextSub - subHeight + height + bottomPad - scroller.clientHeight)
+      const nextTop = Math.min(max, pageOffset(tabScrollTopsRef.current[id] ?? 0, collapsed, gapOf(nextSub)))
+      pane.style.top = `${top - nextTop + nextSub - subHeight}px`
+    }
+    // A short feed must not cut off a longer one next to it.
+    clip.style.minHeight = `${top + scroller.clientHeight}px`
+  }
+  // A swipe that starts before the neighbours were ready draws them first.
+  useLayoutEffect(() => {
+    if (dragRef.current?.active) placeNeighbours()
+  }, [readyTabs])
+
+  const settleSwipe = (dir: -1 | 0 | 1) => {
+    const next = dir === 0 ? undefined : neighbourOf(dir)
+    const ms = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : SWIPE_SETTLE_MS
+    dragRef.current = null
+    moveStrips(next ? -dir * (feedStripRef.current?.offsetWidth ?? 0) : 0, ms)
+    // A tab tapped during the slide wins: its switch clears this timer.
+    settleTimerRef.current = setTimeout(() => {
+      settleTimerRef.current = null
+      if (next) selectExploreTab(next, true)
+      else resetStrips()
+    }, ms)
+  }
+
   // Each tab keeps its own scroll position; a hidden header stays hidden across switches.
+  /** The empty space a hidden header leaves above a feed: the slid-away rows plus that tab's categories and pills. */
+  const gapOf = (subHeight: number) => hideDistanceRef.current + subHeight
   const isFirstTabRenderRef = useRef(true)
   useLayoutEffect(() => {
     const scroller = headerRef.current?.closest('main')
@@ -1026,12 +1117,10 @@ export function ExplorePage() {
       scroller.scrollTop = tabScrollTopsRef.current[tab] ?? 0
     } else {
       const { collapsed } = collapseRef.current
-      const header = headerRef.current
       if (collapsed) revealLockedRef.current = true
-      else header?.removeAttribute('data-room')
-      // The empty space a hidden header leaves above the feed: the slid-away rows plus this tab's categories and pills.
-      const gap = hideDistanceRef.current + (header?.offsetHeight ?? 0) - (modeSwitcherRef.current?.parentElement?.offsetHeight ?? 0)
-      scroller.scrollTop = pageOffset(tabScrollTopsRef.current[tab] ?? 0, collapsed, gap)
+      else headerRef.current?.removeAttribute('data-room')
+      resetStrips()
+      scroller.scrollTop = pageOffset(tabScrollTopsRef.current[tab] ?? 0, collapsed, gapOf(paneOf(subStripRef.current, tab)?.offsetHeight ?? 0))
     }
     collapseRef.current = { ...collapseRef.current, lastY: scroller.scrollTop, downTotal: 0 }
   }, [tab])
@@ -1057,40 +1146,88 @@ export function ExplorePage() {
     return () => clearTimeout(timer)
   }, [feedUpdating])
 
-  // A sideways swipe on the feed or the pills changes the tab.
+  // A sideways swipe on the feed or the pills changes the tab. `touch-pan-y` leaves sideways moves to us.
   const tabSwipe = {
     onTouchStart: (event: ReactTouchEvent) => {
+      if (settleTimerRef.current) return
       const target = event.target as Element
       const touch = event.touches[0]
-      swipeStartRef.current =
-        event.touches.length === 1 &&
+      // A second finger is a pinch, not a swipe.
+      if (event.touches.length > 1) {
+        if (dragRef.current?.active) settleSwipe(0)
+        dragRef.current = null
+        return
+      }
+      dragRef.current =
         // Portaled modals/drawers bubble through React but live outside this node.
         event.currentTarget.contains(target) &&
         !target.closest('[role="dialog"], [role="alertdialog"]') &&
         !startsInHorizontalScroller(target, event.currentTarget)
-          ? { x: touch.clientX, y: touch.clientY }
+          ? { x: touch.clientX, y: touch.clientY, dx: 0, dy: 0, at: event.timeStamp, vx: 0, active: false }
           : null
     },
+    onTouchMove: (event: ReactTouchEvent) => {
+      const drag = dragRef.current
+      if (!drag) return
+      const touch = event.touches[0]
+      const dx = touch.clientX - drag.x
+      const dy = touch.clientY - drag.y
+      if (!drag.active) {
+        if (Math.abs(dy) > HEADER_SCROLL_THRESHOLD && Math.abs(dy) * 1.2 >= Math.abs(dx)) {
+          dragRef.current = null
+          return
+        }
+        if (Math.abs(dx) <= HEADER_SCROLL_THRESHOLD || Math.abs(dx) <= Math.abs(dy) * 1.2) return
+        drag.active = true
+        if (nearbyTabs.some((id) => !isLive(id))) setReadyTabs(nearbyTabs)
+        placeNeighbours()
+      }
+      const elapsed = event.timeStamp - drag.at
+      if (elapsed > 0) drag.vx = (dx - drag.dx) / elapsed
+      Object.assign(drag, { dx, dy, at: event.timeStamp })
+      moveStrips(dragTranslation(dx, feedStripRef.current?.offsetWidth ?? 0, neighbourOf(dx < 0 ? 1 : -1) !== undefined))
+    },
     onTouchEnd: (event: ReactTouchEvent) => {
-      const start = swipeStartRef.current
-      swipeStartRef.current = null
-      if (!start) return
-      const touch = event.changedTouches[0]
-      const deltaX = touch.clientX - start.x
-      const deltaY = touch.clientY - start.y
-      if (Math.abs(deltaX) <= SWIPE_MIN_DISTANCE || Math.abs(deltaX) <= Math.abs(deltaY) * 1.5) return
-      const index = exploreTabs.findIndex(({ id }) => id === tab)
-      const next = exploreTabs[index + (deltaX < 0 ? 1 : -1)]
-      if (next) selectExploreTab(next.id)
+      const drag = dragRef.current
+      dragRef.current = null
+      if (!drag?.active) return
+      // A finger that rested before letting go is not a flick.
+      const vx = event.timeStamp - drag.at > 100 ? 0 : drag.vx
+      settleSwipe(swipeTarget(drag.dx, drag.dy, vx, (dir) => neighbourOf(dir) !== undefined))
     },
     onTouchCancel: () => {
-      swipeStartRef.current = null
+      const active = dragRef.current?.active
+      dragRef.current = null
+      if (active) settleSwipe(0)
     },
+  }
+
+  const shownTabs = exploreTabs.map(({ id }) => id).filter((id) => id === tab || (readyTabs.includes(id) && nearbyTabs.includes(id)))
+  if (!shownTabs.includes(tab)) shownTabs.push(tab)
+  const paneSide = (id: ExploreTab) => id === tab ? undefined : { left: `${(exploreTabs.findIndex((x) => x.id === id) - tabIndex) * 100}%` }
+  // A waiting feed is redrawn only when what it shows changes, not on every key typed in the search box.
+  const waitingFeedsRef = useRef(new Map<ExploreTab, { shows: unknown[]; feed: ReactNode }>())
+  const feedOf = (id: ExploreTab, draw: () => ReactNode) => {
+    if (id === tab) {
+      waitingFeedsRef.current.delete(id)
+      return draw()
+    }
+    const shows = [
+      deferredQueries[id], user, home?.lat, home?.lng, nearest, category, filters, gigKm, gigsterKm, merchantKm, serviceKm, gigsterSort,
+      merchantCategory, serviceCategory, propertyFilters, myApplications, myIdCheck, loadingMoreGigs,
+      jobSearchResults, gigsLoading, gigsError, gigsterSearchResults, gigstersLoading, gigstersError, merchantSearchResults, merchantsLoading,
+      merchantsError, providerSearchResults, servicesLoading, servicesError, propertySearchResults, propertiesLoading, propertiesError,
+    ]
+    const kept = waitingFeedsRef.current.get(id)
+    if (kept && kept.shows.every((value, i) => Object.is(value, shows[i]))) return kept.feed
+    const feed = draw()
+    waitingFeedsRef.current.set(id, { shows, feed })
+    return feed
   }
 
   return (
     <>
-    <PullToRefresh onRefresh={refreshFeeds} className="flex flex-col">
+    <PullToRefresh onRefresh={refreshFeeds} className="flex shrink-0 grow flex-col">
       <header
         ref={headerRef}
         // Search input or keyboard focus keeps it open; focus restored after closing a dialog does not.
@@ -1293,10 +1430,15 @@ export function ExplorePage() {
           </span>
         ) : null}
         </div>
-        <div className="pointer-events-auto flex flex-col gap-2 bg-background px-4 py-2 transition-opacity duration-250 ease-in-out group-data-hidden/header:pointer-events-none group-data-hidden/header:opacity-0 motion-reduce:transition-none">
-        {tab === 'gigs' || tab === 'gigsters' ? (
+        <div className="pointer-events-auto overflow-x-clip bg-background transition-opacity duration-250 ease-in-out group-data-hidden/header:pointer-events-none group-data-hidden/header:opacity-0 motion-reduce:transition-none">
+        <div ref={subStripRef} className="relative">
+        {shownTabs.map((id) => {
+          const pillsOf = pillTabOf(id)
+          return (
+        <div key={id} data-pane={id} inert={id !== tab} style={paneSide(id)} className={cn('flex flex-col gap-2 px-4 py-2', id !== tab && 'absolute top-0 w-full')}>
+        {id === 'gigs' || id === 'gigsters' ? (
           <CategoryPills value={category} onChange={setCategory} />
-        ) : tab === 'merchant' ? (
+        ) : id === 'merchant' ? (
           <CatalogCategoryPills
             value={merchantCategory}
             labels={MERCHANT_CATEGORY_LABELS}
@@ -1304,59 +1446,73 @@ export function ExplorePage() {
             onChange={(value) => setMerchantCategory(Array.isArray(value) ? value : undefined)}
             multi={true}
           />
-        ) : tab === 'services' ? (
+        ) : id === 'services' ? (
           <CatalogCategoryPills
             value={serviceCategory}
             labels={SERVICE_CATEGORY_LABELS}
             categories={SERVICE_CATEGORIES}
             onChange={(value) => setServiceCategory(Array.isArray(value) ? value[0] : value)}
           />
-        ) : tab === 'properties' ? (
+        ) : id === 'properties' ? (
           <CatalogCategoryPills
             value={propertyFilters.type}
             labels={PROPERTY_TYPE_LABELS}
             categories={PROPERTY_TYPES}
             onChange={(value) => setPropertyFilters((f) => ({ ...f, type: Array.isArray(value) ? value[0] : value }))}
           />
-        ) : tab === 'orders' ? (
+        ) : id === 'orders' ? (
           <OrdersPaymentChips value={orderPayment} onChange={setOrderPayment} />
         ) : null}
-        {pillTab ? (
-          <div {...tabSwipe}>
+        {pillsOf ? (
+          <div {...tabSwipe} className="touch-pan-y touch-pinch-zoom">
             <ExplorePillToggle
-              tab={pillTab}
-              value={pill}
+              tab={pillsOf}
+              value={id === tab ? pill : 'all'}
               onChange={setPill}
-              hideIncoming={hideIncoming}
-              badge={pillTab === 'gigs' ? { incoming: offersAwaitingMe } : pillTab === 'properties' ? { incoming: staysAwaitingOwner, mine: staysAwaitingGuest } : undefined}
+              hideIncoming={hidesIncoming(id)}
+              badge={pillsOf === 'gigs' ? { incoming: offersAwaitingMe } : pillsOf === 'properties' ? { incoming: staysAwaitingOwner, mine: staysAwaitingGuest } : undefined}
             />
           </div>
         ) : null}
         </div>
+          )
+        })}
+        </div>
+        </div>
       </header>
 
       <div
-        key={tab}
-        className={cn(
-          // Room to scroll past the space a hidden header leaves, also on a short feed.
-          'flex flex-col peer-data-room/header:min-h-dvh',
-          tabEnterFrom && 'animate-in fade-in duration-200 ease-out motion-reduce:animate-none',
-          tabEnterFrom === 'right' && 'slide-in-from-right-6',
-          tabEnterFrom === 'left' && 'slide-in-from-left-6',
-        )}
+        // Room to scroll past the space a hidden header leaves, also on a short feed. Fills the page, so a swipe below a short feed works too.
+        className="relative shrink-0 grow touch-pan-y touch-pinch-zoom overflow-clip peer-data-room/header:min-h-dvh"
         {...tabSwipe}
       >
+      <div ref={feedStripRef} className="relative">
+      {shownTabs.map((id) => (
       <div
-        key={pillTab ? pill : 'single'}
+        key={id}
+        data-pane={id}
+        inert={id !== tab}
+        style={paneSide(id)}
         className={cn(
-          pillEnterFrom && 'animate-in fade-in duration-300 ease-out motion-reduce:animate-none',
-          pillEnterFrom === 'right' && 'slide-in-from-right-8',
-          pillEnterFrom === 'left' && 'slide-in-from-left-8',
+          'flex flex-col',
+          id !== tab && 'absolute top-0 w-full',
+          id === tab && tabEnterFrom && 'animate-in fade-in duration-200 ease-out motion-reduce:animate-none',
+          id === tab && tabEnterFrom === 'right' && 'slide-in-from-right-6',
+          id === tab && tabEnterFrom === 'left' && 'slide-in-from-left-6',
         )}
       >
-      {pillTab && pill !== 'all' ? (
+      {feedOf(id, () => (
+      <div
+        key={!pillTabOf(id) ? 'single' : id === tab ? pill : 'all'}
+        className={cn(
+          id === tab && pillEnterFrom && 'animate-in fade-in duration-300 ease-out motion-reduce:animate-none',
+          id === tab && pillEnterFrom === 'right' && 'slide-in-from-right-8',
+          id === tab && pillEnterFrom === 'left' && 'slide-in-from-left-8',
+        )}
+      >
+      {id === tab && pillTab && pill !== 'all' ? (
         <ExploreMineView tab={pillTab} pill={pill} />
-      ) : tab === 'gigs' ? (
+      ) : id === 'gigs' ? (
         <section aria-labelledby="feed-heading" className="flex flex-col gap-3 px-4 pt-5">
           {gigsLoading || gigsError ? null : <AreaCard card={gigsCard} kind="gigs" />}
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1417,7 +1573,7 @@ export function ExplorePage() {
             </>
           )}
         </section>
-      ) : tab === 'gigsters' ? (
+      ) : id === 'gigsters' ? (
         <section aria-labelledby="gigsters-heading" className="flex flex-col gap-3 px-4 pt-4">
           {gigstersLoading || gigstersError ? null : <AreaCard card={gigstersCard} kind="gigsters" />}
           <div className="flex min-w-0 items-center justify-between gap-3">
@@ -1483,16 +1639,19 @@ export function ExplorePage() {
             </ul>
           )}
         </section>
-      ) : tab === 'orders' ? (
-        <OrdersTab query={searchQuery} payment={orderPayment} />
-      ) : tab === 'merchant' ? (
+      ) : id === 'orders' ? (
+        id === tab ? <OrdersTab query={deferredQuery.trim()} payment={orderPayment} /> : (
+          // The rider's page asks for a location and shows alerts, so it only starts once it is open.
+          <div className="flex flex-col gap-3 px-4 pt-4"><JobCardSkeleton /><JobCardSkeleton /></div>
+        )
+      ) : id === 'merchant' ? (
         <section aria-labelledby="merchant-heading" className="flex flex-col gap-3 px-4 pt-4">
           {merchantsLoading || merchantsError ? null : <AreaCard card={storesCard} kind="merchant" />}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="merchant-heading" className="text-base font-extrabold">
               {merchantsLoading ? t('Finding stores...') : countLabel(merchants.length === 1 ? t('1 store') : t('{0} stores', merchants.length), storeKms)}
             </h2>
-            {searchQuery || !home ? <NearestChip on={nearest} onChange={setNearestOn} /> : null}
+            {storesQuery || !home ? <NearestChip on={nearest} onChange={setNearestOn} /> : null}
           </div>
           {merchantsNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
@@ -1523,7 +1682,7 @@ export function ExplorePage() {
             </ul>
           )}
         </section>
-      ) : tab === 'properties' ? (
+      ) : id === 'properties' ? (
         <section aria-labelledby="properties-heading" className="flex flex-col gap-3 px-4 pt-4">
           {propertiesLoading || propertiesError ? null : <AreaCard card={staysCard} kind="properties" />}
           <div className="flex items-baseline justify-between gap-3">
@@ -1576,7 +1735,7 @@ export function ExplorePage() {
             <h2 id="services-heading" className="text-base font-extrabold">
               {servicesLoading ? t('Finding providers...') : countLabel(providers.length === 1 ? t('1 service provider') : t('{0} service providers', providers.length), providerKms)}
             </h2>
-            {searchQuery || !home ? <NearestChip on={nearest} onChange={setNearestOn} /> : null}
+            {servicesQuery || !home ? <NearestChip on={nearest} onChange={setNearestOn} /> : null}
           </div>
           {servicesNotice && (
             <p role="status" aria-live="polite" className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
@@ -1609,6 +1768,10 @@ export function ExplorePage() {
           )}
         </section>
       )}
+      </div>
+      ))}
+      </div>
+      ))}
       </div>
       </div>
 

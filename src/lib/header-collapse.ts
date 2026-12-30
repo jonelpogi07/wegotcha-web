@@ -33,3 +33,27 @@ export function nextCollapse(s: CollapseState, y: number, hideDistance = 0): Col
   }
   return { collapsed: s.collapsed, lastY: y, downTotal }
 }
+
+/** Horizontal travel (px) a swipe needs, and how much it must dominate the vertical travel. */
+export const SWIPE_MIN_DISTANCE = 30
+export const SWIPE_DOMINANCE = 1
+
+/** Index offset of a horizontal swipe (+1 next tab, -1 previous), or 0 when it is not a deliberate sideways swipe. */
+export function swipeDirection(dx: number, dy: number, vx = 0): -1 | 0 | 1 {
+  const flick = Math.abs(vx) > 0.4 && Math.abs(dx) > 15
+  if (!flick && Math.abs(dx) <= SWIPE_MIN_DISTANCE || Math.abs(dx) <= Math.abs(dy) * SWIPE_DOMINANCE) return 0
+  if (flick && Math.abs(dx) <= Math.abs(dy)) return 0
+  return dx < 0 ? 1 : -1
+}
+
+/** Where the finger-following strip settles on release: the neighbour's offset (+1/-1) or 0 to spring back. */
+export function swipeTarget(dx: number, dy: number, vx: number, hasNeighbour: (dir: -1 | 1) => boolean): -1 | 0 | 1 {
+  const dir = swipeDirection(dx, dy, vx)
+  return dir !== 0 && hasNeighbour(dir) ? dir : 0
+}
+
+/** The strip's translation while dragging: 1:1 when a neighbour exists in that direction, rubber-banded at the ends. */
+export function dragTranslation(dx: number, width: number, hasNeighbour: boolean): number {
+  const t = hasNeighbour ? dx : dx * 0.25
+  return Math.max(-width, Math.min(width, t))
+}
