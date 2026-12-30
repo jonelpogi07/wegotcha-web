@@ -110,7 +110,7 @@ export function LookStrip({ value, category, onChange, disabled }: { value: Card
 export function ComposerPhotos({ urls, onRemove, disabled, aspect = 'aspect-[16/10]', bar }: { urls: string[]; onRemove: (index: number) => void; disabled?: boolean; aspect?: string; /** Drawn over the bottom of the first photo. */ bar?: ReactNode }) {
   const tile = (url: string, i: number) => (
     <div key={url} className={cn('relative min-w-0 overflow-hidden bg-secondary', i ? 'aspect-square' : cn(aspect, 'w-full'))}>
-      <img src={url} alt={t('Gig photo {0}', i + 1)} className="size-full object-cover" />
+      <img src={url} alt={bar ? `${t('Photo')} ${i + 1}` : t('Gig photo {0}', i + 1)} className="size-full object-cover" />
       {i ? null : bar}
       <button type="button" disabled={disabled} onClick={() => onRemove(i)} aria-label={t('Remove photo {0}', i + 1)} className={cn('absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-black/65 text-white after:absolute after:-inset-1.5 hover:bg-black/80', focusRing)}>
         <X className="size-4.5" aria-hidden="true" />

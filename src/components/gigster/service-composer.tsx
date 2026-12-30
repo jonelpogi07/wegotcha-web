@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useBlocker } from 'react-router'
 import { Ellipsis, Images, Loader2, Tag } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -55,6 +56,15 @@ export function ServiceComposer({ item, onSave, onClose }: { item?: GigsterServi
   const photosRef = useRef(photos)
   photosRef.current = photos
   useEffect(() => () => photosRef.current.forEach((p) => p.file && URL.revokeObjectURL(p.url)), [])
+
+  // The phone's back button and links ask too.
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => now !== before && currentLocation.pathname !== nextLocation.pathname)
+
+  // The name sits at the bottom of the photo, where the keyboard would cover it.
+  useEffect(() => {
+    const field = document.getElementById('service-name')
+    if (keyboardInset && document.activeElement === field) field?.scrollIntoView({ block: 'nearest' })
+  }, [keyboardInset])
 
   function close() {
     if (saving || askDiscard) return
@@ -215,7 +225,7 @@ export function ServiceComposer({ item, onSave, onClose }: { item?: GigsterServi
           <ToggleSwitch aria-labelledby="service-active-label" checked={isActive} onChange={setIsActive} />
         </div>
       </ComposerSheet>
-      <ConfirmDialog open={askDiscard} onOpenChange={setAskDiscard} title={t('Discard your changes?')} description={t('What you typed and added will be removed.')} confirmLabel={t('Discard')} cancelLabel={t('Keep editing')} intent="destructive" onConfirm={onClose} />
+      <ConfirmDialog open={askDiscard || blocker.state === 'blocked'} onOpenChange={(open) => { if (open) return; setAskDiscard(false); blocker.reset?.() }} title={t('Discard your changes?')} description={t('What you typed and added will be removed.')} confirmLabel={t('Discard')} cancelLabel={t('Keep editing')} intent="destructive" onConfirm={() => (blocker.state === 'blocked' ? blocker.proceed() : onClose())} />
     </>
   )
 }
