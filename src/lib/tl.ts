@@ -1668,7 +1668,6 @@ export const tl: Record<string, string> = {
   "Service fee ({0}%) {1} — deducted from {2} GigCoins on stay completion": "Service fee ({0}%) {1}, ibabawas sa GigCoins {2} pagkatapos ng stay",
   "Service fee ({0}%) ₱{1} — deducted from your GigCoins on completion": "Service fee ({0}%) ₱{1}, ibabawas sa GigCoins mo pagkatapos",
   "Service fee{0}": "Service fee{0}",
-  "Service name": "Pangalan ng service",
   "Service packages": "Mga service package",
   "Service profile created. Next, add your packages.": "Nagawa ang service profile. Idagdag na ang mga package mo.",
   "Service profile deleted": "Nabura ang service profile",
@@ -2389,4 +2388,6 @@ export const tl: Record<string, string> = {
   "Type the service name.": "I-type ang pangalan ng service.",
   "Add details and how long it takes": "Magdagdag ng detalye at kung gaano katagal",
   "Enter your price.": "Ilagay ang presyo mo.",
+  "Skill required": "Kailangan ang skill",
+  "Service name (required)": "Pangalan ng service (kailangan)",
 }

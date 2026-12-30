@@ -134,7 +134,8 @@ export function ServiceComposer({ item, onSave, onClose }: { item?: GigsterServi
     <div className={photoTitleBar}>
       <input
         id="service-name"
-        aria-label={t('Service name')}
+        aria-label={t('Service name (required)')}
+        required
         aria-invalid={nameMissing}
         value={name}
         disabled={saving}
@@ -147,9 +148,10 @@ export function ServiceComposer({ item, onSave, onClose }: { item?: GigsterServi
           document.getElementById('amount')?.focus()
         }}
         placeholder={t('Type the service name')}
-        className="-my-2.5 h-11 min-w-0 flex-1 rounded-md bg-transparent outline-none placeholder:text-white/85 focus-visible:ring-2 focus-visible:ring-white/70"
+        className={cn('-my-1.5 h-11 min-w-0 flex-1 border-b-2 bg-transparent outline-none placeholder:text-white/85 focus-visible:border-white', name.trim() ? 'border-transparent' : 'border-white')}
       />
-      <span className="shrink-0 font-extrabold">{formatPeso(Number(rate) || 0)}</span>
+      {name.trim() ? null : <span aria-hidden="true" className={cn('shrink-0 rounded-full bg-card px-2.5 text-xs leading-6 font-extrabold', nameMissing ? 'text-destructive-ink' : 'text-[var(--accent-ink)]')}>{t('Required')}</span>}
+      {name.trim() || Number(rate) ? <span className="shrink-0 font-extrabold">{formatPeso(Number(rate) || 0)}</span> : null}
     </div>
   )
 
@@ -169,7 +171,7 @@ export function ServiceComposer({ item, onSave, onClose }: { item?: GigsterServi
               <div className="min-w-0 flex-1 space-y-1.5">
                 <p className="truncate font-bold">{user.fullName}</p>
                 <div className="flex">
-                  <ComposerChip icon={Tag} name={t('Skill')} label={skill ? CATEGORY_LABELS[skill] : t('Choose a skill')} bad={showErrors && !skill} disabled={saving} onClick={() => setSheet('skill')} />
+                  <ComposerChip icon={Tag} name={t('Skill')} label={skill ? CATEGORY_LABELS[skill] : t('Skill required')} bad={showErrors && !skill} disabled={saving} onClick={() => setSheet('skill')} />
                 </div>
               </div>
             </div>
