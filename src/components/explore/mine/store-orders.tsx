@@ -117,7 +117,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
         <p className="rounded-xl bg-secondary px-3 py-2 text-xs font-semibold">{t('COD · Get {0} cash from the rider. The rider keeps the {1} delivery fee.', formatPeso(storeReceives(order)), formatPeso(order.deliveryFee))}</p>
       ) : null}
 
-      {!closed ? (
+      {!closed && !order.returnStartedAt ? (
         <div className="rounded-xl border border-border p-3">
           <OrderStepTracker steps={steps} status={order.status} />
         </div>

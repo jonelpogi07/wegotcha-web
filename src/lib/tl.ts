@@ -2495,4 +2495,6 @@ export const tl: Record<string, string> = {
   "Your first rider could not go on, so we are finding a new one. The store keeps your order.": "Hindi na makakatuloy ang unang rider mo, kaya naghahanap kami ng bago. Nasa store ang order mo.",
   "Your rider is here": "Nandito na ang rider mo",
   "{0} Appealed — Under Review": "Nag-apela ang {0} — Sinusuri",
+  "If you still meet the rider, show them your code.": "Kung makikita mo pa ang rider, ipakita ang code mo.",
+  "If the client comes now, you can still give them the order.": "Kung dumating ang client ngayon, puwede mo pa ring ibigay ang order.",
 }

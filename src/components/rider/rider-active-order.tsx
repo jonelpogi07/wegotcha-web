@@ -48,14 +48,15 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
   const cod = order.paymentMethod === 'COD'
   const riderSteps = deliverySteps('rider', cod)
   const dispute = disputeLine(order)
-  const statusLabel = riderSteps[stepIndex(riderSteps, status)]?.label ?? status.replaceAll('_', ' ').toLowerCase()
+  const returning = Boolean(order.returnStartedAt)
+  const statusLabel = returning ? t('Going back to the store') : riderSteps[stepIndex(riderSteps, status)]?.label ?? status.replaceAll('_', ' ').toLowerCase()
   const store = { lat: order.merchantLat, lng: order.merchantLng }
   const client = { lat: order.dropoffLat, lng: order.dropoffLng }
-  const returning = Boolean(order.returnStartedAt)
   const nav = riderNavigation(status, store, client, returning)
   const toClient = nav.toClient
   const labels = deliveryLabels(job, status)
   const clientName = order.clientName || t('Customer')
+  const doorWait = status === 'PICKED_UP' ? <DoorWait order={order} busy={busy} run={run} /> : null
 
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-card" aria-label={t('Active order')}>
@@ -128,11 +129,13 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         </div>
       ) : null}
 
+      {returning ? doorWait : null}
+      {returning ? <p className="text-sm">{t('If the client comes now, you can still give them the order.')}</p> : null}
       {status === 'PICKED_UP' ? <CodeButton side="enter" kind="DELIVERY" id={job.id} onAccepted={() => celebrate(t('Delivery complete!'), { description: t('You earned {0} for this delivery.', formatPeso(order.deliveryFee)) })} label={cod ? t('Collect {0}, then enter the client\'s code', formatPeso(order.totalPayable)) : undefined} /> : null}
       {dispute ? <p role="status" className="rounded-xl bg-secondary px-3 py-2 text-sm">{dispute}</p> : status === 'READY_FOR_PICKUP' ? (
         <NotThereButton label={t('The store is not here')} who={t('store')} onReport={() => api.merchantOrders.notThere(job.id)} />
       ) : null}
-      {status === 'PICKED_UP' ? <DoorWait order={order} busy={busy} run={run} /> : null}
+      {returning ? null : doorWait}
       {riderCanDrop(order) ? (
         <Button variant="destructive" className="h-11" disabled={busy} onClick={() => setConfirmDrop(true)}>
           {status === 'PENDING_PAYMENT' ? t('Drop order') : t('I can\'t deliver this')}

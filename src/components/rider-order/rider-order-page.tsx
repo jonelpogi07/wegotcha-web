@@ -276,9 +276,9 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
         {dispute ? <p role="alert" className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{dispute}</p> : null}
         {isClient && order.status === 'PICKED_UP' ? (
           <div className="flex flex-col gap-2">
-            <p className="text-sm">{t('When the rider hands you the order, show them your code.')}</p>
+            <p className="text-sm">{order.returnStartedAt ? t('If you still meet the rider, show them your code.') : t('When the rider hands you the order, show them your code.')}</p>
             <CodeButton side="show" kind="DELIVERY" id={order.id} />
-            {order.flagReason === 'CLIENT_NOT_RECEIVED' ? null : <NotThereButton label={t('It did not arrive')} who={t('rider')} onReport={() => api.merchantOrders.notDelivered(orderId)} />}
+            {order.flagReason === 'CLIENT_NOT_RECEIVED' || order.waitStartedAt ? null : <NotThereButton label={t('It did not arrive')} who={t('rider')} onReport={() => api.merchantOrders.notDelivered(orderId)} />}
           </div>
         ) : null}
 
@@ -299,7 +299,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           </div>
         ) : null}
 
-        {!closed ? (
+        {!closed && !order.returnStartedAt ? (
           <section className="rounded-2xl border border-border bg-card p-4">
             <OrderStepTracker steps={steps} status={order.status} />
           </section>
