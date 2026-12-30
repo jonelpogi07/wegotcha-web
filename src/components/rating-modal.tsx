@@ -21,6 +21,7 @@ import { useRefreshAll } from '@/hooks/use-api'
 import { api } from '@/services/api'
 import type { JobPostDTO, UserSummaryDTO, ReviewDTO } from '@/types'
 import { celebrate, done, justFinished } from '@/lib/done'
+import { isDirectBooking } from '@/lib/service-booking'
 import { waitingStore } from '@/lib/waiting-store'
 import { BusyIcon } from '@/components/done'
 
@@ -81,7 +82,7 @@ export function RatingModal({
       setSubmitted(true)
       const thanks = { description: t('Thanks for rating {0}.', counterparty.fullName.split(' ')[0]) }
       if (job.status === 'COMPLETED') await done(t('Rating sent'), thanks)
-      else await celebrate(t('Gig completed!'), thanks)
+      else await celebrate(isDirectBooking(job) ? t('Booking completed!') : t('Gig completed!'), thanks)
       onOpenChange(false)
       await refreshAll()
     } finally {
