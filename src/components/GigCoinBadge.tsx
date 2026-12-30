@@ -41,14 +41,6 @@ export function GigCoinBadge({
 
   if (!user) return null
 
-  const balanceText = showLabel
-    ? t('{0} GigCoin{1}', gigCoins, gigCoins !== 1 ? 's' : '')
-    : ''
-
-  const compactText = showLabel
-    ? t('{0} GC', gigCoins)
-    : ''
-
   return (
     <button
       type="button"
@@ -70,12 +62,7 @@ export function GigCoinBadge({
       aria-disabled={disabled}
     >
       <Coins className="size-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
-      {showLabel && (
-        <>
-          <span className="whitespace-nowrap hidden max-[379px]:inline">{balanceText}</span>
-          <span className="whitespace-nowrap inline max-[379px]:hidden">{compactText}</span>
-        </>
-      )}
+      {showLabel ? <span className="whitespace-nowrap">{t('{0} GC', gigCoins)}</span> : null}
     </button>
   )
 }
