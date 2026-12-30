@@ -274,6 +274,11 @@
   body {
     overscroll-behavior-y: none;
   }
+  /* On Explore a sideways swipe changes the tab; without this Chrome goes back or forward a page instead. */
+  html:has(#explore-search),
+  html:has(#explore-search) body {
+    overscroll-behavior-x: none;
+  }
   html {
     -webkit-tap-highlight-color: transparent;
   }
