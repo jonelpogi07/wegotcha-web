@@ -233,7 +233,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const closed = isClosedOrder(order.status)
   const showMap = isMoving(order)
   const dispute = disputeLine(order)
-  const eta = etaLabel(isClient ? 'client' : 'store', order.status, route?.etaMinutes)
+  const eta = order.returnStartedAt ? null : etaLabel(isClient ? 'client' : 'store', order.status, route?.etaMinutes)
   const canCancel = (order.status === 'SEARCHING_RIDER' && !order.resumeStatus)
     || (order.status === 'PENDING_PAYMENT' && !order.paymentSubmittedAt)
     || order.status === 'PENDING_MERCHANT'
