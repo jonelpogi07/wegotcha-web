@@ -1889,7 +1889,6 @@ export const tl: Record<string, string> = {
   "Theme, alerts": "Itsura, alerts",
   "Then allow the browser itself: phone Settings → Apps → Chrome/Safari → Permissions → Microphone.": "Tapos payagan ang browser mismo: Settings ng phone → Apps → Chrome/Safari → Permissions → Microphone.",
   "They can confirm payments": "Puwede silang magkumpirma ng bayad",
-  "They have been notified of your decision.": "Nasabihan na sila sa desisyon mo.",
   "They have to accept it before the gig starts.": "Kailangan muna nilang tanggapin bago magsimula ang gig.",
   "They scan the QR or type the PIN.": "I-scan nila ang QR o i-type ang PIN.",
   "They stop seeing this business right away. You can invite them again later.": "Hindi na nila makikita agad ang negosyong ito. Puwede mo silang imbitahan ulit.",
@@ -2139,7 +2138,6 @@ export const tl: Record<string, string> = {
   "You get all of it back if the host cancels, or if you cancel 3 or more days before check-in. If you cancel later or do not arrive, the host keeps it. You pay the host directly, so the host sends refunds, not wegotcha.": "Maibabalik sa iyo ang lahat kung magkansela ang host, o kung magkansela ka 3 araw o higit pa bago ang check-in. Kung mas huli kang magkansela o hindi ka dumating, sa host na ito. Direkta kang nagbabayad sa host, kaya ang host ang nagbabalik ng bayad, hindi ang wegotcha.",
   "You get {0} GigCoins": "{0} GigCoins ang sa iyo",
   "You get {0} GigCoins and your friend gets {1}": "{0} GigCoins ang sa iyo at {1} ang sa kaibigan mo",
-  "You have been removed from this gig.": "Inalis ka na sa gig na ito.",
   "You have not blocked anyone.": "Wala kang naka-block.",
   "You have not paid anyone yet, so nothing is charged.": "Wala ka pang binabayaran, kaya walang sisingilin.",
   "You keep": "Sa iyo",
@@ -2426,4 +2424,5 @@ export const tl: Record<string, string> = {
   "Your service page is created!": "Nagawa na ang service page mo!",
   "Your store is created!": "Nagawa na ang store mo!",
   "{0} has to accept it first. We will tell you when they reply.": "Kailangan muna itong tanggapin ni {0}. Sasabihin namin kapag sumagot sila.",
+  "You are hired. Contact numbers and the exact place show now.": "Hired ka na. Makikita na ngayon ang contact number at eksaktong lugar.",
 }

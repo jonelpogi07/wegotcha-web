@@ -88,12 +88,12 @@ export function JobDetailsPage() {
 
     setResponding(accept ? 'accept' : 'decline')
     try {
-      await api.applications.respondToInvitation(applicationId, accept)
+      const hired = (await api.applications.respondToInvitation(applicationId, accept)).status === 'ACCEPTED'
       await done(accept ? t('Accepted') : t('Declined'), {
         gone: !accept,
-        description: accept
-          ? t('The client has been notified. Contact details unlock once you are hired.')
-          : t('You have been removed from this gig.'),
+        description: !accept ? undefined : hired
+          ? t('You are hired. Contact numbers and the exact place show now.')
+          : t('The client has been notified. Contact details unlock once you are hired.'),
       })
       await refreshAll()
     } catch (e) {

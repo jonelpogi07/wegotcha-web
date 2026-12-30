@@ -91,12 +91,12 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
   async function respond(app: ApplicationDTO, accept: boolean) {
     setResponding({ id: app.id, accept })
     try {
-      await api.applications.respondToInvitation(app.id, accept)
+      const hired = (await api.applications.respondToInvitation(app.id, accept)).status === 'ACCEPTED'
       await done(accept ? t('Accepted') : t('Declined'), {
         gone: !accept,
-        description: accept
-          ? t('The client has been notified. Contact details unlock once you are hired.')
-          : t('You have been removed from this gig.'),
+        description: !accept ? undefined : hired
+          ? t('You are hired. Contact numbers and the exact place show now.')
+          : t('The client has been notified. Contact details unlock once you are hired.'),
       })
       await refreshAll()
     } catch (e) {

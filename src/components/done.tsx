@@ -1,7 +1,7 @@
 import { t } from '@/lib/t'
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, Loader2 } from 'lucide-react'
+import { Check, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { addBusyButton, closeBig, currentBig, currentMessage, forgetRow, hideMessage, isLeaving, subscribeDone } from '@/lib/done'
@@ -84,6 +84,7 @@ export function DoneHost() {
       {big ? (
         <BottomSheetModal key={big.id} isOpen onClose={closeBig} title={big.title} bare className="done-sheet">
           <div data-done="big" className="flex flex-col items-center overflow-y-auto px-5 pt-8 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center">
+            <Button variant="ghost" size="icon" className="absolute top-2 right-2 size-11 text-muted-foreground" aria-label={t('Close')} onClick={closeBig}><X className="size-5" aria-hidden="true" /></Button>
             <DoneTick className="size-24" />
             <p className="mt-4 text-[22px] leading-tight font-extrabold">{big.title}</p>
             {big.description ? <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{big.description}</p> : null}

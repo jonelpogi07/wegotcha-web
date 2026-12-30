@@ -111,7 +111,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
     setDeclining(true)
     try {
       await api.applications.decline(app.id)
-      await done(t('Applicant declined'), { description: t('They have been notified of your decision.'), gone: true })
+      await done(t('Applicant declined'), { gone: true })
       setConfirmDecline(false)
       await refreshAll()
     } catch (e) {
