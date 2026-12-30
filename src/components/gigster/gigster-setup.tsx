@@ -1,8 +1,6 @@
 import { t } from '@/lib/t'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
 import { useSWRConfig } from 'swr'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
@@ -16,6 +14,8 @@ import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { tokenStorage } from '@/services/token'
 import type { JobCategory } from '@/types'
+import { celebrate } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** Invites a person with nothing listed yet to say what they do. Hidden for everyone else. */
 export function GigsterSetupCard() {
@@ -56,6 +56,7 @@ export function GigsterSetupCard() {
 
 function SetupSheet({ startDays, onClose }: { startDays: string[]; onClose: () => void }) {
   const { mutate } = useSWRConfig()
+  const navigate = useNavigate()
   const refreshAll = useRefreshAll()
   const [rates, setRates] = useState<Partial<Record<JobCategory, string>>>({})
   const [days, setDays] = useState(startDays)
@@ -101,8 +102,8 @@ function SetupSheet({ startDays, onClose }: { startDays: string[]; onClose: () =
         await api.users.addGigsterService(service)
         saved.current.add(service.skill)
       }
+      await celebrate(t('Clients can now book you!'), { description: t('You now show in the Gigsters tab.'), action: { label: t('See how clients see me'), onPress: () => navigate('/profile/preview') } })
       onClose()
-      toast.success(t('Clients can now book you'))
       await Promise.all([mutate([ME_KEY, tokenStorage.get()]), refreshAll()])
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('Please try again.'))
@@ -167,7 +168,7 @@ function SetupSheet({ startDays, onClose }: { startDays: string[]; onClose: () =
         <div className="shrink-0 space-y-2 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {error ? <p role="alert" className="text-sm font-medium text-destructive">{error}</p> : null}
           <Button className="h-12 w-full font-bold" type="submit" disabled={saving}>
-            {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {saving ? <BusyIcon /> : null}
             {t('Save')}
           </Button>
         </div>

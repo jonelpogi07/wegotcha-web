@@ -66,6 +66,7 @@ import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { tokenStorage } from '@/services/token'
 import type { Pin, UserDTO } from '@/types'
+import { done } from '@/lib/done'
 
 /** One page of the Profile menu, at /profile/:section. */
 export function ProfileSectionPage() {
@@ -779,9 +780,9 @@ function HomeLocationSection() {
     setSaving(true)
     try {
       await api.users.updateMyLocation({ lat: pin.lat, lng: pin.lng })
+      await done(t('Home location saved'))
       await mutate([ME_KEY, tokenStorage.get()])
       void mutate(isPublicFeedKey) // distances are measured from the home pin
-      toast.success(t('Home location saved'))
       setEditing(false)
     } catch (error) {
       toast.error(t('Could not save your home location'), {

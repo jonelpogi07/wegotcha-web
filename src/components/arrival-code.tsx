@@ -12,6 +12,8 @@ import { useArrivalCode, useRefreshAll } from '@/hooks/use-api'
 import { ENTER_COPY, SHOW_COPY, qrText, type ArrivalKind } from '@/lib/arrival-code'
 import { api } from '@/services/api'
 import { ApiError } from '@/services/token'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 interface Meeting {
   kind: ArrivalKind
@@ -96,7 +98,7 @@ function EnterCode({ kind, id, onClose }: Meeting & { onClose: () => void }) {
     setError(null)
     try {
       await api.arrivalCodes.enter(kind, id, pin)
-      toast.success(t('Code accepted'))
+      await done(t('Code accepted'))
       onClose()
       await refreshAll().catch(() => {})
     } catch (e) {
@@ -112,7 +114,7 @@ function EnterCode({ kind, id, onClose }: Meeting & { onClose: () => void }) {
       <Label htmlFor="arrival-pin">{t('4-digit PIN')}</Label>
       <Input id="arrival-pin" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" autoComplete="off" autoFocus className="h-14 text-center text-2xl font-bold tracking-[0.3em]" />
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-      <Button type="submit" className="h-11 font-bold" disabled={pending || pin.length !== 4}>{pending ? t('Checking...') : t('Confirm')}</Button>
+      <Button type="submit" className="h-11 font-bold" disabled={pending || pin.length !== 4}>{pending ? <BusyIcon /> : null}{pending ? t('Checking...') : t('Confirm')}</Button>
     </form>
   )
 }
@@ -141,7 +143,7 @@ export function NotThereButton({ label, who, onReport }: { label: string; who: s
     setSaving(true)
     try {
       await onReport()
-      toast.success(t('Admin was told'))
+      await done(t('Admin was told'))
       setOpen(false)
       await refreshAll()
     } catch (e) {

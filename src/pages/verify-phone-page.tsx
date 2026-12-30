@@ -12,6 +12,8 @@ import { useDocumentTitle } from '@/hooks/use-document-title'
 import { api } from '@/services/api'
 import type { PhoneCheckDTO } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
+import { done } from '@/lib/done'
+import { BusyButton } from '@/components/done'
 
 /** Profile → Verify my number: ask for a code, wait for the text, type it. */
 export function VerifyPhonePage() {
@@ -28,6 +30,7 @@ export function VerifyPhonePage() {
     setBusy(true)
     try {
       const next = await action()
+      if (next.status === 'VERIFIED') await done(t('Mobile number verified'))
       await mutate(next, { revalidate: false })
       setCode('')
       if (next.status === 'VERIFIED') void mutateAll((key) => Array.isArray(key) && key[0] === '/users/me')
@@ -71,15 +74,15 @@ export function VerifyPhonePage() {
           </div>
         ) : null}
         {data?.status === 'NONE' && !showNumberForm ? (
-          <Button className="h-11 w-full font-bold" disabled={busy} onClick={() => void run(() => api.phoneCheck.request())}>{t('Send me a code')}</Button>
+          <BusyButton className="h-11 w-full font-bold" busy={busy} onClick={() => void run(() => api.phoneCheck.request())}>{t('Send me a code')}</BusyButton>
         ) : null}
         {data?.status === 'SENT' && !showNumberForm ? (
           <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void run(() => api.phoneCheck.confirm(code)) }}>
             <Label htmlFor="phone-code">{t('6-digit code')}</Label>
             <Input id="phone-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" className="h-12 text-center text-xl tracking-widest" />
             <p className="text-xs text-muted-foreground">{t('Never share this code. wegotcha will not call to ask for it.')}</p>
-            <Button type="submit" className="h-11 w-full font-bold" disabled={busy || code.length !== 6}>{t('Verify')}</Button>
-            <Button type="button" variant="ghost" disabled={busy} onClick={() => void run(() => api.phoneCheck.request())}>{t('I did not get it. Send a new code')}</Button>
+            <BusyButton type="submit" className="h-11 w-full font-bold" busy={busy} disabled={code.length !== 6}>{t('Verify')}</BusyButton>
+            <BusyButton type="button" variant="ghost" busy={busy} onClick={() => void run(() => api.phoneCheck.request())}>{t('I did not get it. Send a new code')}</BusyButton>
           </form>
         ) : null}
         {data && data.status !== 'VERIFIED' && data.phone ? (

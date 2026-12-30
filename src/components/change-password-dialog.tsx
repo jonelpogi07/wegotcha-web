@@ -1,7 +1,5 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
 import { PasswordRules } from '@/components/password-rules'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -10,6 +8,8 @@ import { Label } from '@/components/ui/label'
 import { useAuth } from '@/lib/auth'
 import { tooEasy } from '@/lib/easy-password'
 import { api } from '@/services/api'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** Someone who joined with Google has no password yet, so an emailed code takes its place.
  * Changing the password signs out every other device; this one keeps going on the new token. */
@@ -39,7 +39,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
         return
       }
       await signIn(first ? await api.auth.resetPassword({ email, code: current, password: next }) : await api.users.changePassword(current, next))
-      toast.success(t('Password changed'))
+      await done(t('Password changed'))
       onClose()
     } catch (e) {
       setError(e instanceof Error ? e.message : t('Could not change your password. Please try again.'))
@@ -82,7 +82,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>{t('Cancel')}</Button>
             <Button type="submit" disabled={saving}>
-              {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+              {saving ? <BusyIcon /> : null}
               {!first ? t('Change password') : codeSent ? t('Save new password') : t('Send code to my email')}
             </Button>
           </DialogFooter>

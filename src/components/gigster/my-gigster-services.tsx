@@ -9,6 +9,8 @@ import { CATEGORY_LABELS } from '@/lib/format'
 import { useMyGigsterServices, useRefreshAll } from '@/hooks/use-api'
 import { api } from '@/services/api'
 import type { GigsterServiceDTO, GigsterServiceRequest } from '@/types'
+import { done } from '@/lib/done'
+import { FadeRow } from '@/components/done'
 
 /** Gigster-managed service items (picture + rate) shown on the Gigsters tab. */
 export function MyGigsterServices() {
@@ -20,9 +22,9 @@ export function MyGigsterServices() {
   async function save(request: GigsterServiceRequest) {
     if (editing) await api.users.updateGigsterService(editing.id, request)
     else await api.users.addGigsterService(request)
-    await refreshAll()
+    await done(editing ? t('Service updated') : t('Service added'))
     setEditing(undefined)
-    toast.success(editing ? t('Service updated') : t('Service added'))
+    void refreshAll().catch(() => {})
   }
 
   async function remove(service: GigsterServiceDTO) {
@@ -30,8 +32,8 @@ export function MyGigsterServices() {
     setBusy(true)
     try {
       await api.users.removeGigsterService(service.id)
+      await done(t('Service deleted'), { gone: true, row: `gigster-service-${service.id}` })
       await refreshAll()
-      toast.success(t('Service deleted'))
     } catch (error) {
       toast.error(t('Could not delete service'), {
         description: error instanceof Error ? error.message : t('Please try again.'),
@@ -67,7 +69,7 @@ export function MyGigsterServices() {
       ) : (
         <ul className="space-y-2">
           {services.map((service) => (
-            <li key={service.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+            <FadeRow key={service.id} id={`gigster-service-${service.id}`} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
               {service.image ? (
                 <img src={service.image} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
               ) : (
@@ -91,7 +93,7 @@ export function MyGigsterServices() {
                   <Trash2 aria-hidden="true" />
                 </Button>
               </div>
-            </li>
+            </FadeRow>
           ))}
         </ul>
       )}

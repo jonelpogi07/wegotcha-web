@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBlocker, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { Ellipsis, Images, Loader2, Mic } from 'lucide-react'
+import { Ellipsis, Images, Mic } from 'lucide-react'
 import { BrandLoader } from '@/components/brand-loader'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { VoiceToGigSheet, isSpeechRecognitionSupported } from '@/components/explore/voice-to-gig-sheet'
@@ -32,6 +32,8 @@ import { cn } from '@/lib/utils'
 import { venueEditFields } from '@/lib/venue'
 import { api, polishGigText } from '@/services/api'
 import type { CompensationType, JobCategory, JobPostDTO, JobTiming, PaymentMethod, Pin, UserDTO } from '@/types'
+import { done as tellDone } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const MAX_IMAGES = 4
 
@@ -215,7 +217,7 @@ function EditForm({ job, user }: { job: JobPostDTO; user: UserDTO }) {
         ...venueEditFields(venueTouched, venue),
       })
       done.current = true
-      toast.success(t('Gig updated'))
+      await tellDone(t('Gig updated'))
       await refreshAll()
       navigate(`/jobs/${job.id}`, { replace: true })
     } catch (e) {
@@ -243,7 +245,7 @@ function EditForm({ job, user }: { job: JobPostDTO; user: UserDTO }) {
       <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col bg-card pt-[env(safe-area-inset-top)]" style={{ paddingBottom: keyboardInset || undefined }}>
         <ComposerHeader title={isDirectBooking(job) ? t('Edit booking') : t('Edit gig')} onClose={goBack} disabled={saving}>
           <Button type="submit" variant="pill" className={cn('px-5', problem && 'opacity-50')} disabled={saving}>
-            {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {saving ? <BusyIcon /> : null}
             {saving ? t('Saving…') : t('Save')}
           </Button>
         </ComposerHeader>

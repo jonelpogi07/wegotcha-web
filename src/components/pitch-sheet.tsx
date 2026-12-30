@@ -1,7 +1,8 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { CalendarDays, Loader2, Plus, Send } from 'lucide-react'
+import { CalendarDays, Plus, Send } from 'lucide-react'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -12,6 +13,8 @@ import { useSystemSettings } from '@/hooks/use-system-settings'
 import { formatPay, formatSchedule } from '@/lib/format'
 import { api } from '@/services/api'
 import type { JobPostDTO } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const TEMPLATES = [
   t('I have my own tools.'),
@@ -49,11 +52,12 @@ export function PitchSheet({
     setPitch((p) => (p.includes(t) ? p : `${p.trim()} ${t}`.trim()).slice(0, MAX))
   }
 
+  const navigate = useNavigate()
   async function submit() {
     setSubmitting(true)
     try {
       await api.jobs.apply(job.id, quote.trim() ? { pitch, quoteAmount: quote.trim() } : { pitch })
-      toast.success(t('Pitch sent'), { description: t('{0} will be notified about your application.', job.poster.fullName) })
+      await done(t('Pitch sent'), { description: t('We will tell you when they reply.'), action: { label: t('View'), onPress: () => navigate('/explore?tab=gigs&pill=incoming') } })
       onOpenChange(false)
       setPitch('')
       setQuote('')
@@ -148,7 +152,7 @@ export function PitchSheet({
           </div>
 
           <Button className="h-12 text-base font-bold" disabled={pitch.trim().length < 5 || submitting || Boolean(quoteError)} onClick={submit}>
-            {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Send aria-hidden="true" />}
+            {submitting ? <BusyIcon /> : <Send aria-hidden="true" />}
             {t('Send pitch')}
           </Button>
         </div>

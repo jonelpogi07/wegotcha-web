@@ -27,6 +27,8 @@ import { ASK_OWNER, ownersMoney } from '@/lib/staff'
 import { cn } from '@/lib/utils'
 import type { StayBookingDTO, StayStatus, WorkplaceDTO } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
+import { done } from '@/lib/done'
+import { BusyButton } from '@/components/done'
 
 /** Owner or guest ask that needs one confirmation before it happens. */
 type AskKind = 'hostnoshow' | 'noshow' | 'withdraw' | 'notreceived'
@@ -46,13 +48,15 @@ const STATUS_STYLES: Record<StayStatus, string> = {
   NO_SHOW: 'bg-destructive/10 text-destructive',
 }
 
+interface ActOptions { gone?: boolean; description?: string; /** Runs before the lists refresh, so the pop-up does not wait. */ close?: () => void }
+
 interface StayCardProps {
   stay: StayBookingDTO
   ownerView: boolean
   /** Set when the caller is staff there, not the owner. */
   staff?: WorkplaceDTO
   busy: boolean
-  onAct: (stay: StayBookingDTO, action: () => Promise<unknown>, message: string) => Promise<boolean>
+  onAct: (stay: StayBookingDTO, action: () => Promise<unknown>, message: string, options?: ActOptions) => Promise<void>
   onOwnerCancel: (stay: StayBookingDTO) => void
   onAsk: (stay: StayBookingDTO, kind: AskKind) => void
   onRate: (stay: StayBookingDTO) => void
@@ -204,9 +208,9 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
         ) : null}
 
         {primary ? (
-          <Button className="h-11 w-full text-sm font-bold" disabled={busy} onClick={() => void primary.run()}>
+          <BusyButton className="h-11 w-full text-sm font-bold" busy={!!busy} onClick={() => void primary.run()}>
             {primary.label}
-          </Button>
+          </BusyButton>
         ) : null}
         {quiet.filter((action) => action.destructive).map((action) => (
           <Button key={action.label} variant="destructive" className="h-11 w-full font-bold" disabled={busy || action.disabled} onClick={() => action.onClick()}>
@@ -242,16 +246,15 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
     await mutateSide()
   }
 
-  async function act(stay: StayBookingDTO, action: () => Promise<unknown>, message: string): Promise<boolean> {
+  async function act(stay: StayBookingDTO, action: () => Promise<unknown>, message: string, { gone, description, close }: ActOptions = {}): Promise<void> {
     setBusyId(stay.id)
     try {
       await action()
-      toast.success(message)
+      await done(message, { gone, description })
+      close?.()
       await refresh()
-      return true
     } catch (e) {
       toast.error(t('Could not update the stay'), { description: e instanceof Error ? e.message : t('Please try again.') })
-      return false
     } finally {
       setBusyId(null)
     }
@@ -276,27 +279,24 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
       return
     }
     const pending = cancelTarget.status === 'PENDING'
-    const ok = await act(cancelTarget, () => pending
+    await act(cancelTarget, () => pending
       ? api.stays.decline(cancelTarget.id, { reason: cancelReason.trim() })
       : api.stays.cancel(cancelTarget.id, { reason: cancelReason.trim() }),
-      pending ? t('Request declined') : t('Stay cancelled'))
-    if (ok) {
-      setCancelTarget(null)
-      setCancelReason('')
-    }
+      pending ? t('Request declined') : t('Stay cancelled'),
+      { gone: true, description: t('The guest was told why in your chat.'), close: () => { setCancelTarget(null); setCancelReason('') } })
   }
 
   async function submitAsk() {
     if (!ask) return
     const { stay, kind } = ask
-    const ok = kind === 'hostnoshow'
-      ? await act(stay, () => api.stays.hostNoShow(stay.id), t('Booking ended and reported'))
+    const close = () => setAsk(null)
+    await (kind === 'hostnoshow'
+      ? act(stay, () => api.stays.hostNoShow(stay.id), t('Booking ended and reported'), { gone: true, close })
       : kind === 'notreceived'
-        ? await act(stay, () => api.stays.downpaymentNotReceived(stay.id), t('The guest was asked to send it again'))
+        ? act(stay, () => api.stays.downpaymentNotReceived(stay.id), t('The guest was asked to send it again'), { close })
       : kind === 'noshow'
-        ? await act(stay, () => api.stays.noShow(stay.id), t('Marked as no-show'))
-        : await act(stay, () => api.stays.cancel(stay.id), stay.status === 'PENDING' ? t('Request withdrawn') : t('Stay cancelled'))
-    if (ok) setAsk(null)
+        ? act(stay, () => api.stays.noShow(stay.id), t('Marked as no-show'), { gone: true, close })
+        : act(stay, () => api.stays.cancel(stay.id), stay.status === 'PENDING' ? t('Request withdrawn') : t('Stay cancelled'), { gone: true, close }))
   }
 
   async function submitRating() {
@@ -304,7 +304,7 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
     setBusyId(rateTarget.id)
     try {
       await api.stays.review(rateTarget.id, { rating, comment, photos })
-      toast.success(t('Rating saved'))
+      await done(t('Rating saved'))
       setRateTarget(null)
       setRating(0)
       setComment('')
@@ -426,8 +426,8 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
           onClose={() => setPayTarget(null)}
           onSubmit={async (payment) => {
             await api.stays.payDownpayment(payTarget.id, payment)
-            toast.success(t('Sent. The host will check their GCash.'))
-            await refresh()
+            await done(t('Downpayment sent'), { description: t('The host will check their GCash.') })
+            void refresh().catch(() => {})
           }}
         >
           <section className="space-y-1 rounded-2xl bg-secondary p-3 text-sm" aria-label={t('Payment breakdown')}>
@@ -465,9 +465,9 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
               placeholder={t('The room is under repair...')} />
           </div>
           <DialogFooter>
-            <Button variant="destructiveSolid" className="w-full" disabled={!cancelReason.trim()} onClick={() => void submitCancel()}>
+            <BusyButton variant="destructiveSolid" className="w-full" busy={busyId != null} disabled={!cancelReason.trim()} onClick={() => void submitCancel()}>
               {cancelTarget?.status === 'PENDING' ? t('Decline request') : t('Cancel the stay')}
-            </Button>
+            </BusyButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -487,7 +487,7 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
             <PhotoField label={t('Photos (optional)')} photos={photos} onChange={setPhotos} max={MAX_REVIEW_PHOTOS} upload={uploadReviewPhoto} onBusy={setUploading} />
           </div>
           <DialogFooter>
-            <Button className="w-full" disabled={rating === 0 || uploading} onClick={() => void submitRating()}>{t('Save rating')}</Button>
+            <BusyButton className="w-full" busy={busyId != null} disabled={rating === 0 || uploading} onClick={() => void submitRating()}>{t('Save rating')}</BusyButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

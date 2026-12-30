@@ -159,7 +159,7 @@ export function MerchantDetailPage() {
           <p className="mt-1.5 text-center text-xs text-muted-foreground">{t('Delivery fee is shown on the next step.')}</p>
         </div>
       ) : null}
-      <GenerateGigModal open={confirming} onClose={() => setConfirming(false)} merchant={merchant} selection={selection} />
+      <GenerateGigModal open={confirming} onClose={() => setConfirming(false)} onPlaced={() => { setConfirming(false); setSelection({}) }} merchant={merchant} selection={selection} />
     </>
   )
 }

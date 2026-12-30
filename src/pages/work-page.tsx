@@ -17,6 +17,7 @@ import { useDocumentTitle } from '@/hooks/use-document-title'
 import { businessKindOf } from '@/lib/staff'
 import { api } from '@/services/api'
 import type { WorkplaceDTO } from '@/types'
+import { done, say } from '@/lib/done'
 
 /** One business as its staff see it: the daily work, without the owner's settings. */
 export function WorkPage() {
@@ -47,6 +48,7 @@ function Work({ work }: { work: WorkplaceDTO }) {
     setBusy(true)
     try {
       await api.staff.remove(work.id)
+      await done(t('You no longer work here'), { gone: true })
       await navigate('/profile/businesses', { replace: true })
       await refreshAll()
     } catch (e) {
@@ -86,7 +88,7 @@ function StoreWork({ work }: { work: WorkplaceDTO }) {
     setBusy(true)
     try {
       await action()
-      toast.success(success)
+      say(success)
       await Promise.all([mutate(), refreshWork()])
     } catch (e) {
       toast.error(t('Could not save'), { description: e instanceof Error ? e.message : t('Please try again.') })

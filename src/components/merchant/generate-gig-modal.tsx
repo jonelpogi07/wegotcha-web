@@ -2,7 +2,6 @@ import { t } from '@/lib/t'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { Loader2 } from 'lucide-react'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { LandmarkInput } from '@/components/location/landmark-input'
@@ -19,17 +18,21 @@ import { loginHref } from '@/components/require-auth'
 import { api } from '@/services/api'
 import { cn } from '@/lib/utils'
 import type { MerchantDTO, Pin, RiderPaymentMethod } from '@/types'
+import { celebrate } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 import type { ProductSelection } from './product-picker'
 
 /** Checkout: drop-off pin, delivery quote, payment method, place order. */
 export function GenerateGigModal({
   open,
   onClose,
+  onPlaced,
   merchant,
   selection,
 }: {
   open: boolean
   onClose: () => void
+  onPlaced: () => void
   merchant: MerchantDTO
   selection: Record<number, ProductSelection>
 }) {
@@ -87,9 +90,12 @@ export function GenerateGigModal({
       })
       rememberLandmark()
       await saveHomePin(dropoff, saveAsHome)
-      await refreshAll()
-      onClose()
-      navigate(`/orders/${order.id}`)
+      await celebrate(t('Your order is placed!'), {
+        description: t('The store has to accept it first. We will tell you when they reply.'),
+        action: { label: t('View my order'), onPress: () => navigate(`/orders/${order.id}`) },
+      })
+      onPlaced()
+      void refreshAll().catch(() => {})
     } catch (cause) {
       toast.error(t('Could not place the order'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
@@ -171,7 +177,7 @@ export function GenerateGigModal({
             </div>
             <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button className="h-12 w-full font-bold" type="submit" disabled={placing || !quote || Boolean(quoteError) || products.length === 0}>
-                {placing ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                {placing ? <BusyIcon /> : null}
                 {t('Place order')}
               </Button>
             </div>

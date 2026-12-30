@@ -2,7 +2,6 @@ import { t } from '@/lib/t'
 import { serviceBookingTotal } from '@/lib/service-booking'
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -14,15 +13,19 @@ import { useAuth } from '@/lib/auth'
 import { loginHref } from '@/components/require-auth'
 import { api } from '@/services/api'
 import type { ServiceProviderDTO } from '@/types'
+import { celebrate } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 export function BookServiceModal({
   open,
   onClose,
+  onBooked,
   provider,
   packageIds,
 }: {
   open: boolean
   onClose: () => void
+  onBooked?: () => void
   provider: ServiceProviderDTO
   packageIds: number[]
 }) {
@@ -57,9 +60,13 @@ export function BookServiceModal({
         ...form.request(),
       })
       await form.keepPlace()
-      await refreshAll()
+      await celebrate(t('Your booking is sent!'), {
+        description: t('{0} has to accept it first. We will tell you when they reply.', provider.name),
+        action: { label: t('View my booking'), onPress: () => navigate(`/jobs/${job.id}`) },
+      })
       onClose()
-      navigate(`/jobs/${job.id}`)
+      onBooked?.()
+      void refreshAll().catch(() => {})
     } catch (error) {
       toast.error(t('Could not book service'), {
         description: error instanceof Error ? error.message : t('Please review your details and try again.'),
@@ -97,7 +104,7 @@ export function BookServiceModal({
             </div>
             <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button variant="pill" size={null} className="w-full gap-1.5" type="submit" disabled={submitting || selected.length === 0}>
-                {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+                {submitting ? <BusyIcon /> : null}
                 {t('Send direct booking request')}
               </Button>
             </div>

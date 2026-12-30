@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label'
 import { useInvites, useRefreshAll } from '@/hooks/use-api'
 import { invitePath, inviteReward, inviteText, readInviteCode } from '@/lib/invite'
 import { api } from '@/services/api'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const KEPT = 'wegotcha-invite'
 
@@ -33,7 +35,7 @@ export function Invites() {
     setSending(true)
     setResult(null)
     try {
-      setResult({ ok: true, text: (await api.invites.enter(code.trim())).message })
+      await done(t('Code accepted'), { description: (await api.invites.enter(code.trim())).message })
       setCode('')
       localStorage.removeItem(KEPT)
       void refreshAll()
@@ -67,7 +69,7 @@ export function Invites() {
       <form onSubmit={(event) => void send(event)} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
         <Label htmlFor="invite-code">{t('Do you have a code?')}</Label>
         <Input id="invite-code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} maxLength={40} autoComplete="off" autoCapitalize="characters" placeholder={t('From a friend or a promo')} className="h-12" />
-        <Button type="submit" variant="outline" className="h-12 font-bold" disabled={sending || !code.trim()}>{sending ? t('Checking...') : t('Use code')}</Button>
+        <Button type="submit" variant="outline" className="h-12 font-bold" disabled={sending || !code.trim()}>{sending ? <BusyIcon /> : null}{sending ? t('Checking...') : t('Use code')}</Button>
         {result ? <p role={result.ok ? 'status' : 'alert'} className={result.ok ? 'text-sm font-semibold' : 'text-sm font-semibold text-destructive'}>{result.text}</p> : null}
       </form>
     </>

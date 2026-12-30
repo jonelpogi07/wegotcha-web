@@ -13,6 +13,8 @@ import { uploadRiderDocument } from '@/lib/upload'
 import { api } from '@/services/api'
 import { tokenStorage } from '@/services/token'
 import type { UserDTO } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 export const hasGcash = (user: UserDTO | null | undefined) => Boolean(user?.gcashAccountName && user.gcashNumber && user.gcashQrUrl)
 
@@ -80,7 +82,7 @@ export function GcashAccountForm({ user }: { user: UserDTO }) {
       const saved = await api.users.updateGcash({ accountName: accountName.trim(), number, qrUrl })
       setNumber(saved.gcashNumber ?? number)
       await Promise.all([mutate([ME_KEY, tokenStorage.get()]), mutate('/merchants/me')])
-      toast.success(t('GCash account saved'))
+      await done(t('GCash account saved'))
     } catch (cause) {
       toast.error(t('Could not save your GCash account'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally {
@@ -111,7 +113,7 @@ export function GcashAccountForm({ user }: { user: UserDTO }) {
         </Button>
       </div>
       <Button type="submit" className="h-11 w-full font-bold" disabled={saving || uploading}>
-        {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+        {saving ? <BusyIcon /> : null}
         {t('Save')}
       </Button>
     </form>

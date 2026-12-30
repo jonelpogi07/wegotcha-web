@@ -1,11 +1,11 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SummaryCard } from '@/components/explore/mine/booking-card-parts'
 import { orderCover, orderTitle } from '@/lib/card-color'
 import { formatPeso } from '@/lib/rider-order'
 import type { RiderJobDTO } from '@/types'
+import { BusyIcon } from '@/components/done'
 
 /** One open order a rider can take. First to accept wins. */
 export function RiderJobCard({ job, onAccept }: { job: RiderJobDTO; onAccept: (job: RiderJobDTO) => Promise<void> }) {
@@ -84,7 +84,7 @@ export function RiderJobCard({ job, onAccept }: { job: RiderJobDTO; onAccept: (j
           : t('Collect {0} cash from the store at pickup.', formatPeso(job.deliveryFee))}
       </p>
       <Button className="h-11 w-full font-bold" disabled={busy} onClick={() => void accept()}>
-        {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+        {busy ? <BusyIcon /> : null}
         {t('Accept')}
       </Button>
       </div>

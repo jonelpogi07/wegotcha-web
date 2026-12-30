@@ -25,6 +25,8 @@ import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { ApiError } from '@/services/token'
 import type { AppealStatus, ChatMessageDTO, ChatThreadDTO } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const LOOKUP_TIMEOUT_MS = 10_000
 const CLOSED_NOTE = t('This conversation closed 6 hours after it ended.')
@@ -242,7 +244,7 @@ function ChatConversation() {
     setReporting(true)
     try {
       await api.chat.report(thread.id, { reason, note: note || undefined })
-      toast.success(t('Report submitted'), {
+      await done(t('Report submitted'), {
         description: t('Thank you. Our team will review the conversation.'),
       })
       setReportOpen(false)
@@ -574,7 +576,7 @@ function QuickReportSheet({
               {t('Cancel')}
             </Button>
             <Button type="submit" variant="destructiveSolid" disabled={loading || !reason}>
-              {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <ShieldAlert aria-hidden="true" />}
+              {loading ? <BusyIcon /> : <ShieldAlert aria-hidden="true" />}
               {t('Submit Report')}
             </Button>
           </SheetFooter>

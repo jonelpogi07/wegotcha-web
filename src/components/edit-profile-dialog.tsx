@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
-import { Loader2, Calendar, Camera } from 'lucide-react'
+import { Calendar, Camera } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -25,6 +25,8 @@ import { tokenStorage } from '@/services/token'
 import { cn } from '@/lib/utils'
 import { uploadProfileImage } from '@/lib/upload'
 import type { GigsterRateType, UserDTO } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const RATE_TYPE_OPTIONS: GigsterRateType[] = ['hourly', 'per_gig', 'both']
 
@@ -125,7 +127,7 @@ export function EditProfileDialog({
       })
       // Re-fetch GET /users/me so the view reflects the persisted state immediately.
       await mutate([ME_KEY, tokenStorage.get()])
-      toast.success(t('Profile updated'), { description: t('Your changes are now visible to posters and applicants.') })
+      await done(t('Profile updated'), { description: t('Your changes are now visible to posters and applicants.') })
       onOpenChange(false)
     } catch (err) {
       toast.error(t('Could not save profile'), {
@@ -378,7 +380,7 @@ export function EditProfileDialog({
 
           <DialogFooter>
             <Button type="submit" className="h-11 w-full min-h-[44px]" disabled={saving}>
-              {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+              {saving ? <BusyIcon /> : null}
               {t('Save changes')}
             </Button>
           </DialogFooter>

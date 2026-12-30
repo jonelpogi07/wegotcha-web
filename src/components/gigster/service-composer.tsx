@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useBlocker } from 'react-router'
-import { Ellipsis, Images, Loader2, Tag } from 'lucide-react'
+import { Ellipsis, Images, Tag } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { photoTitleBar } from '@/components/photo-pager'
@@ -21,6 +21,7 @@ import { t } from '@/lib/t'
 import { uploadGigsterServiceImage } from '@/lib/upload'
 import { cn } from '@/lib/utils'
 import type { GigsterServiceDTO, GigsterServiceRequest, JobCategory } from '@/types'
+import { BusyIcon } from '@/components/done'
 
 /** The main photo and five more. */
 const MAX_WORK_PHOTOS = 6
@@ -161,7 +162,7 @@ export function ServiceComposer({ item, onSave, onClose }: { item?: GigsterServi
         <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
           <ComposerHeader title={title} onClose={close} disabled={saving}>
             <Button type="submit" variant="pill" className={cn('px-5', problem && 'opacity-50')} disabled={saving}>
-              {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+              {saving ? <BusyIcon /> : null}
               {saving ? t('Saving…') : t('Save')}
             </Button>
           </ComposerHeader>

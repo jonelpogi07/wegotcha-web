@@ -13,6 +13,8 @@ import { isPastDue } from '@/lib/gig-time'
 import { cn, initials } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { ApplicationDTO, JobCategory, NearbyGigsterDTO } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** Pick one of my open gigs to invite this gigster to. */
 export function InviteGigsterModal({ gigster, onClose }: { gigster: NearbyGigsterDTO; onClose: () => void }) {
@@ -54,7 +56,7 @@ export function InviteGigsterModal({ gigster, onClose }: { gigster: NearbyGigste
         skills: gigster.skills as JobCategory[],
         phone: undefined,
       })
-      toast.success(t('Invitation sent to {0}!', gigster.fullName))
+      await done(t('Invitation sent to {0}!', gigster.fullName))
       onClose()
       await refreshAll()
     } catch (e) {
@@ -139,7 +141,7 @@ export function InviteGigsterModal({ gigster, onClose }: { gigster: NearbyGigste
                         ) : null}
                         {invitingGigId === gig.id && (
                           <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--accent-ink)]">
-                            <span className="size-3.5 animate-spin rounded-full border-2 border-[var(--accent-ink)] border-t-transparent" aria-hidden="true" />
+                            <BusyIcon className="size-3.5" />
                             {t('Inviting...')}
                           </span>
                         )}

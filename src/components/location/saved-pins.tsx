@@ -9,6 +9,8 @@ import { useSavedPins } from '@/hooks/use-api'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { Pin } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon, FadeRow } from '@/components/done'
 
 const samePlace = (a: Pin | null, b: { lat: number; lng: number }) => a != null && a.lat === b.lat && a.lng === b.lng
 
@@ -53,6 +55,7 @@ export function SavePinForm({ pin, onSaved }: { pin: Pin | null; onSaved?: () =>
     setSaving(true)
     try {
       await api.savedPins.add({ name: name.trim(), lat: pin.lat, lng: pin.lng })
+      await done(t('Place saved'))
       await mutate()
       setName(null)
       onSaved?.()
@@ -88,7 +91,7 @@ export function SavePinForm({ pin, onSaved }: { pin: Pin | null; onSaved?: () =>
         placeholder={t('Example: Work, Mama\'s house')}
         className="h-11 flex-1 rounded-xl"
       />
-      <Button type="button" className="h-11" disabled={!name.trim() || saving} onClick={() => void save()}>{t('Save')}</Button>
+      <Button type="button" className="h-11" disabled={!name.trim() || saving} onClick={() => void save()}>{saving ? <BusyIcon /> : null}{t('Save')}</Button>
     </div>
   )
 }
@@ -102,6 +105,7 @@ export function SavedPinList() {
   async function remove(id: number) {
     try {
       await api.savedPins.remove(id)
+      await done(t('Place removed'), { gone: true, row: `pin-${id}` })
       await mutate()
     } catch (e) {
       toast.error(t('Could not remove the place'), { description: e instanceof Error ? e.message : t('Please try again.') })
@@ -115,11 +119,11 @@ export function SavedPinList() {
       {pins?.length ? (
         <ul className="flex flex-col gap-2">
           {pins.map((p) => (
-            <li key={p.id} className="flex min-h-12 items-center gap-2 rounded-xl border border-border pl-3">
+            <FadeRow key={p.id} id={`pin-${p.id}`} className="flex min-h-12 items-center gap-2 rounded-xl border border-border pl-3">
               <Bookmark className="size-4 shrink-0 text-[var(--accent-ink)]" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.name}</span>
               <Button type="button" variant="ghost" className="h-11 text-destructive-ink hover:text-destructive-ink" aria-label={t('Remove {0}', p.name)} onClick={() => void remove(p.id)}>{t('Remove')}</Button>
-            </li>
+            </FadeRow>
           ))}
         </ul>
       ) : null}

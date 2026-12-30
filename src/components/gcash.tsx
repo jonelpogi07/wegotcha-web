@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { uploadOrderProof } from '@/lib/upload'
+import { BusyIcon } from '@/components/done'
 
 export interface GcashAccount {
   name?: string | null
@@ -159,7 +160,7 @@ export function GcashPaySheet({
 
       <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Button className="h-12 w-full font-bold" disabled={submitting || uploading} onClick={() => void submit()}>
-          {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+          {submitting ? <BusyIcon /> : null}
           {submitLabel}
         </Button>
       </div>

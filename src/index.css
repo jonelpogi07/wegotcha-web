@@ -480,3 +480,49 @@
     break-inside: avoid;
   }
 }
+
+/* "It is done" signs, see components/done.tsx */
+@keyframes done-up {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+@keyframes done-pop {
+  from {
+    transform: scale(0.2);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+}
+@keyframes done-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+.done-up {
+  animation: done-up 280ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.done-sheet {
+  animation: done-up 320ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+/* A working button keeps its full colour, so the tick is easy to see. */
+button:disabled:has(> .busy-icon) {
+  opacity: 1;
+}
+.done-pop {
+  animation: done-pop 380ms ease-out;
+}
+.done-draw path {
+  stroke-dasharray: 24;
+  animation: done-draw 300ms 140ms ease-out backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .done-up,
+  .done-sheet,
+  .done-pop,
+  .done-draw path {
+    animation: none;
+  }
+}

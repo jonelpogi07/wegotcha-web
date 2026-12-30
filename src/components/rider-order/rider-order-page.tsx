@@ -7,7 +7,7 @@ import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { useLayoutEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft, Loader2, MessageCircle, Star } from 'lucide-react'
+import { ArrowLeft, MessageCircle, Star } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -28,6 +28,8 @@ import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, secondsLe
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { BrandLoader } from '@/components/brand-loader'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** Status headline for the client. */
 const CLIENT_STATUS_COPY: Record<string, string> = {
@@ -113,7 +115,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
     setCancelling(true)
     try {
       await api.merchantOrders.cancel(orderId)
-      toast.success(t('Order cancelled'))
+      await done(t('Order cancelled'), { gone: true })
       setConfirmCancel(false)
       await mutate()
       await refreshAll()
@@ -130,7 +132,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
     try {
       const request = { reason, note: note.trim() || undefined }
       await api.merchantOrders.report(orderId, request)
-      toast.success(t('Report sent to admin'))
+      await done(t('Report sent to admin'))
       setReportOpen(false)
       setReason(null)
       setNote('')
@@ -157,7 +159,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
     try {
       const request = { rating: stars, comment: comment.trim(), photos }
       await (ratingOpen === 'store' ? api.merchantOrders.rateStore(orderId, request) : api.merchantOrders.rate(orderId, request))
-      toast.success(t('Thanks for rating {0}', ratingOpen === 'store' ? t('the store') : t('your rider')))
+      await done(t('Thanks for rating {0}', ratingOpen === 'store' ? t('the store') : t('your rider')))
       setRated((current) => ({ ...current, [ratingOpen ?? 'rider']: true }))
       setRatingOpen(null)
       await refreshAll()
@@ -423,7 +425,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <DialogFooter>
             <Button variant="outline" onClick={() => setReportOpen(false)}>{t('Cancel')}</Button>
             <Button onClick={() => void reportRider()} disabled={!reason || reporting}>
-              {reporting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+              {reporting ? <BusyIcon className="size-4" /> : null}
               {t('Send report')}
             </Button>
           </DialogFooter>
@@ -444,7 +446,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <DialogFooter>
             <Button variant="outline" disabled={uploading} onClick={() => setRatingOpen(null)}>{t('Cancel')}</Button>
             <Button onClick={() => void submitRating()} disabled={rating || uploading || stars < 1}>
-              {rating ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+              {rating ? <BusyIcon className="size-4" /> : null}
               {t('Send rating')}
             </Button>
           </DialogFooter>

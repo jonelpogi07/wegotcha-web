@@ -22,6 +22,7 @@ import { uploadProfileImage } from '@/lib/upload'
 import { api } from '@/services/api'
 import { tokenStorage } from '@/services/token'
 import type { UserDTO } from '@/types'
+import { say } from '@/lib/done'
 
 export function ProfilePage() {
   useDocumentTitle(t('Profile'))
@@ -57,7 +58,7 @@ function ProfileContent() {
       const profileImage = await uploadProfileImage(file)
       await api.users.updateMe({ profileImage })
       await mutate([ME_KEY, tokenStorage.get()])
-      toast.success(t('Profile photo updated'))
+      say(t('Profile photo updated'))
     } catch (err) {
       toast.error(t('Could not update photo'), {
         description: err instanceof Error ? err.message : t('Please try again.'),

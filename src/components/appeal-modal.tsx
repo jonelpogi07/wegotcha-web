@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils'
 import { uploadAppealEvidence } from '@/lib/upload'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const MAX_APPEAL_REASON_LENGTH = 500
 const MAX_EVIDENCE_FILES = 5
@@ -129,7 +131,7 @@ export function AppealModal({
         return { id: e.id, name: e.name, type: e.type, size: e.size, url: e.url }
       })
       await api.appeals.submit(reportId, { reason, evidence: finalEvidence })
-      toast.success(t('Appeal submitted'), { description: t('Your appeal is now under review.') })
+      await done(t('Appeal submitted'), { description: t('Your appeal is now under review.') })
       onOpenChange(false)
       onSuccess?.()
     } catch (e) {
@@ -241,6 +243,7 @@ export function AppealModal({
               {t('Cancel')}
             </Button>
             <Button type="submit" className="flex-1" disabled={submitting || Boolean(reasonError)}>
+              {submitting ? <BusyIcon /> : null}
               {submitting ? t('Submitting...') : t('Submit Appeal')}
             </Button>
           </DialogFooter>

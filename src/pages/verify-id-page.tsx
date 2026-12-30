@@ -19,6 +19,8 @@ import { assertImageSize, assertSourceImage, toUploadableImage } from '@/lib/ima
 import { api } from '@/services/api'
 import type { IdType } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
+import { celebrate } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** Profile → Verify your ID: send an ID and selfie once, then see the result. */
 export function VerifyIdPage() {
@@ -92,7 +94,7 @@ function VerifyIdForm({ askPlace, onSent }: { askPlace: boolean; onSent: () => P
         await api.users.updateMe({ barangay, city })
       }
       await api.idCheck.submit({ idType, idNumber: idNumber.trim(), birthDate, consent, idPhoto, selfie })
-      toast.success(t('Sent. We will tell you when it is reviewed.'))
+      await celebrate(t('Your ID was sent!'), { description: t('Usually reviewed within 24 hours. You can still book and order while you wait.') })
       if (askPlace) void mutateAll((key) => Array.isArray(key) && key[0] === ME_KEY)
       await onSent()
     } catch (cause) {
@@ -139,7 +141,7 @@ function VerifyIdForm({ askPlace, onSent }: { askPlace: boolean; onSent: () => P
         </span>
       </label>
       <Button type="submit" className="h-11 w-full font-bold" disabled={sending}>
-        {sending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+        {sending ? <BusyIcon /> : null}
         {sending ? t('Sending…') : t('Send for review')}
       </Button>
     </form>

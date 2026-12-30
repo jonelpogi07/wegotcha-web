@@ -4,7 +4,7 @@ import { CodeButton } from '@/components/arrival-code'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { ArrowRightLeft, Loader2, Star, UserCheck, X } from 'lucide-react'
+import { ArrowRightLeft, Star, UserCheck, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ApplicationStatusBadge } from '@/components/badges'
@@ -22,6 +22,8 @@ import { CounterOfferSheet, OfferNegotiationPanel, isMyTurn, isNegotiating } fro
 import { Loading, Empty } from '@/components/explore/mine/shared'
 import { BookingSummary, ContactRow } from '@/components/explore/mine/booking-card-parts'
 import { gigPlace } from '@/lib/geo'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** A direct gigster booking still awaiting the gigster's answer; the price may be countered. */
 const isBooking = (app: ApplicationDTO) => app.status === 'INVITED' && app.job?.targetGigsterId != null
@@ -69,11 +71,12 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
     setCancellingId(cancelTarget.id)
     try {
       await api.applications.cancel(cancelTarget.id)
-      toast.success(t('Application cancelled'), {
+      await done(t('Application cancelled'), {
+        gone: true,
         description: t('Your pitch for "{0}" has been withdrawn.', cancelTargetTitle),
         action: {
           label: t('Explore gigs'),
-          onClick: () => navigate('/explore'),
+          onPress: () => navigate('/explore'),
         },
       })
       setCancelTarget(null)
@@ -89,7 +92,8 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
     setResponding({ id: app.id, accept })
     try {
       await api.applications.respondToInvitation(app.id, accept)
-      toast.success(accept ? t('Accepted') : t('Declined'), {
+      await done(accept ? t('Accepted') : t('Declined'), {
+        gone: !accept,
         description: accept
           ? t('The client has been notified. Contact details unlock once you are hired.')
           : t('You have been removed from this gig.'),
@@ -225,7 +229,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                        disabled={responding?.id === app.id}
                      >
                        {responding?.id === app.id && !responding.accept ? (
-                         <Loader2 className="animate-spin" aria-hidden="true" />
+                         <BusyIcon />
                        ) : (
                          <X className="size-4" />
                        )}
@@ -238,7 +242,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                        disabled={responding?.id === app.id}
                      >
                        {responding?.id === app.id && responding.accept ? (
-                         <Loader2 className="animate-spin" aria-hidden="true" />
+                         <BusyIcon />
                        ) : (
                          <UserCheck className="size-4" />
                        )}
@@ -263,7 +267,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                       onClick={() => setCancelTarget(app)}
                       disabled={cancellingId === app.id}
                     >
-                      {cancellingId === app.id ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X className="size-4" />}
+                      {cancellingId === app.id ? <BusyIcon /> : <X className="size-4" />}
                       {app.status === 'ACCEPTED' ? t('Withdraw from Gig') : withdrawLabel(app)}
                     </Button>
                   ) : null}
@@ -279,7 +283,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                       onClick={() => setCancelTarget(app)}
                       disabled={cancellingId === app.id}
                     >
-                      {cancellingId === app.id ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X className="size-4" />}
+                      {cancellingId === app.id ? <BusyIcon /> : <X className="size-4" />}
                       {withdrawLabel(app)}
                     </Button>
                   )}
@@ -316,7 +320,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
           setReporting(true)
           try {
             await api.applications.reportNoShow(reportTarget.id, report)
-            toast.success(t('Report submitted'))
+            await done(t('Report submitted'))
             setReportTarget(null)
             await refreshAll()
           } finally {

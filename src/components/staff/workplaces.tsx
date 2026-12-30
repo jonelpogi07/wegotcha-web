@@ -8,6 +8,8 @@ import { useRefreshAll, useWorkplaces } from '@/hooks/use-api'
 import { KIND_LABELS, workPath } from '@/lib/staff'
 import { api } from '@/services/api'
 import type { WorkplaceDTO } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** Businesses this person helps run, and invites to answer. Nothing when there are none. */
 export function Workplaces() {
@@ -32,18 +34,18 @@ export function Workplaces() {
 
 export function Invite({ invite }: { invite: WorkplaceDTO }) {
   const refreshAll = useRefreshAll()
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'accept' | 'decline' | null>(null)
 
   async function answer(accept: boolean) {
-    setBusy(true)
+    setBusy(accept ? 'accept' : 'decline')
     try {
       await (accept ? api.staff.accept(invite.id) : api.staff.remove(invite.id))
-      toast.success(accept ? t('You are now staff of {0}', invite.name) : t('Invite declined'))
+      await done(accept ? t('You are now staff of {0}', invite.name) : t('Invite declined'), { gone: !accept })
       await refreshAll()
     } catch (e) {
       toast.error(t('Could not answer the invite'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
-      setBusy(false)
+      setBusy(null)
     }
   }
 
@@ -51,8 +53,8 @@ export function Invite({ invite }: { invite: WorkplaceDTO }) {
     <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3">
       <p className="text-sm"><strong>{invite.ownerName}</strong>{' '}{t('wants you to help run')}{' '}<strong>{invite.name}</strong>{t('. You will answer orders or bookings for them.')}</p>
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="destructive" disabled={busy} onClick={() => void answer(false)}>{t('Decline')}</Button>
-        <Button disabled={busy} onClick={() => void answer(true)}>{t('Accept')}</Button>
+        <Button variant="destructive" disabled={busy != null} onClick={() => void answer(false)}>{busy === 'decline' ? <BusyIcon /> : null}{t('Decline')}</Button>
+        <Button disabled={busy != null} onClick={() => void answer(true)}>{busy === 'accept' ? <BusyIcon /> : null}{t('Accept')}</Button>
       </div>
     </div>
   )

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
-import { Loader2, Lock, MapPin, MessageCircle, UserCheck, X } from 'lucide-react'
+import { Lock, MapPin, MessageCircle, UserCheck, X } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ApplicationStatusBadge, SkillTag, UserBadge } from '@/components/badges'
 import { ContactBar } from '@/components/contact-bar'
@@ -20,6 +20,8 @@ import { CATEGORY_LABELS , livesIn } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { ApplicationDTO, ChatThreadDTO, JobPostDTO } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** One pitch on a gig the viewer posted, with the screen, offer and reject actions. */
 export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO; job: JobPostDTO; locked?: boolean }) {
@@ -51,7 +53,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
     setScreening(true)
     try {
    await api.applications.screen(app.id)
-   toast.success(t('Screening {0}', app.applicant.fullName.split(' ')[0]), {
+   await done(t('Screening {0}', app.applicant.fullName.split(' ')[0]), {
      description: t('You can now message this applicant. Contact numbers show once you both accept.'),
    })
    await refreshAll()
@@ -94,7 +96,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
     setAccepting(true)
     try {
       await api.applications.accept(app.id)
-      toast.success(t('Offer sent to {0}', app.applicant.fullName.split(' ')[0]), {
+      await done(t('Offer sent to {0}', app.applicant.fullName.split(' ')[0]), {
         description: t('They have to accept it before the gig starts.'),
       })
       await refreshAll()
@@ -109,7 +111,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
     setDeclining(true)
     try {
       await api.applications.decline(app.id)
-      toast.success(t('Applicant declined'), { description: t('They have been notified of your decision.') })
+      await done(t('Applicant declined'), { description: t('They have been notified of your decision.'), gone: true })
       setConfirmDecline(false)
       await refreshAll()
     } catch (e) {
@@ -246,7 +248,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
               disabled={screening || declining}
             >
               {screening ? (
-                <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+                <BusyIcon className="size-4 shrink-0" />
               ) : (
                 <UserCheck className="size-4 shrink-0" aria-hidden="true" />
               )}
@@ -284,7 +286,7 @@ export function ApplicantRow({ app, job, locked = false }: { app: ApplicationDTO
             disabled={accepting || declining}
           >
             {accepting ? (
-              <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+              <BusyIcon className="size-4 shrink-0" />
             ) : (
               <UserCheck className="size-4 shrink-0" aria-hidden="true" />
             )}

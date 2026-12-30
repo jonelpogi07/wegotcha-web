@@ -8,7 +8,7 @@ import { useCallback, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
-import { CheckCircle2, ChevronDown, Loader2, MapPin, X } from 'lucide-react'
+import { CheckCircle2, ChevronDown, MapPin, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { JobStatusBadge, NegotiableBadge } from '@/components/badges'
@@ -27,6 +27,8 @@ import { Loading, Empty } from '@/components/explore/mine/shared'
 import { MyOrders } from '@/components/explore/mine/my-orders'
 import { BookingSummary, ContactRow } from '@/components/explore/mine/booking-card-parts'
 import { ApplicantRow } from '@/components/explore/mine/applicant-row'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 export function PostedGigs({ include, emptyTitle, emptyBody, cta, to, showOrders = false }: {
   include: (job: JobPostDTO) => boolean
@@ -221,7 +223,8 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
     try {
       const updated = await api.jobs.cancel(job.id)
       const refunded = Boolean(updated.gigCoinRefunded)
-      toast.success(isDirect ? t('Booking cancelled') : t('Gig cancelled'), {
+      await done(isDirect ? t('Booking cancelled') : t('Gig cancelled'), {
+        gone: true,
         description: refunded
           ? t('The applicable GigCoin refund has been returned to your balance.')
           : cancelGigNote(job),
@@ -239,10 +242,10 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
     setUnlockingScreening(true)
     try {
       await api.jobs.screen(job.id)
-      if (!isExpanded) onToggle()
-      toast.success(t('Applicants shown'), {
+      await done(t('Applicants shown'), {
         description: t('You can now review applicants. Screening is free.'),
       })
+      if (!isExpanded) onToggle()
       await refreshAll()
     } catch (e) {
       toast.error(t('Could not unlock screening'), { description: e instanceof Error ? e.message : t('Please try again.') })
@@ -356,7 +359,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
             </p>
           </div>
           <Button className="shrink-0" disabled={unlockingScreening} onClick={() => void unlockScreening()}>
-            {unlockingScreening ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+            {unlockingScreening ? <BusyIcon className="size-4" /> : null}
             {t('Show applicants')}
           </Button>
         </div>
@@ -460,7 +463,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
             setReporting(true)
             try {
               await api.jobs.reportNoShow(job.id, report)
-              toast.success(t('Report submitted'))
+              await done(t('Report submitted'))
               setReportOpen(false)
               await refreshAll()
             } finally {

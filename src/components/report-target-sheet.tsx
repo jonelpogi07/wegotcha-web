@@ -1,7 +1,5 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -9,6 +7,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { TARGET_REPORT_REASONS, TARGET_REPORT_REASON_LABELS, type TargetReportReason } from '@/lib/legal'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 export type ReportTarget =
   | { type: 'USER_REPORT'; targetUserId: number; title?: string }
@@ -44,7 +44,7 @@ export function ReportTargetSheet({
         reason,
         note: note.trim() || undefined,
       })
-      toast.success(t('Report sent'), { description: t('We will answer within 7 days.') })
+      await done(t('Report sent'), { description: t('We will answer within 7 days.') })
       setReason(null)
       setNote('')
       onClose()
@@ -95,7 +95,7 @@ export function ReportTargetSheet({
           </p>
         ) : null}
         <Button className="h-12 w-full font-bold" onClick={submit} disabled={!reason || loading}>
-          {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+          {loading ? <BusyIcon /> : null}
           {t('Send report')}
         </Button>
       </div>

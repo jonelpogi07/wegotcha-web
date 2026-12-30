@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api } from '@/services/api'
 import type { RoomBlockDTO, RoomTypeDTO } from '@/types'
+import { done } from '@/lib/done'
+import { BusyButton, FadeRow } from '@/components/done'
 
 export function RoomBlocksSheet({ propertyId, room, onClose }: { propertyId: number; room: RoomTypeDTO; onClose: () => void }) {
   const [blocks, setBlocks] = useState<RoomBlockDTO[] | null>(null)
@@ -40,11 +42,11 @@ export function RoomBlocksSheet({ propertyId, room, onClose }: { propertyId: num
     setBusy(true)
     try {
       await api.properties.addBlock(propertyId, room.id, { startDate, endDate, units: unitCount, note: note.trim() || null })
+      await done(t('Dates blocked'))
       setStartDate('')
       setEndDate('')
       setNote('')
       setBlocks(await api.properties.blocks(propertyId, room.id))
-      toast.success(t('Dates blocked'))
     } catch (e) {
       toast.error(t('Could not block those dates'), { description: e instanceof Error ? e.message : t('Please try again.') })
     } finally {
@@ -56,6 +58,7 @@ export function RoomBlocksSheet({ propertyId, room, onClose }: { propertyId: num
     setBusy(true)
     try {
       await api.properties.removeBlock(propertyId, room.id, block.id)
+      await done(t('Dates are open again'), { gone: true, row: `block-${block.id}` })
       setBlocks(await api.properties.blocks(propertyId, room.id))
     } catch (e) {
       toast.error(t('Could not remove the block'), { description: e instanceof Error ? e.message : t('Please try again.') })
@@ -77,7 +80,7 @@ export function RoomBlocksSheet({ propertyId, room, onClose }: { propertyId: num
         <div className="flex flex-col gap-1"><Label htmlFor="block-units">{t('Units')}</Label><Input id="block-units" type="number" min={1} value={units} onChange={(e) => setUnits(e.target.value)} /></div>
         <div className="flex flex-col gap-1"><Label htmlFor="block-note">{t('Note')}</Label><Input id="block-note" value={note} onChange={(e) => setNote(e.target.value)} /></div>
       </div>
-      <Button size="sm" disabled={busy} onClick={() => void add()}>{t('Block dates')}</Button>
+      <BusyButton size="sm" busy={busy} onClick={() => void add()}>{t('Block dates')}</BusyButton>
       {loadError ? (
         <p role="alert" className="text-xs text-destructive">{t('Could not load blocked dates: {0}', loadError)}</p>
       ) : blocks === null ? (
@@ -87,10 +90,10 @@ export function RoomBlocksSheet({ propertyId, room, onClose }: { propertyId: num
       ) : (
         <ul className="space-y-1">
           {blocks.map((block) => (
-            <li key={block.id} className="flex items-center justify-between gap-2 text-xs">
+            <FadeRow key={block.id} id={`block-${block.id}`} className="flex items-center justify-between gap-2 text-xs">
               <span>{t('{0} to {1} · {2} unit{3}{4}', block.startDate, block.endDate, block.units, block.units === 1 ? '' : 's', block.note ? ` · ${block.note}` : '')}</span>
               <Button size="icon-sm" variant="destructive" aria-label={t('Remove block')} disabled={busy} onClick={() => void removeBlock(block)}><Trash2 aria-hidden="true" /></Button>
-            </li>
+            </FadeRow>
           ))}
         </ul>
       )}

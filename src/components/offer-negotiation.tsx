@@ -1,7 +1,7 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { ArrowRightLeft, CheckCircle2, Loader2, Undo2 } from 'lucide-react'
+import { ArrowRightLeft, CheckCircle2, Undo2 } from 'lucide-react'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,6 +10,8 @@ import { formatPay, formatPeso } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { ApplicationDTO, CompensationType, OfferParty } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const NOTE_MAX = 500
 const DEFAULT_MAX_ROUNDS = 5
@@ -66,7 +68,7 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
     try {
       if (kind === 'accept') {
         await api.applications.acceptOffer(app.id, offerId)
-        toast.success(viewer === 'POSTER' ? (booking ? t('Booking confirmed') : t('Price accepted')) : t('You\'re hired!'), {
+        await done(viewer === 'POSTER' ? (booking ? t('Booking confirmed') : t('Price accepted')) : t('You\'re hired!'), {
           description: viewer === 'POSTER' && booking
             ? t('Hired at {0}. The gig is now in progress.', formatPay(amount, compensationType))
             : viewer === 'POSTER'
@@ -75,7 +77,7 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
         })
       } else {
         await api.applications.withdrawOffer(app.id, offerId)
-        toast.success(t('Counteroffer withdrawn'), { description: t('The {0}\'s previous price is back on the table.', other) })
+        await done(t('Counteroffer withdrawn'), { gone: true, description: t('The {0}\'s previous price is back on the table.', other) })
       }
     } catch (e) {
       toast.error(kind === 'accept' ? t('Could not accept the price') : t('Could not withdraw the counteroffer'), {
@@ -119,7 +121,7 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
               : t('Accepting hires you at this price and starts the gig.')}
           </p>
           <Button className="h-11 text-xs font-bold sm:text-sm" onClick={() => run('accept')} disabled={busy != null}>
-            {busy === 'accept' ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="size-4" aria-hidden="true" />}
+            {busy === 'accept' ? <BusyIcon className="size-4" /> : <CheckCircle2 className="size-4" aria-hidden="true" />}
             {t('Accept {0}', formatPay(amount, compensationType))}
           </Button>
           {fixedPrice ? null : (
@@ -136,7 +138,7 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
         </>
       ) : sentByMe && viewer === 'POSTER' && offerId > 0 ? (
         <Button variant="destructive" className="h-11 text-xs font-bold sm:text-sm" onClick={() => run('withdraw')} disabled={busy != null}>
-          {busy === 'withdraw' ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Undo2 className="size-4" aria-hidden="true" />}
+          {busy === 'withdraw' ? <BusyIcon className="size-4" /> : <Undo2 className="size-4" aria-hidden="true" />}
           {t('Withdraw Offer')}
         </Button>
       ) : null}
@@ -208,7 +210,7 @@ export function CounterOfferSheet({ open, onClose, applicationId, offerId, budge
     setSending(true)
     try {
       await (submit ? submit(amount, note.trim() || undefined) : api.applications.counterOffer(applicationId, offerId, amount, note.trim() || undefined))
-      toast.success(t('Counteroffer sent'), { description: t('{0} is now waiting for their reply.', formatPay(amount, compensationType)) })
+      await done(t('Counteroffer sent'), { description: t('{0} is now waiting for their reply.', formatPay(amount, compensationType)) })
       setValue('')
       setNote('')
       onClose()
@@ -299,7 +301,7 @@ export function CounterOfferSheet({ open, onClose, applicationId, offerId, budge
         </div>
 
         <Button type="submit" className="h-12 w-full font-bold" disabled={!valid || sending}>
-          {sending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+          {sending ? <BusyIcon className="size-4" /> : null}
           {valid ? t('Send Counteroffer ({0})', formatPay(amount, compensationType)) : t('Send Counteroffer')}
         </Button>
       </form>

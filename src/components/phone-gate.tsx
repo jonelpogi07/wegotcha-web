@@ -1,7 +1,6 @@
 import { t } from '@/lib/t'
 import { useCallback, useState, type ReactNode } from 'react'
 import { useSWRConfig } from 'swr'
-import { Loader2 } from 'lucide-react'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -11,6 +10,8 @@ import { cleanPhone, phoneError } from '@/lib/phone'
 import { api } from '@/services/api'
 import { tokenStorage } from '@/services/token'
 import type { PhoneCheckDTO, UserDTO } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** Saves the signed-in user's mobile number. */
 export function PhoneForm({ initial = '', onSaved }: { initial?: string; onSaved: (check: PhoneCheckDTO) => void }) {
@@ -27,6 +28,7 @@ export function PhoneForm({ initial = '', onSaved }: { initial?: string; onSaved
     setSaving(true)
     try {
       const check = await api.phoneCheck.save(cleanPhone(phone))
+      await done(t('Number saved'))
       await mutate<UserDTO>([ME_KEY, tokenStorage.get()], (me) => me && { ...me, phone: check.phone }, { revalidate: false })
       onSaved(check)
     } catch (cause) {
@@ -55,7 +57,7 @@ export function PhoneForm({ initial = '', onSaved }: { initial?: string; onSaved
       {error ? <p role="alert" className="text-sm font-medium text-destructive">{error}</p> : null}
       <p id="my-phone-note" className="text-xs text-muted-foreground">{t('We only share it with the other person in your order, booking or gig.')}</p>
       <Button type="submit" className="h-12 w-full font-bold" disabled={saving}>
-        {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+        {saving ? <BusyIcon /> : null}
         {t('Save number')}
       </Button>
     </form>

@@ -110,7 +110,7 @@ export function ServiceDetailPage() {
         </div>
       ) : null}
       <PhotoLightbox immersive items={photos.map((src, i) => ({ src, name: `${provider.name} ${i + 1}`, isImage: true }))} index={lightbox} onClose={() => setLightbox(null)} onIndexChange={setLightbox} />
-      <BookServiceModal open={confirming} onClose={() => setConfirming(false)} provider={provider} packageIds={selected} />
+      <BookServiceModal open={confirming} onClose={() => setConfirming(false)} provider={provider} packageIds={selected} onBooked={() => setSelected([])} />
     </>
   )
 }

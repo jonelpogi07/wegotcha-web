@@ -2,7 +2,6 @@ import { t } from '@/lib/t'
 import { useEffect, useState } from 'react'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
-import { Loader2 } from 'lucide-react'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { LocationPinPicker } from '@/components/location/location-pin-picker'
 import { Button } from '@/components/ui/button'
@@ -11,6 +10,8 @@ import { useRefreshAll } from '@/hooks/use-api'
 import { tokenStorage } from '@/services/token'
 import { api } from '@/services/api'
 import type { Pin } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const OPEN_EVENT = 'wegotcha:open-home-pin'
 
@@ -40,10 +41,10 @@ export function HomeLocationSheet() {
     setSaving(true)
     try {
       await api.users.updateMyLocation({ lat: pin.lat, lng: pin.lng })
+      await done(t('Home location saved'))
+      setOpen(false)
       await mutate([ME_KEY, tokenStorage.get()])
       await refreshAll() // service distances are measured on the server
-      toast.success(t('Home location saved'))
-      setOpen(false)
     } catch (error) {
       toast.error(t('Could not save your home location'), {
         description: error instanceof Error ? error.message : t('Please try again.'),
@@ -71,7 +72,7 @@ export function HomeLocationSheet() {
             {t('Later')}
           </Button>
           <Button type="button" className="flex-1" disabled={!pin || saving} onClick={() => void save()}>
-            {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {saving ? <BusyIcon /> : null}
             {t('Save')}
           </Button>
         </div>

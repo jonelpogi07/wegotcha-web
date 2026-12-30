@@ -13,13 +13,12 @@ import { ArrowLeft,
   HelpCircle,
   Hourglass,
   Landmark,
-  Loader2,
+  
   MapPin,
   MessageCircle,
   Send,
   Users,
-  X,
-} from 'lucide-react'
+  X } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { Button } from '@/components/ui/button'
 import { GigGallery } from '@/components/gig-media'
@@ -55,6 +54,8 @@ import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { RatingModal } from '@/components/rating-modal'
 import type { UserSummaryDTO } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 export function JobDetailsPage() {
   const { id } = useParams()
@@ -88,7 +89,8 @@ export function JobDetailsPage() {
     setResponding(accept ? 'accept' : 'decline')
     try {
       await api.applications.respondToInvitation(applicationId, accept)
-      toast.success(accept ? t('Accepted') : t('Declined'), {
+      await done(accept ? t('Accepted') : t('Declined'), {
+        gone: !accept,
         description: accept
           ? t('The client has been notified. Contact details unlock once you are hired.')
           : t('You have been removed from this gig.'),
@@ -394,7 +396,7 @@ export function JobDetailsPage() {
                   onClick={() => respondToInvitation(myApplication.id, false)}
                   disabled={responding !== null}
                 >
-                  {responding === 'decline' ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X className="size-4" />}
+                  {responding === 'decline' ? <BusyIcon /> : <X className="size-4" />}
                   {t('Decline')}
                 </Button>
                 {pricing ? null : <Button
@@ -402,7 +404,7 @@ export function JobDetailsPage() {
                   onClick={() => respondToInvitation(myApplication.id, true)}
                   disabled={responding !== null}
                 >
-                  {responding === 'accept' ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}
+                  {responding === 'accept' ? <BusyIcon /> : <CheckCircle2 aria-hidden="true" />}
                   {isBooking ? t('Accept booking') : myApplication.status === 'OFFERED' ? t('Accept Offer') : t('Accept Invitation')}
                 </Button>}
               </div>

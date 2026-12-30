@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { PhotoField } from '@/components/photo-field'
 import { useAuth } from '@/lib/auth'
 import { useState } from 'react'
-import { Loader2, MessageCircle, Pencil, Plus, Trash2 } from 'lucide-react'
+import { MessageCircle, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { RoomBlocksSheet } from '@/components/property/room-blocks-sheet'
 import { staffPath } from '@/lib/staff'
@@ -30,6 +30,8 @@ import { PROPERTY_TYPE_LABELS, PROPERTY_TYPES, STAY_STATUS_LABELS, formatPeso } 
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import type { Pin, PropertyDTO, PropertyType, RoomTypeDTO, RoomTypeRequest } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
+import { celebrate, done } from '@/lib/done'
+import { BusyIcon, FadeRow } from '@/components/done'
 
 export function PropertyDashboardPage() {
   const { data: properties, isLoading, error } = useMyProperties()
@@ -41,8 +43,8 @@ export function PropertyDashboardPage() {
     if (!await confirmDelete(t('Delete "{0}"? Upcoming bookings block this.', property.name))) return
     try {
       await api.properties.remove(property.id)
+      await done(t('Property removed'), { gone: true, row: `property-${property.id}` })
       await refreshAll()
-      toast.success(t('Property removed'))
     } catch (e) {
       toast.error(t('Could not remove the property'), { description: e instanceof Error ? e.message : t('Please try again.') })
     }
@@ -85,7 +87,7 @@ export function PropertyDashboardPage() {
           <UpcomingBookings />
           <ul className="space-y-3">
             {list.map((property) => (
-              <li key={property.id} className="space-y-3 rounded-2xl border border-border bg-card p-4">
+              <FadeRow key={property.id} id={`property-${property.id}`} className="space-y-3 rounded-2xl border border-border bg-card p-4">
                 <div className="flex items-start gap-3">
                   {property.thumbnailImage ? <img src={property.thumbnailImage} alt="" className="size-16 rounded-xl object-cover" /> : <div className="size-16 rounded-xl bg-secondary" />}
                   <div className="min-w-0 flex-1">
@@ -107,7 +109,7 @@ export function PropertyDashboardPage() {
                 </div>
                 <Link to={staffPath('PROPERTY', property.id)} className="block text-sm font-semibold text-[var(--accent-ink)]">{t('Staff')}</Link>
                 <RoomsSection property={property} onChange={refreshAll} />
-              </li>
+              </FadeRow>
             ))}
           </ul>
           </>
@@ -160,17 +162,17 @@ function RoomsSection({ property, onChange }: { property: PropertyDTO; onChange:
   async function saveRoom(request: RoomTypeRequest) {
     if (!editingRoom) await api.properties.addRoom(property.id, request)
     else await api.properties.updateRoom(property.id, editingRoom.id, request)
-    await onChange()
+    await done(editingRoom ? t('Room updated') : t('Room added'))
     setEditingRoom(undefined)
-    toast.success(editingRoom ? t('Room updated') : t('Room added'))
+    void onChange().catch(() => {})
   }
 
   async function removeRoom(room: RoomTypeDTO) {
     if (!await confirmDelete(t('Delete "{0}"? Upcoming bookings block this.', room.name))) return
     try {
       await api.properties.removeRoom(property.id, room.id)
+      await done(t('Room removed'), { gone: true, row: `room-${room.id}` })
       await onChange()
-      toast.success(t('Room removed'))
     } catch (e) {
       toast.error(t('Could not remove the room'), { description: e instanceof Error ? e.message : t('Please try again.') })
     }
@@ -197,7 +199,7 @@ function RoomsSection({ property, onChange }: { property: PropertyDTO; onChange:
       ) : (
         <ul className="space-y-2">
           {property.rooms.map((room) => (
-            <li key={room.id} className="rounded-xl border border-border p-2.5">
+            <FadeRow key={room.id} id={`room-${room.id}`} className="rounded-xl border border-border p-2.5">
               <div className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">{room.name}</p>
@@ -211,7 +213,7 @@ function RoomsSection({ property, onChange }: { property: PropertyDTO; onChange:
               <Button size="sm" variant="ghost" className="mt-1 h-8 px-2 text-xs" onClick={() => setBlocksFor(room)}>
                 {t('Block dates')}
               </Button>
-            </li>
+            </FadeRow>
           ))}
         </ul>
       )}
@@ -269,9 +271,13 @@ function PropertyEditor({
         downpaymentPercent,
         ...(pin ? { lat: pin.lat, lng: pin.lng } : {}),
       }
-      if (property) await api.properties.update(property.id, { ...request, isActive })
-      else await api.properties.create(request)
-      toast.success(property ? t('Property updated') : t('Property created. An admin will verify it.'))
+      if (property) {
+        await api.properties.update(property.id, { ...request, isActive })
+        await done(t('Property updated'))
+      } else {
+        await api.properties.create(request)
+        await celebrate(t('Your property is created!'), { description: t('An admin will verify it. Next, add a room so guests can book.') })
+      }
       await onDone()
     } catch (e) {
       toast.error(t('Could not save the property'), { description: e instanceof Error ? e.message : t('Please review your details and try again.') })
@@ -331,7 +337,7 @@ function PropertyEditor({
       ) : null}
       <div className="flex gap-2">
         <Button type="button" variant="outline" className="flex-1" onClick={onCancel}>{t('Cancel')}</Button>
-        <Button type="submit" className="flex-1" disabled={saving}>{saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}{t('Save')}</Button>
+        <Button type="submit" className="flex-1" disabled={saving}>{saving ? <BusyIcon /> : null}{t('Save')}</Button>
       </div>
     </form>
   )
@@ -384,7 +390,7 @@ function RoomEditor({ room, onSave, onCancel }: { room?: RoomTypeDTO; onSave: (r
       </div>
       <div className="flex gap-2">
         <Button type="button" variant="outline" className="flex-1" onClick={onCancel}>{t('Cancel')}</Button>
-        <Button type="submit" className="flex-1" disabled={saving}>{saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}{t('Save')}</Button>
+        <Button type="submit" className="flex-1" disabled={saving}>{saving ? <BusyIcon /> : null}{t('Save')}</Button>
       </div>
     </form>
   )

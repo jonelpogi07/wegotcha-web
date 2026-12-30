@@ -8,6 +8,7 @@ import { t } from '@/lib/t'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { JobPostDTO } from '@/types'
+import { done, say } from '@/lib/done'
 
 const BUTTON = 'h-11 w-full font-bold'
 
@@ -19,11 +20,11 @@ export function OwnerPrompt({ job }: { job: JobPostDTO }) {
   if (!job.ownerPrompt) return null
   const asking = job.ownerPrompt === 'STILL_NEEDED'
 
-  async function run(action: () => Promise<unknown>, done: string) {
+  async function run(action: () => Promise<unknown>, tell: () => unknown) {
     setBusy(true)
     try {
       await action()
-      toast.success(done)
+      await tell()
       setClosing(false)
       await refreshAll()
     } catch (e) {
@@ -42,7 +43,7 @@ export function OwnerPrompt({ job }: { job: JobPostDTO }) {
         </p>
       </div>
       {asking ? (
-        <Button className={BUTTON} disabled={busy} onClick={() => run(() => api.jobs.stillOpen(job.id), t('Your gig stays open'))}>
+        <Button className={BUTTON} disabled={busy} onClick={() => run(() => api.jobs.stillOpen(job.id), () => say(t('Your gig stays open')))}>
           {t('Yes, keep it open')}
         </Button>
       ) : (
@@ -63,7 +64,7 @@ export function OwnerPrompt({ job }: { job: JobPostDTO }) {
         confirmLabel={t('Yes, close it')}
         cancelLabel={t('Keep gig')}
         loading={busy}
-        onConfirm={() => run(() => api.jobs.cancel(job.id), t('Gig closed'))}
+        onConfirm={() => run(() => api.jobs.cancel(job.id), () => done(t('Gig closed'), { gone: true }))}
       />
     </section>
   )

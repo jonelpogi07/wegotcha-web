@@ -19,6 +19,8 @@ import { toast } from 'sonner'
 import { api } from '@/services/api'
 import { useSWRConfig } from 'swr'
 import { ReportTargetSheet } from '@/components/report-target-sheet'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 export function GigsterDetailSheet({
   gigster,
@@ -165,7 +167,7 @@ export function GigsterDetailSheet({
                   setBlocking(true)
                   try {
                     await api.blocks.block(gigster.id)
-                    toast.success(t('You blocked {0}', gigster.fullName))
+                    await done(t('You blocked {0}', gigster.fullName), { gone: true })
                     // Refetch the gigster lists so the blocked person disappears now, not on the next visit.
                     void mutate((key) => Array.isArray(key) && key[0] === '/jobs/search-nearby-gigsters')
                     onClose()
@@ -178,6 +180,7 @@ export function GigsterDetailSheet({
                   }
                 }}
               >
+                {blocking ? <BusyIcon /> : null}
                 {t('Block user')}
               </Button>
             </div>

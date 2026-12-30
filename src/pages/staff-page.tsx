@@ -15,6 +15,8 @@ import { timeAgo } from '@/lib/format'
 import { businessKindOf, type BusinessKind } from '@/lib/staff'
 import { api } from '@/services/api'
 import type { StaffMemberDTO } from '@/types'
+import { done, say } from '@/lib/done'
+import { BusyIcon, FadeRow } from '@/components/done'
 
 const DASHBOARDS: Record<BusinessKind, string> = { MERCHANT: '/merchant-dashboard', SERVICE: '/service-dashboard', PROPERTY: '/property-dashboard' }
 
@@ -44,13 +46,14 @@ function StaffList({ kind, id }: { kind: BusinessKind; id: number }) {
   const { data: actions } = useStaffActions(kind, id)
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
+  const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<StaffMemberDTO | null>(null)
 
-  async function run(action: () => Promise<unknown>, success: string): Promise<boolean> {
+  async function run(action: () => Promise<unknown>, tell: () => unknown): Promise<boolean> {
     setBusy(true)
     try {
       await action()
-      toast.success(success)
+      await tell()
       await mutate()
       return true
     } catch (e) {
@@ -63,7 +66,9 @@ function StaffList({ kind, id }: { kind: BusinessKind; id: number }) {
 
   async function add(event: FormEvent) {
     event.preventDefault()
-    if (await run(() => api.staff.add(kind, id, email.trim()), t('Invite sent'))) setEmail('')
+    setAdding(true)
+    if (await run(() => api.staff.add(kind, id, email.trim()), () => done(t('Invite sent')))) setEmail('')
+    setAdding(false)
   }
 
   if (error) return <p role="alert" className="m-4 rounded-xl bg-destructive/10 p-4 text-sm text-destructive">{error.message}</p>
@@ -76,13 +81,13 @@ function StaffList({ kind, id }: { kind: BusinessKind; id: number }) {
         <Label htmlFor="staff-email">{t('Add staff')}</Label>
         <Input id="staff-email" type="email" required autoComplete="off" placeholder={t('Email of their wegotcha account')} value={email} onChange={(e) => setEmail(e.target.value)} />
         <p className="text-xs text-muted-foreground">{t('They use their own account, need a verified ID, and must accept your invite.')}</p>
-        <Button type="submit" disabled={busy || !email.trim()}>{t('Send invite')}</Button>
+        <Button type="submit" disabled={busy || !email.trim()}>{adding ? <BusyIcon /> : null}{t('Send invite')}</Button>
       </form>
 
       {staff.length === 0 ? <p className="text-center text-sm text-muted-foreground">{t('No staff yet.')}</p> : (
         <ul className="flex flex-col gap-3">
           {staff.map((s) => (
-            <li key={s.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
+            <FadeRow key={s.id} id={`staff-${s.id}`} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{s.name ?? s.email}</p>
@@ -97,10 +102,10 @@ function StaffList({ kind, id }: { kind: BusinessKind; id: number }) {
                     <p className="text-xs text-muted-foreground">{t('Turn on only for someone who can see your GCash.')}</p>
                   </div>
                   <ToggleSwitch aria-labelledby={`pay-${s.id}`} checked={s.canConfirmPayments} disabled={busy}
-                    onChange={(on) => void run(() => api.staff.allowPayments(s.id, on), on ? t('They can confirm payments') : t('Only you can confirm payments'))} />
+                    onChange={(on) => void run(() => api.staff.allowPayments(s.id, on), () => say(on ? t('They can confirm payments') : t('Only you can confirm payments')))} />
                 </div>
               ) : null}
-            </li>
+            </FadeRow>
           ))}
         </ul>
       )}
@@ -128,7 +133,7 @@ function StaffList({ kind, id }: { kind: BusinessKind; id: number }) {
         cancelLabel={t('Keep')}
         intent="destructive"
         loading={busy}
-        onConfirm={async () => { if (removing && await run(() => api.staff.remove(removing.id), t('Removed'))) setRemoving(null) }}
+        onConfirm={async () => { if (removing) await run(() => api.staff.remove(removing.id), async () => { await done(t('Removed'), { gone: true, row: `staff-${removing.id}` }); setRemoving(null) }) }}
       />
     </main>
   )

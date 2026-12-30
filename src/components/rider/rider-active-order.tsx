@@ -15,6 +15,8 @@ import { riderNavigation } from '@/lib/navigate-links'
 import { api } from '@/services/api'
 import type { MerchantOrderDTO, RiderJobDTO } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
+import { done } from '@/lib/done'
+import { BusyButton } from '@/components/done'
 
 /** The order a rider is holding, with the step actions for its status. */
 export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChanged: () => Promise<unknown> }) {
@@ -22,12 +24,13 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
   const [busy, setBusy] = useState(false)
   const [confirmDrop, setConfirmDrop] = useState(false)
 
-  async function run(action: () => Promise<MerchantOrderDTO>, success: string) {
+  async function run(action: () => Promise<MerchantOrderDTO>, success: string, gone = false) {
     setBusy(true)
     try {
       // Show the new status at once; waiting for the next poll left the old button tappable.
-      await mutateOrder(await action(), { revalidate: false })
-      toast.success(success)
+      const next = await action()
+      await done(success, { gone })
+      await mutateOrder(next, { revalidate: false })
       await onChanged()
     } catch (cause) {
       toast.error(t('Could not update the order'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
@@ -116,14 +119,14 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
             label={cod ? t('Enter the store\'s code · Paid {0}', formatPeso(storeReceives(order))) : undefined}
           />
           {!pickupReady(order) ? (
-            <Button
+            <BusyButton
               variant="outline"
               className="h-10"
-              disabled={busy}
+              busy={busy}
               onClick={() => void run(() => api.merchantOrders.riderFeeReport(job.id), t('Reported to admin'))}
             >
               {t('Store did not pay')}
-            </Button>
+            </BusyButton>
           ) : null}
         </div>
       ) : null}
@@ -152,7 +155,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         loading={busy}
         onConfirm={async () => {
           setConfirmDrop(false)
-          await run(() => api.merchantOrders.drop(job.id), t('Order dropped'))
+          await run(() => api.merchantOrders.drop(job.id), t('Order dropped'), true)
         }}
       />
       </div>

@@ -1,5 +1,6 @@
 import { t } from '@/lib/t'
-import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react'
+import { AlertTriangle, CheckCircle2 } from 'lucide-react'
+import { BusyIcon } from '@/components/done'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -73,7 +74,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={loading}
           >
-            {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {loading ? <BusyIcon /> : null}
             {confirmLabel}
           </Button>
         </DialogFooter>

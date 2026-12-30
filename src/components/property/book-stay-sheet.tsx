@@ -14,6 +14,7 @@ import { formatNights, formatPeso, PAYMENT_LABELS, PAYMENT_METHODS } from '@/lib
 import { downpaymentOf, REFUND_RULE } from '@/lib/stay-downpayment'
 import { cn } from '@/lib/utils'
 import type { PaymentMethod, PropertyDTO, RoomTypeDTO } from '@/types'
+import { celebrate } from '@/lib/done'
 
 interface BookStaySheetProps {
   open: boolean
@@ -68,9 +69,12 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
         guests: guestCount,
         paymentMethod,
       })
-      toast.success(t('Request sent. The property will confirm your stay.'))
+      const { threadId } = booking
+      await celebrate(t('Your request is sent!'), {
+        description: downpayment > 0 ? t('When the host accepts, you have 24 hours to send {0} by GCash.', formatPeso(downpayment)) : t('The property will confirm your stay. You pay at the property.'),
+        action: threadId == null ? undefined : { label: t('Open the chat'), onPress: () => navigate(`/messages/${threadId}`) },
+      })
       onClose()
-      if (booking.threadId != null) navigate(`/messages/${booking.threadId}`)
     } catch (e) {
       if (e instanceof ApiError && e.status === 409 && !e.message.includes("can't take bookings")) { // the low-balance 409 has its own message
         toast.error(t('No longer available'), { description: t('Someone else took the last room. Pick another room or dates.') })

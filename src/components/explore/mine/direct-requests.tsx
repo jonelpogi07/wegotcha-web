@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { isServiceBookingOfMe } from '@/lib/explore-pills'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { CheckCircle2, Loader2, X } from 'lucide-react'
+import { CheckCircle2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { WorkDirections } from '@/components/location/work-directions'
 import { gigPlace } from '@/lib/geo'
@@ -16,6 +16,8 @@ import { api } from '@/services/api'
 import type { ApplicationDTO } from '@/types'
 import { BookingSummary, ContactRow } from '@/components/explore/mine/booking-card-parts'
 import { Loading, Empty } from '@/components/explore/mine/shared'
+import { celebrate, done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** staff: the caller helps run this provider, so read its bookings instead of their own. */
 export function DirectRequests({ providerId, staff = false }: { providerId: number; staff?: boolean }) {
@@ -31,7 +33,7 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
     setResponding({ id: application.id, accept })
     try {
       await api.applications.respondToInvitation(application.id, accept)
-      toast.success(accept ? t('Service request accepted') : t('Service request declined'))
+      await done(accept ? t('Service request accepted') : t('Service request declined'), { gone: !accept })
       await refreshAll()
     } catch (error) {
       toast.error(accept ? t('Could not accept request') : t('Could not decline request'), {
@@ -46,7 +48,7 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
     setCompleting(true)
     try {
       await api.jobs.complete(jobId)
-      toast.success(t('Booking completed'))
+      await celebrate(t('Booking completed!'), { description: t('The client was told.') })
       await refreshAll()
     } catch (error) {
       toast.error(t('Could not complete the booking'), { description: error instanceof Error ? error.message : t('Please try again.') })
@@ -100,11 +102,11 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
               {answering ? (
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="destructive" className="h-11" onClick={() => void respond(application, false)} disabled={responding?.id === application.id}>
-                    {responding?.id === application.id && !responding.accept ? <Loader2 className="animate-spin" aria-hidden="true" /> : <X aria-hidden="true" />}
+                    {responding?.id === application.id && !responding.accept ? <BusyIcon /> : <X aria-hidden="true" />}
                     {t('Decline')}
                   </Button>
                   <Button className="h-11" onClick={() => void respond(application, true)} disabled={responding?.id === application.id}>
-                    {responding?.id === application.id && responding.accept ? <Loader2 className="animate-spin" aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}
+                    {responding?.id === application.id && responding.accept ? <BusyIcon /> : <CheckCircle2 aria-hidden="true" />}
                     {t('Accept')}
                   </Button>
                 </div>

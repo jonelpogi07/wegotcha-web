@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { t } from '@/lib/t'
 import { useLocation, useNavigate } from 'react-router'
 import { useSWRConfig } from 'swr'
@@ -11,6 +12,7 @@ import { isSaved, toggleSaved } from '@/lib/saved'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { SavedKind } from '@/types'
+import { hideMessage, say } from '@/lib/done'
 
 /** The phone's own share list, or a copied link where the browser has none. */
 export async function shareLink(path: string, title: string, text?: string) {
@@ -19,7 +21,7 @@ export async function shareLink(path: string, title: string, text?: string) {
     if (navigator.share) await navigator.share({ title, text, url })
     else {
       await navigator.clipboard.writeText(text ? `${text} ${url}` : url)
-      toast.success(t('Link copied'))
+      say(t('Link copied'))
     }
   } catch (cause) {
     if (!(cause instanceof Error && cause.name === 'AbortError')) toast.error(t('Could not share it'), { description: url })
@@ -47,13 +49,16 @@ export function SaveButton({ kind, id, name, ownerId, className }: { kind: Saved
   const { pathname, search } = useLocation()
   const { mutate: refresh } = useSWRConfig()
   const { data, mutate } = useFavorites()
+  const [tapped, setTapped] = useState(false)
   if (isAuthenticated && (!data || user?.role === 'ADMIN' || user?.id === ownerId)) return null
   const saved = isSaved(data, kind, id)
 
-  async function toggle() {
+  async function toggle(next = !saved) {
     if (!isAuthenticated) return void navigate(loginHref(pathname + search))
-    const request = lastTap.then(() => (saved ? api.favorites.remove(kind, id) : api.favorites.save(kind, id)))
+    const request = lastTap.then(() => (next ? api.favorites.save(kind, id) : api.favorites.remove(kind, id)))
     lastTap = request.catch(() => {})
+    if (next) say(t('Saved'), { action: { label: t('See all'), onPress: () => navigate('/profile/saved') } })
+    else say(t('Removed from Saved'), { gone: true, action: { label: t('Undo'), onPress: () => void toggle(true) } })
     try {
       await mutate(request.then(() => undefined), {
         optimisticData: (_, shown) => toggleSaved(shown ?? [], kind, id, name),
@@ -63,8 +68,9 @@ export function SaveButton({ kind, id, name, ownerId, className }: { kind: Saved
       // Lists already loaded with the Saved filter are now out of date.
       void refresh((key) => Array.isArray(key) && (key[1] as { saved?: boolean } | undefined)?.saved === true)
     } catch (cause) {
+      hideMessage()
       void mutate()
-      toast.error(saved ? t('Could not remove it') : t('Could not save it'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
+      toast.error(!next ? t('Could not remove it') : t('Could not save it'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     }
   }
 
@@ -78,10 +84,11 @@ export function SaveButton({ kind, id, name, ownerId, className }: { kind: Saved
       onClick={(event) => {
         event.preventDefault()
         event.stopPropagation()
+        setTapped(true)
         void toggle()
       }}
     >
-      <Bookmark className={cn('size-5', saved && 'fill-[var(--accent-ink)] text-[var(--accent-ink)]')} aria-hidden="true" />
+      <Bookmark key={String(saved)} className={cn('size-5', tapped && 'done-pop', saved && 'fill-[var(--accent-ink)] text-[var(--accent-ink)]')} aria-hidden="true" />
     </Button>
   )
 }

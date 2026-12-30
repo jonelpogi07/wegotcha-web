@@ -1,7 +1,7 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { Loader2, CheckCircle2 } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -20,6 +20,8 @@ import { UserAvatar } from '@/components/user-avatar'
 import { useRefreshAll } from '@/hooks/use-api'
 import { api } from '@/services/api'
 import type { JobPostDTO, UserSummaryDTO, ReviewDTO } from '@/types'
+import { celebrate, done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 export function RatingModal({
   job,
@@ -75,9 +77,9 @@ export function RatingModal({
         return
       }
       setSubmitted(true)
-      toast.success(job.status === 'COMPLETED' ? t('Rating sent') : t('Gig completed'), {
-        description: t('Thanks for rating {0}.', counterparty.fullName.split(' ')[0]),
-      })
+      const thanks = { description: t('Thanks for rating {0}.', counterparty.fullName.split(' ')[0]) }
+      if (job.status === 'COMPLETED') await done(t('Rating sent'), thanks)
+      else await celebrate(t('Gig completed!'), thanks)
       onOpenChange(false)
       await refreshAll()
     } finally {
@@ -141,7 +143,7 @@ export function RatingModal({
             disabled={rating === 0 || submitting || uploading}
             onClick={submit}
           >
-            {submitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {submitting ? <BusyIcon /> : null}
             {hasRatedByMe ? t('Update Rating') : job.status === 'COMPLETED' ? t('Send rating') : t('Complete & Rate')}
           </Button>
         </DialogFooter>

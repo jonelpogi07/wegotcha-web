@@ -1,8 +1,6 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -17,6 +15,8 @@ import { Label } from '@/components/ui/label'
 import { GoogleButton } from '@/components/google-button'
 import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
+import { done } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 /** Explains what is erased and kept, then deletes the account after a password check. */
 export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -35,7 +35,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
     setError(null)
     try {
       await api.users.deleteAccount(byGoogle ? { googleIdToken } : { password }, forfeit)
-      toast.success(t('Your account was deleted'))
+      await done(t('Your account was deleted'), { gone: true })
       signOut()
       navigate('/login', { replace: true })
     } catch (e) {
@@ -102,7 +102,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
             onClick={confirm}
             disabled={loading || (byGoogle ? !googleIdToken : password.length === 0) || (coins > 0 && !forfeit)}
           >
-            {loading ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            {loading ? <BusyIcon /> : null}
             {t('Delete account')}
           </Button>
         </DialogFooter>

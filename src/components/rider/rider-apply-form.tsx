@@ -1,6 +1,5 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
-import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { GcashStatus } from '@/components/gcash-account'
 import { Button } from '@/components/ui/button'
@@ -9,6 +8,8 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api } from '@/services/api'
 import type { PartnerRiderDTO, RiderVehicleType } from '@/types'
+import { celebrate } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const VEHICLE_LABELS: Record<RiderVehicleType, string> = {
   MOTORCYCLE: t('Motorcycle'),
@@ -37,7 +38,7 @@ export function RiderApplyForm({ rider, onSaved }: { rider?: PartnerRiderDTO | n
       }
       if (rider) await api.partnerRiders.resubmit(request)
       else await api.partnerRiders.apply(request)
-      toast.success(rider ? t('Application sent again') : t('Application sent to admin'))
+      await celebrate(t('Your application is sent!'), { description: t('An admin will check it. We will tell you the result.') })
       await onSaved()
     } catch (cause) {
       toast.error(t('Could not send your application'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
@@ -72,7 +73,7 @@ export function RiderApplyForm({ rider, onSaved }: { rider?: PartnerRiderDTO | n
       <GcashStatus need={t('An admin checks it with your application. Add it before you apply.')} />
 
       <Button type="submit" className="h-11 w-full font-bold" disabled={saving}>
-        {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+        {saving ? <BusyIcon /> : null}
         {rider ? t('Send application again') : t('Apply as Partner Rider')}
       </Button>
     </form>

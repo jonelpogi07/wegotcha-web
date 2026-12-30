@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { useAuth } from '@/lib/auth'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ArrowDown, ArrowUp, Camera, ChevronRight, Circle, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Camera, ChevronRight, Circle, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { staffPath } from '@/lib/staff'
 import { confirmDelete } from '@/components/confirm-host'
@@ -28,6 +28,8 @@ import type { MerchantCategory, MerchantProductDTO, MerchantProductRequest, Pin 
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useSWRConfig } from 'swr'
 import { BrandLoader } from '@/components/brand-loader'
+import { celebrate, done, say } from '@/lib/done'
+import { BusyIcon, FadeRow } from '@/components/done'
 
 const NEED_LABELS: Record<StoreNeed, string> = {
   category: t('Pick what you sell'),
@@ -125,13 +127,17 @@ export function MerchantDashboardPage() {
         lat: storePin?.lat ?? null,
         lng: storePin?.lng ?? null,
       }
-      if (merchant) await api.merchants.update(merchant.id, request)
-      else await api.merchants.create(request)
+      if (merchant) {
+        await api.merchants.update(merchant.id, request)
+        await done(t('Store updated'))
+      } else {
+        await api.merchants.create(request)
+        await celebrate(t('Your store is created!'), { description: t('An admin will verify it. Next, add your products.'), action: { label: t('Add products'), onPress: () => setTab('products') } })
+      }
       setBannerImage(image ?? '')
       setBannerFile(null)
       if (bannerInput.current) bannerInput.current.value = ''
       await mutate('/merchants/me')
-      toast.success(merchant ? t('Storefront updated') : t('Store created. Next, add your products.'))
     } catch (saveError) {
       toast.error(t('Could not save storefront'), {
         description: saveError instanceof Error ? saveError.message : t('Please review your details and try again.'),
@@ -145,9 +151,9 @@ export function MerchantDashboardPage() {
     if (!merchant || !await confirmDelete(t('Delete your merchant profile and all products?'))) return
     try {
       await api.merchants.remove(merchant.id)
+      await done(t('Store deleted'), { gone: true })
       await mutate('/merchants/me')
       setTab('storefront')
-      toast.success(t('Merchant profile deleted'))
     } catch (deleteError) {
       toast.error(t('Could not delete storefront'), {
         description: deleteError instanceof Error ? deleteError.message : t('Please try again.'),
@@ -159,8 +165,8 @@ export function MerchantDashboardPage() {
     if (!merchant) return
     if (editingProductId) await api.merchants.updateProduct(merchant.id, editingProductId, request)
     else await api.merchants.addProduct(merchant.id, request)
-    await mutate('/merchants/me')
-    toast.success(editingProductId ? t('Product updated') : t('Product added'))
+    await done(editingProductId ? t('Product updated') : t('Product added'))
+    void mutate('/merchants/me')
   }
 
   async function toggleStock(product: MerchantProductDTO) {
@@ -181,6 +187,7 @@ export function MerchantDashboardPage() {
 
     try {
       await api.merchants.setProductStock(merchant.id, productId, newStock)
+      say(newStock ? t('Back in stock') : t('Marked out of stock'))
       // Only reconcile if this is still the latest request for this product
       const latestId = stockRequestId[productId] ?? 0
       if (nextRequestId === latestId) {
@@ -203,8 +210,8 @@ export function MerchantDashboardPage() {
     if (!merchant || !await confirmDelete(t('Delete "{0}"?', product.name))) return
     try {
       await api.merchants.removeProduct(merchant.id, product.id)
+      await done(t('Product deleted'), { gone: true, row: `product-${product.id}` })
       await mutate('/merchants/me')
-      toast.success(t('Product deleted'))
     } catch (deleteError) {
       toast.error(t('Could not delete product'), {
         description: deleteError instanceof Error ? deleteError.message : t('Please try again.'),
@@ -451,7 +458,7 @@ export function MerchantDashboardPage() {
               </div>
             </div>
             <Button id="store-need-save" className="w-full font-bold" type="submit" disabled={saving}>
-              {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+              {saving ? <BusyIcon /> : null}
               {merchant ? t('Save storefront') : t('Create storefront')}
             </Button>
             {merchant ? <Button type="button" variant="destructive" className="w-full" onClick={removeStorefront}><Trash2 aria-hidden="true" />{t('Delete storefront')}</Button> : null}
@@ -476,7 +483,7 @@ export function MerchantDashboardPage() {
                   const effectiveStock = pendingStock[product.id] ?? product.inStock
                   const isEditing = editingProductId === product.id
                   return (
-                    <li key={product.id} className="rounded-xl border border-border bg-card">
+                    <FadeRow key={product.id} id={`product-${product.id}`} className="rounded-xl border border-border bg-card">
                       {isEditing ? (
                         <InlineProductForm
                           product={product}
@@ -546,7 +553,7 @@ export function MerchantDashboardPage() {
                           </div>
                         </>
                       )}
-                    </li>
+                    </FadeRow>
                   )
                 })}
               </ul>
@@ -641,7 +648,7 @@ function InlineProductForm({
       </div>
       <div className="flex gap-2">
         <Button type="button" variant="outline" className="flex-1" onClick={onCancel} disabled={saving}>{t('Cancel')}</Button>
-        <Button type="submit" className="flex-1" disabled={saving}>{saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}{t('Save')}</Button>
+        <Button type="submit" className="flex-1" disabled={saving}>{saving ? <BusyIcon /> : null}{t('Save')}</Button>
       </div>
     </form>
   )

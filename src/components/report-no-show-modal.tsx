@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import type { NoShowReport } from '@/types'
+import { BusyIcon } from '@/components/done'
 
 const MAX_NOTE_LENGTH = 500
 
@@ -108,6 +109,7 @@ export function ReportNoShowModal({
             {t('Cancel')}
           </Button>
           <Button variant="destructiveSolid" className="min-h-[44px] flex-1" onClick={submit} disabled={loading}>
+            {loading ? <BusyIcon /> : null}
             {loading ? t('Submitting...') : t('Submit')}
           </Button>
         </DialogFooter>

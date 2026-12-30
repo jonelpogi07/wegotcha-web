@@ -19,6 +19,7 @@ import { formatPeso, sortOpenOrders, type OrderSort } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import type { RiderJobDTO, RiderPaymentMethod } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
+import { done, say } from '@/lib/done'
 
 type OrdersPill = 'available' | 'mine'
 
@@ -102,6 +103,7 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
     setToggling(true)
     try {
       await api.partnerRiders.setAvailable(available)
+      say(available ? t('You are available for orders') : t('You will not get orders now'))
       await mutate()
       await mutateJobs()
     } catch (cause) {
@@ -114,7 +116,7 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
   async function accept(job: RiderJobDTO) {
     try {
       await api.merchantOrders.accept(job.id)
-      toast.success(t('You took the order'))
+      await done(t('You took the order'))
       setNewJobs(0)
       await mutateJobs()
       await mutateActive()

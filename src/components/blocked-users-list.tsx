@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/user-avatar'
 import { api } from '@/services/api'
 import type { UserSummaryDTO } from '@/types'
+import { done } from '@/lib/done'
+import { BusyIcon, FadeRow } from '@/components/done'
 
 /** The signed-in user's block list, with unblock. */
 export function BlockedUsersList() {
@@ -31,8 +33,9 @@ export function BlockedUsersList() {
     setBusyId(id)
     try {
       await api.blocks.unblock(id)
-      setUsers((current) => (current ?? []).filter((u) => u.id !== id))
-      toast.success(t('User unblocked'))
+      await done(t('User unblocked'), { gone: true, row: `blocked-${id}` })
+      // Let the row fade before it leaves the list.
+      setTimeout(() => setUsers((current) => (current ?? []).filter((u) => u.id !== id)), 260)
     } catch (e) {
       toast.error(t('Could not unblock'), { description: e instanceof Error ? e.message : undefined })
     } finally {
@@ -61,7 +64,7 @@ export function BlockedUsersList() {
   return (
     <ul className="flex flex-col divide-y divide-border">
       {users.map((u) => (
-        <li key={u.id} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
+        <FadeRow key={u.id} id={`blocked-${u.id}`} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
           <UserAvatar user={u} className="size-8 text-xs" />
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{u.fullName || t('User')}</span>
           <Button
@@ -71,9 +74,10 @@ export function BlockedUsersList() {
             onClick={() => unblock(u.id)}
             disabled={busyId === u.id}
           >
+            {busyId === u.id ? <BusyIcon /> : null}
             {t('Unblock')}
           </Button>
-        </li>
+        </FadeRow>
       ))}
     </ul>
   )

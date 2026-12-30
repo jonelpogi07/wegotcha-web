@@ -2,7 +2,7 @@ import { t } from '@/lib/t'
 import { useAuth } from '@/lib/auth'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { ArrowDown, ArrowUp, Camera, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Camera, Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { staffPath } from '@/lib/staff'
 import { confirmDelete } from '@/components/confirm-host'
@@ -25,6 +25,8 @@ import { uploadServicePackageImage, uploadServiceProviderImage } from '@/lib/upl
 import type { ServiceCategory, ServicePackageDTO, ServicePackageRequest, Pin } from '@/types'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { BrandLoader } from '@/components/brand-loader'
+import { celebrate, done, say } from '@/lib/done'
+import { BusyIcon, FadeRow } from '@/components/done'
 
 export function ServiceDashboardPage() {
   const { user } = useAuth()
@@ -85,13 +87,17 @@ export function ServiceDashboardPage() {
         startingRate: Number(startingRate),
         ...(basePin ? { lat: basePin.lat, lng: basePin.lng } : {}),
       }
-      if (provider) await api.serviceProviders.update(provider.id, request)
-      else await api.serviceProviders.create(request)
+      if (provider) {
+        await api.serviceProviders.update(provider.id, request)
+        await done(t('Service profile updated'))
+      } else {
+        await api.serviceProviders.create(request)
+        await celebrate(t('Your service page is created!'), { description: t('An admin will verify it. Next, add your packages.'), action: { label: t('Add packages'), onPress: () => setTab('packages') } })
+      }
       setThumbnailImage(image ?? '')
       setProfileFile(null)
       if (profileInput.current) profileInput.current.value = ''
       await refreshAll()
-      toast.success(provider ? t('Service profile updated') : t('Service profile created. Next, add your packages.'))
     } catch (saveError) {
       toast.error(t('Could not save service profile'), {
         description: saveError instanceof Error ? saveError.message : t('Please review your details and try again.'),
@@ -105,9 +111,9 @@ export function ServiceDashboardPage() {
     if (!provider || !await confirmDelete(t('Delete your provider profile and all service packages?'))) return
     try {
       await api.serviceProviders.remove(provider.id)
+      await done(t('Service profile deleted'), { gone: true })
       await refreshAll()
       setTab('profile')
-      toast.success(t('Service profile deleted'))
     } catch (deleteError) {
       toast.error(t('Could not delete service profile'), {
         description: deleteError instanceof Error ? deleteError.message : t('Please try again.'),
@@ -119,9 +125,9 @@ export function ServiceDashboardPage() {
     if (!provider) return
     if (editingPackage) await api.serviceProviders.updatePackage(provider.id, editingPackage.id, request)
     else await api.serviceProviders.addPackage(provider.id, request)
-    await refreshAll()
+    await done(editingPackage ? t('Package updated') : t('Package added'))
     setEditingPackage(undefined)
-    toast.success(editingPackage ? t('Package updated') : t('Package added'))
+    void refreshAll().catch(() => {})
   }
 
   async function toggleActive(item: ServicePackageDTO) {
@@ -129,6 +135,7 @@ export function ServiceDashboardPage() {
     setPackageBusy(true)
     try {
       await api.serviceProviders.setPackageActive(provider.id, item.id, !item.isActive)
+      say(item.isActive ? t('Package hidden') : t('Clients can book this package'))
       await refreshAll()
     } catch (activeError) {
       toast.error(t('Could not update package status'), {
@@ -143,8 +150,8 @@ export function ServiceDashboardPage() {
     if (!provider || !await confirmDelete(t('Delete "{0}"?', item.name))) return
     try {
       await api.serviceProviders.removePackage(provider.id, item.id)
+      await done(t('Package deleted'), { gone: true, row: `package-${item.id}` })
       await refreshAll()
-      toast.success(t('Package deleted'))
     } catch (deleteError) {
       toast.error(t('Could not delete package'), {
         description: deleteError instanceof Error ? deleteError.message : t('Please try again.'),
@@ -248,7 +255,7 @@ export function ServiceDashboardPage() {
               <span id="service-available-label">{t('Available for new bookings')}</span>
               <ToggleSwitch aria-labelledby="service-available-label" checked={isAvailable} onChange={setIsAvailable} />
             </div>
-            <Button className="w-full font-bold" type="submit" disabled={saving}>{saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}{provider ? t('Save profile') : t('Create provider profile')}</Button>
+            <Button className="w-full font-bold" type="submit" disabled={saving}>{saving ? <BusyIcon /> : null}{provider ? t('Save profile') : t('Create provider profile')}</Button>
             {provider ? <Button type="button" variant="destructive" className="w-full" onClick={removeProfile}><Trash2 aria-hidden="true" />{t('Delete profile')}</Button> : null}
           </form>
         ) : provider ? (
@@ -263,7 +270,7 @@ export function ServiceDashboardPage() {
             {provider.packages.length === 0 ? <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('Add packages so clients can book your services.')}</p> : (
               <ul className="space-y-2">
                 {[...provider.packages].sort((a, b) => a.sortOrder - b.sortOrder).map((item, index, list) => (
-                  <li key={item.id} className="rounded-xl border border-border bg-card">
+                  <FadeRow key={item.id} id={`package-${item.id}`} className="rounded-xl border border-border bg-card">
                     <div className="flex items-center gap-3 p-3">
                       {item.image ? <img src={item.image} alt="" className="size-14 rounded-lg object-cover" /> : <div className="size-14 rounded-lg bg-secondary" />}
                       <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{item.name}</p><p className="text-xs text-muted-foreground">₱{item.rate} · {item.isActive ? t('Active') : t('Hidden')}</p></div>
@@ -279,7 +286,7 @@ export function ServiceDashboardPage() {
                         <Button variant="destructive" className="min-h-11 gap-1.5 px-3" aria-label={t('Delete {0}', item.name)} onClick={() => void deletePackage(item)}><Trash2 className="size-3.5" aria-hidden="true" /><span className="text-xs font-medium">{t('Delete')}</span></Button>
                       </div>
                     </div>
-                  </li>
+                  </FadeRow>
                 ))}
               </ul>
             )}
@@ -344,7 +351,7 @@ function ServicePackageEditor({
         <span id="package-active-label">{t('Active')}</span>
         <ToggleSwitch aria-labelledby="package-active-label" checked={isActive} onChange={setIsActive} />
       </div>
-      <div className="flex gap-2"><Button type="button" variant="outline" className="flex-1" onClick={onCancel}>{t('Cancel')}</Button><Button type="submit" className="flex-1" disabled={saving}>{saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}{t('Save')}</Button></div>
+      <div className="flex gap-2"><Button type="button" variant="outline" className="flex-1" onClick={onCancel}>{t('Cancel')}</Button><Button type="submit" className="flex-1" disabled={saving}>{saving ? <BusyIcon /> : null}{t('Save')}</Button></div>
     </form>
   )
 }

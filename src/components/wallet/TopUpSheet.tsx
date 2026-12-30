@@ -16,6 +16,8 @@ import { formatPeso } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { GigcoinTopupRequestDTO } from '@/types'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
+import { celebrate, say } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const QUICK_AMOUNTS = [25, 50, 100, 200] as const
 
@@ -78,10 +80,10 @@ export function TopUpSheet() {
     setSubmitting(true)
     try {
       await api.topups.create({ gigcoinsAmount: creditedCoins, amountPhp: parsed, referenceNumber: ref, proofUrl: finalProofUrl || undefined })
-      await api.topups.mine().then((list) => setTopups(list))
-      void mutate([ME_KEY, tokenStorage.get()])
-      toast.success(t('Top-up request submitted'), { description: t('{0} GigCoin{1} ({2}) is pending admin review.', creditedCoins, creditedCoins === 1 ? '' : 's', formatPeso(parsed)) })
+      await celebrate(t('Top-up request sent!'), { description: t('{0} GigCoin{1} ({2}) is pending admin review.', creditedCoins, creditedCoins === 1 ? '' : 's', formatPeso(parsed)) })
       setAmount(''); setSelectedAmount(null); setReferenceNumber(''); setProofUrl(null); setProofFileName(''); setProofFile(null)
+      void api.topups.mine().then((list) => setTopups(list)).catch(() => {})
+      void mutate([ME_KEY, tokenStorage.get()])
     } catch (cause: any) {
       toast.error(t('Could not submit top-up request'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
     } finally { setSubmitting(false) }
@@ -90,7 +92,7 @@ export function TopUpSheet() {
     try {
       await navigator.clipboard.writeText(number)
       setCopiedNumber(number)
-      toast.success(t('Copied'))
+      say(t('Copied'))
       setTimeout(() => setCopiedNumber(null), 1500)
     } catch {}
   }
@@ -291,7 +293,7 @@ export function TopUpSheet() {
                 </div>
               </div>
               <Button disabled={submitting || !qrSrc || !amount || Number.parseInt(amount, 10) < 1 || !referenceNumber.trim()} onClick={() => void submit()} className="w-full font-bold">
-                {submitting ? <Loader2 className="animate-spin mr-2 size-4" aria-hidden="true" /> : null}
+                {submitting ? <BusyIcon className="mr-2 size-4" /> : null}
                 {t('Submit top-up request{0}', Number.isFinite(parsedAmount) && parsedAmount >= 1 ? ` · ${formatPeso(parsedAmount)}` : '')}
               </Button>
               <p className="text-xs text-muted-foreground">{t('Your request will be pending admin review.')}</p>

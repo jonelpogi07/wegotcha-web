@@ -3,7 +3,6 @@ import { t } from '@/lib/t'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { useEffect, useState } from 'react'
-import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -20,6 +19,8 @@ import { ASK_OWNER } from '@/lib/staff'
 import { api } from '@/services/api'
 import type { MerchantOrderDTO, MerchantOrderStatus, WorkplaceDTO } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
+import { done } from '@/lib/done'
+import { BusyButton } from '@/components/done'
 
 const STATUS_LABELS: Record<MerchantOrderStatus, string> = {
   PENDING_MERCHANT: t('Waiting for you'),
@@ -63,11 +64,11 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
   const { data: route } = useOrderRoute(order.id, showMap)
   const eta = etaLabel('store', order.status, route?.etaMinutes)
 
-  async function run(action: () => Promise<unknown>, success: string) {
+  async function run(action: () => Promise<unknown>, success: string, gone = false) {
     setBusy(true)
     try {
       await action()
-      toast.success(success)
+      await done(success, { gone })
       setDeclineOpen(false)
       setReason('')
       await onChanged()
@@ -129,9 +130,9 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
         <>
           <Countdown deadline={order.merchantDeadline} />
           <div className="flex gap-2">
-            <Button className="flex-1 font-bold" disabled={busy} onClick={() => void run(() => api.merchantOrders.confirm(order.id), t('Order confirmed'))}>
-              {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}{t('Confirm')}
-            </Button>
+            <BusyButton className="flex-1 font-bold" busy={busy} onClick={() => void run(() => api.merchantOrders.confirm(order.id), t('Order confirmed'))}>
+              {t('Confirm')}
+            </BusyButton>
             <Button className="flex-1" variant="destructive" disabled={busy} onClick={() => setDeclineOpen(true)}>{t('Reject')}</Button>
           </div>
         </>
@@ -148,21 +149,21 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
             <img src={order.proofUrl} alt={t('Payment proof')} className="w-full rounded-lg border border-border object-contain" />
           ) : null}
           {staff && !staff.canConfirmPayments ? (order.paymentSubmittedAt ? <p className="text-sm text-muted-foreground">{ASK_OWNER}</p> : null) : <div className="grid grid-cols-2 gap-2">
-            <Button
+            <BusyButton
               className="h-10 font-bold"
-              disabled={busy || !order.paymentSubmittedAt}
+              busy={busy} disabled={!order.paymentSubmittedAt}
               onClick={() => void run(() => api.merchantOrders.confirmPayment(order.id), t('Payment confirmed'))}
             >
               {t('Payment received')}
-            </Button>
-            <Button
+            </BusyButton>
+            <BusyButton
               variant="outline"
               className="h-10"
-              disabled={busy || !order.paymentSubmittedAt}
+              busy={busy} disabled={!order.paymentSubmittedAt}
               onClick={() => void run(() => api.merchantOrders.notReceived(order.id), t('Marked as not received'))}
             >
               {t('Not received')}
-            </Button>
+            </BusyButton>
           </div>}
         </div>
       ) : null}
@@ -170,9 +171,9 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
       {order.status === 'PREPARING' ? (
         <div className="space-y-1">
           <p className="text-sm font-semibold">{cod ? t('Rider accepted — start preparing') : t('Payment received — start preparing')}</p>
-          <Button className="w-full font-bold" disabled={busy} onClick={() => void run(() => api.merchantOrders.ready(order.id), t('Marked ready for rider pickup'))}>
+          <BusyButton className="w-full font-bold" busy={busy} onClick={() => void run(() => api.merchantOrders.ready(order.id), t('Marked ready for rider pickup'))}>
             {t('Ready for rider pickup')}
-          </Button>
+          </BusyButton>
         </div>
       ) : null}
 
@@ -183,13 +184,13 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
               <p className="rounded-xl bg-secondary px-3 py-2 text-sm font-semibold">
                 {t('Hand {0} to the rider', formatPeso(order.deliveryFee))}
               </p>
-              <Button
+              <BusyButton
                 className="h-10 w-full font-bold"
-                disabled={busy}
+                busy={busy}
                 onClick={() => void run(() => api.merchantOrders.riderFeePaid(order.id), t('Delivery fee handed over'))}
               >
                 {t('Handed to the rider')}
-              </Button>
+              </BusyButton>
             </>
           ) : null}
           {pickupReady(order) ? (
@@ -234,7 +235,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeclineOpen(false)}>{t('Keep')}</Button>
-            <Button variant="destructiveSolid" disabled={!reason.trim() || busy} onClick={() => void run(() => api.merchantOrders.reject(order.id, reason.trim()), t('Order rejected'))}>{t('Reject order')}</Button>
+            <BusyButton variant="destructiveSolid" busy={busy} disabled={!reason.trim()} onClick={() => void run(() => api.merchantOrders.reject(order.id, reason.trim()), t('Order rejected'), true)}>{t('Reject order')}</BusyButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

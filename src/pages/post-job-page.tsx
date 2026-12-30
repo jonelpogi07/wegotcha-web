@@ -41,6 +41,8 @@ import {
   POST_GIG_TUTORIAL_STEPS,
   VOICE_TO_GIG_TUTORIAL_STEPS,
 } from '@/components/feature-tutorial-modal'
+import { celebrate } from '@/lib/done'
+import { BusyIcon } from '@/components/done'
 
 const MAX_IMAGES = 4
 
@@ -243,12 +245,14 @@ export function PostJobModalContent() {
         cardDesign: look.design ?? undefined,
         isNegotiable,
       })
-      toast.success(t('Gig posted'), { description: t('Your gig is live on Home for part-timers to discover.') })
       rememberLandmark()
       await saveHomePin(venue ?? null, saveAsHome)
-      await refreshAll()
+      await celebrate(t('Your gig is posted!'), {
+        description: t('Gigsters near you can see it now. We will tell you when someone applies.'),
+        action: { label: t('View my gig'), onPress: () => navigate(`/jobs/${job.id}`) },
+      })
       closeModal()
-      navigate(`/jobs/${job.id}`)
+      void refreshAll().catch(() => {})
     } catch (err) {
       toast.error(t('Could not post gig'), {
         description: err instanceof Error ? err.message : t('Please review your details and try again.'),
@@ -298,7 +302,7 @@ export function PostJobModalContent() {
         <ComposerHeader onClose={requestClose} disabled={isFormDisabled}>
           {user ? (
             <Button type="submit" form="post-gig-form" variant="pill" aria-label={isFormDisabled ? undefined : t('Post gig')} className={cn('px-5', problem && 'opacity-50')} disabled={isFormDisabled}>
-              {isFormDisabled ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+              {isFormDisabled ? <BusyIcon /> : null}
               {isFormDisabled ? t('Posting…') : t('Post')}
             </Button>
           ) : null}
