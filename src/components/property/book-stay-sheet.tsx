@@ -11,6 +11,7 @@ import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
 import { ApiError } from '@/services/token'
 import { formatNights, formatPeso, PAYMENT_LABELS, PAYMENT_METHODS } from '@/lib/format'
+import { manilaDateKey } from '@/lib/date-time'
 import { downpaymentOf, REFUND_RULE } from '@/lib/stay-downpayment'
 import { cn } from '@/lib/utils'
 import type { PaymentMethod, PropertyDTO, RoomTypeDTO } from '@/types'
@@ -170,6 +171,7 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
               ))}
             </div>
           </div>
+          {checkIn === manilaDateKey(new Date()) ? <p className="text-xs text-muted-foreground">{t('For a stay today, the request closes if the host does not answer in about 2 hours. Then you can book another place.')}</p> : null}
           {downpayment > 0 ? (
             <div className="space-y-1 rounded-xl bg-secondary p-3 text-xs">
               <p className="font-semibold">{t('Do not pay yet. When the host accepts, you have 24 hours to send the downpayment.')}</p>

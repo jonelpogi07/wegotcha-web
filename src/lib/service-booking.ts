@@ -1,3 +1,4 @@
+import { parseManilaDateTime } from './date-time.ts'
 import { t } from './t.ts'
 import type { ApplicationStatus, JobPostDTO, MerchantDTO } from '@/types'
 
@@ -30,13 +31,20 @@ export function shownStatus(status: ApplicationStatus, jobStatus: string | undef
   return jobStatus === 'CANCELLED' && status !== 'ACCEPTED' && status !== 'REJECTED' ? 'CANCELLED' : status
 }
 
-/** What the client gets back when a no-show is confirmed. Same rule as the server's refund. */
-export function noShowRefundNote(job: JobPostDTO): string {
-  const start = t('Reporting starts a 24-hour appeal window.')
-  if (isServiceBooking(job)) return t('{0} Booking is free, so there is nothing to refund.', start)
-  const refund = job.screeningFeePaid ?? 1
-  if (refund === 0) return t('{0} Posting this gig was free, so there is nothing to refund.', start)
-  return t('{0} If the no-show is confirmed, {1} GigCoin{2} will be refunded to your balance.', start, refund, refund === 1 ? '' : 's')
+/** Under every report button. */
+export function reportNote(): string {
+  return t('An admin checks the report. The other person has 24 hours to answer it.')
+}
+
+/** A no-show can be reported only after the start time. Same rule as the server. */
+export function canReportNow(job: Pick<JobPostDTO, 'scheduledAt'>, now = Date.now()): boolean {
+  const start = parseManilaDateTime(job.scheduledAt)
+  return !start || now >= start.getTime()
+}
+
+/** GigCoins the hired gigster pays when the gig completes. Same rule as the server. */
+export function gigFee(price: number, percent = 10): number {
+  return price > 0 ? Math.ceil(price * percent / 100) : 0
 }
 
 /** Store deliveries and service bookings charge their own fees, so the worker needs no balance to be hired. Same rule as the server. */

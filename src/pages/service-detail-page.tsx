@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { Wrench } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
+import { ServiceFeeNote } from '@/components/service-fee-note'
 import { PackagePicker } from '@/components/service/package-picker'
 import { BookServiceModal } from '@/components/service/book-service-modal'
 import { ListingReviews } from '@/components/listing-reviews'
@@ -87,7 +88,10 @@ export function ServiceDetailPage() {
             <p className="rounded-xl bg-muted p-3 text-center text-sm font-semibold text-muted-foreground">{t('This provider is currently unavailable.')}</p>
           ) : (
             <>
-              <h2 className="text-lg font-extrabold">{t('Service packages')}</h2>
+              <div>
+                <h2 className="text-lg font-extrabold">{t('Service packages')}</h2>
+                <ServiceFeeNote percent={provider.serviceFeePercent} />
+              </div>
               {packages.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('No active packages are available right now.')}</p>
               ) : (

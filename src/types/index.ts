@@ -210,6 +210,8 @@ export interface JobPostDTO {
   declinedAt?: string | null
   /** When the client's arrival code was used; no-show reports stop here. */
   arrivedAt?: string | null
+  /** When the client last said the work is not finished, which stops the automatic closing. */
+  notFinishedAt?: string | null
   /** Poster only: the question to answer on the gig page. */
   ownerPrompt?: 'STILL_NEEDED' | 'NO_APPLICANTS' | null
   refundedAt?: string | null
@@ -575,6 +577,8 @@ export interface StayBookingDTO {
   hostGcashAccountName: string | null
   hostGcashNumber: string | null
   hostGcashQrUrl: string | null
+  /** When the guest said "I was there" about a no-show. */
+  noShowDisputedAt?: string | null
   cancelReason: string | null
   cancelledByOwner: boolean
   threadId: number | null
@@ -1329,7 +1333,7 @@ export interface AdminReportDTO {
 }
 
 export interface ResolveReportRequest {
-  action: 'REFUND' | 'REJECT' | 'RESOLVE' | 'DISMISS'
+  action: 'CONFIRM' | 'REJECT' | 'RESOLVE' | 'DISMISS'
   note?: string
   /** User/listing reports: also suspend the reported user. */
   disableTarget?: boolean
@@ -1471,8 +1475,8 @@ export interface SystemSettingsDTO {
   ridersEnabled: boolean
   /** On: a store takes orders only while an approved rider is near it. */
   riderNearRequired: boolean
-  /** Flat GigCoins charged to the hired gigster when a direct gigster booking completes. */
-  gigsterBookingFee: number
+  /** Percent of the gig's price charged to the hired gigster, in GigCoins, when the gig completes. */
+  gigsterFeePercent: number
   inviteInviterCoins: number
   inviteFriendCoins: number
   /** Manually cropped Display QR image URL configured by the admin (nullable). */
@@ -1512,7 +1516,7 @@ export interface UpdateSystemSettingsRequest {
   riderStaleHours?: number
   ridersEnabled?: boolean
   riderNearRequired?: boolean
-  gigsterBookingFee?: number
+  gigsterFeePercent?: number
   inviteInviterCoins?: number
   inviteFriendCoins?: number
   /** YYYY-MM-DD; empty clears it. */
@@ -1671,6 +1675,14 @@ interface RiderOrderBase {
   statusChangedAt: string | null
   /** The rider says it was handed over; the client still has to confirm. */
   riderDeliveredAt?: string | null
+  /** The rider is at the client's pin and nobody came: the wait and its end. */
+  waitStartedAt?: string | null
+  waitEndsAt?: string | null
+  /** The wait is over: the rider brings the order back, then the store says it has the items. */
+  returnStartedAt?: string | null
+  returnedAt?: string | null
+  /** A rider handed the order back after it was paid or cooking: where it goes on with the next rider. */
+  resumeStatus?: string | null
   deliveredAt: string | null
   flaggedAt: string | null
   flagReason: string | null

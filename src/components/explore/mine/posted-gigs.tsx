@@ -3,7 +3,7 @@ import { GigCover } from '@/components/gig-media'
 import { gigCover } from '@/lib/card-color'
 import { gigPlace } from '@/lib/geo'
 import { CodeButton } from '@/components/arrival-code'
-import { awaitingArrival, cancelGigNote, declinedLine, isDirectBooking, isServiceBooking, noShowRefundNote } from '@/lib/service-booking'
+import { awaitingArrival, cancelGigNote, declinedLine, isDirectBooking, isServiceBooking, canReportNow, reportNote } from '@/lib/service-booking'
 import { useCallback, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useSWRConfig } from 'swr'
@@ -17,6 +17,7 @@ import { JobStatusBadge, NegotiableBadge } from '@/components/badges'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ReportNoShowModal } from '@/components/report-no-show-modal'
 import { RatingModal } from '@/components/rating-modal'
+import { NotFinishedButton } from '@/components/work-done'
 import { useJobApplications, useMyJobs, useRefreshAll, useCrossTabRevalidation, useMyJobReview } from '@/hooks/use-api'
 import { useFinishedJobs } from '@/hooks/use-finished-jobs'
 import { formatPay, formatSchedule, timeAgo } from '@/lib/format'
@@ -408,14 +409,15 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                    {t('Mark Completed & Rate')}
                  </Button>
                ) : null}
-               {canReport && awaitingArrival(job) ? (
+               {accepted ? <NotFinishedButton job={job} /> : null}
+               {canReport && awaitingArrival(job) && canReportNow(job) ? (
                  <Button variant="destructive" className="h-11 font-semibold" onClick={() => setReportOpen(true)}>
                    {t('Report Cancelled / {0} No-Show', worker)}
                  </Button>
                ) : null}
                {canReport && awaitingArrival(job) ? (
                  <p className="text-xs text-muted-foreground">
-                   {noShowRefundNote(job)}
+                   {canReportNow(job) ? reportNote() : t('You can report a no-show after the start time.')}
                  </p>
                ) : null}
                {canReport && job.status === 'CANCELLED' && !job.reportId ? (
@@ -425,7 +427,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
                ) : null}
                {canReport && job.status === 'CANCELLED' && !job.reportId ? (
                  <p className="text-xs text-muted-foreground">
-                   {noShowRefundNote(job)}
+                   {reportNote()}
                  </p>
                ) : null}
                 {job.reportId && !job.reportedByMe ? (

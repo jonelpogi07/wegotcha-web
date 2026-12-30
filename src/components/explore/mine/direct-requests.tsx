@@ -17,7 +17,7 @@ import type { ApplicationDTO } from '@/types'
 import { BookingSummary, ContactRow } from '@/components/explore/mine/booking-card-parts'
 import { Loading, Empty } from '@/components/explore/mine/shared'
 import { answered } from '@/lib/answered'
-import { celebrate } from '@/lib/done'
+import { MarkDoneButton } from '@/components/work-done'
 import { BusyIcon } from '@/components/done'
 
 /** staff: the caller helps run this provider, so read its bookings instead of their own. */
@@ -27,7 +27,6 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
   const { isLoading, error } = staff ? theirs : mine
   const refreshAll = useRefreshAll()
   const [responding, setResponding] = useState<{ id: number; accept: boolean } | null>(null)
-  const [completing, setCompleting] = useState(false)
   const requests = staff ? theirs.data ?? [] : (mine.data?.content ?? []).filter((application) => isServiceBookingOfMe(application, providerId))
 
   async function respond(application: ApplicationDTO, accept: boolean) {
@@ -41,19 +40,6 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
       })
     } finally {
       setResponding(null)
-    }
-  }
-
-  async function complete(jobId: number) {
-    setCompleting(true)
-    try {
-      await api.jobs.complete(jobId)
-      await celebrate(t('Booking completed!'), { description: t('The client was told.') })
-      await refreshAll()
-    } catch (error) {
-      toast.error(t('Could not complete the booking'), { description: error instanceof Error ? error.message : t('Please try again.') })
-    } finally {
-      setCompleting(false)
     }
   }
 
@@ -76,7 +62,7 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
         const answering = job.status === 'OPEN' && (application.status === 'INVITED' || application.status === 'OFFERED')
         const items = job.orderItems ?? []
         const enterCode = accepted && awaitingArrival(job)
-        const canComplete = staff && working && job.arrivedAt
+        const canComplete = working && job.arrivedAt
         const noPin = working && !job.location
         return (
           <li key={application.id}>
@@ -113,7 +99,7 @@ export function DirectRequests({ providerId, staff = false }: { providerId: numb
               ) : null}
               {noPin ? <WorkDirections job={job} /> : null}
               {enterCode ? <CodeButton side="enter" kind="GIG" id={job.id} /> : null}
-              {canComplete ? <Button className="h-11" disabled={completing} onClick={() => void complete(job.id)}>{t('Mark as completed')}</Button> : null}
+              {canComplete ? <MarkDoneButton job={job} /> : null}
               </div>
               ) : null}
             </article>

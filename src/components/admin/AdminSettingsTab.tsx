@@ -15,7 +15,7 @@ type NumericSettingField =
   | 'standardScreeningUnlockCost'
   | 'minGigRate'
   | 'gcashGigCoinsPerPhp'
-  | 'gigsterBookingFee'
+  | 'gigsterFeePercent'
   | 'inviteInviterCoins'
   | 'inviteFriendCoins'
 
@@ -68,7 +68,7 @@ export function AdminSettingsTab() {
     standardScreeningUnlockCost: '',
     minGigRate: '',
     gcashGigCoinsPerPhp: '',
-    gigsterBookingFee: '',
+    gigsterFeePercent: '',
     inviteInviterCoins: '',
     inviteFriendCoins: '',
   })
@@ -96,7 +96,7 @@ export function AdminSettingsTab() {
           standardScreeningUnlockCost: String(value.standardScreeningUnlockCost),
           minGigRate: String(value.minGigRate),
           gcashGigCoinsPerPhp: String(value.gcashGigCoinsPerPhp),
-          gigsterBookingFee: String(value.gigsterBookingFee),
+          gigsterFeePercent: String(value.gigsterFeePercent),
           inviteInviterCoins: String(value.inviteInviterCoins),
           inviteFriendCoins: String(value.inviteFriendCoins),
         })
@@ -120,7 +120,7 @@ export function AdminSettingsTab() {
         standardScreeningUnlockCost: sanitizeNumber(numberInputs.standardScreeningUnlockCost),
         minGigRate: sanitizeNumber(numberInputs.minGigRate),
         gcashGigCoinsPerPhp: Math.max(1, sanitizeNumber(numberInputs.gcashGigCoinsPerPhp)),
-        gigsterBookingFee: sanitizeNumber(numberInputs.gigsterBookingFee),
+        gigsterFeePercent: Math.min(50, sanitizeNumber(numberInputs.gigsterFeePercent)),
         inviteInviterCoins: sanitizeNumber(numberInputs.inviteInviterCoins),
         inviteFriendCoins: sanitizeNumber(numberInputs.inviteFriendCoins),
         ...Object.fromEntries(RIDER_FIELDS.map((field) => {
@@ -143,7 +143,7 @@ export function AdminSettingsTab() {
         standardScreeningUnlockCost: String(updated.standardScreeningUnlockCost),
         minGigRate: String(updated.minGigRate),
         gcashGigCoinsPerPhp: String(updated.gcashGigCoinsPerPhp),
-        gigsterBookingFee: String(updated.gigsterBookingFee),
+        gigsterFeePercent: String(updated.gigsterFeePercent),
         inviteInviterCoins: String(updated.inviteInviterCoins),
         inviteFriendCoins: String(updated.inviteFriendCoins),
       })
@@ -241,7 +241,7 @@ export function AdminSettingsTab() {
     <div className="flex max-w-3xl flex-col px-4">
       <Group title="GigCoins and fees">
         {numberField('newAccountFreeGigCoins', 'Free GigCoins after ID approval')}
-        {numberField('gigsterBookingFee', 'Fee when a gig is completed (GigCoins)', 'Taken from the gigster. Clients pay nothing, and choosing applicants is free.')}
+        {numberField('gigsterFeePercent', 'Gigster fee when a gig is completed (%)', 'Percent of the gig price, from 0 to 50, taken from the gigster in GigCoins. A change counts for gigs hired after you save.')}
         {numberField('gcashGigCoinsPerPhp', 'GigCoins for every ₱1 paid', 'Used for GCash top-ups. Minimum 1.')}
       </Group>
       <Group title="Invite a friend" body="Paid once, after both IDs are approved and the friend finishes a first order, gig or stay with someone else. Both at 0 switches invites off.">

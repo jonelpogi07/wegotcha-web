@@ -215,6 +215,8 @@ export interface WegotchaApi {
     myReview(jobId: number): Promise<ReviewDTO | null>
     /** POST /jobs/{id}/still-open */
     stillOpen(id: number): Promise<JobPostDTO>
+    /** POST /jobs/{id}/not-finished — the client says the work is not done yet. */
+    notFinished(id: number): Promise<JobPostDTO>
     /** POST /jobs/{id}/cancel */
     cancel(id: number, reason?: string): Promise<JobPostDTO>
     /** POST /jobs/{id}/report-no-show (no body) */
@@ -301,6 +303,8 @@ export interface WegotchaApi {
     counter(id: number, req: { totalPrice: number; note?: string; counterRound?: number }): Promise<StayBookingDTO>
     /** POST /stays/{id}/accept-counter — the receiver accepts; the stay becomes CONFIRMED at counterTotal. */
     acceptCounter(id: number, counterRound?: number): Promise<StayBookingDTO>
+    /** POST /stays/{id}/dispute-no-show — the guest says they were there. */
+    disputeNoShow(id: number): Promise<StayBookingDTO>
     /** POST /stays/{id}/host-no-show — the guest came and nobody was there. */
     hostNoShow(id: number): Promise<StayBookingDTO>
     /** POST /stays/{id}/complete */
@@ -395,6 +399,11 @@ export interface WegotchaApi {
     notDelivered(id: number): Promise<MerchantOrderDTO>
     /** Admin only: closes an order the client says never arrived. */
     closeUndelivered(id: number): Promise<MerchantOrderDTO>
+    startWait(id: number): Promise<MerchantOrderDTO>
+    startReturn(id: number): Promise<MerchantOrderDTO>
+    returned(id: number): Promise<MerchantOrderDTO>
+    storeCancel(id: number, reason: string): Promise<MerchantOrderDTO>
+    adminCancel(id: number, reason: string): Promise<MerchantOrderDTO>
     rate(id: number, req: CreateReviewRequest): Promise<ReviewDTO>
     rateStore(id: number, req: CreateReviewRequest): Promise<ReviewDTO>
     report(id: number, req: Pick<CreateTargetReportRequest, 'reason' | 'note'>): Promise<ReportDTO>

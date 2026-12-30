@@ -56,12 +56,17 @@ test('aCancelledGigNeverShowsAnOpenApplication', () => {
   assert.equal(gig.shownStatus('INVITED', 'OPEN'), 'INVITED')
 })
 
-test('noShowNotePromisesOnlyWhatTheServerPays', () => {
-  const start = 'Reporting starts a 24-hour appeal window.'
-  assert.equal(gig.noShowRefundNote(as({ ...service, status: 'IN_PROGRESS' })), `${start} Booking is free, so there is nothing to refund.`)
-  assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS', screeningFeePaid: 25 })), `${start} If the no-show is confirmed, 25 GigCoins will be refunded to your balance.`)
-  assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS', screeningFeePaid: 0 })), `${start} Posting this gig was free, so there is nothing to refund.`)
-  assert.equal(gig.noShowRefundNote(as({ status: 'IN_PROGRESS' })), `${start} If the no-show is confirmed, 1 GigCoin will be refunded to your balance.`)
+test('aNoShowIsReportedOnlyAfterTheStartTime', () => {
+  const job = as({ scheduledAt: '2026-12-31T14:00:00' })
+  assert.equal(gig.canReportNow(job, Date.parse('2026-12-31T13:59:00+08:00')), false)
+  assert.equal(gig.canReportNow(job, Date.parse('2026-12-31T14:00:00+08:00')), true)
+  assert.equal(gig.canReportNow(as({ scheduledAt: null }), 0), true)
+})
+
+test('theGigsterFeeIsAPercentRoundedUp', () => {
+  assert.equal(gig.gigFee(1000), 100)
+  assert.equal(gig.gigFee(205, 10), 21)
+  assert.equal(gig.gigFee(500, 0), 0)
 })
 
 test('chatPollGoesBackToTheFirstOwnUnreadMessage', () => {
@@ -84,4 +89,21 @@ test('onlyOrdinaryGigsNeedTheHiringFee', () => {
   assert.equal(gig.needsHiringFee({}), true)
   assert.equal(gig.needsHiringFee({ sourceType: 'SERVICE' }), false)
   assert.equal(gig.needsHiringFee({ sourceType: 'MERCHANT' }), false)
+})
+
+test('a client who is not at the door: wait, then return', () => {
+  const at = (minutes: number) => new Date(Date.parse('2027-01-10T10:00:00+08:00') + minutes * 60_000)
+  const order = { status: 'PICKED_UP', waitStartedAt: '2027-01-10T10:00:00', waitEndsAt: '2027-01-10T10:15:00' }
+  assert.equal(rider.doorStage({ status: 'PICKED_UP' }, at(0)), null)
+  assert.equal(rider.doorStage(order, at(14)), 'waiting')
+  assert.equal(rider.doorStage(order, at(15)), 'canReturn')
+  assert.equal(rider.doorStage({ ...order, returnStartedAt: '2027-01-10T10:16:00' }, at(20)), 'returning')
+  assert.equal(rider.doorStage({ ...order, status: 'DELIVERED' }, at(20)), null)
+})
+
+test('a rider hands back an order only before they hold money or items', () => {
+  assert.equal(rider.riderCanDrop({ status: 'PREPARING' }), true)
+  assert.equal(rider.riderCanDrop({ status: 'READY_FOR_PICKUP', riderFeePaidAt: 'x' }), false)
+  assert.equal(rider.riderCanDrop({ status: 'PENDING_PAYMENT', paymentSubmittedAt: 'x' }), false)
+  assert.equal(rider.riderCanDrop({ status: 'PICKED_UP' }), false)
 })

@@ -22,7 +22,7 @@ import { stayCover } from '@/lib/card-color'
 import { manilaDateKey } from '@/lib/date-time'
 import { formatPeso, formatStayDates, STAY_STATUS_LABELS, timeAgo } from '@/lib/format'
 import { cancelNote, downpaymentNote, REFUND_RULE } from '@/lib/stay-downpayment'
-import { noShowOpen, STAY_MAX_ROUNDS, stayAwaitingMe } from '@/lib/stay-negotiation'
+import { checkInOpen, noShowOpen, STAY_MAX_ROUNDS, stayAwaitingMe } from '@/lib/stay-negotiation'
 import { ASK_OWNER, ownersMoney } from '@/lib/staff'
 import { cn } from '@/lib/utils'
 import type { StayBookingDTO, StayStatus, WorkplaceDTO } from '@/types'
@@ -32,7 +32,7 @@ import { waitingStore } from '@/lib/waiting-store'
 import { BusyButton } from '@/components/done'
 
 /** Owner or guest ask that needs one confirmation before it happens. */
-type AskKind = 'hostnoshow' | 'noshow' | 'withdraw' | 'notreceived'
+type AskKind = 'iwasthere' | 'hostnoshow' | 'noshow' | 'withdraw' | 'notreceived'
 interface Ask {
   stay: StayBookingDTO
   kind: AskKind
@@ -103,19 +103,20 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
   if (awaitingMe && stay.negotiable && !staff) quiet.push({ label: roundsLeft > 0 ? t('Counter') : t('No counters left'), onClick: () => onCounter(stay), disabled: roundsLeft <= 0 })
   if (ownerView && stay.status === 'PENDING') quiet.push({ label: t('Decline'), onClick: () => onOwnerCancel(stay), destructive: true })
   if (awaitingPayment && ownerView && paymentSent && canPay) quiet.push({ label: t('Not received'), onClick: () => onAsk(stay, 'notreceived') })
-  if (awaitingPayment && !ownerView && paymentSent && today >= stay.checkIn) quiet.push({ label: t('The host is not here'), onClick: () => onAsk(stay, 'hostnoshow'), destructive: true })
+  if (awaitingPayment && !ownerView && paymentSent && checkInOpen(stay)) quiet.push({ label: t('The host is not here'), onClick: () => onAsk(stay, 'hostnoshow'), destructive: true })
   if (canCancel) quiet.push({
     label: !ownerView && stay.status === 'PENDING' ? t('Withdraw request') : t('Cancel stay'),
     onClick: () => ownerView ? onOwnerCancel(stay) : onAsk(stay, 'withdraw'),
     destructive: true,
   })
   if (stay.status === 'CONFIRMED' && ownerView && noShowOpen(stay)) quiet.push({ label: t('No-show'), onClick: () => onAsk(stay, 'noshow'), destructive: true })
-  if (stay.status === 'CONFIRMED' && !ownerView && today >= stay.checkIn) quiet.push({ label: t('The host is not here'), onClick: () => onAsk(stay, 'hostnoshow'), destructive: true })
+  if (stay.status === 'CONFIRMED' && !ownerView && checkInOpen(stay)) quiet.push({ label: t('The host is not here'), onClick: () => onAsk(stay, 'hostnoshow'), destructive: true })
+  if (stay.status === 'NO_SHOW' && !ownerView && !stay.noShowDisputedAt) quiet.push({ label: t('I was there'), onClick: () => onAsk(stay, 'iwasthere') })
   if (stay.status === 'COMPLETED' && !staff) quiet.push({ label: t('Rate'), onClick: () => onRate(stay) })
 
   const others = quiet.filter((action) => !action.destructive)
   const feeLine = (awaitingPayment || stay.status === 'CONFIRMED' || stay.status === 'CHECKED_IN' || stay.status === 'COMPLETED') && (stay.serviceFee > 0 || stay.downpaymentAmount > 0)
-  const hasMore = Boolean(feeLine || stay.cancelReason || moneyNote || stay.status === 'PENDING' || primary || quiet.length || (!ownerView && stayHasNoPin(stay)))
+  const hasMore = Boolean(feeLine || stay.cancelReason || stay.noShowDisputedAt || moneyNote || stay.status === 'PENDING' || primary || quiet.length || (!ownerView && stayHasNoPin(stay)))
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
@@ -148,6 +149,7 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
       {hasMore ? (
       <div className="flex flex-col gap-3 border-t border-border p-4">
         {ownerView ? null : <StayNoPin stay={stay} />}
+        {stay.status === 'NO_SHOW' && stay.noShowDisputedAt ? <p className="text-xs text-muted-foreground">{t('The guest says they were there. Admin is checking.')}</p> : null}
         {feeLine ? (
           <div className="space-y-1 rounded-xl bg-secondary/60 px-3 py-2 text-sm">
             <p className="flex justify-between"><span>{t('Stay total')}</span><span>{formatPeso(stay.totalPrice)}</span></p>
@@ -297,7 +299,9 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
     if (!ask) return
     const { stay, kind } = ask
     const close = () => setAsk(null)
-    await (kind === 'hostnoshow'
+    await (kind === 'iwasthere'
+      ? act(stay, () => api.stays.disputeNoShow(stay.id), t('Sent to admin'), { description: t('Admin will contact you and the host.'), close })
+      : kind === 'hostnoshow'
       ? act(stay, () => api.stays.hostNoShow(stay.id), t('Booking ended and reported'), { gone: true, close })
       : kind === 'notreceived'
         ? act(stay, () => api.stays.downpaymentNotReceived(stay.id), t('The guest was asked to send it again'), { close })
@@ -337,7 +341,13 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
 
   const askFirst = ask ? ask.stay.guest.fullName.split(' ')[0] : ''
   const askCopy = !ask ? null
-    : ask.kind === 'hostnoshow' ? {
+    : ask.kind === 'iwasthere' ? {
+        title: t('Were you there?'),
+        description: t('This tells admin that you came to {0}. Admin will ask you and the host, so keep your photos and messages.', ask.stay.property.name),
+        confirmLabel: t('Yes, I was there'),
+        cancelLabel: t('Go back'),
+        intent: 'default' as const,
+      } : ask.kind === 'hostnoshow' ? {
         title: t('The host is not here?'),
         description: t('This ends your booking at {0} and reports it to admin. Message the host first. This cannot be undone.', ask.stay.property.name),
         confirmLabel: t('End and report'),

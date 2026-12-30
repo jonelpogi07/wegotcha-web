@@ -410,7 +410,7 @@ function ChatConversation() {
                     Number(messageData(message).appellantId) === (user?.id ?? -1) ? (
                       <AppealNotice key={message.id} message={message} />
                     ) : (
-                      <SystemNotice key={message.id} message={{ ...message, body: t('An appeal was filed within the 24-hour window. An admin will review both sides before finalizing any GigCoin refund.') }} />
+                      <SystemNotice key={message.id} message={{ ...message, body: t('An appeal was filed within the 24-hour window. An admin will review both sides before deciding.') }} />
                     )
                   ) : message.type === 'system' ? (
                     <SystemNotice key={message.id} message={message} />
@@ -699,7 +699,7 @@ function ReportNotice({
                    <span className="mt-2 inline-flex items-center rounded-lg bg-warning/20 px-3 py-1.5 text-xs font-bold text-warning-ink">
            {me === Number(data.targetUserId)
              ? t('✓ Appeal Submitted — Under Review')
-             : t('{0} Appealed — Under Review{1}', reporterRole === 'Client' ? t('Gigster') : t('Client'), reporterRole === 'Client' ? ' ' + t('(Refund on Hold)') : '')}
+             : t('{0} Appealed — Under Review', reporterRole === 'Client' ? t('Gigster') : t('Client'))}
          </span>
        ) : null}
     </div>

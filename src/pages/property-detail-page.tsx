@@ -4,6 +4,7 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { BedDouble, MapPin, Minus, Plus, Users } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { PageHeader } from '@/components/layout/app-shell'
+import { ServiceFeeNote } from '@/components/service-fee-note'
 import { ListingReviews } from '@/components/listing-reviews'
 import { RatingInline } from '@/components/rating'
 import { VerifiedBadge } from '@/components/badges'
@@ -181,7 +182,10 @@ export function PropertyDetailPage() {
           </section>
 
           <section aria-labelledby="rooms-heading" className="space-y-3">
-            <h2 id="rooms-heading" className="text-lg font-extrabold">{t('Rooms')}</h2>
+            <div>
+              <h2 id="rooms-heading" className="text-lg font-extrabold">{t('Rooms')}</h2>
+              <ServiceFeeNote percent={property.completionFeePercent} />
+            </div>
             {rooms.length === 0 ? (
               <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('No rooms are available right now.')}</p>
             ) : (

@@ -116,6 +116,23 @@ export function isClosedOrder(status: string): boolean {
   return CLOSED_STATUSES.includes(status)
 }
 
+export type DoorStage = 'waiting' | 'canReturn' | 'returning'
+
+/** Where a picked-up order is when the client is not at the door; null while everything is normal. */
+export function doorStage(order: { status: string; waitStartedAt?: string | null; waitEndsAt?: string | null; returnStartedAt?: string | null }, now: Date): DoorStage | null {
+  if (order.status !== 'PICKED_UP') return null
+  if (order.returnStartedAt) return 'returning'
+  if (!order.waitStartedAt) return null
+  return secondsLeft(order.waitEndsAt, now) > 0 ? 'waiting' : 'canReturn'
+}
+
+/** The store can stop an order it accepted, until the rider has the items. */
+export const storeCanCancel = (status: string) => ['SEARCHING_RIDER', 'PENDING_PAYMENT', 'PREPARING', 'READY_FOR_PICKUP'].includes(status)
+
+/** The rider can hand an order back until they have the items, the delivery fee, or a payment the store is still checking. */
+export const riderCanDrop = (order: { status: string; paymentSubmittedAt?: string | null; riderFeePaidAt?: string | null }) =>
+  !order.riderFeePaidAt && (order.status === 'PENDING_PAYMENT' ? !order.paymentSubmittedAt : order.status === 'PREPARING' || order.status === 'READY_FOR_PICKUP')
+
 /** Whole seconds until deadline, never negative; 0 when there is no deadline. */
 export function secondsLeft(deadline: string | null | undefined, now: Date): number {
   if (!deadline) return 0

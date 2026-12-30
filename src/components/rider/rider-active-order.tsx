@@ -4,12 +4,13 @@ import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { Link } from 'react-router'
 import { useState } from 'react'
+import { DoorWait } from '@/components/rider/door-wait'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-parts'
 import { useMerchantOrder } from '@/hooks/use-api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { deliveryLabels, deliverySteps, formatPeso, pickupReady, stepIndex, storeReceives } from '@/lib/rider-order'
+import { deliveryLabels, deliverySteps, formatPeso, pickupReady, riderCanDrop, stepIndex, storeReceives } from '@/lib/rider-order'
 import { orderCover, orderTitle } from '@/lib/card-color'
 import { riderNavigation } from '@/lib/navigate-links'
 import { api } from '@/services/api'
@@ -50,7 +51,8 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
   const statusLabel = riderSteps[stepIndex(riderSteps, status)]?.label ?? status.replaceAll('_', ' ').toLowerCase()
   const store = { lat: order.merchantLat, lng: order.merchantLng }
   const client = { lat: order.dropoffLat, lng: order.dropoffLng }
-  const nav = riderNavigation(status, store, client)
+  const returning = Boolean(order.returnStartedAt)
+  const nav = riderNavigation(status, store, client, returning)
   const toClient = nav.toClient
   const labels = deliveryLabels(job, status)
   const clientName = order.clientName || t('Customer')
@@ -80,7 +82,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         chatId={order.chatThreadId}
         to={order.riderDeliveredAt ? null : toClient ? client : store}
         toName={toClient ? clientName : order.merchantName}
-        trip={{ ...nav, note: toClient ? t('Navigate to the client') : t('Google Maps: you → store → client · Waze: you → store') }}
+        trip={{ ...nav, note: toClient ? t('Navigate to the client') : returning ? t('Navigate to the store') : t('Google Maps: you → store → client · Waze: you → store') }}
       />
       <div className="flex flex-col gap-3 border-t border-border p-4">
       {status === 'PENDING_PAYMENT' ? (
@@ -90,11 +92,6 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
               ? t('Client paid the store — waiting for the store to confirm')
               : t('Waiting for the client to pay the store')}
           </p>
-          {!order.paymentSubmittedAt ? (
-            <Button variant="destructive" className="h-11" disabled={busy} onClick={() => setConfirmDrop(true)}>
-              {t('Drop order')}
-            </Button>
-          ) : null}
         </div>
       ) : null}
 
@@ -132,12 +129,14 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
       ) : null}
 
       {status === 'PICKED_UP' ? <CodeButton side="enter" kind="DELIVERY" id={job.id} onAccepted={() => celebrate(t('Delivery complete!'), { description: t('You earned {0} for this delivery.', formatPeso(order.deliveryFee)) })} label={cod ? t('Collect {0}, then enter the client\'s code', formatPeso(order.totalPayable)) : undefined} /> : null}
-      {dispute ? <p role="status" className="rounded-xl bg-secondary px-3 py-2 text-sm">{dispute}</p> : status === 'READY_FOR_PICKUP' || status === 'PICKED_UP' ? (
-        <NotThereButton
-          label={toClient ? t('The client is not here') : t('The store is not here')}
-          who={toClient ? t('client') : t('store')}
-          onReport={() => api.merchantOrders.notThere(job.id)}
-        />
+      {dispute ? <p role="status" className="rounded-xl bg-secondary px-3 py-2 text-sm">{dispute}</p> : status === 'READY_FOR_PICKUP' ? (
+        <NotThereButton label={t('The store is not here')} who={t('store')} onReport={() => api.merchantOrders.notThere(job.id)} />
+      ) : null}
+      {status === 'PICKED_UP' ? <DoorWait order={order} busy={busy} run={run} /> : null}
+      {riderCanDrop(order) ? (
+        <Button variant="destructive" className="h-11" disabled={busy} onClick={() => setConfirmDrop(true)}>
+          {status === 'PENDING_PAYMENT' ? t('Drop order') : t('I can\'t deliver this')}
+        </Button>
       ) : null}
 
       <Link to={`/orders/${job.id}`} className="flex min-h-11 items-center justify-center text-sm font-semibold text-[var(--accent-ink)]">
@@ -148,7 +147,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         open={confirmDrop}
         onOpenChange={setConfirmDrop}
         title={t('Drop this order?')}
-        description={t('The client has not paid yet. The order goes back to other riders.')}
+        description={status === 'PENDING_PAYMENT' ? t('The client has not paid yet. The order goes back to other riders.') : t('Only do this if you really can\'t go. We look for another rider for this order.')}
         cancelLabel={t('Keep order')}
         confirmLabel={t('Drop order')}
         intent="destructive"

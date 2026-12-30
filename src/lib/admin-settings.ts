@@ -7,7 +7,7 @@ export function settingsForm(value: SystemSettingsDTO): UpdateSystemSettingsRequ
     standardScreeningUnlockCost: value.standardScreeningUnlockCost,
     minGigRate: value.minGigRate,
     gcashGigCoinsPerPhp: value.gcashGigCoinsPerPhp,
-    gigsterBookingFee: value.gigsterBookingFee,
+    gigsterFeePercent: value.gigsterFeePercent,
     inviteInviterCoins: value.inviteInviterCoins,
     inviteFriendCoins: value.inviteFriendCoins,
     merchantsEnabled: value.merchantsEnabled,

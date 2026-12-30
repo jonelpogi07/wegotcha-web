@@ -136,7 +136,7 @@ function EditForm({ job, user }: { job: JobPostDTO; user: UserDTO }) {
   imagesRef.current = images
   useEffect(() => () => imagesRef.current.forEach((img) => img.file && URL.revokeObjectURL(img.url)), [])
 
-  const fixedPrice = isServiceBooking(job)
+  const fixedPrice = isDirectBooking(job)
   const minGigAmount = systemSettings?.minGigRate ?? 20
   // A price that was not touched is sent back as it was, even one under today's minimum.
   const samePrice = fixedPrice || amount === saved.amount
@@ -265,7 +265,7 @@ function EditForm({ job, user }: { job: JobPostDTO; user: UserDTO }) {
           <div className="mx-3.5 my-2.5 rounded-2xl border border-border px-3.5 py-2.5">
             <p className="text-sm font-bold">{t('Fixed price')}</p>
             <p className="text-2xl font-extrabold">{formatPeso(job.amount)}</p>
-            <p className="text-xs text-muted-foreground">{t("The service provider sets this price. It can't be changed.")}</p>
+            <p className="text-xs text-muted-foreground">{isServiceBooking(job) ? t("The service provider sets this price. It can't be changed.") : t('The price of a booking changes only when both of you agree. Send a new price instead.')}</p>
           </div>
         ) : (
           <PriceBox value={amount} onChange={setAmount} min={minGigAmount} state={price} hourly={compensationType === 'HOURLY'} error={showErrors && price !== 'ok'} errorText={t('Enter an amount of at least ₱{0}.', minGigAmount)} disabled={saving} />

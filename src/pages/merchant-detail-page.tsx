@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/layout/app-shell'
 import { ProductPicker, type ProductSelection } from '@/components/merchant/product-picker'
 import { GenerateGigModal } from '@/components/merchant/generate-gig-modal'
+import { ServiceFeeNote } from '@/components/service-fee-note'
 import { ListingReviews } from '@/components/listing-reviews'
 import { VerifiedBadge } from '@/components/badges'
 import { RatingInline } from '@/components/rating'
@@ -122,7 +123,10 @@ export function MerchantDetailPage() {
           ) : (
             <>
               {delivery ? <p className="rounded-xl bg-warning-soft p-3 text-center text-sm font-semibold text-warning-ink">{delivery.text}</p> : null}
-              <h2 className="text-lg font-extrabold">{t('Menu & products')}</h2>
+              <div>
+                <h2 className="text-lg font-extrabold">{t('Menu & products')}</h2>
+                <ServiceFeeNote percent={merchant.completionFeePercent} />
+              </div>
               {refilled ? <p role="status" className="rounded-xl bg-primary-soft p-3 text-sm text-[var(--accent-ink)]">{refilled}</p> : null}
               {products.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{t('No products are in stock right now.')}</p>
@@ -156,7 +160,7 @@ export function MerchantDetailPage() {
           <Button className="h-12 w-full text-base font-bold" onClick={() => setConfirming(true)}>
             {t('Place order · {0} {1} ({2})', selectedCount, selectedCount === 1 ? t('item') : t('items'), formatPeso(subtotal))}
           </Button>
-          <p className="mt-1.5 text-center text-xs text-muted-foreground">{t('Delivery fee is shown on the next step.')}</p>
+          <p className="mt-1.5 text-center text-xs text-muted-foreground">{t('The service fee and delivery fee are shown on the next step.')}</p>
         </div>
       ) : null}
       <GenerateGigModal open={confirming} onClose={() => setConfirming(false)} onPlaced={() => { setConfirming(false); setSelection({}) }} merchant={merchant} selection={selection} />

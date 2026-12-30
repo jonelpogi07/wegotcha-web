@@ -25,3 +25,10 @@ test('after pickup both go straight to the client', () => {
   assert.equal(n.googleMaps, 'https://www.google.com/maps/dir/?api=1&destination=15.3,120.6&travelmode=driving')
   assert.equal(n.waze, 'https://waze.com/ul?ll=15.3,120.6&navigate=yes')
 })
+
+test('on the way back both go to the store', () => {
+  const n = riderNavigation('PICKED_UP', store, client, true)
+  assert.equal(n.toClient, false)
+  assert.equal(n.googleMaps, 'https://www.google.com/maps/dir/?api=1&destination=15.27,120.56&travelmode=driving')
+  assert.equal(n.waze, 'https://waze.com/ul?ll=15.27,120.56&navigate=yes')
+})

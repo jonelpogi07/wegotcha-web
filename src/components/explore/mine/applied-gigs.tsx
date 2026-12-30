@@ -14,8 +14,9 @@ import { useMyApplications, useRefreshAll, useCrossTabRevalidation } from '@/hoo
 import { useFinishedJobs } from '@/hooks/use-finished-jobs'
 import { canChat, contactShared } from '@/lib/application-access'
 import { APPLICATION_STATUS_LABELS, formatPay, timeAgo } from '@/lib/format'
-import { awaitingArrival, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
+import { awaitingArrival, isDirectBooking, canReportNow, needsHiringFee, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
+import { MarkDoneButton } from '@/components/work-done'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { ApplicationDTO, ApplicationStatus } from '@/types'
@@ -141,7 +142,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
           const canReport = !app.reportedByMe &&
             app.status !== 'REJECTED' &&
             app.job?.status !== 'COMPLETED' &&
-            (app.job?.status === 'CANCELLED' || (app.status === 'ACCEPTED' && (!app.job || awaitingArrival(app.job))))
+            (app.job?.status === 'CANCELLED' || (app.status === 'ACCEPTED' && (!app.job || (awaitingArrival(app.job) && canReportNow(app.job)))))
           const pitch = app.pitch === 'Invited by client to apply for this gig.' ? null : app.pitch
           const over = app.status === 'REJECTED' || app.status === 'CANCELLED' || app.job?.status === 'CANCELLED'
           const hasMore = !over || Boolean(pitch || app.quoteAmount || canReport)
@@ -209,7 +210,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                        ? t('Accept the offer to take the gig. Contact numbers and the exact place show once you both accept.')
                        : t('Accept the invitation and your application goes to their screening.')}
                    </p>
-                   {app.job && needsHiringFee(app.job) ? <LowBalanceNote /> : null}
+                   {app.job && needsHiringFee(app.job) ? <LowBalanceNote price={app.quoteAmount ?? app.job.amount} /> : null}
                  </>
                ) : !open ? null : app.status === 'PENDING' ? (
                  <p className="text-xs text-muted-foreground">{t('🔒 Messaging unlocks when the client screens you. Contact numbers and the exact place show once you both accept.')}</p>
@@ -257,6 +258,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                   {/* With a pin, Directions is in the row above; without one this says to ask in chat. */}
                   {app.job && working && !app.job.location ? <WorkDirections job={app.job} /> : null}
                   {app.job && app.status === 'ACCEPTED' && awaitingArrival(app.job) ? <CodeButton side="enter" kind="GIG" id={app.job.id} /> : null}
+                  {app.job && app.status === 'ACCEPTED' ? <MarkDoneButton job={app.job} /> : null}
                   {canChat(app.status) && app.job?.status !== 'COMPLETED' && app.job?.status !== 'CANCELLED' ? (
                     <Button
                       variant="destructive"

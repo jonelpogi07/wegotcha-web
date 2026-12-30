@@ -45,6 +45,7 @@ import { RouteMap } from '@/components/location/route-map'
 import { SaveButton, ShareButton } from '@/components/listing-actions'
 import { awaitingArrival, bookingLine, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
+import { MarkDoneButton, NotFinishedButton } from '@/components/work-done'
 import { OfferNegotiationPanel, isNegotiating } from '@/components/offer-negotiation'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
@@ -387,7 +388,7 @@ export function JobDetailsPage() {
                       : t('Messaging unlocks when the client screens you. Contact numbers and the exact place show once you both accept.')}
               </p>
             )}
-            {answering && needsHiringFee(job) ? <LowBalanceNote /> : null}
+            {answering && needsHiringFee(job) ? <LowBalanceNote price={myApplication.quoteAmount ?? job.amount} /> : null}
             {answering ? (
               <div className={cn('grid gap-2', pricing ? 'grid-cols-1' : 'grid-cols-2')}>
                 <Button
@@ -421,8 +422,10 @@ export function JobDetailsPage() {
           </section>
         ) : null}
         <div className="flex flex-col gap-2 pt-1">
-          {user && !isOwner && !isAdmin && !myApplication && job.status === 'OPEN' && needsHiringFee(job) ? <LowBalanceNote /> : null}
+          {user && !isOwner && !isAdmin && !myApplication && job.status === 'OPEN' && needsHiringFee(job) ? <LowBalanceNote price={job.amount} /> : null}
           {awaitingArrival(job) && (isOwner || myApplication?.status === 'ACCEPTED') ? <CodeButton side={isOwner ? 'show' : 'enter'} kind="GIG" id={job.id} /> : null}
+          {myApplication?.status === 'ACCEPTED' ? <MarkDoneButton job={job} /> : null}
+          {isOwner ? <NotFinishedButton job={job} /> : null}
           <GigAction
             booking={isBooking}
             accepted={myApplication?.status === 'ACCEPTED'}

@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { ReasonDialog } from '@/components/reason-dialog'
 import { Countdown } from '@/components/explore/mine/store-orders'
 import { OrderStepTracker } from '@/components/rider-order/order-step-tracker'
 import { PayStoreSheet } from '@/components/rider-order/pay-store-sheet'
@@ -98,6 +99,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const [paying, setPaying] = useState(false)
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+  const [stopping, setStopping] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
   const [reason, setReason] = useState<TargetReportReason | null>(null)
   const [note, setNote] = useState('')
@@ -131,6 +133,21 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
       await api.merchantOrders.cancel(orderId)
       await done(t('Order cancelled'), { gone: true })
       setConfirmCancel(false)
+      await mutate()
+      await refreshAll()
+    } catch (cause) {
+      toast.error(t('Could not cancel'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
+    } finally {
+      setCancelling(false)
+    }
+  }
+
+  async function stopAsAdmin(why: string) {
+    setCancelling(true)
+    try {
+      await api.merchantOrders.adminCancel(orderId, why)
+      await done(t('Order cancelled'), { gone: true })
+      setStopping(false)
       await mutate()
       await refreshAll()
     } catch (cause) {
@@ -217,7 +234,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const showMap = isMoving(order)
   const dispute = disputeLine(order)
   const eta = etaLabel(isClient ? 'client' : 'store', order.status, route?.etaMinutes)
-  const canCancel = order.status === 'SEARCHING_RIDER'
+  const canCancel = (order.status === 'SEARCHING_RIDER' && !order.resumeStatus)
     || (order.status === 'PENDING_PAYMENT' && !order.paymentSubmittedAt)
     || order.status === 'PENDING_MERCHANT'
   const awaitingProof = order.status === 'PENDING_PAYMENT' && !order.paymentSubmittedAt && order.notReceivedCount > 0
@@ -232,9 +249,18 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {order.merchantName}
           </p>
-          <p className="mt-1 text-xl font-extrabold">{statusCopy[order.status] ?? order.status}</p>
+          <p className="mt-1 text-xl font-extrabold">{order.returnedAt ? t('Order returned to the store') : order.returnStartedAt && !closed ? t('Going back to the store') : order.waitStartedAt && !closed && isClient ? t('Your rider is here') : statusCopy[order.status] ?? order.status}</p>
+          {isClient && order.waitStartedAt && !order.returnStartedAt && !closed ? (
+            <>
+              <p className="mt-1 text-sm">{t('Please meet your rider now, or the order goes back to the store.')}</p>
+              <Countdown deadline={order.waitEndsAt ?? null} label={t('Meet them within')} ended={t('The rider can bring the order back now.')} />
+            </>
+          ) : null}
+          {isClient && order.returnStartedAt && !closed ? (
+            <p className="mt-1 text-sm">{cod ? t('Nobody met the rider for 15 minutes.') : t('Nobody met the rider for 15 minutes. Your payment is not returned.')}</p>
+          ) : null}
           {order.status === 'PENDING_MERCHANT' && isClient ? <Countdown deadline={order.merchantDeadline} label={t('The store replies within')} /> : null}
-          {order.status === 'SEARCHING_RIDER' && isClient ? <p className="mt-1 text-sm text-muted-foreground">{t('Nearby riders see your order now.')}</p> : null}
+          {order.status === 'SEARCHING_RIDER' && isClient ? <p className="mt-1 text-sm text-muted-foreground">{order.resumeStatus ? t('Your first rider could not go on, so we are finding a new one. The store keeps your order.') : t('Nearby riders see your order now.')}</p> : null}
           {order.status === 'PENDING_PAYMENT' ? (
             <p className="mt-1 text-sm text-muted-foreground">
               {viewer === 'client'
@@ -244,7 +270,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
                   : (order.paymentSubmittedAt ? t('Client sent proof — waiting for the store to confirm.') : t('Waiting for the client to pay the store.'))}
             </p>
           ) : null}
-          {order.status === 'REJECTED_BY_MERCHANT' && order.declineReason ? <p className="mt-2 text-sm">{order.declineReason}</p> : null}
+          {(order.status === 'REJECTED_BY_MERCHANT' || order.status === 'CANCELLED') && order.declineReason ? <p className="mt-2 text-sm">{order.declineReason}</p> : null}
         </section>
 
         {dispute ? <p role="alert" className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{dispute}</p> : null}
@@ -362,6 +388,10 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           ) : null}
         </section>
 
+        {user?.role === 'ADMIN' && !closed && order.status !== 'DELIVERED' ? (
+          <Button variant="destructive" className="h-11 w-full font-semibold" onClick={() => setStopping(true)}>{t('Cancel order')}</Button>
+        ) : null}
+
         {isClient ? (
           <div className="flex flex-col gap-2">
             {order.status === 'DELIVERED' || closed ? (
@@ -405,6 +435,16 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
         intent="destructive"
         loading={cancelling}
         onConfirm={cancelOrder}
+      />
+
+      <ReasonDialog
+        open={stopping}
+        title={t('Cancel this order?')}
+        description={t('The client, the store and the rider will be told, with your reason. This cannot be undone.')}
+        confirmLabel={t('Cancel order')}
+        busy={cancelling}
+        onClose={() => setStopping(false)}
+        onConfirm={(why) => void stopAsAdmin(why)}
       />
 
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>

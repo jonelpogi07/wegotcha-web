@@ -12,7 +12,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'gigcoins',
     question: 'What are GigCoins for?',
     answer:
-      'GigCoins are prepaid credits with one use: paying the wegotcha system fee for real-world jobs, services, store orders and stays completed through the app. Clients are not charged: posting a gig, screening applicants, and booking a gigster or a service are free. When the work is completed, the gigster pays a flat fee (currently 25 GigCoins), and a store, property or service provider pays a service fee. You top up with GCash on the website, and an admin checks the payment. GigCoins never expire. A wrong, double or missing top-up is refunded. Other GigCoins cannot be refunded or cashed out.',
+      'GigCoins are prepaid credits with one use: paying the wegotcha system fee for real-world jobs, services, store orders and stays completed through the app. Clients are not charged: posting a gig, screening applicants, and booking a gigster or a service are free. When the work is completed, the gigster pays 10% of the gig price, and a store, property or service provider pays a service fee. You top up with GCash on the website, and an admin checks the payment. GigCoins never expire. A wrong, double or missing top-up is refunded. Other GigCoins cannot be refunded or cashed out.',
     link: { to: '/top-up', label: 'Open my GigCoins' },
   },
   {
@@ -45,7 +45,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'cancel',
     question: 'How do I cancel a gig or an order?',
     answer:
-      'Open the gig or order and tap Cancel. A cancelled gig stays cancelled. Booking is free, so there are no GigCoins to return. Store orders that were already paid are refunded by an admin through GCash.',
+      'Open the gig or order and tap Cancel. A cancelled gig stays cancelled. Booking is free, so there are no GigCoins to return. If you already paid the store by GCash, the store sends the money back to you. If it does not, contact support with your order number.',
     link: { to: '/explore?tab=merchant&pill=mine', label: 'See my orders' },
   },
   {
@@ -114,13 +114,13 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'no-show',
     question: 'What if the other person does not show up?',
     answer:
-      'Report it on the gig, order or stay before the code is used. For gigs, the other party can answer with an appeal inside the window the app shows. An admin decides the result.',
+      'Report it on the gig or stay before the code is used. You can do it once the start time or check-in time has passed. The other person can answer, and an admin decides. A confirmed no-show is a strike: the first is a warning, the second pauses the account for 7 days, and the third can end in a ban. A strike ends after 6 months. If a host marked you as a no-show but you came, open the stay and tap I was there. For a delivery, the rider waits 15 minutes at your address, then brings the items back to the store. If you paid by GCash, you do not get the money back. If you chose Cash on delivery, you cannot use it for 6 months.',
   },
   {
     id: 'qr-pin',
     question: 'What is the QR code or PIN for?',
     answer:
-      'It proves that you met. The client, store or guest opens the code, and the person arriving scans it or types the 4-digit PIN. Only show yours when you are together, and for a delivery only when you have your order. After that, nobody can report a no-show or a missing delivery. If your phone is dead or lost, contact support and an admin can look up the PIN.',
+      'It proves that you met. The client, store or guest opens the code, and the person arriving scans it or types the 4-digit PIN. Only show yours when you are together, and for a delivery only when you have your order. After that, nobody can report a no-show or a missing delivery. For a gig, either of you can then mark it completed. If nobody does, it is marked completed after 3 days, unless the client taps Not finished yet. If your phone is dead or lost, contact support and an admin can look up the PIN.',
   },
   {
     id: 'disputes',

@@ -411,7 +411,7 @@ function ResolveReportDialog({
   const [detail, setDetail] = useState<AdminReportDTO | null>(null)
   const [detailError, setDetailError] = useState<Error | null>(null)
   const [loadingDetail, setLoadingDetail] = useState(false)
-  const [action, setAction] = useState<'REFUND' | 'REJECT' | 'RESOLVE'>('REFUND')
+  const [action, setAction] = useState<'CONFIRM' | 'REJECT' | 'RESOLVE'>('CONFIRM')
   const [note, setNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [detailRequest, setDetailRequest] = useState(0)
@@ -450,14 +450,14 @@ function ResolveReportDialog({
     setLoadingDetail(true)
     setDetail(null)
     setDetailError(null)
-    setAction('REFUND')
+    setAction('CONFIRM')
     setNote('')
     api.admin
       .report(reportId)
       .then((d) => {
         if (!cancelled) {
           setDetail(d)
-          setAction(d.type === 'CHAT_REPORT' ? 'RESOLVE' : 'REFUND')
+          setAction(d.type === 'CHAT_REPORT' ? 'RESOLVE' : 'CONFIRM')
         }
       })
       .catch((cause: unknown) => {
@@ -486,9 +486,9 @@ function ResolveReportDialog({
       }
 
       toast.success(
-        action === 'REFUND' ? 'Report resolved — GigCoin refunded' : action === 'RESOLVE' ? 'Chat report resolved' : 'Report rejected',
+        action === 'CONFIRM' ? 'No-show confirmed' : action === 'RESOLVE' ? 'Chat report resolved' : 'Report rejected',
         {
-          description: `Report #${reportId} has been ${action === 'REFUND' ? 'refunded' : action === 'RESOLVE' ? 'resolved' : 'rejected'}.`,
+          description: `Report #${reportId} has been ${action === 'CONFIRM' ? 'confirmed' : action === 'RESOLVE' ? 'resolved' : 'rejected'}.`,
         },
       )
       onOpenChange(false)
@@ -575,18 +575,19 @@ return (
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
                 <Label>Action</Label>
-                <Select value={action} onValueChange={(v) => setAction(v as 'REFUND' | 'REJECT' | 'RESOLVE')}>
+                <Select value={action} onValueChange={(v) => setAction(v as 'CONFIRM' | 'REJECT' | 'RESOLVE')}>
                   <SelectTrigger className="h-9 w-full">
-                    <SelectValue>{action === 'REFUND' ? 'Refund GigCoin to reporter' : action === 'REJECT' ? 'Reject report' : 'Resolve report'}</SelectValue>
+                    <SelectValue>{action === 'CONFIRM' ? 'Confirm the report' : action === 'REJECT' ? 'Reject report' : 'Resolve report'}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {detail?.type === 'CHAT_REPORT'
                       ? <SelectItem value="RESOLVE">Mark chat report resolved</SelectItem>
-                      : <SelectItem value="REFUND">Refund GigCoin to reporter</SelectItem>}
+                      : <SelectItem value="CONFIRM">Confirm the report</SelectItem>}
                     <SelectItem value="REJECT">Reject report</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
+              {action === 'CONFIRM' ? <p className="text-xs text-muted-foreground">This is a strike for the reported person: the 1st is a warning, the 2nd pauses the account for 7 days, and the 3rd asks you to decide on a ban. A strike ends after 6 months.</p> : null}
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="resolve-note">Internal note (optional)</Label>
                 <Textarea

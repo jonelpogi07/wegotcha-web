@@ -262,6 +262,7 @@ const springBootApi: WegotchaApi = {
     complete: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/complete`)),
     screen: (id) => data(http.post<ScreeningUnlockResponse>(`/jobs/${id}/screen`)),
     stillOpen: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/still-open`)),
+    notFinished: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/not-finished`)),
     cancel: (id, reason) => data(http.post<JobPostDTO>(`/jobs/${id}/cancel`, reason ? { reason } : undefined)),
     reportNoShow: (id, report) => data(http.post<JobPostDTO>(`/jobs/${id}/report-no-show`, report)),
     applications: (jobId, page = 0, size = 20) =>
@@ -349,6 +350,7 @@ const springBootApi: WegotchaApi = {
       data(http.post<StayBookingDTO>(`/stays/${id}/counter`, req)),
     acceptCounter: (id: number, counterRound?: number) =>
       data(http.post<StayBookingDTO>(`/stays/${id}/accept-counter`, { counterRound })),
+    disputeNoShow: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/dispute-no-show`)),
     hostNoShow: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/host-no-show`)),
     complete: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/complete`)),
     noShow: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/no-show`)),
@@ -400,6 +402,11 @@ const springBootApi: WegotchaApi = {
     reject: (id, reason) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/reject`, { reason })),
     ready: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/ready`)),
     notThere: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/not-there`)),
+    startWait: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/wait`)),
+    startReturn: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/return`)),
+    returned: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/returned`)),
+    storeCancel: (id, reason) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/store-cancel`, { reason })),
+    adminCancel: (id, reason) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/admin-cancel`, { reason })),
     get: (id) => data(http.get<MerchantOrderDTO>(`/merchant-orders/${id}`)),
     route: (id) => data(http.get<OrderRouteDTO>(`/merchant-orders/${id}/route`)),
     cancel: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/cancel`)),

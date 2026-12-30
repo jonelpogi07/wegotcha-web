@@ -5,16 +5,14 @@ import { disputeLine } from '@/lib/arrival-code'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { ReasonDialog } from '@/components/reason-dialog'
 import { OrderStepTracker } from '@/components/rider-order/order-step-tracker'
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useOrderRoute, useRefreshAll, useStoreOrders } from '@/hooks/use-api'
 import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-parts'
 import { orderCover, orderTitle } from '@/lib/card-color'
 import { timeAgo } from '@/lib/format'
-import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, pickupReady, secondsLeft, storeReceives } from '@/lib/rider-order'
+import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, pickupReady, secondsLeft, storeCanCancel, storeReceives } from '@/lib/rider-order'
 import { ASK_OWNER } from '@/lib/staff'
 import { api } from '@/services/api'
 import type { MerchantOrderDTO, MerchantOrderStatus, WorkplaceDTO } from '@/types'
@@ -36,7 +34,7 @@ const STATUS_LABELS: Record<MerchantOrderStatus, string> = {
 }
 
 /** Ticks every second so the reply countdown stays honest. */
-export function Countdown({ deadline, label = t('Reply within') }: { deadline: string | null; label?: string }) {
+export function Countdown({ deadline, label = t('Reply within'), ended = t('The reply window has closed.') }: { deadline: string | null; label?: string; ended?: string }) {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000)
@@ -44,7 +42,7 @@ export function Countdown({ deadline, label = t('Reply within') }: { deadline: s
   }, [])
   const left = secondsLeft(deadline, now)
   if (!deadline) return null
-  if (left <= 0) return <p className="text-xs font-semibold text-destructive">{t('The reply window has closed.')}</p>
+  if (left <= 0) return <p className="text-xs font-semibold text-destructive">{ended}</p>
   return (
     <p className="text-xs font-semibold text-warning-ink">
       {label} {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
@@ -54,12 +52,12 @@ export function Countdown({ deadline, label = t('Reply within') }: { deadline: s
 
 function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?: WorkplaceDTO; onChanged: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
-  const [declineOpen, setDeclineOpen] = useState(false)
-  const [reason, setReason] = useState('')
+  const [stopping, setStopping] = useState(false)
   const cod = order.paymentMethod === 'COD'
   const steps = deliverySteps('store', cod)
   const closed = isClosedOrder(order.status)
   const dispute = disputeLine(order)
+  const rejecting = order.status === 'PENDING_MERCHANT'
   const showMap = isMoving(order)
   const { data: route } = useOrderRoute(order.id, showMap)
   const eta = etaLabel('store', order.status, route?.etaMinutes)
@@ -69,8 +67,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
     try {
       await action()
       await done(success, { gone })
-      setDeclineOpen(false)
-      setReason('')
+      setStopping(false)
       await onChanged()
     } catch (cause) {
       toast.error(t('Could not update the order'), { description: cause instanceof Error ? cause.message : t('Please try again.') })
@@ -133,12 +130,12 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
             <BusyButton className="flex-1 font-bold" busy={busy} onClick={() => void run(() => api.merchantOrders.confirm(order.id), t('Order confirmed'))}>
               {t('Confirm')}
             </BusyButton>
-            <Button className="flex-1" variant="destructive" disabled={busy} onClick={() => setDeclineOpen(true)}>{t('Reject')}</Button>
+            <Button className="flex-1" variant="destructive" disabled={busy} onClick={() => setStopping(true)}>{t('Reject')}</Button>
           </div>
         </>
       ) : null}
 
-      {order.status === 'SEARCHING_RIDER' ? <p className="text-sm text-muted-foreground">{t('Finding a rider. Do not prepare yet.')}</p> : null}
+      {order.status === 'SEARCHING_RIDER' ? <p className="text-sm text-muted-foreground">{order.resumeStatus ? t('The rider could not go on. Finding a new rider. The order stays as it is.') : t('Finding a rider. Do not prepare yet.')}</p> : null}
       {order.status === 'PENDING_PAYMENT' ? (
         <div className="space-y-2">
           <p className="text-sm font-semibold">
@@ -203,7 +200,24 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
         </div>
       ) : null}
       {dispute ? <p role="alert" className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{dispute}</p> : null}
-      {order.status === 'PICKED_UP' ? <p className="text-sm text-muted-foreground">{t('Pickup confirmed. The client now shows the rider a new code.')}</p> : null}
+      {order.status === 'PICKED_UP' && !order.returnStartedAt ? (
+        <p className="text-sm text-muted-foreground">
+          {order.waitStartedAt ? t('The rider is at the client\'s address and nobody came yet. They wait 15 minutes, then the order comes back to you.') : t('Pickup confirmed. The client now shows the rider a new code.')}
+        </p>
+      ) : null}
+      {order.status === 'PICKED_UP' && order.returnStartedAt ? (
+        <div className="space-y-2 rounded-xl bg-secondary p-3">
+          <p className="text-sm font-semibold">{t('The order is coming back')}</p>
+          <p className="text-sm">
+            {cod
+              ? t('The client was not there. Check the items and give the rider back the {0} they paid you.', formatPeso(storeReceives(order)))
+              : t('The client was not there. Check the items. You keep the client\'s payment.')}
+          </p>
+          <BusyButton className="h-11 w-full font-bold" busy={busy} onClick={() => void run(() => api.merchantOrders.returned(order.id), t('Order returned'), true)}>
+            {t('Items are back')}
+          </BusyButton>
+        </div>
+      ) : null}
 
       {showMap && order.rider ? (
         <RiderLiveMap
@@ -221,24 +235,26 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
           {t('Rider: {0}{1}{2}', order.rider.name, order.rider.plateNumber ? ` · ${order.rider.plateNumber}` : '', order.rider.idVerified ? ' ' + t('· ID verified') : '')}
         </p>
       ) : null}
+      {storeCanCancel(order.status) ? (
+        <Button variant="destructive" className="h-11 w-full font-semibold" disabled={busy} onClick={() => setStopping(true)}>{t('Cancel order')}</Button>
+      ) : null}
       {closed && order.declineReason ? <p className="text-xs text-muted-foreground">{order.declineReason}</p> : null}
 
-      <Dialog open={declineOpen} onOpenChange={setDeclineOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>{t('Reject this order?')}</DialogTitle>
-            <DialogDescription>{t('The client has not paid anyone yet. Tell them why.')}</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`reject-${order.id}`}>{t('Reason')}</Label>
-            <Textarea id={`reject-${order.id}`} value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} className="min-h-20" />
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeclineOpen(false)}>{t('Keep')}</Button>
-            <BusyButton variant="destructiveSolid" busy={busy} disabled={!reason.trim()} onClick={() => void run(() => api.merchantOrders.reject(order.id, reason.trim()), t('Order rejected'), true)}>{t('Reject order')}</BusyButton>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ReasonDialog
+        open={stopping}
+        title={rejecting ? t('Reject this order?') : t('Cancel this order?')}
+        description={rejecting
+          ? t('The client has not paid anyone yet. Tell them why.')
+          : !cod && order.paymentSubmittedAt
+            ? t('The client paid you. You must send {0} back to their GCash. Tell them why you cancel.', formatPeso(order.totalPayable))
+            : t('The client and the rider will be told. Say why you cancel.')}
+        confirmLabel={rejecting ? t('Reject order') : t('Cancel order')}
+        busy={busy}
+        onClose={() => setStopping(false)}
+        onConfirm={(reason) => void run(
+          () => rejecting ? api.merchantOrders.reject(order.id, reason) : api.merchantOrders.storeCancel(order.id, reason),
+          rejecting ? t('Order rejected') : t('Order cancelled'), true)}
+      />
       </div>
     </li>
   )

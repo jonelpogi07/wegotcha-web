@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useRefreshAll } from '@/hooks/use-api'
 import { useSystemSettings } from '@/hooks/use-system-settings'
 import { formatPay, formatSchedule } from '@/lib/format'
+import { gigFee } from '@/lib/service-booking'
 import { api } from '@/services/api'
 import type { JobPostDTO } from '@/types'
 import { done } from '@/lib/done'
@@ -45,6 +46,7 @@ export function PitchSheet({
     : !(quoteValue >= minQuote) ? t('Your price must be at least ₱{0}', minQuote)
     : quoteValue > 1000000 ? t('Your price must be at most ₱1,000,000')
     : null
+  const fee = gigFee(quoteValue >= minQuote ? quoteValue : job.amount, systemSettings?.gigsterFeePercent)
   const [submitting, setSubmitting] = useState(false)
   const refreshAll = useRefreshAll()
 
@@ -81,9 +83,9 @@ export function PitchSheet({
             {[formatSchedule(job), job.estimatedDuration].filter(Boolean).join(' · ')}
           </p>
           {job.description && job.description !== job.title ? <p className="line-clamp-4 text-sm whitespace-pre-line [overflow-wrap:anywhere]">{job.description}</p> : null}
-          {systemSettings?.gigsterBookingFee ? (
+          {fee > 0 ? (
             <p className="text-xs text-muted-foreground">
-              {t('If you are hired, a fee of {0} GigCoins is deducted when you complete the gig.', systemSettings.gigsterBookingFee)}
+              {t('If you are hired, a {0}% fee ({1} GigCoins) is deducted when the gig is completed.', systemSettings?.gigsterFeePercent ?? 10, fee)}
             </p>
           ) : null}
         </div>
