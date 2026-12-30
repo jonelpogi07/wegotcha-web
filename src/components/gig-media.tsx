@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { Photo, PhotoCount, PhotoPager } from '@/components/photo-pager'
+import { PhotoPager } from '@/components/photo-pager'
 import { coverTitleSize, gigCover, type CardColorStyle, type GigCoverContent } from '@/lib/card-color'
 import { t } from '@/lib/t'
 import { cn } from '@/lib/utils'
@@ -35,7 +35,7 @@ export function ColorCover({ title, color, design, short = false, heading: Headi
   )
 }
 
-/** Top of a gig card: the first photo, or the title on a color. */
+/** Top of a gig card: its photos, or the title on a color. */
 export function GigCover({ job }: { job: JobPostDTO }) {
   return <Cover cover={gigCover(job)} title={job.title} />
 }
@@ -44,12 +44,7 @@ export function GigCover({ job }: { job: JobPostDTO }) {
 export function Cover({ cover, title, low = false }: { cover: GigCoverContent; title: string; low?: boolean }) {
   if (cover.kind === 'none') return null
   if (cover.kind === 'color') return <ColorCover title={title} color={cover.color} design={cover.design} heading="h3" short className={low ? 'aspect-[2/1]' : undefined} />
-  return (
-    <div className={cn('relative w-full overflow-hidden bg-secondary', low ? 'aspect-[2/1]' : 'aspect-[16/10]')}>
-      <Photo src={cover.photos[0]} alt="" width={800} />
-      {cover.photos.length > 1 ? <PhotoCount>+{cover.photos.length - 1}</PhotoCount> : null}
-    </div>
-  )
+  return <PhotoPager items={cover.photos.map((src) => ({ src }))} label={t('Gig photos')} photoLabel={(n) => t('Gig photo {0}', n)} aspect={low ? 'aspect-[2/1]' : 'aspect-[16/10]'} />
 }
 
 /** Top of the gig page: every photo, one at a time, or the whole title on a color. */
