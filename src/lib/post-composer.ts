@@ -17,3 +17,6 @@ export const hasDraft = (form: { title: string; description: string; amount: str
 
 /** The words wrap on the card but are saved as one line. */
 export const oneLine = (text: string) => text.replace(/\s*[\r\n]+\s*/g, ' ')
+
+/** A service price may have centavos: digits, one dot, two decimals. */
+export const priceText = (text: string) => /^\d{0,8}(\.\d{0,2})?/.exec(text.replace(/[^\d.]/g, ''))![0]

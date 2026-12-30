@@ -1,20 +1,14 @@
 import { t } from '@/lib/t'
 import { useState } from 'react'
-import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { PhotoField } from '@/components/photo-field'
 import { confirmDelete } from '@/components/confirm-host'
+import { ServiceComposer } from '@/components/gigster/service-composer'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
-import { ToggleSwitch } from '@/components/ui/toggle-switch'
-import { GIG_CATEGORIES, CATEGORY_LABELS } from '@/lib/format'
+import { CATEGORY_LABELS } from '@/lib/format'
 import { useMyGigsterServices, useRefreshAll } from '@/hooks/use-api'
-import { uploadGigsterServiceImage } from '@/lib/upload'
 import { api } from '@/services/api'
-import type { GigsterServiceDTO, GigsterServiceRequest, JobCategory } from '@/types'
+import type { GigsterServiceDTO, GigsterServiceRequest } from '@/types'
 
 /** Gigster-managed service items (picture + rate) shown on the Gigsters tab. */
 export function MyGigsterServices() {
@@ -57,11 +51,11 @@ export function MyGigsterServices() {
         <Button size="sm" onClick={() => setEditing(null)}><Plus aria-hidden="true" />{t('Add')}</Button>
       </div>
       {editing !== undefined ? (
-        <GigsterServiceEditor
+        <ServiceComposer
           key={editing?.id ?? 'new'}
           item={editing ?? undefined}
           onSave={save}
-          onCancel={() => setEditing(undefined)}
+          onClose={() => setEditing(undefined)}
         />
       ) : null}
       {isLoading ? (
@@ -102,98 +96,5 @@ export function MyGigsterServices() {
         </ul>
       )}
     </section>
-  )
-}
-
-function GigsterServiceEditor({
-  item,
-  onSave,
-  onCancel,
-}: {
-  item?: GigsterServiceDTO
-  onSave: (request: GigsterServiceRequest) => Promise<void>
-  onCancel: () => void
-}) {
-  const [name, setName] = useState(item?.name ?? '')
-  const [skill, setSkill] = useState<JobCategory | ''>(item?.skill ?? '')
-  const [description, setDescription] = useState(item?.description ?? '')
-  const [photos, setPhotos] = useState<string[]>(() => [...(item?.image ? [item.image] : []), ...(item?.photos ?? [])])
-  const [uploading, setUploading] = useState(false)
-  const [rate, setRate] = useState(String(item?.rate ?? ''))
-  const [estimatedDuration, setEstimatedDuration] = useState(item?.estimatedDuration ?? '')
-  const [isActive, setIsActive] = useState(item?.isActive ?? true)
-  const [saving, setSaving] = useState(false)
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!skill) {
-      toast.error(t('Choose a skill for this service'))
-      return
-    }
-    setSaving(true)
-    try {
-      await onSave({
-        name: name.trim(),
-        skill,
-        description: description.trim() || null,
-        image: photos[0] ?? null,
-        photos: photos.slice(1),
-        rate: Number(rate),
-        estimatedDuration: estimatedDuration.trim() || null,
-        isActive,
-      })
-    } catch (error) {
-      toast.error(t('Could not save service'), {
-        description: error instanceof Error ? error.message : t('Please try again.'),
-      })
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-3 rounded-2xl border border-border bg-card p-4">
-      <h3 className="font-bold">{item ? t('Edit service') : t('Add service')}</h3>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gigster-service-name">{t('Service name')}</Label>
-        <Input id="gigster-service-name" value={name} onChange={(event) => setName(event.target.value)} required />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gigster-service-skill">{t('Skill')}</Label>
-        <Select value={skill} onValueChange={(value) => setSkill(value as JobCategory)} required>
-          <SelectTrigger id="gigster-service-skill" aria-label={t('Skill')} className="h-11 w-full rounded-xl bg-background">
-            <SelectValue>{skill ? CATEGORY_LABELS[skill] : t('Choose a skill')}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {GIG_CATEGORIES.map((option) => (
-              <SelectItem key={option} value={option}>{CATEGORY_LABELS[option]}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gigster-service-description">{t('Description')}</Label>
-        <Textarea id="gigster-service-description" value={description} onChange={(event) => setDescription(event.target.value)} rows={3} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gigster-service-rate">{t('Rate (₱)')}</Label>
-        <Input id="gigster-service-rate" type="number" min={0.01} step="0.01" value={rate} onChange={(event) => setRate(event.target.value)} required />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="gigster-service-duration">{t('Estimated duration')}</Label>
-        <Input id="gigster-service-duration" value={estimatedDuration} onChange={(event) => setEstimatedDuration(event.target.value)} />
-      </div>
-      <PhotoField label={t('Photos of your past work')} photos={photos} onChange={setPhotos} max={6} upload={uploadGigsterServiceImage} onBusy={setUploading} />
-      <div className="flex items-center justify-between gap-3 text-sm">
-        <span id="gigster-service-active-label">{t('Show on my gigster profile')}</span>
-        <ToggleSwitch aria-labelledby="gigster-service-active-label" checked={isActive} onChange={setIsActive} />
-      </div>
-      <div className="flex gap-2">
-        <Button type="button" variant="outline" className="flex-1" onClick={onCancel}>{t('Cancel')}</Button>
-        <Button type="submit" className="flex-1" disabled={saving || uploading}>
-          {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}{t('Save')}
-        </Button>
-      </div>
-    </form>
   )
 }

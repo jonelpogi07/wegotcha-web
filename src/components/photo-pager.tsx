@@ -31,6 +31,9 @@ export const PhotoCount = ({ children, top = false }: { children: ReactNode; top
   <span className={cn('pointer-events-none absolute right-3 rounded-full bg-black/65 px-2.5 py-0.5 text-xs font-semibold text-white', top ? 'top-3' : 'bottom-3')}>{children}</span>
 )
 
+/** The name and price at the bottom of a photo. The service form uses it too, so what is typed looks like the card. */
+export const photoTitleBar = 'absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/75 via-black/55 to-transparent px-4 pt-12 pb-3 text-left text-base font-bold text-white'
+
 /** Wide photos, one at a time. Items with a title show it, with the price, on the photo. */
 export function PhotoPager({ items, label, photoLabel, onOpen, aspect = 'aspect-[16/11]' }: {
   items: PagerItem[]
@@ -66,7 +69,7 @@ export function PhotoPager({ items, label, photoLabel, onOpen, aspect = 'aspect-
             >
               {item.src ? <Photo src={item.src} alt="" width={1080} /> : null}
               {item.title ? (
-                <span className="absolute inset-x-0 bottom-0 flex items-center gap-3 bg-gradient-to-t from-black/75 via-black/55 to-transparent px-4 pt-12 pb-3 text-left text-base font-bold text-white">
+                <span className={photoTitleBar}>
                   <span className="min-w-0 flex-1 truncate">{item.title}</span>
                   <span className="shrink-0 font-extrabold">{formatPeso(item.rate ?? 0)}</span>
                 </span>

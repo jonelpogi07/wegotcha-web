@@ -4,7 +4,7 @@ import { lookBackground } from '@/components/gig-media'
 import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
 import { Button } from '@/components/ui/button'
 import { CARD_COLORS, CARD_DESIGNS, cardColor, cardDesign, coverTitleSize, type CardLook } from '@/lib/card-color'
-import { oneLine, type priceState } from '@/lib/post-composer'
+import { oneLine, priceText, type priceState } from '@/lib/post-composer'
 import { t } from '@/lib/t'
 import { cn } from '@/lib/utils'
 import type { JobCategory } from '@/types'
@@ -107,10 +107,11 @@ export function LookStrip({ value, category, onChange, disabled }: { value: Card
 }
 
 /** The first photo big, the others in a row under it. */
-export function ComposerPhotos({ urls, onRemove, disabled }: { urls: string[]; onRemove: (index: number) => void; disabled?: boolean }) {
+export function ComposerPhotos({ urls, onRemove, disabled, aspect = 'aspect-[16/10]', bar }: { urls: string[]; onRemove: (index: number) => void; disabled?: boolean; aspect?: string; /** Drawn over the bottom of the first photo. */ bar?: ReactNode }) {
   const tile = (url: string, i: number) => (
-    <div key={url} className={cn('relative min-w-0 overflow-hidden bg-secondary', i ? 'aspect-square' : 'aspect-[16/10] w-full')}>
+    <div key={url} className={cn('relative min-w-0 overflow-hidden bg-secondary', i ? 'aspect-square' : cn(aspect, 'w-full'))}>
       <img src={url} alt={t('Gig photo {0}', i + 1)} className="size-full object-cover" />
+      {i ? null : bar}
       <button type="button" disabled={disabled} onClick={() => onRemove(i)} aria-label={t('Remove photo {0}', i + 1)} className={cn('absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-black/65 text-white after:absolute after:-inset-1.5 hover:bg-black/80', focusRing)}>
         <X className="size-4.5" aria-hidden="true" />
       </button>
@@ -125,15 +126,17 @@ export function ComposerPhotos({ urls, onRemove, disabled }: { urls: string[]; o
 }
 
 /** Always on screen, above the keyboard too: a gig cannot be posted without it. */
-export function PriceBox({ value, onChange, min, state, hourly, error, errorText = t('Enter the price to post. Minimum ₱{0}.', min), disabled }: {
+export function PriceBox({ value, onChange, min, state, hourly, error, errorText = t('Enter the price to post. Minimum ₱{0}.', min), service, disabled }: {
   value: string
   onChange: (value: string) => void
   min: number
   state: ReturnType<typeof priceState>
-  hourly: boolean
+  hourly?: boolean
   /** True after Post was pressed without a valid price. */
   error: boolean
   errorText?: string
+  /** The person's own price for a service: centavos allowed, no "total". */
+  service?: boolean
   disabled?: boolean
 }) {
   const ok = state === 'ok'
@@ -141,7 +144,7 @@ export function PriceBox({ value, onChange, min, state, hourly, error, errorText
     <div className={cn('mx-3.5 my-2.5 rounded-2xl border-2 px-3.5 py-2 focus-within:ring-3 focus-within:ring-ring/40', error ? 'border-destructive-ink bg-card' : ok ? 'border-border bg-card' : 'border-[var(--accent-ink)] bg-primary-soft')}>
       <div className="flex min-h-6 items-center justify-between gap-2">
         <label htmlFor="amount" className="text-sm font-bold">
-          <span aria-hidden="true">{t('How much will you pay?')}</span>
+          <span aria-hidden="true">{service ? t('How much do you charge?') : t('How much will you pay?')}</span>
           <span className="sr-only">{t('Amount in pesos (required)')}</span>
         </label>
         {ok ? (
@@ -155,10 +158,10 @@ export function PriceBox({ value, onChange, min, state, hourly, error, errorText
         <input
           id="amount"
           data-big-text
-          inputMode="numeric"
+          inputMode={service ? 'decimal' : 'numeric'}
           autoComplete="off"
           value={value}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
+          onChange={(e) => onChange(service ? priceText(e.target.value) : e.target.value.replace(/\D/g, '').slice(0, 6))}
           placeholder="0"
           required
           aria-invalid={error}
@@ -166,7 +169,7 @@ export function PriceBox({ value, onChange, min, state, hourly, error, errorText
           disabled={disabled}
           className="h-11 min-w-0 flex-1 bg-transparent text-[28px] font-extrabold outline-none placeholder:text-muted-foreground"
         />
-        <span className="text-sm font-semibold text-muted-foreground">{hourly ? '/ hour' : t('total')}</span>
+        {service ? null : <span className="text-sm font-semibold text-muted-foreground">{hourly ? '/ hour' : t('total')}</span>}
       </div>
       {error ? (
         <p id="amount-note" role="alert" className="text-[13px] font-bold text-destructive-ink">{errorText}</p>

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { firstProblem, hasDraft, oneLine, priceState } from '../src/lib/post-composer.ts'
+import { firstProblem, hasDraft, oneLine, priceState, priceText } from '../src/lib/post-composer.ts'
 
 test('a gig without a valid price is never ready', () => {
   assert.equal(priceState('', 20), 'empty')
@@ -30,4 +30,12 @@ test('closing asks only when something was typed or added', () => {
 test('the words stay one line of text, also when pasted', () => {
   assert.equal(oneLine('Linis ng bahay\r\n\n  dalawang kwarto'), 'Linis ng bahay dalawang kwarto')
   assert.equal(oneLine('Linis ng '), 'Linis ng ')
+})
+
+test('a service price keeps its centavos', () => {
+  assert.equal(priceText('99.50'), '99.50')
+  assert.equal(priceText('₱1,500.255'), '1500.25')
+  assert.equal(priceText('1.2.3'), '1.2')
+  assert.equal(priceText('abc'), '')
+  assert.equal(priceState(priceText('.'), 0.01), 'low')
 })
