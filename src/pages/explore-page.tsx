@@ -1,5 +1,5 @@
 import { t } from '@/lib/t'
-import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { ArrowUpDown, Search, SearchX, X, Briefcase, Users, Store, Wrench, Mic, HelpCircle, Package, BedDouble, Home, Zap } from 'lucide-react'
@@ -55,7 +55,7 @@ import { getManilaDateTimeParts } from '@/lib/date-time'
 import { PullToRefresh } from '@/components/ui/pull-to-refresh'
 import { ExplorePillToggle } from '@/components/explore/explore-pill-toggle'
 import { ExploreMineView } from '@/components/explore/mine/explore-mine-view'
-import { canCollapseHeader } from '@/lib/header-collapse'
+import { canCollapseHeader, NEAR_TOP, nextCollapse, pageOffset, type CollapseState } from '@/lib/header-collapse'
 import { countOffersAwaitingMe, hasPills, parsePill, PILL_ORDER, type ExplorePill } from '@/lib/explore-pills'
 import { useMyApplications, useMyIdCheck, useMyMerchant, useMyPartnerRider, useMyProperties, useMyServiceProvider, useMyStays } from '@/hooks/use-api'
 import { stayAwaitingMe } from '@/lib/stay-negotiation'
@@ -139,16 +139,8 @@ const savedTabScrollTops: Partial<Record<ExploreTab, number>> = {}
 const HEADER_SCROLL_THRESHOLD = 10
 /** Downward finger drag (px) at the top of the feed that pulls the header back. */
 const HEADER_PULL_THRESHOLD = 40
-/** Within this distance (px) of the feed top, scrolling up brings the header back; nowhere else does. */
-const HEADER_NEAR_TOP = 80
-/** Cumulative downward scroll (px) needed to hide the header... */
-const HEADER_HIDE_THRESHOLD = 45
-/** ...once the feed is scrolled past this point (px). */
-const HEADER_HIDE_MIN_TOP = 120
 /** Breathing room kept above the pinned mode switcher when the header collapses. */
 const PINNED_SWITCHER_GAP = 8
-// Row gap + bottom padding (gap-2, pb-2) dropped while the header is hidden, so no blank band shows under the switcher.
-const HIDDEN_TRIM = 16
 const SWIPE_MIN_DISTANCE = 50
 
 /** True when the touch started inside something that already scrolls sideways (pills, carousels). */
@@ -902,114 +894,70 @@ export function ExplorePage() {
   const headerRef = useRef<HTMLElement>(null)
   const modeSwitcherRef = useRef<HTMLDivElement>(null)
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null)
-  const [headerCollapsed, setHeaderCollapsed] = useState(false)
-  const [headerFocused, setHeaderFocused] = useState(false)
-  const [headerHideDistance, setHeaderHideDistance] = useState(0)
-  const headerHideDistanceRef = useRef(0)
-  const lastScrollTopRef = useRef(0)
-  // Saved per tab in expanded-header coordinates, so restoring works in either header state.
+  /** How far the header slides up: the brand and search rows. */
+  const hideDistanceRef = useRef(0)
+  const collapseRef = useRef<CollapseState>({ collapsed: false, lastY: 0, downTotal: 0 })
+  const headerFocusedRef = useRef(false)
   const tabScrollTopsRef = useRef(savedTabScrollTops)
 
-  // A hidden header also gives up its layout space (negative margin), so a feed at the top
-  // starts right under the pinned switcher instead of under an empty band.
-  const headerHidden = headerCollapsed && !headerFocused
-  const headerHiddenRef = useRef(false)
-  const headerToggleTopRef = useRef(0)
-  // Near the top the header pushes the feed as it moves; deeper down it slides over the feed.
-  const headerPushesFeedRef = useRef(false)
-  if (headerHidden !== headerHiddenRef.current) {
-    const top = headerRef.current?.closest('main')?.scrollTop ?? 0
-    headerToggleTopRef.current = top
-    headerPushesFeedRef.current = top < headerHideDistance
+  // Same as the app: the header slides and fades over the feed and never changes the layout. An attribute, not
+  // state, because redrawing every card at the start of the slide made it stutter.
+  const syncHeader = () => headerRef.current?.toggleAttribute('data-hidden', collapseRef.current.collapsed && !headerFocusedRef.current)
+  const setHeaderFocused = (focused: boolean) => {
+    headerFocusedRef.current = focused
+    syncHeader()
   }
-  useLayoutEffect(() => {
-    if (headerHidden === headerHiddenRef.current) return
-    headerHiddenRef.current = headerHidden
-    const scroller = headerRef.current?.closest('main')
-    if (!scroller) return
-    if (!headerPushesFeedRef.current) {
-      // The margin change moved the feed by the hide distance; scroll it back so nothing visibly jumps.
-      const shift = headerHidden ? -headerHideDistanceRef.current : headerHideDistanceRef.current
-      scroller.scrollTop = Math.max(0, headerToggleTopRef.current + shift)
-    }
-    lastScrollTopRef.current = scroller.scrollTop
-  }, [headerHidden])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const header = headerRef.current
     const switcher = modeSwitcherRef.current
-    if (!header || !switcher) return
+    if (!header || !switcher?.parentElement) return
+    const top = switcher.parentElement
     const measure = () => {
-      // The header's top padding (status-bar inset) stays on screen when it hides.
-      const distance = Math.max(0, switcher.offsetTop - PINNED_SWITCHER_GAP - parseFloat(getComputedStyle(header).paddingTop))
-      headerHideDistanceRef.current = distance + HIDDEN_TRIM
-      setHeaderHideDistance(distance)
+      // The top padding (status-bar inset) stays on screen when the header hides.
+      hideDistanceRef.current = Math.max(0, switcher.offsetTop - PINNED_SWITCHER_GAP - parseFloat(getComputedStyle(top).paddingTop))
+      header.style.setProperty('--header-hide', `${hideDistanceRef.current}px`)
     }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(header)
+    observer.observe(top)
     return () => observer.disconnect()
   }, [])
 
-  const headerCollapsedRef = useRef(false)
   // After a tab switch with the header hidden, only a deliberate pull-down may reveal it:
   // scroll restoration and short-content clamping must not.
   const revealLockedRef = useRef(false)
   const isSwipingRef = useRef(false)
-  const collapseHeader = (collapsed: boolean) => {
-    headerCollapsedRef.current = collapsed
-    setHeaderCollapsed(collapsed)
-  }
-
   useEffect(() => {
     const scroller = headerRef.current?.closest('main')
     if (!scroller) return
     let frame = 0
     let touchStart: { x: number; y: number } | null = null
-    // Downward scroll since the user last scrolled up.
-    let downTotal = 0
-    lastScrollTopRef.current = scroller.scrollTop
-    // We compensate the header's layout change ourselves; browser anchoring would double it.
+    collapseRef.current.lastY = scroller.scrollTop
+    // Tab switches place the scroll themselves; browser anchoring would move it again.
     const previousAnchor = scroller.style.overflowAnchor
     scroller.style.overflowAnchor = 'none'
-    const reveal = () => {
-      revealLockedRef.current = false
-      collapseHeader(false)
-    }
     const update = () => {
       frame = 0
       const y = scroller.scrollTop
-      tabScrollTopsRef.current[activeTabRef.current] = y + (headerHiddenRef.current ? headerHideDistanceRef.current : 0)
       // Sideways swipes and post-switch scroll jumps never move the header.
       if (isSwipingRef.current || revealLockedRef.current) {
-        lastScrollTopRef.current = y
-        downTotal = 0
+        collapseRef.current = { ...collapseRef.current, lastY: y, downTotal: 0 }
         return
       }
-      const delta = y - lastScrollTopRef.current
-      lastScrollTopRef.current = y
-      if (delta === 0) return
-      if (delta < 0) {
-        downTotal = 0
-        // Facebook-style: scrolling up never brings the header back mid-feed, only at the top.
-        if (headerCollapsedRef.current && y <= HEADER_NEAR_TOP) collapseHeader(false)
-        return
-      }
-      downTotal += delta
-      if (
-        !headerCollapsedRef.current &&
-        downTotal >= HEADER_HIDE_THRESHOLD &&
-        y > Math.max(HEADER_HIDE_MIN_TOP, headerHideDistanceRef.current) &&
-        // A short feed would be squashed by the hidden header's lost space and bounce it back.
-        canCollapseHeader(scroller.scrollHeight - scroller.clientHeight, headerHideDistanceRef.current, HEADER_NEAR_TOP)
-      ) {
-        downTotal = 0
-        collapseHeader(true)
-      }
+      tabScrollTopsRef.current[activeTabRef.current] = y
+      const hide = hideDistanceRef.current
+      const next = nextCollapse(collapseRef.current, y, hide)
+      // A short feed cannot scroll past the space the hidden header leaves.
+      if (next.collapsed && !collapseRef.current.collapsed && !canCollapseHeader(scroller.scrollHeight - scroller.clientHeight, hide, NEAR_TOP)) next.collapsed = false
+      collapseRef.current = next
+      syncHeader()
     }
     // Pulling down or wheeling up at the top reveals the header even when the feed can't scroll further.
     const pullAtTop = () => {
-      if (headerCollapsedRef.current && scroller.scrollTop <= HEADER_NEAR_TOP) reveal()
+      if (!collapseRef.current.collapsed || scroller.scrollTop > NEAR_TOP + hideDistanceRef.current) return
+      collapseRef.current = { ...collapseRef.current, collapsed: false }
+      syncHeader()
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -1034,7 +982,7 @@ export function ExplorePage() {
     const onTouchEnd = () => {
       touchStart = null
       isSwipingRef.current = false
-      lastScrollTopRef.current = scroller.scrollTop
+      collapseRef.current.lastY = scroller.scrollTop
     }
     const onWheel = (event: WheelEvent) => {
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
@@ -1065,16 +1013,18 @@ export function ExplorePage() {
     const scroller = headerRef.current?.closest('main')
     if (!scroller) return
     if (isFirstTabRenderRef.current) {
-      // Back from a detail page: return to where this tab was left (header starts expanded, so no offset).
+      // Back from a detail page: return to where this tab was left (header starts expanded).
       isFirstTabRenderRef.current = false
       scroller.scrollTop = tabScrollTopsRef.current[tab] ?? 0
-      lastScrollTopRef.current = scroller.scrollTop
-      return
+    } else {
+      const { collapsed } = collapseRef.current
+      if (collapsed) revealLockedRef.current = true
+      const header = headerRef.current
+      // The empty space a hidden header leaves above the feed: the slid-away rows plus this tab's categories and pills.
+      const gap = hideDistanceRef.current + (header?.offsetHeight ?? 0) - (modeSwitcherRef.current?.parentElement?.offsetHeight ?? 0)
+      scroller.scrollTop = pageOffset(tabScrollTopsRef.current[tab] ?? 0, collapsed, gap)
     }
-    if (headerCollapsedRef.current) revealLockedRef.current = true
-    const hiddenOffset = headerHiddenRef.current ? headerHideDistanceRef.current : 0
-    scroller.scrollTop = Math.max(0, (tabScrollTopsRef.current[tab] ?? 0) - hiddenOffset)
-    lastScrollTopRef.current = scroller.scrollTop
+    collapseRef.current = { ...collapseRef.current, lastY: scroller.scrollTop, downTotal: 0 }
   }, [tab])
 
   // Background refresh of cached feeds only (never during the first paint).
@@ -1098,6 +1048,37 @@ export function ExplorePage() {
     return () => clearTimeout(timer)
   }, [feedUpdating])
 
+  // A sideways swipe on the feed or the pills changes the tab.
+  const tabSwipe = {
+    onTouchStart: (event: ReactTouchEvent) => {
+      const target = event.target as Element
+      const touch = event.touches[0]
+      swipeStartRef.current =
+        event.touches.length === 1 &&
+        // Portaled modals/drawers bubble through React but live outside this node.
+        event.currentTarget.contains(target) &&
+        !target.closest('[role="dialog"], [role="alertdialog"]') &&
+        !startsInHorizontalScroller(target, event.currentTarget)
+          ? { x: touch.clientX, y: touch.clientY }
+          : null
+    },
+    onTouchEnd: (event: ReactTouchEvent) => {
+      const start = swipeStartRef.current
+      swipeStartRef.current = null
+      if (!start) return
+      const touch = event.changedTouches[0]
+      const deltaX = touch.clientX - start.x
+      const deltaY = touch.clientY - start.y
+      if (Math.abs(deltaX) <= SWIPE_MIN_DISTANCE || Math.abs(deltaX) <= Math.abs(deltaY) * 1.5) return
+      const index = exploreTabs.findIndex(({ id }) => id === tab)
+      const next = exploreTabs[index + (deltaX < 0 ? 1 : -1)]
+      if (next) selectExploreTab(next.id)
+    },
+    onTouchCancel: () => {
+      swipeStartRef.current = null
+    },
+  }
+
   return (
     <>
     <PullToRefresh onRefresh={refreshFeeds} className="flex flex-col">
@@ -1110,17 +1091,9 @@ export function ExplorePage() {
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeaderFocused(false)
         }}
-        style={
-          headerHidden
-            ? { transform: `translateY(-${headerHideDistance}px)`, marginBottom: -headerHideDistance }
-            : undefined
-        }
-        className={cn(
-          'sticky top-0 z-30 flex flex-col gap-2 border-b border-border/80 bg-background px-4 pt-[env(safe-area-inset-top)] duration-300 ease-out motion-reduce:transition-none',
-          headerHidden ? 'pb-0' : 'pb-2',
-          headerPushesFeedRef.current ? 'transition-[transform,margin-bottom]' : 'transition-transform',
-        )}
+        className="group/header peer/header pointer-events-none sticky top-0 z-30 transition-transform duration-250 ease-in-out data-hidden:-translate-y-(--header-hide) motion-reduce:transition-none"
       >
+        <div className="pointer-events-auto relative flex flex-col gap-2 bg-background px-4 pt-[env(safe-area-inset-top)]">
         <div className="flex h-12 shrink-0 items-center justify-between gap-2">
           <Link
             to="/explore"
@@ -1301,13 +1274,17 @@ export function ExplorePage() {
             )
           })}
         </div>
-        <div
-          className={cn(
-            'grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
-            headerHidden ? '-mt-2 pointer-events-none grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
-          )}
-        >
-        <div className="min-h-0 min-w-0">
+        {showUpdating ? (
+          <span
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 animate-pulse bg-primary/70"
+          >
+            <span className="sr-only">{t('Updating…')}</span>
+          </span>
+        ) : null}
+        </div>
+        <div className="pointer-events-auto flex flex-col gap-2 bg-background px-4 py-2 transition-opacity duration-250 ease-in-out group-data-hidden/header:pointer-events-none group-data-hidden/header:opacity-0 motion-reduce:transition-none">
         {tab === 'gigs' || tab === 'gigsters' ? (
           <CategoryPills value={category} onChange={setCategory} />
         ) : tab === 'merchant' ? (
@@ -1335,66 +1312,31 @@ export function ExplorePage() {
         ) : tab === 'orders' ? (
           <OrdersPaymentChips value={orderPayment} onChange={setOrderPayment} />
         ) : null}
-        </div>
-        </div>
-        {showUpdating ? (
-          <span
-            role="status"
-            aria-live="polite"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 animate-pulse bg-primary/70"
-          >
-            <span className="sr-only">{t('Updating…')}</span>
-          </span>
+        {pillTab ? (
+          <div {...tabSwipe}>
+            <ExplorePillToggle
+              tab={pillTab}
+              value={pill}
+              onChange={setPill}
+              hideIncoming={hideIncoming}
+              badge={pillTab === 'gigs' ? { incoming: offersAwaitingMe } : pillTab === 'properties' ? { incoming: staysAwaitingOwner, mine: staysAwaitingGuest } : undefined}
+            />
+          </div>
         ) : null}
+        </div>
       </header>
 
       <div
         key={tab}
         className={cn(
-          'flex flex-col',
+          // Room to scroll past the space a hidden header leaves, also on a short feed.
+          'flex flex-col peer-data-hidden/header:min-h-dvh',
           tabEnterFrom && 'animate-in fade-in duration-200 ease-out motion-reduce:animate-none',
           tabEnterFrom === 'right' && 'slide-in-from-right-6',
           tabEnterFrom === 'left' && 'slide-in-from-left-6',
         )}
-        onTouchStart={(event) => {
-          const target = event.target as Element
-          const touch = event.touches[0]
-          swipeStartRef.current =
-            event.touches.length === 1 &&
-            // Portaled modals/drawers bubble through React but live outside this node.
-            event.currentTarget.contains(target) &&
-            !target.closest('[role="dialog"], [role="alertdialog"]') &&
-            !startsInHorizontalScroller(target, event.currentTarget)
-              ? { x: touch.clientX, y: touch.clientY }
-              : null
-        }}
-        onTouchEnd={(event) => {
-          const start = swipeStartRef.current
-          swipeStartRef.current = null
-          if (!start) return
-          const touch = event.changedTouches[0]
-          const deltaX = touch.clientX - start.x
-          const deltaY = touch.clientY - start.y
-          if (Math.abs(deltaX) <= SWIPE_MIN_DISTANCE || Math.abs(deltaX) <= Math.abs(deltaY) * 1.5) return
-          const index = exploreTabs.findIndex(({ id }) => id === tab)
-          const next = exploreTabs[index + (deltaX < 0 ? 1 : -1)]
-          if (next) selectExploreTab(next.id)
-        }}
-        onTouchCancel={() => {
-          swipeStartRef.current = null
-        }}
+        {...tabSwipe}
       >
-      {pillTab ? (
-        <div className="px-4 pt-4">
-          <ExplorePillToggle
-            tab={pillTab}
-            value={pill}
-            onChange={setPill}
-            hideIncoming={hideIncoming}
-            badge={pillTab === 'gigs' ? { incoming: offersAwaitingMe } : pillTab === 'properties' ? { incoming: staysAwaitingOwner, mine: staysAwaitingGuest } : undefined}
-          />
-        </div>
-      ) : null}
       <div
         key={pillTab ? pill : 'single'}
         className={cn(
