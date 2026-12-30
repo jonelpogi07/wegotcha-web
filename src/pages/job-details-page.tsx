@@ -178,7 +178,7 @@ export function JobDetailsPage() {
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {job.status === 'OPEN' && !isBooking ? <><SaveButton kind="GIG" id={job.id} name={job.title} ownerId={job.poster.id} /><ShareButton path={`/jobs/${job.id}`} name={job.title} /></> : null}
+          {job.status === 'OPEN' && !isBooking ? <span className="flex"><SaveButton kind="GIG" id={job.id} name={job.title} ownerId={job.poster.id} /><ShareButton path={`/jobs/${job.id}`} name={job.title} /></span> : null}
           <GigCoinBadge />
           {user && !isAdmin && !isOwner ? (
             <FeatureTutorialModal

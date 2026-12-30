@@ -2289,7 +2289,6 @@ export const tl: Record<string, string> = {
   "{0} GCash": "GCash ni {0}",
   "{0} GigCoin fee": "{0} GigCoin na fee",
   "{0} GigCoins": "{0} GigCoins",
-  "{0} GigCoin{1}": "{0} GigCoin{1}",
   "{0} GigCoin{1} ({2} = {3})": "{0} GigCoin{1} ({2} = {3})",
   "{0} GigCoin{1} ({2}) is pending admin review.": "{0} GigCoin{1} ({2}) ang hinihintay suriin ng admin.",
   "{0} GigCoin{1} · {2}{3}": "{0} GigCoin{1} · {2}{3}",
