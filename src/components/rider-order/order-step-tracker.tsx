@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { t } from '@/lib/t'
 import { Check } from 'lucide-react'
 import { stepIndex, type OrderStep } from '@/lib/rider-order'
@@ -8,6 +9,7 @@ import { cn } from '@/lib/utils'
  * so the current step gets the words and the whole path becomes a bar.
  */
 export function OrderStepTracker({ steps, status }: { steps: readonly OrderStep[]; status: string }) {
+  const [first] = useState(status)
   const current = stepIndex(steps, status)
   if (current < 0) return null
 
@@ -27,7 +29,7 @@ export function OrderStepTracker({ steps, status }: { steps: readonly OrderStep[
       aria-valuetext={t('Step {0} of {1}: {2}', current + 1, total, activeStep.label)}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="flex items-center gap-1.5 text-sm font-bold leading-snug">
+        <p key={status} className={cn('flex items-center gap-1.5 text-sm font-bold leading-snug', status !== first && 'done-slide')}>
           {finished ? <Check className="size-4 shrink-0 text-primary" aria-hidden="true" /> : null}
           {activeStep.label}
         </p>
@@ -40,8 +42,10 @@ export function OrderStepTracker({ steps, status }: { steps: readonly OrderStep[
         {steps.map((step, index) => (
           <li
             key={step.status}
-            className={cn('h-1.5 flex-1 rounded-full', index <= current ? 'bg-primary' : 'bg-border')}
-          />
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-border"
+          >
+            <span className={cn('block h-full origin-left rounded-full bg-primary transition-transform duration-700 ease-out motion-reduce:transition-none', index <= current ? 'scale-x-100' : 'scale-x-0')} />
+          </li>
         ))}
       </ol>
 

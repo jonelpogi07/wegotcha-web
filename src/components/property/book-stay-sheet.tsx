@@ -14,7 +14,8 @@ import { formatNights, formatPeso, PAYMENT_LABELS, PAYMENT_METHODS } from '@/lib
 import { downpaymentOf, REFUND_RULE } from '@/lib/stay-downpayment'
 import { cn } from '@/lib/utils'
 import type { PaymentMethod, PropertyDTO, RoomTypeDTO } from '@/types'
-import { celebrate } from '@/lib/done'
+import { celebrate, justFinished } from '@/lib/done'
+import { waitingStore } from '@/lib/waiting-store'
 
 interface BookStaySheetProps {
   open: boolean
@@ -70,6 +71,7 @@ export function BookStaySheet({ open, onClose, onConflict, property, room, check
         paymentMethod,
       })
       const { threadId } = booking
+      justFinished(waitingStore, `stay:${booking.id}`, 'waiting')
       await celebrate(t('Your request is sent!'), {
         description: downpayment > 0 ? t('When the host accepts, you have 24 hours to send {0} by GCash.', formatPeso(downpayment)) : t('The property will confirm your stay. You pay at the property.'),
         action: threadId == null ? undefined : { label: t('Open the chat'), onPress: () => navigate(`/messages/${threadId}`) },

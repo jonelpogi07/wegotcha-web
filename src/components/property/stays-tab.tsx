@@ -5,7 +5,7 @@ import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-
 import { GcashPaySheet } from '@/components/gcash'
 import { StayNoPin, stayHasNoPin } from '@/components/location/work-directions'
 ﻿import { EnterCodeDialog, ShowCodeDialog } from '@/components/arrival-code'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { BedDouble } from 'lucide-react'
@@ -27,7 +27,8 @@ import { ASK_OWNER, ownersMoney } from '@/lib/staff'
 import { cn } from '@/lib/utils'
 import type { StayBookingDTO, StayStatus, WorkplaceDTO } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
-import { done } from '@/lib/done'
+import { celebrate, done, justFinished } from '@/lib/done'
+import { waitingStore } from '@/lib/waiting-store'
 import { BusyButton } from '@/components/done'
 
 /** Owner or guest ask that needs one confirmation before it happens. */
@@ -242,6 +243,15 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
   const [photos, setPhotos] = useState<string[]>([])
   const [uploading, setUploading] = useState(false)
 
+  // The host confirms from their own phone, so the guest's list says it by itself.
+  useEffect(() => {
+    if (side !== 'guest') return
+    for (const stay of sideStays ?? []) {
+      const state = stay.status === 'PENDING' || stay.status === 'AWAITING_PAYMENT' ? 'waiting' : stay.status === 'CONFIRMED' ? 'finished' : 'over'
+      if (justFinished(waitingStore, `stay:${stay.id}`, state)) void celebrate(t('Your stay is confirmed!'), { description: `${stay.property.name} · ${formatStayDates(stay.checkIn, stay.checkOut)}` })
+    }
+  }, [sideStays, side])
+
   async function refresh() {
     await mutateSide()
   }
@@ -426,7 +436,7 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
           onClose={() => setPayTarget(null)}
           onSubmit={async (payment) => {
             await api.stays.payDownpayment(payTarget.id, payment)
-            await done(t('Downpayment sent'), { description: t('The host will check their GCash.') })
+            await celebrate(payTarget.paymentSubmittedAt ? t('New proof sent!') : t('Downpayment sent!'), { description: t('{0} to {1}. The host will check their GCash.', formatPeso(payTarget.downpaymentAmount), payTarget.property.name) })
             void refresh().catch(() => {})
           }}
         >

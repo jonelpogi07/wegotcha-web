@@ -10,7 +10,7 @@ import { formatPay, formatPeso } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import type { ApplicationDTO, CompensationType, OfferParty } from '@/types'
-import { done } from '@/lib/done'
+import { celebrate, done } from '@/lib/done'
 import { BusyIcon } from '@/components/done'
 
 const NOTE_MAX = 500
@@ -68,13 +68,10 @@ export function OfferNegotiationPanel({ app, viewer, budget, compensationType, r
     try {
       if (kind === 'accept') {
         await api.applications.acceptOffer(app.id, offerId)
-        await done(viewer === 'POSTER' ? (booking ? t('Booking confirmed') : t('Price accepted')) : t('You\'re hired!'), {
-          description: viewer === 'POSTER' && booking
-            ? t('Hired at {0}. The gig is now in progress.', formatPay(amount, compensationType))
-            : viewer === 'POSTER'
-            ? t('Offer sent at {0}. Your budget updates once they accept.', formatPay(amount, compensationType))
-            : t('You accepted {0}. The gig is now in progress.', formatPay(amount, compensationType)),
-        })
+        const price = formatPay(amount, compensationType)
+        if (viewer !== 'POSTER') await celebrate(t('You\'re hired!'), { description: `${t('Price: {0}.', price)} ${t('Contact numbers and the exact place show now.')}` })
+        else if (booking) await celebrate(t('Booking confirmed!'), { description: t('You hired {0} at {1}. The gig is now in progress.', app.applicant.fullName, price) })
+        else await done(t('Price accepted'), { description: t('Offer sent at {0}. Your budget updates once they accept.', price) })
       } else {
         await api.applications.withdrawOffer(app.id, offerId)
         await done(t('Counteroffer withdrawn'), { gone: true, description: t('The {0}\'s previous price is back on the table.', other) })

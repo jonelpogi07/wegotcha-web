@@ -103,3 +103,23 @@ export function closeBig() {
   big = null
   changed()
 }
+
+/** What this device still waits for: "order:12", "stay:7". */
+export interface WaitingStore {
+  read: () => string
+  write: (value: string) => void
+}
+/**
+ * True once, when something this device saw waiting is now finished. The other person finished it, so nobody
+ * tapped a button here. Something first seen finished is old news: false.
+ */
+export function justFinished(store: WaitingStore, key: string, state: 'waiting' | 'finished' | 'over'): boolean {
+  const keys = store.read().split(',').filter(Boolean)
+  const known = keys.includes(key)
+  if (state === 'waiting') {
+    if (!known) store.write([...keys, key].slice(-60).join(','))
+    return false
+  }
+  if (known) store.write(keys.filter((k) => k !== key).join(','))
+  return known && state === 'finished'
+}

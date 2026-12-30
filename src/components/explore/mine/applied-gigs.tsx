@@ -22,6 +22,7 @@ import { CounterOfferSheet, OfferNegotiationPanel, isMyTurn, isNegotiating } fro
 import { Loading, Empty } from '@/components/explore/mine/shared'
 import { BookingSummary, ContactRow } from '@/components/explore/mine/booking-card-parts'
 import { gigPlace } from '@/lib/geo'
+import { answered } from '@/lib/answered'
 import { done } from '@/lib/done'
 import { BusyIcon } from '@/components/done'
 
@@ -91,13 +92,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
   async function respond(app: ApplicationDTO, accept: boolean) {
     setResponding({ id: app.id, accept })
     try {
-      const hired = (await api.applications.respondToInvitation(app.id, accept)).status === 'ACCEPTED'
-      await done(accept ? t('Accepted') : t('Declined'), {
-        gone: !accept,
-        description: !accept ? undefined : hired
-          ? t('You are hired. Contact numbers and the exact place show now.')
-          : t('The client has been notified. Contact details unlock once you are hired.'),
-      })
+      await answered(await api.applications.respondToInvitation(app.id, accept), accept)
       await refreshAll()
     } catch (e) {
       toast.error(accept ? t('Could not accept invitation') : t('Could not decline invitation'), {

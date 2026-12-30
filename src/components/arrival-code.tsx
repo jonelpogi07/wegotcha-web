@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useArrivalCode, useRefreshAll } from '@/hooks/use-api'
-import { ENTER_COPY, SHOW_COPY, qrText, type ArrivalKind } from '@/lib/arrival-code'
+import { ENTERED_COPY, ENTER_COPY, SHOW_COPY, qrText, type ArrivalKind } from '@/lib/arrival-code'
 import { api } from '@/services/api'
 import { ApiError } from '@/services/token'
 import { done } from '@/lib/done'
@@ -22,6 +22,8 @@ interface Meeting {
 interface DialogProps extends Meeting {
   open: boolean
   onClose: () => void
+  /** What to show when the code was right, in place of the short message. */
+  onAccepted?: () => Promise<void>
 }
 
 /** The QR and PIN, for the person being met. */
@@ -69,7 +71,7 @@ export function ShowCodeDialog({ kind, id, open, onClose }: DialogProps) {
 }
 
 /** Type the other person's PIN, for the person arriving. Scanning is in the app. */
-export function EnterCodeDialog({ kind, id, open, onClose }: DialogProps) {
+export function EnterCodeDialog({ kind, id, open, onClose, onAccepted }: DialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose() }}>
       <DialogContent className="sm:max-w-sm">
@@ -77,13 +79,13 @@ export function EnterCodeDialog({ kind, id, open, onClose }: DialogProps) {
           <DialogTitle>{ENTER_COPY[kind].button}</DialogTitle>
           <DialogDescription>{ENTER_COPY[kind].note}</DialogDescription>
         </DialogHeader>
-        <EnterCode kind={kind} id={id} onClose={onClose} />
+        <EnterCode kind={kind} id={id} onClose={onClose} onAccepted={onAccepted} />
       </DialogContent>
     </Dialog>
   )
 }
 
-function EnterCode({ kind, id, onClose }: Meeting & { onClose: () => void }) {
+function EnterCode({ kind, id, onClose, onAccepted }: Meeting & Pick<DialogProps, 'onClose' | 'onAccepted'>) {
   const refreshAll = useRefreshAll()
   const [pin, setPin] = useState('')
   const [pending, setPending] = useState(false)
@@ -98,7 +100,7 @@ function EnterCode({ kind, id, onClose }: Meeting & { onClose: () => void }) {
     setError(null)
     try {
       await api.arrivalCodes.enter(kind, id, pin)
-      await done(t('Code accepted'))
+      await (onAccepted ? onAccepted() : done(ENTERED_COPY[kind].title, { description: ENTERED_COPY[kind].note }))
       onClose()
       await refreshAll().catch(() => {})
     } catch (e) {
@@ -120,7 +122,7 @@ function EnterCode({ kind, id, onClose }: Meeting & { onClose: () => void }) {
 }
 
 /** Main button for one meeting: opens the code, or the place to enter it. */
-export function CodeButton({ side, kind, id, label, disabled }: Meeting & { side: 'show' | 'enter'; label?: string; disabled?: boolean }) {
+export function CodeButton({ side, kind, id, label, disabled, onAccepted }: Meeting & { side: 'show' | 'enter'; label?: string; disabled?: boolean; onAccepted?: () => Promise<void> }) {
   const [open, setOpen] = useState(false)
   const CodeDialog = side === 'show' ? ShowCodeDialog : EnterCodeDialog
   return (
@@ -128,7 +130,7 @@ export function CodeButton({ side, kind, id, label, disabled }: Meeting & { side
       <Button className="h-auto min-h-11 w-full py-2 whitespace-normal font-bold" disabled={disabled} onClick={() => setOpen(true)}>
         {label ?? (side === 'show' ? SHOW_COPY : ENTER_COPY)[kind].button}
       </Button>
-      <CodeDialog kind={kind} id={id} open={open} onClose={() => setOpen(false)} />
+      <CodeDialog kind={kind} id={id} open={open} onClose={() => setOpen(false)} onAccepted={onAccepted} />
     </>
   )
 }

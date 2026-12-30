@@ -18,7 +18,8 @@ import { loginHref } from '@/components/require-auth'
 import { api } from '@/services/api'
 import { cn } from '@/lib/utils'
 import type { MerchantDTO, Pin, RiderPaymentMethod } from '@/types'
-import { celebrate } from '@/lib/done'
+import { celebrate, justFinished } from '@/lib/done'
+import { waitingStore } from '@/lib/waiting-store'
 import { BusyIcon } from '@/components/done'
 import type { ProductSelection } from './product-picker'
 
@@ -88,6 +89,7 @@ export function GenerateGigModal({
         landmark: landmark.trim() || undefined,
         dropoff: { lat: dropoff.lat, lng: dropoff.lng, label: dropoff.label ?? null },
       })
+      justFinished(waitingStore, `order:${order.id}`, 'waiting')
       rememberLandmark()
       await saveHomePin(dropoff, saveAsHome)
       await celebrate(t('Your order is placed!'), {

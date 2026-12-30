@@ -26,6 +26,14 @@ export const ENTER_COPY: Record<ArrivalKind, { button: string; note: string }> =
   STAY: { button: t('Enter the guest\'s code'), note: t('Ask the guest to open the check-in code when they arrive.') },
 }
 
+/** The message after the code was right. */
+export const ENTERED_COPY: Record<ArrivalKind, { title: string; note?: string }> = {
+  GIG: { title: t('Arrival confirmed'), note: t('You can start now.') },
+  PICKUP: { title: t('Order picked up'), note: t('Go to the client now.') },
+  DELIVERY: { title: t('Order delivered') },
+  STAY: { title: t('Guest checked in') },
+}
+
 const DISPUTE_LINES: Record<string, string> = {
   CLIENT_NOT_RECEIVED: t('The client says the order did not arrive. Admin will check it.'),
   STORE_NOT_THERE: t('The rider says the store was not there. Admin will check it.'),

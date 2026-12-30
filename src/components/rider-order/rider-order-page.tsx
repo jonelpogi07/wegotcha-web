@@ -5,7 +5,7 @@ import { MAX_REVIEW_PHOTOS, uploadReviewPhoto } from '@/lib/upload'
 import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
-import { useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, MessageCircle, Star } from 'lucide-react'
 import { toast } from 'sonner'
@@ -28,7 +28,8 @@ import { deliverySteps, etaLabel, formatPeso, isClosedOrder, isMoving, secondsLe
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
 import { BrandLoader } from '@/components/brand-loader'
-import { done } from '@/lib/done'
+import { celebrate, done, justFinished } from '@/lib/done'
+import { waitingStore } from '@/lib/waiting-store'
 import { BusyIcon } from '@/components/done'
 
 /** Status headline for the client. */
@@ -110,6 +111,19 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const [rated, setRated] = useState({ store: false, rider: false })
 
   useDocumentTitle(order ? t('Order from {0}', order.merchantName) : title)
+
+  // The rider finishes it from their own phone, so the client's page says it by itself.
+  const mine = order != null && user?.id === order.clientId
+  useEffect(() => {
+    if (!mine || !order) return
+    const state = order.status === 'DELIVERED' ? 'finished' : isClosedOrder(order.status) ? 'over' : 'waiting'
+    if (!justFinished(waitingStore, `order:${order.id}`, state)) return
+    void celebrate(t('Your order was delivered!'), {
+      description: t('Your order from {0} is complete.', order.merchantName),
+      action: order.storeRated ? undefined : { label: t('Rate your order'), onPress: () => openRating('store') },
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mine, order?.id, order?.status])
 
   async function cancelOrder() {
     setCancelling(true)

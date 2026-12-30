@@ -15,7 +15,7 @@ import { riderNavigation } from '@/lib/navigate-links'
 import { api } from '@/services/api'
 import type { MerchantOrderDTO, RiderJobDTO } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
-import { done } from '@/lib/done'
+import { celebrate, done } from '@/lib/done'
 import { BusyButton } from '@/components/done'
 
 /** The order a rider is holding, with the step actions for its status. */
@@ -131,7 +131,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         </div>
       ) : null}
 
-      {status === 'PICKED_UP' ? <CodeButton side="enter" kind="DELIVERY" id={job.id} label={cod ? t('Collect {0}, then enter the client\'s code', formatPeso(order.totalPayable)) : undefined} /> : null}
+      {status === 'PICKED_UP' ? <CodeButton side="enter" kind="DELIVERY" id={job.id} onAccepted={() => celebrate(t('Delivery complete!'), { description: t('You earned {0} for this delivery.', formatPeso(order.deliveryFee)) })} label={cod ? t('Collect {0}, then enter the client\'s code', formatPeso(order.totalPayable)) : undefined} /> : null}
       {dispute ? <p role="status" className="rounded-xl bg-secondary px-3 py-2 text-sm">{dispute}</p> : status === 'READY_FOR_PICKUP' || status === 'PICKED_UP' ? (
         <NotThereButton
           label={toClient ? t('The client is not here') : t('The store is not here')}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addBusyButton, addHost, celebrate, closeBig, currentBig, currentMessage, done, forgetRow, hideMessage, isLeaving, isTopHost, say } from '../src/lib/done.ts'
+import { addBusyButton, addHost, celebrate, closeBig, currentBig, currentMessage, done, forgetRow, hideMessage, isLeaving, isTopHost, justFinished, say } from '../src/lib/done.ts'
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -58,4 +58,17 @@ test('only the newest host draws the message', () => {
   removeSheet()
   assert.equal(isTopHost(page), true)
   removePage()
+})
+
+test('something the other person finished is told once, and never for old news', () => {
+  let saved = ''
+  const store = { read: () => saved, write: (value: string) => { saved = value } }
+  assert.equal(justFinished(store, 'order:1', 'finished'), false)
+  assert.equal(justFinished(store, 'order:1', 'waiting'), false)
+  assert.equal(justFinished(store, 'order:12', 'finished'), false)
+  assert.equal(justFinished(store, 'order:1', 'finished'), true)
+  assert.equal(justFinished(store, 'order:1', 'finished'), false)
+  justFinished(store, 'stay:2', 'waiting')
+  assert.equal(justFinished(store, 'stay:2', 'over'), false)
+  assert.equal(justFinished(store, 'stay:2', 'finished'), false)
 })

@@ -4,7 +4,7 @@ import { GcashPaySheet } from '@/components/gcash'
 import { formatPeso, secondsLeft } from '@/lib/rider-order'
 import { api } from '@/services/api'
 import type { MerchantOrderDTO } from '@/types'
-import { done } from '@/lib/done'
+import { celebrate } from '@/lib/done'
 
 /** Pay the store directly: its GCash details, reference and proof, before the payment window closes. */
 export function PayStoreSheet({
@@ -38,7 +38,7 @@ export function PayStoreSheet({
       onClose={onClose}
       onSubmit={async (payment) => {
         await api.merchantOrders.payment(order.id, payment)
-        await done(alreadySubmitted ? t('New proof sent') : t('Payment sent to the store'), { description: t('The store will check their GCash.') })
+        await celebrate(alreadySubmitted ? t('New proof sent!') : t('Payment sent!'), { description: t('{0} to {1}. The store will check their GCash.', formatPeso(order.totalPayable), order.merchantName) })
         onPaid?.()
       }}
     >
