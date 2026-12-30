@@ -11,6 +11,7 @@ import { ApplicationStatusBadge } from '@/components/badges'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ReportNoShowModal } from '@/components/report-no-show-modal'
 import { useMyApplications, useRefreshAll, useCrossTabRevalidation } from '@/hooks/use-api'
+import { useFinishedJobs } from '@/hooks/use-finished-jobs'
 import { canChat, contactShared } from '@/lib/application-access'
 import { APPLICATION_STATUS_LABELS, formatPay, timeAgo } from '@/lib/format'
 import { awaitingArrival, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
@@ -39,6 +40,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
   const { data, isLoading } = useMyApplications()
   const refreshAll = useRefreshAll()
   const navigate = useNavigate()
+  useFinishedJobs('gigster', data?.content.filter((a) => a.status === 'ACCEPTED').map((a) => a.job), (jobId) => navigate(`/jobs/${jobId}?rate=1`))
   const [cancelTarget, setCancelTarget] = useState<ApplicationDTO | null>(null)
   const [reportTarget, setReportTarget] = useState<ApplicationDTO | null>(null)
   const [reporting, setReporting] = useState(false)

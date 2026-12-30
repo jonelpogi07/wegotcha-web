@@ -2436,4 +2436,8 @@ export const tl: Record<string, string> = {
   "Go to the client now.": "Pumunta na sa kliyente.",
   "Order delivered": "Naihatid ang order",
   "Guest checked in": "Naka-check in na ang bisita",
+  "Your booking is completed!": "Tapos na ang booking mo!",
+  "Rate the service": "I-rate ang serbisyo",
+  "Job completed!": "Tapos na ang trabaho!",
+  "Rate the client": "I-rate ang kliyente",
 }

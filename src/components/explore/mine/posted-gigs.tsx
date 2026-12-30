@@ -5,7 +5,7 @@ import { gigPlace } from '@/lib/geo'
 import { CodeButton } from '@/components/arrival-code'
 import { awaitingArrival, cancelGigNote, declinedLine, isDirectBooking, isServiceBooking, noShowRefundNote } from '@/lib/service-booking'
 import { useCallback, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
 import { CheckCircle2, ChevronDown, MapPin, X } from 'lucide-react'
@@ -16,6 +16,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ReportNoShowModal } from '@/components/report-no-show-modal'
 import { RatingModal } from '@/components/rating-modal'
 import { useJobApplications, useMyJobs, useRefreshAll, useCrossTabRevalidation, useMyJobReview } from '@/hooks/use-api'
+import { useFinishedJobs } from '@/hooks/use-finished-jobs'
 import { formatPay, formatSchedule, timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/lib/auth'
@@ -40,6 +41,8 @@ export function PostedGigs({ include, emptyTitle, emptyBody, cta, to, showOrders
   showOrders?: boolean
 }) {
   const { data, isLoading } = useMyJobs()
+  const navigate = useNavigate()
+  useFinishedJobs('client', data?.content, (jobId) => navigate(`/jobs/${jobId}?rate=1`))
   const { open: openPostJob } = usePostJobModal()
   const { mutate: globalMutate } = useSWRConfig()
   const [filter, setFilter] = useState<'ALL' | 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'>('ALL')

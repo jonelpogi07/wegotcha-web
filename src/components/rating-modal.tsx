@@ -20,7 +20,8 @@ import { UserAvatar } from '@/components/user-avatar'
 import { useRefreshAll } from '@/hooks/use-api'
 import { api } from '@/services/api'
 import type { JobPostDTO, UserSummaryDTO, ReviewDTO } from '@/types'
-import { celebrate, done } from '@/lib/done'
+import { celebrate, done, justFinished } from '@/lib/done'
+import { waitingStore } from '@/lib/waiting-store'
 import { BusyIcon } from '@/components/done'
 
 export function RatingModal({
@@ -61,6 +62,7 @@ export function RatingModal({
       let completed = job.status === 'COMPLETED'
       try {
         if (!completed) await api.jobs.complete(job.id)
+        justFinished(waitingStore, `job:${job.id}`, 'over') // they tapped it, so no second pop-up
         completed = true
       } catch {
         // Ignore - the rate endpoint will validate completion status

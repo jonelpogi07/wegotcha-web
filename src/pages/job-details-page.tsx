@@ -4,7 +4,7 @@ import { canPostAgain, postAgainFields } from '@/lib/post-again'
 import { CodeButton } from '@/components/arrival-code'
 import { useCallback, useRef, useState } from 'react'
 import { canChat, contactShared } from '@/lib/application-access'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft,
   CalendarDays,
   CheckCircle2,
@@ -34,7 +34,8 @@ import { RatingInline } from '@/components/rating'
 import { loginHref } from '@/components/require-auth'
 import { UserAvatar } from '@/components/user-avatar'
 import { IdCheckNote } from '@/components/id-check-note'
-import { useJob, useMyApplications, useMyIdCheck, useRefreshAll, useServiceProvider, useMyJobReview } from '@/hooks/use-api'
+import { useFinishedJobs } from '@/hooks/use-finished-jobs'
+import { useJob, useJobApplications, useMyApplications, useMyIdCheck, useRefreshAll, useServiceProvider, useMyJobReview } from '@/hooks/use-api'
 import { useAuth } from '@/lib/auth'
 import { gigCover } from '@/lib/card-color'
 import { CATEGORY_LABELS, COMPENSATION_TYPE_LABELS, livesIn, formatPay, formatSchedule, timeAgo } from '@/lib/format'
@@ -59,6 +60,7 @@ import { BusyIcon } from '@/components/done'
 
 export function JobDetailsPage() {
   const { id } = useParams()
+  const [params] = useSearchParams()
   const jobId = Number(id)
   const { open: openPostJob } = usePostJobModal()
   const navigate = useNavigate()
@@ -73,9 +75,13 @@ export function JobDetailsPage() {
   const pendingPitchAfterTutorial = useRef(false)
   const [lightbox, setLightbox] = useState<number | null>(null)
   const [responding, setResponding] = useState<'accept' | 'decline' | null>(null)
-  const [ratingOpen, setRatingOpen] = useState(false)
+  const [ratingOpen, setRatingOpen] = useState(params.get('rate') === '1') // from the "completed" pop-up on a list
   const { data: myReview } = useMyJobReview(job?.status === 'COMPLETED' ? job.id : undefined)
   const hasRatedByMe = !!myReview
+  const { data: jobApps } = useJobApplications(jobId, job?.status === 'COMPLETED' && job.poster.id === user?.id)
+  const rateHere = () => setRatingOpen(true)
+  useFinishedJobs('client', job && job.poster.id === user?.id ? [job] : [], rateHere)
+  useFinishedJobs('gigster', job && myApps?.content.some((a) => a.jobId === job.id && a.status === 'ACCEPTED') ? [job] : [], rateHere)
 
   useJobDocumentTitle(job?.title ?? null, isLoading)
   const goBack = useGoBack('/explore')
@@ -158,8 +164,8 @@ export function JobDetailsPage() {
   const platformFeePercent = job.platformFeePercent ?? 10
   const clientTotal = job.clientTotal ?? job.amount + platformFee
 
-  // Move counterparty after myApplication so it can reference it
-  const counterparty: UserSummaryDTO = (!isOwner ? job.poster : myApplication?.applicant) ?? job?.poster ?? { id: 0, fullName: '', avatarUrl: null, ratingAverage: 0, ratingCount: 0, completedGigs: 0, firstName: '', lastName: '', barangay: '', city: '', phoneVerified: false }
+  // The client rates the hired person; the hired person rates the client.
+  const counterparty: UserSummaryDTO | undefined = isOwner ? jobApps?.content.find((a) => a.status === 'ACCEPTED')?.applicant : job.poster
 
   return (
     <>
@@ -440,7 +446,7 @@ export function JobDetailsPage() {
 
       <PitchSheet job={job} open={pitchOpen && !isAdmin} onOpenChange={setPitchOpen} />
 
-      {job?.status === 'COMPLETED' && user && (
+      {job?.status === 'COMPLETED' && user && counterparty && (
         (isOwner && !hasRatedByMe) || (!isOwner && myApplication && myApplication.status === 'ACCEPTED') ? (
           <RatingModal
             job={job}
