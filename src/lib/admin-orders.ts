@@ -29,7 +29,7 @@ export const problemOrders = <T extends { id: number; flagReason?: string | null
 export const FLAG_TEXT: Record<string, string> = {
   CLIENT_NOT_RECEIVED: 'The customer says the order did not arrive.',
   CLIENT_NOT_THERE: 'The rider says the customer was not there.',
-  STORE_NOT_THERE: 'The rider says the store was not there.',
+  STORE_NOT_THERE: 'The rider says nobody is at the store.',
   PAID_CANCELLED: 'Cancelled after the customer paid by GCash. Check that the store gave the money back.',
   RIDER_NOT_THERE: 'The store says the rider did not come.',
   PAYMENT_DISPUTE: 'The customer says they paid, but the store did not receive it.',

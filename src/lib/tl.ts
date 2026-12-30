@@ -1866,7 +1866,6 @@ export const tl: Record<string, string> = {
   "The store declined the order": "Tinanggihan ng store ang order",
   "The store declined your order": "Tinanggihan ng store ang order mo",
   "The store did not receive your payment. Send proof once more.": "Hindi natanggap ng store ang bayad mo. Ipadala ulit ang patunay nang isang beses.",
-  "The store is not here": "Wala rito ang store",
   "The store keeps the item money": "Sa store ang bayad sa items",
   "The store replies within": "Sasagot ang store sa loob ng",
   "The store says the rider did not come. Admin will check it.": "Sabi ng store, hindi dumating ang rider. Susuriin ito ng admin.",
@@ -2497,4 +2496,9 @@ export const tl: Record<string, string> = {
   "{0} Appealed — Under Review": "Nag-apela ang {0} — Sinusuri",
   "If you still meet the rider, show them your code.": "Kung makikita mo pa ang rider, ipakita ang code mo.",
   "If the client comes now, you can still give them the order.": "Kung dumating ang client ngayon, puwede mo pa ring ibigay ang order.",
+  "Nobody is at the store": "Walang tao sa store",
+  "Is nobody at the store?": "Wala bang tao sa store?",
+  "Message the store first. If nobody comes, take a photo of the closed store. Admin will check it. A false report can get you suspended.": "I-message muna ang store. Kung walang dumating, kunan ng litrato ang saradong store. Titingnan ito ng admin. Puwede kang masuspinde sa maling report.",
+  "If nobody is at the store when you get there, you can report it here.": "Kung walang tao sa store pagdating mo, puwede mo itong i-report dito.",
+  "Keep the items safe. Admin will contact you and the store.": "Ingatan ang mga item. Kokontakin ka ng admin at ang store.",
 }

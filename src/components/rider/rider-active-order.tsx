@@ -1,10 +1,10 @@
 import { dropoffText } from '@/lib/geo'
 import { t } from '@/lib/t'
-import { CodeButton, NotThereButton } from '@/components/arrival-code'
+import { CodeButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { Link } from 'react-router'
 import { useState } from 'react'
-import { DoorWait } from '@/components/rider/door-wait'
+import { DoorWait, StoreNotThere } from '@/components/rider/door-wait'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-parts'
@@ -133,7 +133,7 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
       {returning ? <p className="text-sm">{t('If the client comes now, you can still give them the order.')}</p> : null}
       {status === 'PICKED_UP' ? <CodeButton side="enter" kind="DELIVERY" id={job.id} onAccepted={() => celebrate(t('Delivery complete!'), { description: t('You earned {0} for this delivery.', formatPeso(order.deliveryFee)) })} label={cod ? t('Collect {0}, then enter the client\'s code', formatPeso(order.totalPayable)) : undefined} /> : null}
       {dispute ? <p role="status" className="rounded-xl bg-secondary px-3 py-2 text-sm">{dispute}</p> : status === 'READY_FOR_PICKUP' ? (
-        <NotThereButton label={t('The store is not here')} who={t('store')} onReport={() => api.merchantOrders.notThere(job.id)} />
+        <StoreNotThere order={order} />
       ) : null}
       {returning ? null : doorWait}
       {riderCanDrop(order) ? (

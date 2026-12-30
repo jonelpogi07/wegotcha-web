@@ -1,6 +1,7 @@
 // Pure helpers for Delivery rider orders. No React/DOM imports so node can run the check.
 import { t } from './t.ts'
 import { parseManilaDateTime } from './date-time.ts'
+import { distanceMeters } from './geo.ts'
 import type { CodStatusDTO, MerchantOrderStatus } from '@/types'
 
 export interface OrderStep<S extends string = string> {
@@ -125,6 +126,10 @@ export function doorStage(order: { status: string; waitStartedAt?: string | null
   if (!order.waitStartedAt) return null
   return secondsLeft(order.waitEndsAt, now) > 0 ? 'waiting' : 'canReturn'
 }
+
+/** Same 150 m as the server: only a rider at the store can say nobody is there. */
+export const atStore = (order: { merchantLat: number; merchantLng: number }, at: { lat: number; lng: number } | null | undefined) =>
+  Boolean(at) && distanceMeters(at!, { lat: order.merchantLat, lng: order.merchantLng }) <= 150
 
 /** The store can stop an order it accepted, until the rider has the items. */
 export const storeCanCancel = (status: string) => ['SEARCHING_RIDER', 'PENDING_PAYMENT', 'PREPARING', 'READY_FOR_PICKUP'].includes(status)

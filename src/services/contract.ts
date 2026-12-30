@@ -392,7 +392,7 @@ export interface WegotchaApi {
     ready(id: number): Promise<MerchantOrderDTO>
     /** Rider. */
     /** The rider or the store reports that the other side is not there; admin is told. */
-    notThere(id: number): Promise<MerchantOrderDTO>
+    notThere(id: number, photoUrl?: string): Promise<MerchantOrderDTO>
     /** Rider. */
     /** Admin only: settles a report as delivered. */
     confirmDelivered(id: number): Promise<MerchantOrderDTO>

@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAdminOrders, useFlaggedRiderOrders, useUnpaidRiderFees } from '@/hooks/use-admin-api'
 import { canMarkChecked, FLAG_TEXT, ORDER_STATUS_LABELS, problemOrders } from '@/lib/admin-orders'
 import { disputeLine } from '@/lib/arrival-code'
+import { cloudinaryUrl } from '@/lib/cloudinary'
 import { formatManilaDateTime } from '@/lib/date-time'
 import { formatPeso, isClosedOrder } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
@@ -246,6 +247,11 @@ function CheckCard({ order, reason, children }: { order: MerchantOrderDTO; reaso
           {order.clientName} · {order.rider ? `Rider ${order.rider.name}` : 'No rider'} · {formatPeso(order.totalPayable)} · {payment(order)}
         </p>
       </div>
+      {order.flagReason === 'STORE_NOT_THERE' && order.notTherePhotoUrl ? (
+        <a href={order.notTherePhotoUrl} target="_blank" rel="noreferrer" className="w-fit rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <img src={cloudinaryUrl(order.notTherePhotoUrl, 400)} alt="The rider's photo of the closed store" className="size-32 rounded-xl border border-border object-cover" />
+        </a>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         {children}
         <Link to={`/orders/${order.id}`} className={cn(buttonVariants({ variant: 'ghost' }), 'h-11')}>Open order</Link>

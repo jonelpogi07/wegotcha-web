@@ -1690,6 +1690,8 @@ interface RiderOrderBase {
   riderFeePaidAt: string | null
   /** The rider says the store did not hand the fee over. */
   riderFeeReportedAt: string | null
+  /** The rider's photo of the closed store; only an admin gets it. */
+  notTherePhotoUrl?: string | null
   notReceivedCount: number
   /** The client has paid (or it is COD), so they can report a rider who goes quiet. */
   canReportRider: boolean
