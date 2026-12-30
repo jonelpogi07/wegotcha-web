@@ -295,7 +295,7 @@ function ChatConversation() {
             ) : (
               <>
                 <button type="button" disabled={!hasProfile} onClick={openProfile} aria-label={t('View the profile of {0}', thread.otherUser.fullName)} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-                <UserAvatar user={thread.otherUser} className="size-9" />
+                <UserAvatar user={thread.otherUser} className="size-9" ago={false} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold">{thread.otherUser.fullName?.trim() || t('System Notification')}</p>
                   <p className="truncate text-[11px] text-muted-foreground">

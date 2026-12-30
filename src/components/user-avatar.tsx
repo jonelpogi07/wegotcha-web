@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { activeLabel, activeShort } from '@/lib/format'
 import { t } from '@/lib/t'
 import { cn, initials } from '@/lib/utils'
 
@@ -14,10 +15,14 @@ const PALETTE = [
 export function UserAvatar({
   user,
   className,
+  ago = true,
 }: {
   user: { id: number; fullName: string; avatarUrl: string | null; activeMinutesAgo?: number | null }
   className?: string
+  /** The "3h" badge. Off where the full words stand beside the photo. */
+  ago?: boolean
 }) {
+  const short = ago ? activeShort(user.activeMinutesAgo) : null
   return (
     <Avatar className={cn('size-9', className)}>
       {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
@@ -26,6 +31,8 @@ export function UserAvatar({
       </AvatarFallback>
       {user.activeMinutesAgo === 0 ? (
         <span role="img" aria-label={t('Active now')} className="absolute right-0 bottom-0 z-1 size-[28%] max-h-5 max-w-5 rounded-full border-2 border-card bg-success" />
+      ) : short ? (
+        <span role="img" aria-label={activeLabel(user.activeMinutesAgo) ?? undefined} className="absolute -right-1.5 -bottom-1 z-1 flex rounded-full bg-card p-0.5"><span className="rounded-full bg-success-soft px-1 text-[10px] leading-3.5 font-bold text-success-ink">{short}</span></span>
       ) : null}
     </Avatar>
   )

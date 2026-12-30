@@ -70,7 +70,7 @@ export function GigsterDetailSheet({
         <div className={cn('space-y-4 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]', !page && 'min-h-0 flex-1 overflow-y-auto overscroll-contain')}>
           <section className="space-y-3">
             <div className="flex items-center gap-3">
-              <UserAvatar user={gigster} className="size-24 text-2xl" />
+              <UserAvatar user={gigster} className="size-24 text-2xl" ago={false} />
               <div className="flex min-w-0 flex-1">
                 {gigster.ratingCount > 0
                   ? stat(`★ ${gigster.ratingAverage.toFixed(1)}`, gigster.ratingCount === 1 ? t('1 review') : t('{0} reviews', gigster.ratingCount))
