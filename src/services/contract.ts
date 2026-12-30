@@ -216,7 +216,7 @@ export interface WegotchaApi {
     /** POST /jobs/{id}/still-open */
     stillOpen(id: number): Promise<JobPostDTO>
     /** POST /jobs/{id}/cancel */
-    cancel(id: number): Promise<JobPostDTO>
+    cancel(id: number, reason?: string): Promise<JobPostDTO>
     /** POST /jobs/{id}/report-no-show (no body) */
     reportNoShow(id: number, report: NoShowReport): Promise<JobPostDTO>
     /** POST /jobs/search-nearby-gigsters */

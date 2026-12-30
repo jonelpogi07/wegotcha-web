@@ -947,6 +947,8 @@ export const tl: Record<string, string> = {
   "Keep booking": "Ituloy ang booking",
   "Keep browsing gigs": "Tumingin muna ng mga gig",
   "Keep for now": "Itabi muna",
+  "The {0} already arrived. They and an admin will see your reason. This cannot be undone.": "Dumating na ang {0}. Makikita nila at ng admin ang dahilan mo. Hindi na ito mababawi.",
+  "We agreed on different work...": "Iba ang napagkasunduan naming trabaho...",
   "Keep gig": "Ituloy ang gig",
   "Keep invitation": "Huwag bawiin",
   "Keep it": "Huwag kanselahin",

@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth'
 import { hasPushSubscription } from '@/lib/push'
 import { isPublicFeedKey } from '@/lib/swr-cache'
 import { mergeChat, pollFrom } from '@/lib/chat-poll'
+import { allPages } from '@/lib/paging'
 import { api } from '@/services/api'
 import { AUTH_CHANGED_EVENT } from '@/services/token'
 import type {
@@ -362,7 +363,13 @@ export function useGigster(id: number) {
 
 /** Nearby gigsters discoverable from the caller's current location (backend-backed). */
 export function useNearbyGigsters(req: SearchNearbyGigstersRequest | null) {
-  return useSWR(req ? ['/jobs/search-nearby-gigsters', req] : null, () => api.jobs.searchNearbyGigsters(req!), {
+  return useSWR(req ? ['/jobs/search-nearby-gigsters', req] : null, async () => {
+    const all = await allPages(async (page) => {
+      const { gigsters: content, count } = await api.jobs.searchNearbyGigsters({ ...req!, page })
+      return { content, count }
+    })
+    return { gigsters: all.content, count: all.count }
+  }, {
     dedupingInterval: BROWSE_FRESH_FOR,
   })
 }
@@ -371,7 +378,7 @@ export function useMyJobs() {
   const { isAuthenticated } = useAuth()
   const key = isAuthenticated ? '/jobs/mine' : null
   useVisibilityRevalidate(key)
-  return useSWR(key, () => api.jobs.mine(0, 20), {
+  return useSWR(key, () => allPages(api.jobs.mine), {
     refreshInterval: liveRefreshInterval,
     revalidateOnFocus: true,
     onErrorRetry: retryWhenVisible,
@@ -381,7 +388,7 @@ export function useMyJobs() {
 export function useJobApplications(jobId: number, enabled: boolean) {
   const key = enabled ? ['/jobs/:id/applications', jobId] : null
   useVisibilityRevalidate(key)
-  return useSWR(key, () => api.jobs.applications(jobId), {
+  return useSWR(key, () => allPages((page, size) => api.jobs.applications(jobId, page, size)), {
     refreshInterval: liveRefreshInterval,
     revalidateOnFocus: true,
     onErrorRetry: retryWhenVisible,
@@ -393,7 +400,7 @@ export function useMyApplications() {
   // Admins are not marketplace users; the API refuses them.
   const key = isAuthenticated && user?.role !== 'ADMIN' ? '/applications/mine' : null
   useVisibilityRevalidate(key)
-  return useSWR(key, () => api.applications.mine(0, 50), {
+  return useSWR(key, () => allPages(api.applications.mine), {
     refreshInterval: liveRefreshInterval,
     revalidateOnFocus: true,
     onErrorRetry: retryWhenVisible,

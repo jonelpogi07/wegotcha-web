@@ -10,6 +10,8 @@ import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
 import { CheckCircle2, ChevronDown, MapPin, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { JobStatusBadge, NegotiableBadge } from '@/components/badges'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -180,6 +182,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   const [reporting, setReporting] = useState(false)
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+  const [reason, setReason] = useState('')
   const [unlockingScreening, setUnlockingScreening] = useState(false)
   const { user } = useAuth()
   const isDirectService = isServiceBooking(job)
@@ -198,6 +201,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   const reportedApplication = applications.find((a) => job.reportId && a.id === job.reportId)
   const targetApplication = accepted ?? gigsterCancelledApp ?? reportedApplication
   const inProgress = job.status === 'IN_PROGRESS'
+  const arrived = inProgress && job.arrivedAt != null
   const completed = job.status === 'COMPLETED'
   const canReport = !!targetApplication && !job.reportedByMe
   const visibleApps = applications
@@ -224,7 +228,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   async function cancel() {
     setCancelling(true)
     try {
-      const updated = await api.jobs.cancel(job.id)
+      const updated = await api.jobs.cancel(job.id, reason.trim())
       const refunded = Boolean(updated.gigCoinRefunded)
       await done(isDirect ? t('Booking cancelled') : t('Gig cancelled'), {
         gone: true,
@@ -479,12 +483,20 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
         onOpenChange={setConfirmCancel}
         intent="destructive"
         title={isDirect ? t('Cancel this booking?') : t('Cancel this gig?')}
-        description={isDirect ? t('The {0} will be told. {1} This cannot be undone.', worker.toLowerCase(), cancelGigNote(job)) : t('This will stop new pitches and notify applicants. This action cannot be undone.')}
+        description={arrived ? t('The {0} already arrived. They and an admin will see your reason. This cannot be undone.', worker.toLowerCase()) : isDirect ? t('The {0} will be told. {1} This cannot be undone.', worker.toLowerCase(), cancelGigNote(job)) : t('This will stop new pitches and notify applicants. This action cannot be undone.')}
         confirmLabel={isDirect ? t('Yes, cancel booking') : t('Yes, cancel gig')}
         cancelLabel={isDirect ? t('Keep booking') : t('Keep gig')}
         loading={cancelling}
+        disabled={arrived && !reason.trim()}
         onConfirm={cancel}
-      />
+      >
+        {arrived ? (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor={`cancel-reason-${job.id}`}>{t('Reason')}</Label>
+            <Textarea id={`cancel-reason-${job.id}`} value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={300} disabled={cancelling} placeholder={t('We agreed on different work...')} />
+          </div>
+        ) : null}
+      </ConfirmDialog>
     </article>
   )
 }

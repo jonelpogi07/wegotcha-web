@@ -1,4 +1,5 @@
 import { t } from '@/lib/t'
+import type { ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { BusyIcon } from '@/components/done'
 import { Button } from '@/components/ui/button'
@@ -23,6 +24,8 @@ export function ConfirmDialog({
   cancelLabel = t('Keep'),
   intent = 'default',
   loading = false,
+  disabled = false,
+  children,
   onConfirm,
 }: {
   open: boolean
@@ -33,6 +36,8 @@ export function ConfirmDialog({
   cancelLabel?: string
   intent?: ConfirmIntent
   loading?: boolean
+  disabled?: boolean
+  children?: ReactNode
   onConfirm: () => void | Promise<void>
 }) {
   const Icon = intent === 'success' ? CheckCircle2 : AlertTriangle
@@ -54,6 +59,7 @@ export function ConfirmDialog({
             <DialogTitle>{title}</DialogTitle>
             {description ? <DialogDescription>{description}</DialogDescription> : null}
           </DialogHeader>
+          {children}
         </div>
         <DialogFooter className="mx-0 mt-0 mb-0 flex-col-reverse gap-2 border-t bg-muted/30 p-4 sm:flex-row">
           <Button
@@ -72,7 +78,7 @@ export function ConfirmDialog({
               'h-11 w-full font-bold sm:flex-1 min-h-[44px]',
             )}
             onClick={onConfirm}
-            disabled={loading}
+            disabled={loading || disabled}
           >
             {loading ? <BusyIcon /> : null}
             {confirmLabel}

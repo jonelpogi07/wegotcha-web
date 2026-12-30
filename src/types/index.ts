@@ -1146,6 +1146,8 @@ export interface SearchNearbyGigstersRequest {
   city?: string
   /** Search all locations instead of defaulting omitted location fields to the caller's profile. */
   anyLocation?: boolean
+  /** 50 people a page, from 0. */
+  page?: number
 }
 
 export interface SearchNearbyGigstersResponse {

@@ -12,3 +12,8 @@ export function stayAwaitingMe(stay: NegotiableStay, side: 'guest' | 'owner'): b
   if (stay.status !== 'PENDING') return false
   return side === 'owner' ? stay.counterParty !== 'OWNER' : stay.counterParty === 'OWNER'
 }
+
+/** The host can mark a no-show from six hours after the check-in time (2 PM when the place set none). Same rule as the server. */
+export function noShowOpen(stay: { checkIn: string; property?: { checkInTime?: string | null } }, now = Date.now()): boolean {
+  return now >= Date.parse(`${stay.checkIn}T${(stay.property?.checkInTime ?? '14:00').slice(0, 5)}:00+08:00`) + 6 * 3_600_000
+}

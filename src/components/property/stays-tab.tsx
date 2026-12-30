@@ -22,7 +22,7 @@ import { stayCover } from '@/lib/card-color'
 import { manilaDateKey } from '@/lib/date-time'
 import { formatPeso, formatStayDates, STAY_STATUS_LABELS, timeAgo } from '@/lib/format'
 import { cancelNote, downpaymentNote, REFUND_RULE } from '@/lib/stay-downpayment'
-import { STAY_MAX_ROUNDS, stayAwaitingMe } from '@/lib/stay-negotiation'
+import { noShowOpen, STAY_MAX_ROUNDS, stayAwaitingMe } from '@/lib/stay-negotiation'
 import { ASK_OWNER, ownersMoney } from '@/lib/staff'
 import { cn } from '@/lib/utils'
 import type { StayBookingDTO, StayStatus, WorkplaceDTO } from '@/types'
@@ -109,11 +109,8 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
     onClick: () => ownerView ? onOwnerCancel(stay) : onAsk(stay, 'withdraw'),
     destructive: true,
   })
-  if (stay.status === 'CONFIRMED' && today >= stay.checkIn) {
-    quiet.push(ownerView
-      ? { label: t('No-show'), onClick: () => onAsk(stay, 'noshow'), destructive: true }
-      : { label: t('The host is not here'), onClick: () => onAsk(stay, 'hostnoshow'), destructive: true })
-  }
+  if (stay.status === 'CONFIRMED' && ownerView && noShowOpen(stay)) quiet.push({ label: t('No-show'), onClick: () => onAsk(stay, 'noshow'), destructive: true })
+  if (stay.status === 'CONFIRMED' && !ownerView && today >= stay.checkIn) quiet.push({ label: t('The host is not here'), onClick: () => onAsk(stay, 'hostnoshow'), destructive: true })
   if (stay.status === 'COMPLETED' && !staff) quiet.push({ label: t('Rate'), onClick: () => onRate(stay) })
 
   const others = quiet.filter((action) => !action.destructive)
