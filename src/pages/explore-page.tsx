@@ -902,7 +902,15 @@ export function ExplorePage() {
 
   // Same as the app: the header slides and fades over the feed and never changes the layout. An attribute, not
   // state, because redrawing every card at the start of the slide made it stutter.
-  const syncHeader = () => headerRef.current?.toggleAttribute('data-hidden', collapseRef.current.collapsed && !headerFocusedRef.current)
+  const syncHeader = () => {
+    const header = headerRef.current
+    if (!header) return
+    const { collapsed, lastY } = collapseRef.current
+    header.toggleAttribute('data-hidden', collapsed && !headerFocusedRef.current)
+    // Keeps a short feed tall until it is back at the top; dropping it earlier snaps the feed down.
+    if (collapsed) header.toggleAttribute('data-room', true)
+    else if (lastY <= 0) header.removeAttribute('data-room')
+  }
   const setHeaderFocused = (focused: boolean) => {
     headerFocusedRef.current = focused
     syncHeader()
@@ -1018,8 +1026,9 @@ export function ExplorePage() {
       scroller.scrollTop = tabScrollTopsRef.current[tab] ?? 0
     } else {
       const { collapsed } = collapseRef.current
-      if (collapsed) revealLockedRef.current = true
       const header = headerRef.current
+      if (collapsed) revealLockedRef.current = true
+      else header?.removeAttribute('data-room')
       // The empty space a hidden header leaves above the feed: the slid-away rows plus this tab's categories and pills.
       const gap = hideDistanceRef.current + (header?.offsetHeight ?? 0) - (modeSwitcherRef.current?.parentElement?.offsetHeight ?? 0)
       scroller.scrollTop = pageOffset(tabScrollTopsRef.current[tab] ?? 0, collapsed, gap)
@@ -1330,7 +1339,7 @@ export function ExplorePage() {
         key={tab}
         className={cn(
           // Room to scroll past the space a hidden header leaves, also on a short feed.
-          'flex flex-col peer-data-hidden/header:min-h-dvh',
+          'flex flex-col peer-data-room/header:min-h-dvh',
           tabEnterFrom && 'animate-in fade-in duration-200 ease-out motion-reduce:animate-none',
           tabEnterFrom === 'right' && 'slide-in-from-right-6',
           tabEnterFrom === 'left' && 'slide-in-from-left-6',
