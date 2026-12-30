@@ -329,7 +329,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
             </p>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            {t('Deliver to {0} · {1} km', dropoffText(order), order.distanceKm.toFixed(1))}
+            {t('Deliver to {0} · {1} km from the store', dropoffText(order), order.distanceKm.toFixed(1))}
           </p>
           {isRiderView ? (
             <div className="mt-2 space-y-2 text-sm">

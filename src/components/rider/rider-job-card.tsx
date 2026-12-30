@@ -40,7 +40,7 @@ export function RiderJobCard({ job, onAccept }: { job: RiderJobDTO; onAccept: (j
         price={formatPeso(job.deliveryFee)}
         negotiable={false}
         when={t('Runner fee')}
-        place={t('Deliver to {0} · {1} km', [job.dropoffBarangay, job.dropoffCity].filter(Boolean).join(', ') || job.dropoffLabel || t('Drop-off'), job.tripKm.toFixed(1))}
+        place={t('Deliver to {0} · {1} km from the store', [job.dropoffBarangay, job.dropoffCity].filter(Boolean).join(', ') || job.dropoffLabel || t('Drop-off'), job.tripKm.toFixed(1))}
       />
       <div className="flex flex-col gap-2 border-t border-border p-4">
       <div className="rounded-xl bg-secondary/60 px-3 py-2 text-xs">

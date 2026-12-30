@@ -634,7 +634,7 @@ export const tl: Record<string, string> = {
   "Order": "Order",
   "Open the order": "Buksan ang order",
   "Deliver to {0}": "Ihatid sa {0}",
-  "Deliver to {0} · {1} km": "Ihatid sa {0} · {1} km",
+  "Deliver to {0} · {1} km from the store": "Ihatid sa {0} · {1} km mula sa store",
   "Delivered": "Naihatid na",
   "Deliveries": "Delivery",
   "Delivering to your home pin. Change it if this order goes somewhere else.": "Ihahatid sa home pin mo. Palitan kung sa ibang lugar ito.",
