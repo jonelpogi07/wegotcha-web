@@ -7,10 +7,9 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-parts'
-import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
-import { useMerchantOrder, useOrderRoute } from '@/hooks/use-api'
+import { useMerchantOrder } from '@/hooks/use-api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { deliveryLabels, deliverySteps, formatPeso, isMoving, pickupReady, stepIndex, storeReceives } from '@/lib/rider-order'
+import { deliveryLabels, deliverySteps, formatPeso, pickupReady, stepIndex, storeReceives } from '@/lib/rider-order'
 import { orderCover, orderTitle } from '@/lib/card-color'
 import { riderNavigation } from '@/lib/navigate-links'
 import { api } from '@/services/api'
@@ -20,7 +19,6 @@ import { BrandLoader } from '@/components/brand-loader'
 /** The order a rider is holding, with the step actions for its status. */
 export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChanged: () => Promise<unknown> }) {
   const { data: order, mutate: mutateOrder } = useMerchantOrder(job.id)
-  const { data: route } = useOrderRoute(job.id, order != null && isMoving(order))
   const [busy, setBusy] = useState(false)
   const [confirmDrop, setConfirmDrop] = useState(false)
 
@@ -82,14 +80,6 @@ export function RiderActiveOrder({ job, onChanged }: { job: RiderJobDTO; onChang
         trip={{ ...nav, note: toClient ? t('Navigate to the client') : t('Google Maps: you → store → client · Waze: you → store') }}
       />
       <div className="flex flex-col gap-3 border-t border-border p-4">
-      <RiderLiveMap
-        pickup={{ lat: order.merchantLat, lng: order.merchantLng, label: order.merchantName }}
-        dropoff={{ lat: order.dropoffLat, lng: order.dropoffLng, label: order.dropoffLabel }}
-        rider={order.riderLocation}
-        route={route}
-        height={160}
-      />
-
       {status === 'PENDING_PAYMENT' ? (
         <div className="flex flex-col gap-2 rounded-xl bg-secondary p-3">
           <p className="text-sm font-semibold">
