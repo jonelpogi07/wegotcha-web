@@ -24,7 +24,7 @@ import { Button } from '@/components/ui/button'
 import { GigGallery } from '@/components/gig-media'
 import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
 import { toast } from 'sonner'
-import { ApplicationStatusBadge, JobStatusBadge, NegotiableBadge, PaymentPill, UrgencyBadge, VerifiedBadge } from '@/components/badges'
+import { ApplicationStatusBadge, NotChosenBadge, JobStatusBadge, NegotiableBadge, PaymentPill, UrgencyBadge, VerifiedBadge } from '@/components/badges'
 import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { APPLY_TO_GIG_TUTORIAL_STEPS, FeatureTutorialModal, hasSeenTutorial } from '@/components/feature-tutorial-modal'
 import { OwnerPrompt } from '@/components/owner-prompt'
@@ -43,7 +43,7 @@ import { gigPlace } from '@/lib/geo'
 import { WorkDirections } from '@/components/location/work-directions'
 import { RouteMap } from '@/components/location/route-map'
 import { SaveButton, ShareButton } from '@/components/listing-actions'
-import { awaitingArrival, bookingLine, isDirectBooking, needsHiringFee, shownStatus } from '@/lib/service-booking'
+import { awaitingArrival, bookingLine, isDirectBooking, needsHiringFee, notChosen, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
 import { MarkDoneButton, NotFinishedButton } from '@/components/work-done'
 import { OfferNegotiationPanel, isNegotiating } from '@/components/offer-negotiation'
@@ -346,7 +346,7 @@ export function JobDetailsPage() {
           <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4" aria-label={isBooking ? t('Booking') : t('Your pitch')}>
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold">{isBooking ? t('Booking') : t('Your pitch')}</h2>
-              <ApplicationStatusBadge status={shownStatus(myApplication.status, job.status)} />
+              {notChosen(myApplication, job) ? <NotChosenBadge /> : <ApplicationStatusBadge status={shownStatus(myApplication.status, job.status)} />}
             </div>
             {isBooking
               ? <p className="text-sm">{t('{0} booked {1}.', job.poster.fullName, isDirectService ? t('your service') : t('you'))}</p>

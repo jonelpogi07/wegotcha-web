@@ -120,3 +120,17 @@ test('the rider sees one main button for the step they are on', () => {
   assert.equal(rider.riderMain({ ...picked, returnStartedAt: '2027-01-10T10:16:00' }, now), 'go')
   assert.equal(rider.riderMain({ status: 'DELIVERED' }, now), null)
 })
+
+test('hoursWorkedAreANumberFromHalfAnHour', () => {
+  assert.equal(gig.parseHours('3'), 3)
+  assert.equal(gig.parseHours(' 2,5 '), 2.5)
+  for (const bad of ['', 'abc', '0', '0.4', '501', '-2', '3 h']) assert.equal(gig.parseHours(bad), null, bad)
+})
+
+test('someoneElseWasHired', () => {
+  const app = { id: 1, status: 'PENDING' } as never
+  assert.equal(gig.notChosen(app, as({ status: 'IN_PROGRESS', acceptedApplicationId: 2 })), true)
+  assert.equal(gig.notChosen(app, as({ status: 'IN_PROGRESS', acceptedApplicationId: 1 })), false)
+  assert.equal(gig.notChosen(app, as({ status: 'OPEN', acceptedApplicationId: null })), false)
+  assert.equal(gig.notChosen({ id: 1, status: 'CANCELLED' } as never, as({ status: 'COMPLETED', acceptedApplicationId: 2 })), false)
+})

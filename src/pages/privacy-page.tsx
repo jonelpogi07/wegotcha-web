@@ -32,6 +32,7 @@ export function PrivacyPage() {
             'Profile details: name, email, photo and bio, and your Viber, WhatsApp, Messenger and Telegram if you add them. We ask for your phone number at your first order, booking or gig post, and your barangay and city when you verify your ID or save them in your profile.',
             'If you use Continue with Google: your name, your email and an ID number for your Google account. We never get your Google password, contacts or files.',
             'Your home pin and the location of gigs, orders and bookings you post or accept.',
+            'Where you are at that moment, when you report that a host is not at the property. We use it to check that you are there.',
             'Voice input: when you use voice-to-gig, your speech is turned into text to fill the gig form.',
             'Your vehicle details when you apply as a rider, and one GCash account (name, number and QR code) if people pay you.',
             'Messages you send in gig chats and the reports and appeals you file.',

@@ -21,7 +21,8 @@ import { useRefreshAll } from '@/hooks/use-api'
 import { api } from '@/services/api'
 import type { JobPostDTO, UserSummaryDTO, ReviewDTO } from '@/types'
 import { celebrate, done, justFinished } from '@/lib/done'
-import { isDirectBooking } from '@/lib/service-booking'
+import { isDirectBooking, parseHours } from '@/lib/service-booking'
+import { HoursBox } from '@/components/work-done'
 import { waitingStore } from '@/lib/waiting-store'
 import { BusyIcon } from '@/components/done'
 
@@ -46,6 +47,9 @@ export function RatingModal({
   const [uploading, setUploading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [typedHours, setTypedHours] = useState<string | null>(null)
+  const hours = typedHours ?? (job.hoursWorked ? String(job.hoursWorked) : '')
+  const needsHours = job.status !== 'COMPLETED' && job.compensationType === 'HOURLY'
   const refreshAll = useRefreshAll()
 
   // If already rated, pre-fill the rating
@@ -59,21 +63,21 @@ export function RatingModal({
     if (rating === 0) return
     setSubmitting(true)
     try {
-      // Complete the job if not already completed
-      let completed = job.status === 'COMPLETED'
-      try {
-        if (!completed) await api.jobs.complete(job.id)
-        justFinished(waitingStore, `job:${job.id}`, 'over') // they tapped it, so no second pop-up
-        completed = true
-      } catch {
-        // Ignore - the rate endpoint will validate completion status
+      if (job.status !== 'COMPLETED') {
+        try {
+          await api.jobs.complete(job.id, needsHours ? parseHours(hours) ?? undefined : undefined)
+          justFinished(waitingStore, `job:${job.id}`, 'over') // they tapped it, so no second pop-up
+        } catch (e) {
+          toast.error(t('Could not mark it completed'), { description: e instanceof Error ? e.message : t('Please try again in a moment.') })
+          return
+        }
       }
 
       // The backend works out who gets rated from the job itself.
       try {
         await api.jobs.review(job.id, { rating, comment, photos })
       } catch (e) {
-        toast.error(completed ? t('Gig completed, but your rating didn\'t save') : t('Could not submit rating'), {
+        toast.error(job.status !== 'COMPLETED' ? t('Gig completed, but your rating didn\'t save') : t('Could not submit rating'), {
           description: e instanceof Error ? e.message : t('Please try again in a moment.'),
         })
         await refreshAll()
@@ -115,6 +119,7 @@ export function RatingModal({
           )}
         </div>
 
+        {needsHours ? <HoursBox value={hours} onChange={setTypedHours} disabled={submitting} /> : null}
         <div className="flex flex-col gap-2">
           <Label htmlFor="rating-comment">{t('Review (optional)')}</Label>
           <Textarea
@@ -143,7 +148,7 @@ export function RatingModal({
         <DialogFooter>
           <Button
             className="h-11 min-h-[44px] w-full"
-            disabled={rating === 0 || submitting || uploading}
+            disabled={rating === 0 || submitting || uploading || (needsHours && parseHours(hours) == null)}
             onClick={submit}
           >
             {submitting ? <BusyIcon /> : null}

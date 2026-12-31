@@ -11,6 +11,7 @@ import { useGoBack } from '@/hooks/use-go-back'
 import { canChat, isStayThread } from '@/lib/application-access'
 import { useAuth } from '@/lib/auth'
 import { UserAvatar } from '@/components/user-avatar'
+import { canDeliver } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import { loginHref } from '@/components/require-auth'
 import { PostJobModalProvider, usePostJobModal } from '@/context/PostJobModalContext'
@@ -98,7 +99,7 @@ function RiderLocationReporter() {
   const { pathname } = useLocation()
   const [searchParams] = useSearchParams()
   const { data: rider } = useMyPartnerRider()
-  const approved = rider?.status === 'APPROVED'
+  const approved = canDeliver(rider)
   const { data: active } = useActiveRiderJobs(approved)
   // The Orders tab runs its own tracker for the feed; skip here to avoid double posts.
   useRiderLocation(approved && !(pathname === '/explore' && searchParams.get('tab') === 'orders') && (Boolean(rider?.isAvailable) || (active?.length ?? 0) > 0))

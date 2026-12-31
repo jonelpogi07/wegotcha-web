@@ -98,7 +98,9 @@ import type {
   InviteDTO,
   StaffMemberDTO,
   StaffActionDTO,
+  WalletTransactionDTO,
 } from '@/types'
+import type { CategoryId } from '@/lib/push-categories'
 import type { WegotchaApi } from './contract'
 import { ApiError, tokenStorage } from './token'
 
@@ -259,7 +261,7 @@ const springBootApi: WegotchaApi = {
       data(http.post<JobPostDTO>('/jobs/from-gigster', req)),
     update: (id, req) => data(http.put<JobPostDTO>(`/jobs/${id}`, req)),
     mine: (page = 0, size = 20) => data(http.get<Page<JobPostDTO>>('/jobs/mine', { params: { page, size } })),
-    complete: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/complete`)),
+    complete: (id, hours) => data(http.post<JobPostDTO>(`/jobs/${id}/complete`, { hours: hours ?? null })),
     screen: (id) => data(http.post<ScreeningUnlockResponse>(`/jobs/${id}/screen`)),
     stillOpen: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/still-open`)),
     notFinished: (id) => data(http.post<JobPostDTO>(`/jobs/${id}/not-finished`)),
@@ -351,13 +353,16 @@ const springBootApi: WegotchaApi = {
     acceptCounter: (id: number, counterRound?: number) =>
       data(http.post<StayBookingDTO>(`/stays/${id}/accept-counter`, { counterRound })),
     disputeNoShow: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/dispute-no-show`)),
-    hostNoShow: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/host-no-show`)),
+    hostNoShow: (id: number, at: { lat: number; lng: number }) => data(http.post<StayBookingDTO>(`/stays/${id}/host-no-show`, at)),
     complete: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/complete`)),
     noShow: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/no-show`)),
     payDownpayment: (id: number, req: SubmitPaymentRequest) => data(http.post<StayBookingDTO>(`/stays/${id}/downpayment`, req)),
     downpaymentReceived: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/downpayment/received`)),
     downpaymentNotReceived: (id: number) => data(http.post<StayBookingDTO>(`/stays/${id}/downpayment/not-received`)),
     review: (id: number, req: CreateReviewRequest) => data(http.post<ReviewDTO>(`/stays/${id}/reviews`, req)),
+  },
+  wallet: {
+    transactions: (page, size) => data(http.get<Page<WalletTransactionDTO>>('/wallet/transactions', { params: { page, size } })),
   },
   topups: {
     create: (req: CreateGigcoinTopupRequest) =>
@@ -483,7 +488,7 @@ const springBootApi: WegotchaApi = {
       data(http.post<ApplicationDTO>(`/applications/${id}/counter-offer`, { offerId, amount, note })),
     withdrawOffer: (id, offerId) => data(http.post<ApplicationDTO>(`/applications/${id}/withdraw-offer`, { offerId })),
     decline: (id) => data(http.post<ApplicationDTO>(`/applications/${id}/decline`)),
-    cancel: (id) => data(http.post<ApplicationDTO>(`/applications/${id}/cancel`)),
+    cancel: (id, reason) => data(http.post<ApplicationDTO>(`/applications/${id}/cancel`, { reason: reason ?? null })),
     reportNoShow: (id, report) => data(http.post<ApplicationDTO>(`/applications/${id}/report-no-show`, report)),
     respondToInvitation: (id, accept) => data(http.post<ApplicationDTO>(`/applications/${id}/respond-invitation`, { response: accept ? 'accept' : 'decline' })),
   },
@@ -512,6 +517,8 @@ const springBootApi: WegotchaApi = {
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         }),
       ),
+    getMutes: () => data(http.get<{ muted: CategoryId[] }>('/push/mutes')),
+    setMute: (id, muted) => data(http.put<void>(`/push/mutes/${id}`, { muted })),
   },
   admin: {
     overview: () => data(http.get<AdminOverviewDTO>('/admin/overview')),

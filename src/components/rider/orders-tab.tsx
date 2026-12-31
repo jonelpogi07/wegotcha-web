@@ -15,7 +15,7 @@ import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
 import { presetToDayRange } from '@/lib/date-range-presets'
 import { totalsOf } from '@/lib/earnings'
-import { formatPeso, sortOpenOrders, type OrderSort } from '@/lib/rider-order'
+import { canDeliver, formatPeso, sortOpenOrders, type OrderSort } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import type { RiderJobDTO, RiderPaymentMethod } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
@@ -66,8 +66,9 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
   const { isAuthenticated, user } = useAuth()
   const { data: rider, isLoading, error, mutate } = useMyPartnerRider()
   const approved = rider?.status === 'APPROVED'
-  const { data: active, error: activeError, mutate: mutateActive } = useActiveRiderJobs(approved)
-  const { lat, lng, error: locationError } = useRiderLocation(approved && (Boolean(rider?.isAvailable) || (active ?? []).some((job) => !job.riderDeliveredAt)))
+  const rides = canDeliver(rider)
+  const { data: active, error: activeError, mutate: mutateActive } = useActiveRiderJobs(rides)
+  const { lat, lng, error: locationError } = useRiderLocation(rides && (Boolean(rider?.isAvailable) || (active ?? []).some((job) => !job.riderDeliveredAt)))
   const { data: jobs, mutate: mutateJobs } = useAvailableRiderJobs(approved && Boolean(rider?.isAvailable), lat, lng)
   // Orders that arrived while this tab was open: badge on the pill and a toast, so a new job never slips by.
   const seenJobIds = useRef<Set<number> | null>(null)
@@ -146,10 +147,10 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
     return <div className="flex justify-center py-12"><BrandLoader /></div>
   }
 
-  if (!rider || rider.status !== 'APPROVED') {
+  if (!rider || !rides || (!approved && (active !== undefined || activeError) && !active?.length)) {
     return (
       <section className="flex flex-col items-center gap-3 px-4 py-10 text-center">
-        <p className="text-sm font-semibold">{t('Only approved Partner Riders can take orders.')}</p>
+        <p className="text-sm font-semibold">{rider && rides ? t('Your Partner Rider account is suspended. Open Rider Dashboard for details.') : t('Only approved Partner Riders can take orders.')}</p>
         <Link to="/rider-dashboard" className={cn(buttonVariants(), 'h-11 w-full max-w-xs font-bold')}>
           {t('Open Rider Dashboard')}
         </Link>
@@ -170,12 +171,12 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
     sort,
   )
   const filtering = Boolean(query) || payment !== null
-  const pill = picked ?? (activeJobs.length > 0 ? 'mine' : 'available')
+  const pill = !approved ? 'mine' : picked ?? (activeJobs.length > 0 ? 'mine' : 'available')
   const orderCount = pill === 'mine' ? shownJobs.length : availableJobs.length
 
   return (
     <section aria-labelledby="orders-heading" className="flex flex-col gap-3 px-4 pt-4 pb-10">
-      <div role="tablist" aria-label={t('Show')} className="grid grid-cols-2 gap-0.5 rounded-full border border-border bg-secondary p-0.5">
+      {approved ? <div role="tablist" aria-label={t('Show')} className="grid grid-cols-2 gap-0.5 rounded-full border border-border bg-secondary p-0.5">
         {PILLS.map((p) => (
           <button
             key={p.id}
@@ -197,7 +198,11 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
             ) : null}
           </button>
         ))}
-      </div>
+      </div> : (
+        <p role="status" className="rounded-xl border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
+          {t('Your rider account is suspended. You can still finish the orders you already have.')}
+        </p>
+      )}
 
       {pill === 'available' ? (
         <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-3">

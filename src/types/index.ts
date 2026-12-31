@@ -212,6 +212,10 @@ export interface JobPostDTO {
   arrivedAt?: string | null
   /** When the client last said the work is not finished, which stops the automatic closing. */
   notFinishedAt?: string | null
+  /** When the worker said the work is done. The client then has 24 hours to object. */
+  workerDoneAt?: string | null
+  /** Hourly gigs: the hours the pay and the fee are counted with. */
+  hoursWorked?: number | null
   /** Poster only: the question to answer on the gig page. */
   ownerPrompt?: 'STILL_NEEDED' | 'NO_APPLICANTS' | null
   refundedAt?: string | null
@@ -1585,6 +1589,15 @@ export interface GigcoinTopupRequestDTO {
 }
 
 /** Admin projection of a top-up request with the requesting user's details. */
+export interface WalletTransactionDTO {
+  id: number
+  type: string
+  amount: number
+  balanceAfter: number | null
+  description: string | null
+  createdAt: string | null
+}
+
 export interface AdminTopupRequestDTO extends GigcoinTopupRequestDTO {
   userName: string | null
   userEmail: string | null
@@ -1678,6 +1691,8 @@ interface RiderOrderBase {
   /** The rider is at the client's pin and nobody came: the wait and its end. */
   waitStartedAt?: string | null
   waitEndsAt?: string | null
+  /** The rider's phone went quiet during the wait, so the client can report the order again. */
+  waitSilent?: boolean
   /** The wait is over: the rider brings the order back, then the store says it has the items. */
   returnStartedAt?: string | null
   returnedAt?: string | null

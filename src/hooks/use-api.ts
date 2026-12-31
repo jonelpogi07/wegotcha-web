@@ -9,6 +9,7 @@ import { hasPushSubscription } from '@/lib/push'
 import { isPublicFeedKey } from '@/lib/swr-cache'
 import { mergeChat, pollFrom } from '@/lib/chat-poll'
 import { allPages } from '@/lib/paging'
+import { dedupeById } from '@/lib/wallet-history'
 import { api } from '@/services/api'
 import { AUTH_CHANGED_EVENT } from '@/services/token'
 import type {
@@ -16,6 +17,7 @@ import type {
   Page,
   ChatMessageDTO,
   NotificationDTO,
+  WalletTransactionDTO,
   JobSearchParams,
   PropertySearchParams,
   StayStatus,
@@ -620,4 +622,23 @@ export function useCrossTabRevalidation(revalidate: () => void) {
       window.removeEventListener('focus', revalidate)
     }
   }, [revalidate])
+}
+
+const WALLET_PAGE_SIZE = 20
+
+/** Every GigCoin added or deducted, newest first, one page per "Load more". */
+export function useWalletHistory() {
+  const { isAuthenticated, user } = useAuth()
+  const enabled = isAuthenticated && !!user && user.role !== 'ADMIN'
+  const swr = useSWRInfinite<Page<WalletTransactionDTO>>(
+    (page, prev) => (!enabled || (prev && prev.content.length < WALLET_PAGE_SIZE) ? null : ['/wallet/transactions', user.id, page]),
+    ([, , page]) => api.wallet.transactions(page as number, WALLET_PAGE_SIZE),
+    { revalidateAll: true, revalidateOnFocus: true },
+  )
+  return {
+    ...swr,
+    entries: dedupeById(swr.data?.flatMap((p) => p.content) ?? []),
+    hasMore: swr.data?.at(-1)?.content.length === WALLET_PAGE_SIZE,
+    loadMore: () => void swr.setSize((n) => n + 1),
+  }
 }

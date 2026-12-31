@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/layout/app-shell'
 import { RiderApplyForm } from '@/components/rider/rider-apply-form'
 import { useMyPartnerRider } from '@/hooks/use-api'
 import { useDocumentTitle } from '@/hooks/use-document-title'
+import { canDeliver } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import type { PartnerRiderStatus } from '@/types'
 
@@ -15,7 +16,7 @@ const STATUS_COPY: Record<PartnerRiderStatus, string> = {
   PENDING_ADMIN: t('Waiting for admin approval. Almost there.'),
   APPROVED: t('Approved Partner Rider.'),
   REJECTED: t('Your application was rejected.'),
-  SUSPENDED: t('Your rider account is suspended.'),
+  SUSPENDED: t('Your rider account is suspended. You can still finish the orders you already have.'),
 }
 
 /** Profile → Partner Rider: apply, see approval status. Approved riders work from Explore → Deliveries. */
@@ -45,7 +46,7 @@ export function RiderDashboardPage() {
               <p className="text-sm font-bold">{STATUS_COPY[rider.status]}</p>
               {rider.adminNote ? <p className="text-sm text-muted-foreground">{rider.adminNote}</p> : null}
             </div>
-            {rider.status === 'APPROVED' ? (
+            {canDeliver(rider) ? (
               <Link to="/explore?tab=orders" className={cn(buttonVariants(), 'h-11 w-full font-bold')}>
                 <Truck aria-hidden="true" />
                 {t('Go to Deliveries')}

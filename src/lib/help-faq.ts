@@ -12,7 +12,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'gigcoins',
     question: 'What are GigCoins for?',
     answer:
-      'GigCoins are prepaid credits with one use: paying the wegotcha system fee for real-world jobs, services, store orders and stays completed through the app. Clients are not charged: posting a gig, screening applicants, and booking a gigster or a service are free. When the work is completed, the gigster pays 10% of the gig price, and a store, property or service provider pays a service fee. You top up with GCash on the website, and an admin checks the payment. GigCoins never expire. A wrong, double or missing top-up is refunded. Other GigCoins cannot be refunded or cashed out.',
+      'GigCoins are prepaid credits with one use: paying the wegotcha system fee for real-world jobs, services, store orders and stays completed through the app. Clients never pay GigCoins. When the work is completed, the gigster pays 10% of the gig price, and a store, property or service provider pays a service fee. You top up with GCash on the website, and an admin checks the payment. GigCoins never expire. A wrong, double or missing top-up is refunded. Other GigCoins cannot be refunded or cashed out.',
     link: { to: '/top-up', label: 'Open my GigCoins' },
   },
   {
@@ -114,13 +114,13 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'no-show',
     question: 'What if the other person does not show up?',
     answer:
-      'Report it on the gig or stay before the code is used. You can do it once the start time or check-in time has passed. The other person can answer, and an admin decides. A confirmed no-show is a strike: the first is a warning, the second pauses the account for 7 days, and the third can end in a ban. A strike ends after 6 months. If a host marked you as a no-show but you came, open the stay and tap I was there. For a delivery, the rider waits 15 minutes at your address, then brings the items back to the store. If you paid by GCash, you do not get the money back. If you chose Cash on delivery, you cannot use it for 6 months.',
+      'Report it on the gig or stay before the code is used. You can do it once the start time or check-in time has passed. To report a host, you must be at the property, because we check your location. The other person can answer, and an admin decides. A confirmed no-show is a strike: the first is a warning, the second pauses the account for 7 days, and the third can end in a ban. A strike ends after 6 months. If a host marked you as a no-show but you came, open the stay and tap I was there. For a delivery, the rider waits 15 minutes at your address, then brings the items back to the store. If you paid by GCash, you do not get the money back. If you chose Cash on delivery, you cannot use it for 6 months.',
   },
   {
     id: 'qr-pin',
     question: 'What is the QR code or PIN for?',
     answer:
-      'It proves that you met. The client, store or guest opens the code, and the person arriving scans it or types the 4-digit PIN. Only show yours when you are together, and for a delivery only when you have your order. After that, nobody can report a no-show or a missing delivery. For a gig, either of you can then mark it completed. If nobody does, it is marked completed after 3 days, unless the client taps Not finished yet. If your phone is dead or lost, contact support and an admin can look up the PIN.',
+      'It proves that you met. The client, store or guest opens the code, and the person arriving scans it or types the 4-digit PIN. Only show yours when you are together, and for a delivery only when you have your order. After that, nobody can report a no-show or a missing delivery. For a gig, the hired person can then tap The work is done. The client has 24 hours to tap Not finished yet, or it is marked completed. If nobody taps anything, that happens after 3 days. If your phone is dead or lost, contact support and an admin can look up the PIN.',
   },
   {
     id: 'disputes',
@@ -171,7 +171,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'gig-closed',
     question: 'Why did my gig close?',
     answer:
-      'A gig for today asks you at the end of the day if you still need help. A flexible gig asks after 14 days. Open the gig and tap Yes, keep it open. If you do not answer in 24 hours, it closes so gigsters only see real work. A gig with a date closes when that time passes. You can always tap Post again.',
+      'A gig for today asks you at the end of the day if you still need help. A flexible gig asks after 14 days. Open the gig and tap Yes, keep it open. If you do not answer in 24 hours, it closes so gigsters only see real work. A gig with a date closes when that time passes. A direct booking closes when it is not answered in 24 hours. You can always tap Post again.',
   },
   {
     id: 'no-applicants',
@@ -197,7 +197,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'book-service',
     question: 'How do I book a home service?',
     answer:
-      'Open Home, then Services, and pick a provider. Choose a package, then set the place, the date and how you will pay. The provider must accept your request. You pay the provider directly. Booking is free.',
+      'Open Home, then Services, and pick a provider. Choose a package, then set the place, the date and how you will pay. The provider must accept your request. You pay the provider directly. The total includes a service fee, which you see before you book.',
     link: { to: '/explore?tab=services', label: 'Browse services' },
   },
   {
@@ -284,7 +284,7 @@ export const HELP_FAQ: HelpTopic[] = [
     id: 'who-can-use',
     question: 'Who can use wegotcha, and is it free?',
     answer:
-      'You must be 18 or older. One person can have one account. Using wegotcha is free for clients. If you earn here, you verify your ID first and pay a system fee in GigCoins only when the work is completed.',
+      'You must be 18 or older. One person can have one account. An account is free, and so are posting a gig and booking a gigster. Store orders, stays and partner services add a service fee, which you see before you pay. If you earn here, you verify your ID first and pay a system fee in GigCoins only when the work is completed.',
   },
   {
     id: 'app-settings',

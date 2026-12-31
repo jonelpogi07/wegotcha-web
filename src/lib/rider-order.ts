@@ -79,9 +79,9 @@ export function sortOpenOrders<
       : b.searchStartedAt.localeCompare(a.searchStartedAt))
 }
 
-/** A rider location older than 2 minutes is stale. */
-export function locationFreshness(updatedAt: string, now: Date): 'live' | 'stale' {
-  return now.getTime() - (parseManilaDateTime(updatedAt)?.getTime() ?? 0) > 120_000 ? 'stale' : 'live'
+/** A suspended rider takes nothing new, but still finishes the orders they already hold. Same rule as the server. */
+export function canDeliver(rider: { status: string } | null | undefined): boolean {
+  return rider?.status === 'APPROVED' || rider?.status === 'SUSPENDED'
 }
 
 /** Orders that ended without delivery: cancelled, expired, or declined by the store. */

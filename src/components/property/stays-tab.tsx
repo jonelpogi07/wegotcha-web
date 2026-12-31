@@ -17,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { CounterOfferSheet } from '@/components/offer-negotiation'
 import { StarInput } from '@/components/rating'
 import { useMyStays } from '@/hooks/use-api'
+import { whereAmI } from '@/lib/where-am-i'
 import { api } from '@/services/api'
 import { stayCover } from '@/lib/card-color'
 import { manilaDateKey } from '@/lib/date-time'
@@ -69,10 +70,10 @@ function StayCard({ stay, ownerView, staff, busy, onAct, onOwnerCancel, onAsk, o
   const [codeOpen, setCodeOpen] = useState(false)
   // Manila date, matching the backend's stay-state checks.
   const today = manilaDateKey(new Date()) ?? ''
-  // The owner may withdraw a confirmed stay; the guest may also withdraw a pending request before check-in.
+  // The owner may withdraw a confirmed stay; the guest may also take back a request nobody accepted yet, even on the day itself.
   const canCancel = staff ? false : ownerView
     ? stay.status === 'CONFIRMED' || stay.status === 'AWAITING_PAYMENT'
-    : (stay.status === 'CONFIRMED' || stay.status === 'AWAITING_PAYMENT' || stay.status === 'PENDING') && today < stay.checkIn
+    : stay.status === 'PENDING' || ((stay.status === 'CONFIRMED' || stay.status === 'AWAITING_PAYMENT') && today < stay.checkIn)
   const awaitingPayment = stay.status === 'AWAITING_PAYMENT'
   const paymentSent = stay.paymentSubmittedAt != null
   const accepted = stay.downpaymentAmount > 0 ? t('Accepted. Waiting for the downpayment.') : t('Stay confirmed')
@@ -302,7 +303,7 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
     await (kind === 'iwasthere'
       ? act(stay, () => api.stays.disputeNoShow(stay.id), t('Sent to admin'), { description: t('Admin will contact you and the host.'), close })
       : kind === 'hostnoshow'
-      ? act(stay, () => api.stays.hostNoShow(stay.id), t('Booking ended and reported'), { gone: true, close })
+      ? act(stay, async () => api.stays.hostNoShow(stay.id, await whereAmI()), t('Booking ended and reported'), { gone: true, close })
       : kind === 'notreceived'
         ? act(stay, () => api.stays.downpaymentNotReceived(stay.id), t('The guest was asked to send it again'), { close })
       : kind === 'noshow'
@@ -349,7 +350,7 @@ export function StaysTab({ side, staff }: { side: 'guest' | 'owner'; staff?: Wor
         intent: 'default' as const,
       } : ask.kind === 'hostnoshow' ? {
         title: t('The host is not here?'),
-        description: t('This ends your booking at {0} and reports it to admin. Message the host first. This cannot be undone.', ask.stay.property.name),
+        description: t('This ends your booking at {0} and reports it to admin. Message the host first. We check your location, so you must be at the property. This cannot be undone.', ask.stay.property.name),
         confirmLabel: t('End and report'),
         cancelLabel: t('Go back'),
         intent: 'destructive' as const,

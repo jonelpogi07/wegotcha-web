@@ -100,7 +100,7 @@ export function BookServiceModal({
                 </p>
               </section>
               <BookingFields form={form} disabled={submitting} />
-              <p className="text-xs text-muted-foreground">{t('This direct request is visible only to you, your selected service provider, and admins. Booking is free. The provider pays the system fee when the job is completed.')}</p>
+              <p className="text-xs text-muted-foreground">{t('This direct request is visible only to you, your selected service provider, and admins.')}</p>
             </div>
             <div className="shrink-0 border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button variant="pill" size={null} className="w-full gap-1.5" type="submit" disabled={submitting || selected.length === 0}>

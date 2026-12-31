@@ -18,6 +18,7 @@ import type { GigcoinTopupRequestDTO } from '@/types'
 import { GigCoinBadge } from '@/components/GigCoinBadge'
 import { celebrate, say } from '@/lib/done'
 import { BusyIcon } from '@/components/done'
+import { WalletHistory } from '@/components/wallet/wallet-history'
 
 const QUICK_AMOUNTS = [25, 50, 100, 200] as const
 
@@ -323,6 +324,8 @@ export function TopUpSheet() {
                 )}
               </div>
             </section>
+
+            <WalletHistory />
 
             <section className="rounded-xl border border-border bg-card p-4">
               <h3 className="text-sm font-semibold">{t('How it works')}</h3>

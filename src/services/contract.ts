@@ -119,7 +119,9 @@ import type {
   InviteDTO,
   StaffMemberDTO,
   StaffActionDTO,
+  WalletTransactionDTO,
 } from '@/types'
+import type { CategoryId } from '@/lib/push-categories'
 import type { BusinessKind } from '@/lib/staff'
 
 /**
@@ -200,7 +202,8 @@ export interface WegotchaApi {
     /** GET /jobs/mine */
     mine(page?: number, size?: number): Promise<Page<JobPostDTO>>
     /** POST /jobs/{id}/complete */
-    complete(id: number): Promise<JobPostDTO>
+    /** The client closes the gig; the worker only says it is done. Hours on hourly gigs only. */
+    complete(id: number, hours?: number): Promise<JobPostDTO>
     /** POST /jobs/{id}/screen — charges once to unlock applicant screening. */
     screen(id: number): Promise<ScreeningUnlockResponse>
     /** GET /applications/job/{jobId}  (poster only) */
@@ -306,7 +309,8 @@ export interface WegotchaApi {
     /** POST /stays/{id}/dispute-no-show — the guest says they were there. */
     disputeNoShow(id: number): Promise<StayBookingDTO>
     /** POST /stays/{id}/host-no-show — the guest came and nobody was there. */
-    hostNoShow(id: number): Promise<StayBookingDTO>
+    /** Where the guest stands: the server checks that they are at the property. */
+    hostNoShow(id: number, at: { lat: number; lng: number }): Promise<StayBookingDTO>
     /** POST /stays/{id}/complete */
     complete(id: number): Promise<StayBookingDTO>
     /** POST /stays/{id}/no-show */
@@ -321,6 +325,10 @@ export interface WegotchaApi {
     review(id: number, req: CreateReviewRequest): Promise<ReviewDTO>
   }
   /** POST /api/v1/topups  (authenticated user) */
+  wallet: {
+    /** GET /wallet/transactions — the caller's GigCoin ledger, newest first. */
+    transactions(page: number, size: number): Promise<Page<WalletTransactionDTO>>
+  }
   topups: {
     /** POST /api/v1/topups — creates a PENDING GCash top-up request. */
     create(req: CreateGigcoinTopupRequest): Promise<GigcoinTopupRequestDTO>
@@ -476,7 +484,8 @@ export interface WegotchaApi {
     /** POST /applications/{id}/decline */
     decline(id: number): Promise<ApplicationDTO>
     /** POST /applications/{id}/cancel (applicant cancels their own application) */
-    cancel(id: number): Promise<ApplicationDTO>
+    /** A reason is needed once the worker arrived. */
+    cancel(id: number, reason?: string): Promise<ApplicationDTO>
     /** POST /applications/{id}/report-no-show (no body) */
     reportNoShow(id: number, report: NoShowReport): Promise<ApplicationDTO>
     /** POST /applications/{id}/respond-invitation */
@@ -513,6 +522,8 @@ export interface WegotchaApi {
     subscribe(sub: PushSubscriptionRequest): Promise<void>
     /** DELETE /push/subscribe — `token` overrides the stored one (used right after sign-out clears it). */
     unsubscribe(endpoint: string, token?: string): Promise<void>
+    getMutes(): Promise<{ muted: CategoryId[] }>
+    setMute(id: CategoryId, muted: boolean): Promise<void>
   }
   admin: {
     /** GET /admin/overview */

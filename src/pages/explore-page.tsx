@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useJobSearch, useNearbyGigsters, useRefreshFeeds, useBrowseRevalidate, useMerchants, useServiceProviders, useProperties } from '@/hooks/use-api'
 import { CATEGORY_LABELS, MERCHANT_CATEGORIES, MERCHANT_CATEGORY_LABELS, SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS, PROPERTY_TYPES, PROPERTY_TYPE_LABELS } from '@/lib/format'
+import { canDeliver } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import { NearestChip, SavedChip, ToggleChip } from '@/components/location/nearest-chip'
 import { toggleUrgent, urgentOnly } from '@/lib/urgent'
@@ -819,7 +820,7 @@ export function ExplorePage() {
   const ridersEnabled = systemSettings?.ridersEnabled
   // Orders is the approved rider's workspace; applying and approval status live on Profile → Rider Dashboard.
   const { data: myRider, isLoading: myRiderLoading } = useMyPartnerRider()
-  const showOrdersTab = myRider?.status === 'APPROVED'
+  const showOrdersTab = canDeliver(myRider)
   useEffect(() => {
     if (tab === 'orders' && !myRiderLoading && !showOrdersTab) selectExploreTab('gigs')
   }, [tab, myRiderLoading, showOrdersTab, selectExploreTab])

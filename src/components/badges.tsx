@@ -92,6 +92,11 @@ export function ApplicationStatusBadge({ status }: { status: ApplicationStatus }
   return <span className={cn(pill, APP_STATUS_STYLES[status])}>{APPLICATION_STATUS_LABELS[status]}</span>
 }
 
+/** An application on a gig that went to someone else. */
+export function NotChosenBadge() {
+  return <span className={cn(pill, APP_STATUS_STYLES.REJECTED)}>{t('Not chosen')}</span>
+}
+
 export function SkillTag({ children }: { children: string }) {
   return (
     <span className="inline-flex items-center rounded-md bg-secondary px-2 py-1 text-xs font-medium text-foreground">

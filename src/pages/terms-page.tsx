@@ -58,7 +58,7 @@ export function TermsPage() {
         <LegalList
           items={[
             'GigCoins are prepaid credits with one use: paying the wegotcha system fee for real-world jobs, services, store orders and stays completed through the app. They are not money, they have no cash value, and they cannot buy anything else.',
-            'Clients are not charged GigCoins. Posting a gig, screening applicants, and booking a gigster or a service are free. The fee is charged only when the work is completed.',
+            'Clients are not charged GigCoins. Posting a gig, screening applicants and booking a gigster are free. For a store order, a stay or a partner service, a service fee is added to the total you pay. The GigCoin fee is charged only when the work is completed.',
             'A store, service provider or property host sets its own prices. When you pay through wegotcha, the receipt shows the price plus a service fee (10% by default, rounded up to the nearest peso). You pay that total to the partner. When the order, job or stay is completed, the partner pays the same service fee to wegotcha in GigCoins. A gigster pays 10% of the agreed price in GigCoins (wegotcha can change this percent, and the app shows the fee before you apply) when a gig they were hired for is completed, whether it was a direct booking or a regular gig; the person who posts or books pays nothing extra, and screening applicants is free.',
             'If a partner or gigster has fewer GigCoins than the fee, their balance is reduced to zero and the shortfall is logged for admin review.',
             'You can top up GigCoins with GCash on the website. An admin checks the payment before the GigCoins are added.',
@@ -70,9 +70,7 @@ export function TermsPage() {
 
       <LegalSection heading="Gigs, cancellations and no-shows">
         <p>
-          A client can cancel an open gig. After the arrival code is used, either of you can
-          mark the gig completed. If nobody does, it is marked completed after 3 days, unless the client says it is not
-          finished. Do not mark a gig complete until the work is really finished. The reported party can answer with an appeal within the window that the app shows.
+          A client can cancel an open gig. After the arrival code is used, the hired person can say that the work is done. The client then has 24 hours to say it is not finished, and after that the gig is marked completed. The client can also mark it completed at any time. If nobody does anything, it is marked completed 3 days after the code was used, unless the client says it is not finished. For a gig paid by the hour, the hours worked are written down when it is completed, and the fee is counted from them. Anyone who cancels after the code was used must give a reason, which the other party and an admin can read. A booking that is not answered within 24 hours closes by itself. A gig where the hired person never arrived closes by itself 3 days after its date, or after 14 days when it has no date (3 days when it is urgent). Do not mark a gig complete until the work is really finished. The reported party can answer with an appeal within the window that the app shows.
         </p>
         <p>When you meet, the client, store or guest shows a QR code or 4-digit PIN, and the person arriving scans it or types it. A gig cannot be completed, an order cannot be picked up or delivered, and a guest cannot be checked in without it.</p>
         <p>After the start time and before the code is used, you can report that the other party is not there. An admin decides. A confirmed no-show is a strike: the first is a warning, the second pauses the account for 7 days, and the third can end in a ban. A strike ends after 6 months. After it is used, a no-show or a missing delivery can no longer be reported, but a cancellation still can. Only show your code when you are together, and for a delivery only when you have your order.</p>

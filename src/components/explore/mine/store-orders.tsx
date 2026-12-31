@@ -7,7 +7,6 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ReasonDialog } from '@/components/reason-dialog'
 import { OrderStepTracker } from '@/components/rider-order/order-step-tracker'
-import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { useOrderRoute, useRefreshAll, useStoreOrders } from '@/hooks/use-api'
 import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-parts'
 import { orderCover, orderTitle } from '@/lib/card-color'
@@ -58,8 +57,8 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
   const closed = isClosedOrder(order.status)
   const dispute = disputeLine(order)
   const rejecting = order.status === 'PENDING_MERCHANT'
-  const showMap = isMoving(order)
-  const { data: route } = useOrderRoute(order.id, showMap)
+  const moving = isMoving(order)
+  const { data: route } = useOrderRoute(order.id, moving)
   const eta = order.waitStartedAt ? null : etaLabel('store', order.status, route?.etaMinutes)
 
   async function run(action: () => Promise<unknown>, success: string, gone = false) {
@@ -219,16 +218,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
         </div>
       ) : null}
 
-      {showMap && order.rider ? (
-        <RiderLiveMap
-          pickup={{ lat: order.merchantLat, lng: order.merchantLng, label: order.merchantName }}
-          dropoff={{ lat: order.dropoffLat, lng: order.dropoffLng, label: order.dropoffLabel }}
-          rider={order.riderLocation}
-          route={route}
-          height={160}
-        />
-      ) : null}
-      {showMap && eta ? <p className="text-sm font-semibold" role="status">{eta}</p> : null}
+      {moving && eta ? <p className="text-sm font-semibold" role="status">{eta}</p> : null}
 
       {order.rider ? (
         <p className="text-xs text-muted-foreground">

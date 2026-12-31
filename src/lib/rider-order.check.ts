@@ -7,7 +7,6 @@ import {
   codBadgeText,
   formatPeso,
   isClosedOrder,
-  locationFreshness,
   secondsLeft,
   sortOpenOrders,
   stepIndex,
@@ -26,8 +25,6 @@ assert.equal(stepIndex(DELIVERY_STEPS, 'CANCELLED'), -1)
 assert.equal(stepIndex(DELIVERY_STEPS_COD, 'PENDING_PAYMENT'), -1)
 
 const now = new Date('2026-12-12T10:00:00+08:00')
-assert.equal(locationFreshness('2026-12-12T09:58:00', now), 'live') // exactly 120 s
-assert.equal(locationFreshness('2026-12-12T09:57:59', now), 'stale') // 121 s
 
 assert.equal(secondsLeft('2026-12-12T10:01:00', now), 60)
 assert.equal(secondsLeft('2026-12-12T09:00:00', now), 0)

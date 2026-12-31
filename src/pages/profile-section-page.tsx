@@ -52,6 +52,7 @@ import { SavedList } from '@/components/saved-list'
 import { RequireAuth } from '@/components/require-auth'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
+import { AlertChoices } from '@/components/alert-choices'
 import { ToggleSwitch } from '@/components/ui/toggle-switch'
 import { UserAvatar } from '@/components/user-avatar'
 import { Workplaces } from '@/components/staff/workplaces'
@@ -695,6 +696,7 @@ function AppAppearanceSection() {
         <div className="border-t border-border pt-3">
           <PushNotificationSetting />
         </div>
+        <AlertChoices />
       </div>
     </section>
   )

@@ -111,7 +111,7 @@ export function RiderNextStop({ order, eta }: { order: MerchantOrderDTO; eta: st
           {order.chatThreadId ? <Link to={`/messages/${order.chatThreadId}`} className={contact}>{t('Message client')}</Link> : null}
         </div>
       ) : null}
-      {moving && !returning ? <p className="text-[13px] text-muted-foreground">{t('Keep wegotcha open so the client can see you.')}</p> : null}
+      {moving && !returning ? <p className="text-[13px] text-muted-foreground">{t('Keep wegotcha open so the client knows when you arrive.')}</p> : null}
     </div>
   )
 }

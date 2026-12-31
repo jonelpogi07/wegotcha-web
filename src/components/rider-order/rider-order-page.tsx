@@ -18,7 +18,6 @@ import { ReasonDialog } from '@/components/reason-dialog'
 import { Countdown } from '@/components/explore/mine/store-orders'
 import { OrderStepTracker } from '@/components/rider-order/order-step-tracker'
 import { PayStoreSheet } from '@/components/rider-order/pay-store-sheet'
-import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
 import { RiderNextStop, RiderSteps } from '@/components/rider/rider-active-order'
 import { RatingInline, StarInput } from '@/components/rating'
 import { useGoBack } from '@/hooks/use-go-back'
@@ -232,16 +231,15 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const cod = order.paymentMethod === 'COD'
   const steps = deliverySteps(viewer, cod)
   const closed = isClosedOrder(order.status)
-  // The rider drives with Google Maps or Waze; the map is for the people waiting.
-  const showMap = isMoving(order) && !isRiderView
+  // A rider whose phone went quiet may not be at the door at all: show the normal order again, with the report button.
+  const riderHere = Boolean(order.waitStartedAt) && !order.waitSilent
   const dispute = disputeLine(order)
-  const eta = order.waitStartedAt ? null : etaLabel(isClient ? 'client' : 'store', order.status, route?.etaMinutes)
+  const eta = (isRiderView ? order.waitStartedAt : riderHere) ? null : etaLabel(isClient ? 'client' : 'store', order.status, route?.etaMinutes)
   const canCancel = (order.status === 'SEARCHING_RIDER' && !order.resumeStatus)
     || (order.status === 'PENDING_PAYMENT' && !order.paymentSubmittedAt)
     || order.status === 'PENDING_MERCHANT'
   const awaitingProof = order.status === 'PENDING_PAYMENT' && !order.paymentSubmittedAt && order.notReceivedCount > 0
   const paymentLeft = secondsLeft(order.paymentDeadline, new Date())
-  const pickup = { lat: order.merchantLat, lng: order.merchantLng, label: order.merchantName }
 
   return (
     <div className="bg-background">
@@ -251,8 +249,8 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           {isRiderView ? null : <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {order.merchantName}
           </p>}
-          <p className="text-xl font-extrabold">{order.returnedAt ? t('Order returned to the store') : order.returnStartedAt && !closed ? t('Going back to the store') : order.waitStartedAt && !closed && isClient ? t('Your rider is here') : statusCopy[order.status] ?? order.status}</p>
-          {isClient && order.waitStartedAt && !order.returnStartedAt && !closed ? (
+          <p className="text-xl font-extrabold">{order.returnedAt ? t('Order returned to the store') : order.returnStartedAt && !closed ? t('Going back to the store') : riderHere && !closed && isClient ? t('Your rider is here') : statusCopy[order.status] ?? order.status}</p>
+          {isClient && riderHere && !order.returnStartedAt && !closed ? (
             <>
               <p className="mt-1 text-sm">{t('Please meet your rider now, or the order goes back to the store.')}</p>
               <Countdown deadline={order.waitEndsAt ?? null} label={t('Meet them within')} ended={t('The rider can bring the order back now.')} />
@@ -287,7 +285,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <div className="flex flex-col gap-2">
             <p className="text-sm">{order.returnStartedAt ? t('If you still meet the rider, show them your code.') : t('When the rider hands you the order, show them your code.')}</p>
             <CodeButton side="show" kind="DELIVERY" id={order.id} />
-            {order.flagReason === 'CLIENT_NOT_RECEIVED' || order.waitStartedAt ? null : <NotThereButton label={t('It did not arrive')} who={t('rider')} onReport={() => api.merchantOrders.notDelivered(orderId)} />}
+            {order.flagReason === 'CLIENT_NOT_RECEIVED' || riderHere || order.returnStartedAt ? null : <NotThereButton label={t('It did not arrive')} who={t('rider')} onReport={() => api.merchantOrders.notDelivered(orderId)} />}
           </div>
         ) : null}
 
@@ -326,11 +324,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           </Button>
         ) : null}
 
-        {showMap && order.rider ? (
-          <RiderLiveMap pickup={pickup} dropoff={{ lat: order.dropoffLat, lng: order.dropoffLng, label: order.dropoffLabel }} rider={order.riderLocation} route={route} />
-        ) : null}
-
-        {showMap && eta ? (
+        {isMoving(order) && !isRiderView && eta ? (
           <p className="text-sm font-semibold" role="status">{eta}</p>
         ) : null}
 

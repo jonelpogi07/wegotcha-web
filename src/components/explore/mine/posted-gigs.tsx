@@ -198,7 +198,7 @@ function PostedJobCard({ job, isExpanded, onToggle }: { job: JobPostDTO; isExpan
   const accepted = applications.find((a) => a.status === 'ACCEPTED')
   // When the gigster cancels an accepted gig, the application becomes CANCELLED and the job becomes CANCELLED.
   // Keep a reference to it so the client can still report the gigster for a refund.
-  const gigsterCancelledApp = applications.find((a) => a.status === 'CANCELLED' && job.status === 'CANCELLED')
+  const gigsterCancelledApp = applications.find((a) => a.status === 'CANCELLED' && job.status === 'CANCELLED' && a.id === job.acceptedApplicationId)
   const reportedApplication = applications.find((a) => job.reportId && a.id === job.reportId)
   const targetApplication = accepted ?? gigsterCancelledApp ?? reportedApplication
   const inProgress = job.status === 'IN_PROGRESS'

@@ -1,6 +1,6 @@
 import { parseManilaDateTime } from './date-time.ts'
 import { t } from './t.ts'
-import type { ApplicationStatus, JobPostDTO, MerchantDTO } from '@/types'
+import type { ApplicationDTO, ApplicationStatus, JobPostDTO, MerchantDTO } from '@/types'
 
 /** A client booked one provider's package: no applicant pool, and accepting it hires the provider. */
 export function isServiceBooking(job: Pick<JobPostDTO, 'sourceType' | 'targetProviderId'>): boolean {
@@ -29,6 +29,18 @@ export function bookingLine(job: JobPostDTO, booked: boolean): string {
 /** An application still open on a cancelled gig is over too. */
 export function shownStatus(status: ApplicationStatus, jobStatus: string | undefined): ApplicationStatus {
   return jobStatus === 'CANCELLED' && status !== 'ACCEPTED' && status !== 'REJECTED' ? 'CANCELLED' : status
+}
+
+/** Someone else was hired. The server keeps the application's own status, so the screens work it out. */
+export function notChosen(app: Pick<ApplicationDTO, 'id' | 'status'>, job: Pick<JobPostDTO, 'status' | 'acceptedApplicationId'> | null | undefined): boolean {
+  return job != null && job.status !== 'OPEN' && job.acceptedApplicationId != null && job.acceptedApplicationId !== app.id
+    && app.status !== 'REJECTED' && app.status !== 'CANCELLED'
+}
+
+/** Hours typed by hand, as the server accepts them; null when it is not a number from 0.5 to 500. */
+export function parseHours(text: string): number | null {
+  const hours = Number(text.trim().replace(',', '.'))
+  return text.trim() !== '' && hours >= 0.5 && hours <= 500 ? hours : null
 }
 
 /** Under every report button. */

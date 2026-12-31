@@ -6,15 +6,17 @@ import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { ArrowRightLeft, Star, UserCheck, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { ApplicationStatusBadge } from '@/components/badges'
+import { ApplicationStatusBadge, NotChosenBadge } from '@/components/badges'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ReportNoShowModal } from '@/components/report-no-show-modal'
 import { useMyApplications, useRefreshAll, useCrossTabRevalidation } from '@/hooks/use-api'
 import { useFinishedJobs } from '@/hooks/use-finished-jobs'
 import { canChat, contactShared } from '@/lib/application-access'
 import { APPLICATION_STATUS_LABELS, formatPay, timeAgo } from '@/lib/format'
-import { awaitingArrival, isDirectBooking, canReportNow, needsHiringFee, shownStatus } from '@/lib/service-booking'
+import { awaitingArrival, isDirectBooking, canReportNow, needsHiringFee, notChosen, shownStatus } from '@/lib/service-booking'
 import { LowBalanceNote } from '@/components/low-balance-note'
 import { MarkDoneButton } from '@/components/work-done'
 import { cn } from '@/lib/utils'
@@ -44,6 +46,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
   useFinishedJobs('gigster', data?.content.filter((a) => a.status === 'ACCEPTED').map((a) => a.job), (jobId) => navigate(`/jobs/${jobId}?rate=1`))
   const [cancelTarget, setCancelTarget] = useState<ApplicationDTO | null>(null)
   const [reportTarget, setReportTarget] = useState<ApplicationDTO | null>(null)
+  const [reason, setReason] = useState('')
   const [reporting, setReporting] = useState(false)
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [responding, setResponding] = useState<{ id: number; accept: boolean } | null>(null)
@@ -58,6 +61,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
         : apps.filter((a) => a.status === filter)
   const cancelTargetTitle = useMemo(() => cancelTarget?.job?.title ?? t('this gig'), [cancelTarget])
   const isWithdrawing = cancelTarget?.status === 'ACCEPTED'
+  const arrived = isWithdrawing && cancelTarget?.job?.status === 'IN_PROGRESS' && Boolean(cancelTarget.job.arrivedAt)
   const isDecliningCounter = cancelTarget != null && isMyTurn(cancelTarget, 'APPLICANT')
   // While negotiating, cancelling means declining their counteroffer or withdrawing your own price.
   const withdrawLabel = (app: ApplicationDTO) =>
@@ -74,7 +78,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
     if (!cancelTarget) return
     setCancellingId(cancelTarget.id)
     try {
-      await api.applications.cancel(cancelTarget.id)
+      await api.applications.cancel(cancelTarget.id, arrived ? reason.trim() : undefined)
       await done(t('Application cancelled'), {
         gone: true,
         description: t('Your pitch for "{0}" has been withdrawn.', cancelTargetTitle),
@@ -139,10 +143,9 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
           // An invitation on a gig that is already over can no longer be answered.
           const open = !app.job || app.job.status === 'OPEN'
           const answering = open && (app.status === 'INVITED' || app.status === 'OFFERED')
-          const canReport = !app.reportedByMe &&
-            app.status !== 'REJECTED' &&
-            app.job?.status !== 'COMPLETED' &&
-            (app.job?.status === 'CANCELLED' || (app.status === 'ACCEPTED' && (!app.job || (awaitingArrival(app.job) && canReportNow(app.job)))))
+          // Only the hired person has somebody to report. Same rule as the server.
+          const canReport = !app.reportedByMe && app.status === 'ACCEPTED' && app.job?.acceptedApplicationId === app.id &&
+            (app.job.status === 'CANCELLED' || (awaitingArrival(app.job) && canReportNow(app.job)))
           const pitch = app.pitch === 'Invited by client to apply for this gig.' ? null : app.pitch
           const over = app.status === 'REJECTED' || app.status === 'CANCELLED' || app.job?.status === 'CANCELLED'
           const hasMore = !over || Boolean(pitch || app.quoteAmount || canReport)
@@ -151,7 +154,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
           <li key={app.id}>
             <article className="overflow-hidden rounded-2xl border border-border bg-card">
               <div className="flex items-center justify-between gap-2 px-4 py-3">
-                <ApplicationStatusBadge status={shownStatus(app.status, app.job?.status)} />
+                {notChosen(app, app.job) ? <NotChosenBadge /> : <ApplicationStatusBadge status={shownStatus(app.status, app.job?.status)} />}
                 <span className="text-xs text-muted-foreground">{`${direct ? t('Booked') : t('Sent')} ${timeAgo(app.createdAt)}`}</span>
               </div>
               {app.job ? (
@@ -263,7 +266,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                     <Button
                       variant="destructive"
                       className="h-11 w-full font-bold"
-                      onClick={() => setCancelTarget(app)}
+                      onClick={() => { setReason(''); setCancelTarget(app) }}
                       disabled={cancellingId === app.id}
                     >
                       {cancellingId === app.id ? <BusyIcon /> : <X className="size-4" />}
@@ -279,7 +282,7 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
                     <Button
                       variant="destructive"
                       className="h-11 w-full font-bold"
-                      onClick={() => setCancelTarget(app)}
+                      onClick={() => { setReason(''); setCancelTarget(app) }}
                       disabled={cancellingId === app.id}
                     >
                       {cancellingId === app.id ? <BusyIcon /> : <X className="size-4" />}
@@ -332,7 +335,9 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
         onOpenChange={(open) => !open && setCancelTarget(null)}
         intent="destructive"
         title={isWithdrawing ? t('Withdraw from gig?') : isDecliningCounter ? t('Decline their counteroffer?') : t('Cancel your application?')}
-        description={isWithdrawing
+        description={arrived
+          ? t('You already arrived. The client and an admin will see your reason. This cannot be undone.')
+          : isWithdrawing
           ? t('This cancels "{0}" and tells the client, who can report it.', cancelTargetTitle)
           : isDecliningCounter
             ? t('This declines the price and withdraws your pitch for "{0}". To keep talking, send a counteroffer instead.', cancelTargetTitle)
@@ -340,8 +345,16 @@ export function AppliedGigs({ include, emptyTitle, emptyBody, cta = t('Explore g
         confirmLabel={isWithdrawing ? t('Withdraw from gig') : isDecliningCounter ? t('Decline & withdraw') : t('Cancel application')}
         cancelLabel={isWithdrawing ? t('Keep it') : t('Keep application')}
         loading={cancellingId != null}
+        disabled={arrived && !reason.trim()}
         onConfirm={cancel}
-      />
+      >
+        {arrived ? (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="withdraw-reason">{t('Reason')}</Label>
+            <Textarea id="withdraw-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={300} disabled={cancellingId != null} placeholder={t('The work is not what we agreed on...')} />
+          </div>
+        ) : null}
+      </ConfirmDialog>
     </div>
   )
 }
