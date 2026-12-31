@@ -5,6 +5,7 @@ import { disputeLine } from '@/lib/arrival-code'
 import { Link } from 'react-router'
 import { useEffect, useState } from 'react'
 import { DoorWait, StoreNotThere } from '@/components/rider/door-wait'
+import { TakePickupPhoto } from '@/components/rider/pickup-photo'
 import { toast } from 'sonner'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ContactRow, SummaryCard } from '@/components/explore/mine/booking-card-parts'
@@ -102,6 +103,7 @@ export function RiderNextStop({ order, eta }: { order: MerchantOrderDTO; eta: st
           <a href={nav.waze} target="_blank" rel="noreferrer" className={map}>{t('Waze')}</a>
         </div>
       ) : null}
+      {moving && !nav.toClient && order.riderStoreChatThreadId ? <Link to={`/messages/${order.riderStoreChatThreadId}`} className={cn(contact, 'flex-none')}>{t('Message store')}</Link> : null}
       {nav.toClient ? null : <p className="text-sm">{t('Client:')}{' '}<strong>{client}</strong></p>}
       {order.clientPhone || order.chatThreadId ? (
         <div className="flex gap-2">
@@ -179,10 +181,12 @@ export function RiderSteps({ order, onChanged, onDropped }: { order: MerchantOrd
                 : t('Collect {0} from the store before you leave.', formatPeso(order.deliveryFee))}
             </p>
           )}
+          <TakePickupPhoto order={order} busy={busy} run={run} />
           <CodeButton
             side="enter"
             kind="PICKUP"
             id={order.id}
+            quiet={!order.pickupPhotoUrl}
             disabled={!pickupReady(order)}
             label={cod ? t('Enter the store\'s code · Paid {0}', formatPeso(storeReceives(order))) : undefined}
           />

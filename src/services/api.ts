@@ -402,6 +402,7 @@ const springBootApi: WegotchaApi = {
     reject: (id, reason) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/reject`, { reason })),
     ready: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/ready`)),
     notThere: (id, photoUrl) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/not-there`, { photoUrl })),
+    pickupPhoto: (id, photoUrl) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/pickup-photo`, { photoUrl })),
     startWait: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/wait`)),
     startReturn: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/return`)),
     returned: (id) => data(http.post<MerchantOrderDTO>(`/merchant-orders/${id}/returned`)),

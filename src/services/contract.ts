@@ -393,6 +393,8 @@ export interface WegotchaApi {
     /** Rider. */
     /** The rider or the store reports that the other side is not there; admin is told. */
     notThere(id: number, photoUrl?: string): Promise<MerchantOrderDTO>
+    /** POST /merchant-orders/{id}/pickup-photo */
+    pickupPhoto(id: number, photoUrl: string): Promise<MerchantOrderDTO>
     /** Rider. */
     /** Admin only: settles a report as delivered. */
     confirmDelivered(id: number): Promise<MerchantOrderDTO>

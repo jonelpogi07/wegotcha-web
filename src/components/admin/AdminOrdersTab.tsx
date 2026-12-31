@@ -1,3 +1,4 @@
+import { PickupPhoto } from '@/components/rider/pickup-photo'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ChevronRight, Search } from 'lucide-react'
@@ -252,6 +253,7 @@ function CheckCard({ order, reason, children }: { order: MerchantOrderDTO; reaso
           <img src={cloudinaryUrl(order.notTherePhotoUrl, 400)} alt="The rider's photo of the closed store" className="size-32 rounded-xl border border-border object-cover" />
         </a>
       ) : null}
+      <PickupPhoto url={order.pickupPhotoUrl} />
       <div className="flex flex-wrap gap-2">
         {children}
         <Link to={`/orders/${order.id}`} className={cn(buttonVariants({ variant: 'ghost' }), 'h-11')}>Open order</Link>

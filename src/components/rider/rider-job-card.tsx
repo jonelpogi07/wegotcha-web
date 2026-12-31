@@ -46,6 +46,7 @@ export function RiderJobCard({ job, onAccept }: { job: RiderJobDTO; onAccept: (j
         {cod
           ? t('Bring {0} cash to pay the store at pickup. Collect {1} from the client at the door.', formatPeso(job.orderTotal - job.deliveryFee), formatPeso(job.orderTotal))
           : t('Collect {0} cash from the store at pickup.', formatPeso(job.deliveryFee))}
+        {cod ? <span className="mt-1 block">{t('If the client does not show up, bring the items back. The store returns your {0}, and no delivery fee is paid.', formatPeso(job.orderTotal - job.deliveryFee))}</span> : null}
       </p>
       <Button className="h-11 w-full font-bold" disabled={busy} onClick={() => void accept()}>
         {busy ? <BusyIcon /> : null}

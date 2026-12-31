@@ -93,7 +93,7 @@ function OrderRow({ order, staff, onChanged }: { order: MerchantOrderDTO; staff?
         when={null}
         place={t('Deliver to {0}', dropoffText(order))}
       />
-      <ContactRow name={order.clientName || t('Customer')} chatId={order.storeChatThreadId} />
+      <ContactRow name={order.clientName || t('Customer')} chatId={order.storeChatThreadId} riderChatId={order.riderStoreChatThreadId} />
       <div className="space-y-2 border-t border-border p-4">
       <ul className="space-y-0.5 text-sm">
         {order.items.map((item) => (

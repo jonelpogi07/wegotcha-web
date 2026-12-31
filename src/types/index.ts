@@ -1692,6 +1692,8 @@ interface RiderOrderBase {
   riderFeeReportedAt: string | null
   /** The rider's photo of the closed store; only an admin gets it. */
   notTherePhotoUrl?: string | null
+  /** The rider's photo of the items at the store. */
+  pickupPhotoUrl?: string | null
   notReceivedCount: number
   /** The client has paid (or it is COD), so they can report a rider who goes quiet. */
   canReportRider: boolean
@@ -1733,6 +1735,8 @@ export interface MerchantOrderDTO extends RiderOrderBase {
   merchantDeadline: string | null
   /** Chat between the client and the store; null for others, or once it closed. */
   storeChatThreadId?: number | null
+  /** The rider with the store; only those two get it. */
+  riderStoreChatThreadId?: number | null
 }
 
 /** One job in a rider's feed. */

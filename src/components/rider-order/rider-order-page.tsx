@@ -1,5 +1,6 @@
 import { dropoffText } from '@/lib/geo'
 import { t } from '@/lib/t'
+import { PickupPhoto } from '@/components/rider/pickup-photo'
 import { PhotoField } from '@/components/photo-field'
 import { MAX_REVIEW_PHOTOS, uploadReviewPhoto } from '@/lib/upload'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
@@ -375,6 +376,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <p className="mt-3 text-xs text-muted-foreground">
             {t('Deliver to {0} · {1} km from the store', dropoffText(order), order.distanceKm.toFixed(1))}
           </p>
+          {isRiderView ? null : <div className="mt-3 empty:hidden"><PickupPhoto url={order.pickupPhotoUrl} /></div>}
           {isRiderView ? null : order.rider ? (
             <p className="mt-2 text-sm">
               {t('Rider:')}{' '}<strong>{order.rider.name}</strong>
@@ -387,6 +389,13 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
 
         {user?.role === 'ADMIN' && !closed && order.status !== 'DELIVERED' ? (
           <Button variant="destructive" className="h-11 w-full font-semibold" onClick={() => setStopping(true)}>{t('Cancel order')}</Button>
+        ) : null}
+
+        {!isRiderView && order.riderStoreChatThreadId ? (
+          <Link to={`/messages/${order.riderStoreChatThreadId}`} className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-full font-bold')}>
+            <MessageCircle aria-hidden="true" />
+            {t('Message rider')}
+          </Link>
         ) : null}
 
         {isClient ? (

@@ -99,9 +99,9 @@ function PersonRow({ label, person }: { label: string; person: Person }) {
 }
 
 /** Call, Message and Directions in one row. Each shows only when it can be used. */
-export function ContactRow({ name, phone, chatId, to, toName = name, trip }: { name: string; phone?: string | null; chatId?: number | null; to?: { lat: number; lng: number } | null; toName?: string; trip?: Trip }) {
+export function ContactRow({ name, phone, chatId, riderChatId, to, toName = name, trip }: { name: string; phone?: string | null; chatId?: number | null; /** A store also talks to the rider. */ riderChatId?: number | null; to?: { lat: number; lng: number } | null; toName?: string; trip?: Trip }) {
   const [mapsOpen, setMapsOpen] = useState(false)
-  if (!phone && chatId == null && !to) return null
+  if (!phone && chatId == null && riderChatId == null && !to) return null
   const pill = cn(buttonVariants({ variant: 'pillSoft', size: null }), 'flex-1 gap-1.5 px-2')
   return (
     <div className="flex flex-wrap gap-2 border-t border-border px-4 py-3">
@@ -111,7 +111,8 @@ export function ContactRow({ name, phone, chatId, to, toName = name, trip }: { n
           {t('Call')}
         </a>
       ) : null}
-      {chatId != null ? <Link to={`/messages/${chatId}`} aria-label={`${t('Message')} ${name}`} className={pill}>{t('Message')}</Link> : null}
+      {chatId != null ? <Link to={`/messages/${chatId}`} aria-label={`${t('Message')} ${name}`} className={pill}>{riderChatId != null ? t('Message client') : t('Message')}</Link> : null}
+      {riderChatId != null ? <Link to={`/messages/${riderChatId}`} className={pill}>{t('Message rider')}</Link> : null}
       {to ? (
         <>
           <Button variant="pillSoft" size={null} className={pill} aria-label={`${t('Directions')} ${toName}`} onClick={() => setMapsOpen(true)}>{t('Directions')}</Button>

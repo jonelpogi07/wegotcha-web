@@ -2503,4 +2503,12 @@ export const tl: Record<string, string> = {
   "Call client": "Tawagan ang client",
   "Message client": "I-message ang client",
   "Keep wegotcha open so the client can see you.": "Panatilihing bukas ang wegotcha para makita ka ng client.",
+  "Message store": "I-message ang store",
+  "Message rider": "I-message ang rider",
+  "Take a photo of the items": "Kunan ng litrato ang mga item",
+  "Take the photo again": "Kunan ulit ng litrato",
+  "It protects you if the client says something is missing or damaged.": "Proteksyon mo ito kung sabihin ng client na may kulang o sira.",
+  "Photo saved": "Na-save ang litrato",
+  "Photo of the items at pickup": "Litrato ng mga item sa pickup",
+  "If the client does not show up, bring the items back. The store returns your {0}, and no delivery fee is paid.": "Kung hindi sumipot ang client, ibalik ang mga item. Ibabalik ng store ang {0} mo, at walang delivery fee na babayaran.",
 }

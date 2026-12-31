@@ -18,6 +18,10 @@ test('a store chat and a rider chat open the order they are about', () => {
   assert.deepEqual(chatAbout({ ...other, id: -3_000_001_023, jobTitle: 'Delivery · Nena Fresh Market' }, 7), {
     kind: 'Delivery', title: 'Nena Fresh Market · Order #1023', status: null, link: '/orders/1023',
   })
+  // The rider and the store.
+  assert.deepEqual(chatAbout({ ...other, id: -5_000_001_023, jobTitle: 'Delivery · Nena Fresh Market' }, 7), {
+    kind: 'Delivery', title: 'Nena Fresh Market · Order #1023', status: null, link: '/orders/1023',
+  })
 })
 
 test('a stay chat opens the guest\'s stays, or the owner\'s bookings; staff have no such list', () => {
