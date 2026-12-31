@@ -30,8 +30,8 @@ export function AlertChoices() {
 
   if (!wanted) return null
   return (
-    <fieldset className="flex flex-col border-t border-border pt-3">
-      <legend className="text-sm font-medium">{t('Alerts you want')}</legend>
+    <div role="group" aria-labelledby="alert-choices" className="flex flex-col border-t border-border pt-3">
+      <p id="alert-choices" className="text-sm font-medium">{t('Alerts you want')}</p>
       <p className="text-xs text-muted-foreground">{t('Your choice counts for the website and the phone app.')}</p>
       {error && !data ? <p role="alert" className="mt-2 text-xs text-destructive">{t('Could not load your choices.')}</p> : null}
       {PUSH_CATEGORIES.map((category) => (
@@ -40,6 +40,6 @@ export function AlertChoices() {
           <ToggleSwitch checked={!muted.includes(category.id)} onChange={(on) => void set(category.id, on)} disabled={!data} aria-labelledby={`alert-${category.id}`} />
         </div>
       ))}
-    </fieldset>
+    </div>
   )
 }

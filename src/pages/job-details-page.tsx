@@ -79,7 +79,7 @@ export function JobDetailsPage() {
   const [ratingOpen, setRatingOpen] = useState(params.get('rate') === '1') // from the "completed" pop-up on a list
   const { data: myReview } = useMyJobReview(job?.status === 'COMPLETED' ? job.id : undefined)
   const hasRatedByMe = !!myReview
-  const { data: jobApps } = useJobApplications(jobId, job?.status === 'COMPLETED' && job.poster.id === user?.id)
+  const { data: jobApps } = useJobApplications(jobId, job != null && job.status !== 'OPEN' && job.poster.id === user?.id)
   const rateHere = () => setRatingOpen(true)
   useFinishedJobs('client', job && job.poster.id === user?.id ? [job] : [], rateHere)
   useFinishedJobs('gigster', job && myApps?.content.some((a) => a.jobId === job.id && a.status === 'ACCEPTED') ? [job] : [], rateHere)
@@ -167,6 +167,7 @@ export function JobDetailsPage() {
 
   // The client rates the hired person; the hired person rates the client.
   const counterparty: UserSummaryDTO | undefined = isOwner ? jobApps?.content.find((a) => a.status === 'ACCEPTED')?.applicant : job.poster
+  const canComplete = isOwner && counterparty != null && job.status === 'IN_PROGRESS' && job.arrivedAt != null
 
   return (
     <>
@@ -426,6 +427,9 @@ export function JobDetailsPage() {
           {awaitingArrival(job) && (isOwner || myApplication?.status === 'ACCEPTED') ? <CodeButton side={isOwner ? 'show' : 'enter'} kind="GIG" id={job.id} /> : null}
           {myApplication?.status === 'ACCEPTED' ? <MarkDoneButton job={job} /> : null}
           {isOwner ? <NotFinishedButton job={job} /> : null}
+          {canComplete ? (
+            <Button className="h-11 w-full font-bold" onClick={() => setRatingOpen(true)}>{t('Mark Completed & Rate')}</Button>
+          ) : (
           <GigAction
             booking={isBooking}
             accepted={myApplication?.status === 'ACCEPTED'}
@@ -443,13 +447,14 @@ export function JobDetailsPage() {
             hasRatedByMe={hasRatedByMe}
             onOpenRating={() => setRatingOpen(true)}
           />
+          )}
         </div>
         {!isOwner && !isAdmin ? <ReportListingButton kind="GIG" targetId={job.id} title={job.title} /> : null}
       </article>
 
       <PitchSheet job={job} open={pitchOpen && !isAdmin} onOpenChange={setPitchOpen} />
 
-      {job?.status === 'COMPLETED' && user && counterparty && (
+      {(job.status === 'COMPLETED' || canComplete) && user && counterparty && (
         (isOwner && !hasRatedByMe) || (!isOwner && myApplication && myApplication.status === 'ACCEPTED') ? (
           <RatingModal
             job={job}
