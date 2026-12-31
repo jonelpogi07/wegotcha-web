@@ -2501,4 +2501,5 @@ export const tl: Record<string, string> = {
   "Message the store first. If nobody comes, take a photo of the closed store. Admin will check it. A false report can get you suspended.": "I-message muna ang store. Kung walang dumating, kunan ng litrato ang saradong store. Titingnan ito ng admin. Puwede kang masuspinde sa maling report.",
   "If nobody is at the store when you get there, you can report it here.": "Kung walang tao sa store pagdating mo, puwede mo itong i-report dito.",
   "Keep the items safe. Admin will contact you and the store.": "Ingatan ang mga item. Kokontakin ka ng admin at ang store.",
+  "Time is up. Do not send money for this order.": "Tapos na ang oras. Huwag nang magpadala ng pera para sa order na ito.",
 }

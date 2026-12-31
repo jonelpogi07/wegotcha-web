@@ -60,6 +60,8 @@ export function PayStoreSheet({
         <p className="text-sm text-muted-foreground">
           {t('Pay within {0}:{1} or the order is cancelled.', Math.floor(left / 60), String(left % 60).padStart(2, '0'))}
         </p>
+      ) : order.paymentDeadline && !alreadySubmitted ? (
+        <p role="alert" className="text-sm font-semibold text-destructive">{t('Time is up. Do not send money for this order.')}</p>
       ) : null}
     </GcashPaySheet>
   )
