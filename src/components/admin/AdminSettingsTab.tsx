@@ -46,7 +46,7 @@ const RIDER_FIELDS: { key: RiderNumberField; label: string; hint: string; decima
   { key: 'codUnlockOrders', label: 'Cash on delivery after (orders)', hint: 'Delivered orders a customer needs first.' },
   { key: 'codMaxOrderTotal', label: 'Highest cash on delivery order (₱)', hint: 'Largest order a rider fronts.' },
   { key: 'merchantResponseMinutes', label: 'Store reply window (min)', hint: 'Before the order expires.' },
-  { key: 'paymentWindowMinutes', label: 'Payment window (min)', hint: 'Before the rider is released.' },
+  { key: 'paymentWindowMinutes', label: 'Payment window (min)', hint: 'Before an unpaid order is cancelled.' },
   { key: 'riderSearchMinutes', label: 'Rider search window (min)', hint: 'Before the order expires.' },
   { key: 'riderDispatchRadiusKm', label: 'Dispatch radius (km)', hint: 'Riders this close see the order.', decimal: true },
   { key: 'riderDispatchExclusiveMinutes', label: 'Nearest riders first (min)', hint: 'Only riders within 2 km see it first.' },

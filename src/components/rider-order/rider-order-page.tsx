@@ -264,7 +264,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           {order.status === 'PENDING_PAYMENT' ? (
             <p className="mt-1 text-sm text-muted-foreground">
               {viewer === 'client'
-                ? (order.paymentSubmittedAt ? t('Your proof is with the store.') : t('Pay the store within {0} min, or your rider is released.', Math.floor(paymentLeft / 60)))
+                ? (order.paymentSubmittedAt ? t('Your proof is with the store.') : t('Pay the store within {0} min, or your order is cancelled.', Math.floor(paymentLeft / 60)))
                 : viewer === 'store'
                   ? (order.paymentSubmittedAt ? t('The client says they paid you. Check your GCash and confirm.') : t('Waiting for the client to pay you. {0} min left.', Math.floor(paymentLeft / 60)))
                   : (order.paymentSubmittedAt ? t('Client sent proof — waiting for the store to confirm.') : t('Waiting for the client to pay the store.'))}

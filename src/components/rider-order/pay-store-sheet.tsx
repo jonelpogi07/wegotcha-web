@@ -58,7 +58,7 @@ export function PayStoreSheet({
 
       {left > 0 ? (
         <p className="text-sm text-muted-foreground">
-          {t('Pay within {0}:{1} or the rider is released.', Math.floor(left / 60), String(left % 60).padStart(2, '0'))}
+          {t('Pay within {0}:{1} or the order is cancelled.', Math.floor(left / 60), String(left % 60).padStart(2, '0'))}
         </p>
       ) : null}
     </GcashPaySheet>
