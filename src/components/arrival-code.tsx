@@ -122,12 +122,12 @@ function EnterCode({ kind, id, onClose, onAccepted }: Meeting & Pick<DialogProps
 }
 
 /** Main button for one meeting: opens the code, or the place to enter it. */
-export function CodeButton({ side, kind, id, label, disabled, onAccepted }: Meeting & { side: 'show' | 'enter'; label?: string; disabled?: boolean; onAccepted?: () => Promise<void> }) {
+export function CodeButton({ side, kind, id, label, disabled, quiet, onAccepted }: Meeting & { side: 'show' | 'enter'; label?: string; disabled?: boolean; /** Another button on the page is the main one. */ quiet?: boolean; onAccepted?: () => Promise<void> }) {
   const [open, setOpen] = useState(false)
   const CodeDialog = side === 'show' ? ShowCodeDialog : EnterCodeDialog
   return (
     <>
-      <Button className="h-auto min-h-11 w-full py-2 whitespace-normal font-bold" disabled={disabled} onClick={() => setOpen(true)}>
+      <Button variant={quiet ? 'outline' : 'default'} className="h-auto min-h-11 w-full py-2 whitespace-normal font-bold" disabled={disabled} onClick={() => setOpen(true)}>
         {label ?? (side === 'show' ? SHOW_COPY : ENTER_COPY)[kind].button}
       </Button>
       <CodeDialog kind={kind} id={id} open={open} onClose={() => setOpen(false)} onAccepted={onAccepted} />

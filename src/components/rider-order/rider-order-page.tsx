@@ -2,7 +2,6 @@ import { dropoffText } from '@/lib/geo'
 import { t } from '@/lib/t'
 import { PhotoField } from '@/components/photo-field'
 import { MAX_REVIEW_PHOTOS, uploadReviewPhoto } from '@/lib/upload'
-import { ContactBar, NO_CONTACT } from '@/components/contact-bar'
 import { CodeButton, NotThereButton } from '@/components/arrival-code'
 import { disputeLine } from '@/lib/arrival-code'
 import { useEffect, useLayoutEffect, useState } from 'react'
@@ -19,6 +18,7 @@ import { Countdown } from '@/components/explore/mine/store-orders'
 import { OrderStepTracker } from '@/components/rider-order/order-step-tracker'
 import { PayStoreSheet } from '@/components/rider-order/pay-store-sheet'
 import { RiderLiveMap } from '@/components/rider-order/rider-live-map'
+import { RiderNextStop, RiderSteps } from '@/components/rider/rider-active-order'
 import { RatingInline, StarInput } from '@/components/rating'
 import { useGoBack } from '@/hooks/use-go-back'
 import { useDocumentTitle } from '@/hooks/use-document-title'
@@ -231,7 +231,8 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
   const cod = order.paymentMethod === 'COD'
   const steps = deliverySteps(viewer, cod)
   const closed = isClosedOrder(order.status)
-  const showMap = isMoving(order)
+  // The rider drives with Google Maps or Waze; the map is for the people waiting.
+  const showMap = isMoving(order) && !isRiderView
   const dispute = disputeLine(order)
   const eta = order.waitStartedAt ? null : etaLabel(isClient ? 'client' : 'store', order.status, route?.etaMinutes)
   const canCancel = (order.status === 'SEARCHING_RIDER' && !order.resumeStatus)
@@ -246,10 +247,10 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
       {header}
       <main className="mx-auto w-full max-w-2xl space-y-4 p-4 pb-10">
         <section className={cn('rounded-2xl border p-4', closed ? 'border-destructive/30 bg-destructive/5' : 'border-primary/30 bg-primary/5')} aria-live="polite">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {isRiderView ? null : <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {order.merchantName}
-          </p>
-          <p className="mt-1 text-xl font-extrabold">{order.returnedAt ? t('Order returned to the store') : order.returnStartedAt && !closed ? t('Going back to the store') : order.waitStartedAt && !closed && isClient ? t('Your rider is here') : statusCopy[order.status] ?? order.status}</p>
+          </p>}
+          <p className="text-xl font-extrabold">{order.returnedAt ? t('Order returned to the store') : order.returnStartedAt && !closed ? t('Going back to the store') : order.waitStartedAt && !closed && isClient ? t('Your rider is here') : statusCopy[order.status] ?? order.status}</p>
           {isClient && order.waitStartedAt && !order.returnStartedAt && !closed ? (
             <>
               <p className="mt-1 text-sm">{t('Please meet your rider now, or the order goes back to the store.')}</p>
@@ -271,9 +272,16 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
             </p>
           ) : null}
           {(order.status === 'REJECTED_BY_MERCHANT' || order.status === 'CANCELLED') && order.declineReason ? <p className="mt-2 text-sm">{order.declineReason}</p> : null}
+          {isRiderView ? <RiderNextStop order={order} eta={eta} /> : null}
         </section>
 
-        {dispute ? <p role="alert" className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{dispute}</p> : null}
+        {isRiderView ? (
+          <div className="flex flex-col gap-3">
+            <RiderSteps order={order} onChanged={refreshAll} onDropped={() => { goBack(); void refreshAll() }} />
+          </div>
+        ) : null}
+
+        {dispute && !isRiderView ? <p role="alert" className="rounded-xl bg-secondary px-3 py-2 text-sm font-medium">{dispute}</p> : null}
         {isClient && order.status === 'PICKED_UP' ? (
           <div className="flex flex-col gap-2">
             <p className="text-sm">{order.returnStartedAt ? t('If you still meet the rider, show them your code.') : t('When the rider hands you the order, show them your code.')}</p>
@@ -315,12 +323,6 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <Button className="h-11 w-full font-bold" onClick={() => setPaying(true)}>
             {t('Pay the store')}
           </Button>
-        ) : null}
-
-        {isRiderView && !cod && order.status === 'READY_FOR_PICKUP' && !order.riderFeePaidAt ? (
-          <p role="status" className="rounded-xl border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
-            {t('Collect {0} from the store before you leave.', formatPeso(order.deliveryFee))}
-          </p>
         ) : null}
 
         {showMap && order.rider ? (
@@ -373,12 +375,7 @@ export function RiderOrderPage({ title, backPath }: { title: string; backPath: s
           <p className="mt-3 text-xs text-muted-foreground">
             {t('Deliver to {0} · {1} km from the store', dropoffText(order), order.distanceKm.toFixed(1))}
           </p>
-          {isRiderView ? (
-            <div className="mt-2 space-y-2 text-sm">
-              <p>{t('Client:')}{' '}<strong>{order.clientName}</strong></p>
-              {order.clientPhone ? <ContactBar contact={{ ...NO_CONTACT, phoneNumber: order.clientPhone }} name={order.clientName} /> : null}
-            </div>
-          ) : order.rider ? (
+          {isRiderView ? null : order.rider ? (
             <p className="mt-2 text-sm">
               {t('Rider:')}{' '}<strong>{order.rider.name}</strong>
               {order.rider.ratingCount ? <>{' '}<RatingInline average={order.rider.ratingAverage ?? 0} count={order.rider.ratingCount} /></> : null}

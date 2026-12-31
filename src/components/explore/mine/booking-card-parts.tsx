@@ -33,11 +33,13 @@ export function BookingSummary({ job, label, person, place, negotiable }: { job:
 }
 
 /** The part people remember a booking by: its picture, the other person, the price, the time and the place. */
-export function SummaryCard({ href, cover, title, label, person, other, price, wasPrice, negotiable, when, place, detail }: {
+export function SummaryCard({ href, cover, title, hideTitle, label, person, other, price, wasPrice, negotiable, when, place, detail }: {
   /** Left out when there is no page to open. */
   href?: string
   cover: GigCoverContent
   title: string
+  /** The rows under the picture already say it, such as the store on a delivery. */
+  hideTitle?: boolean
   /** How the person is connected to it, such as "You booked". */
   label: string
   person: Person
@@ -54,7 +56,7 @@ export function SummaryCard({ href, cover, title, label, person, other, price, w
   const top = (
     <>
       <Cover cover={cover} title={title} low />
-      {cover.kind === 'color' ? null : <h3 className="px-4 pt-3 text-lg leading-snug font-bold [overflow-wrap:anywhere]">{title}</h3>}
+      {cover.kind === 'color' || hideTitle ? null : <h3 className="px-4 pt-3 text-lg leading-snug font-bold [overflow-wrap:anywhere]">{title}</h3>}
     </>
   )
   return (
@@ -62,7 +64,7 @@ export function SummaryCard({ href, cover, title, label, person, other, price, w
       {href ? <Link to={href} className="block outline-none hover:text-[var(--accent-ink)] focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50">
         {top}
       </Link> : top}
-      <div className={cn('flex flex-col gap-2 px-4 pb-3.5', cover.kind === 'color' ? 'pt-3' : 'pt-2')}>
+      <div className={cn('flex flex-col gap-2 px-4 pb-3.5', cover.kind === 'color' || hideTitle ? 'pt-3' : 'pt-2')}>
         <PersonRow label={label} person={person} />
         {other ? <PersonRow {...other} /> : null}
         <div>

@@ -127,6 +127,15 @@ export function doorStage(order: { status: string; waitStartedAt?: string | null
   return secondsLeft(order.waitEndsAt, now) > 0 ? 'waiting' : 'canReturn'
 }
 
+/** The one main button on the rider's delivery: drive to the next stop, enter a code, or bring the order back. */
+export function riderMain(order: Parameters<typeof doorStage>[0], now: Date): 'go' | 'code' | 'return' | null {
+  if (order.status === 'PREPARING') return 'go'
+  if (order.status === 'READY_FOR_PICKUP') return 'code'
+  if (order.status !== 'PICKED_UP') return null
+  const stage = doorStage(order, now)
+  return stage === 'returning' ? 'go' : stage === 'canReturn' ? 'return' : 'code'
+}
+
 /** Same 150 m as the server: only a rider at the store can say nobody is there. */
 export const atStore = (order: { merchantLat: number; merchantLng: number }, at: { lat: number; lng: number } | null | undefined) =>
   Boolean(at) && distanceMeters(at!, { lat: order.merchantLat, lng: order.merchantLng }) <= 150

@@ -107,3 +107,16 @@ test('a rider hands back an order only before they hold money or items', () => {
   assert.equal(rider.riderCanDrop({ status: 'PENDING_PAYMENT', paymentSubmittedAt: 'x' }), false)
   assert.equal(rider.riderCanDrop({ status: 'PICKED_UP' }), false)
 })
+
+test('the rider sees one main button for the step they are on', () => {
+  const now = new Date('2027-01-10T10:20:00+08:00')
+  const picked = { status: 'PICKED_UP', waitStartedAt: '2027-01-10T10:00:00', waitEndsAt: '2027-01-10T10:15:00' }
+  assert.equal(rider.riderMain({ status: 'PENDING_PAYMENT' }, now), null)
+  assert.equal(rider.riderMain({ status: 'PREPARING' }, now), 'go')
+  assert.equal(rider.riderMain({ status: 'READY_FOR_PICKUP' }, now), 'code')
+  assert.equal(rider.riderMain({ status: 'PICKED_UP' }, now), 'code')
+  assert.equal(rider.riderMain({ ...picked, waitEndsAt: '2027-01-10T10:30:00' }, now), 'code')
+  assert.equal(rider.riderMain(picked, now), 'return')
+  assert.equal(rider.riderMain({ ...picked, returnStartedAt: '2027-01-10T10:16:00' }, now), 'go')
+  assert.equal(rider.riderMain({ status: 'DELIVERED' }, now), null)
+})

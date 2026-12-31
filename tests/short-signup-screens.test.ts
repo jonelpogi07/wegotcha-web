@@ -11,7 +11,7 @@ test('a person with no saved barangay never shows as "null, null"', () => {
 })
 
 test('the rider sees the number of the client', () => {
-  assert.match(read('src/components/rider-order/rider-order-page.tsx'), /order\.clientPhone \?/)
+  assert.match(read('src/components/rider/rider-active-order.tsx'), /order\.clientPhone \?/)
 })
 
 test('the number and ID pages update by themselves while the user waits', () => {
