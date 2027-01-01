@@ -2540,4 +2540,9 @@ export const tl: Record<string, string> = {
   "Your Partner Rider account is suspended. Open Rider Dashboard for details.": "Suspendido ang Partner Rider account mo. Buksan ang Rider Dashboard para sa detalye.",
   "Delivery #{0} is no longer open": "Hindi na bukas ang delivery #{0}",
   "It was taken, cancelled, or is now too far from you.": "May kumuha na, nakansela, o masyado nang malayo sa iyo.",
+  "Connecting to wegotcha": "Kumokonekta sa wegotcha",
+  "This can take a minute. You are still logged in.": "Maaaring umabot ng isang minuto. Naka-log in ka pa rin.",
+  "Your login has ended": "Natapos na ang pag-log in mo",
+  "Log in again to continue.": "Mag-log in ulit para magpatuloy.",
+  "The photo could not be sent. Check your connection and try again.": "Hindi naipadala ang photo. Tingnan ang koneksyon mo at subukan ulit.",
 }

@@ -10,6 +10,7 @@ import { AccentProvider } from '@/context/AccentContext'
 import { AuthProvider } from '@/lib/auth'
 import { createPersistentCache } from '@/lib/swr-cache'
 import { watchForCrashes } from '@/lib/crash-report'
+import { reloadForUpdate } from '@/lib/session'
 import { App } from './App'
 
 // Seeded synchronously from localStorage so cached browse feeds paint on first render.
@@ -18,21 +19,27 @@ const swrCache = createPersistentCache()
 watchForCrashes()
 
 let refreshing = false
+let touched = false
+let updateReady = false
+let hiddenAt = Date.now()
+for (const event of ['pointerdown', 'keydown']) window.addEventListener(event, () => (touched = true), { capture: true, once: true })
 
-registerSW({
-  immediate: true,
-  onNeedRefresh() {
-    if (refreshing) return
-    refreshing = true
-    // New SW detected; reload once it takes control
-    window.location.reload()
-  },
-})
+/** A reload erases what someone is typing, so a new version waits for a safe moment. */
+function reloadWhenSafe(awayMs = 0) {
+  updateReady = true
+  if (refreshing || !reloadForUpdate(touched, awayMs)) return
+  refreshing = true
+  window.location.reload()
+}
+
+registerSW({ immediate: true, onNeedReload: () => reloadWhenSafe() })
 
 // Periodic update check when the app regains focus
 if ('serviceWorker' in navigator) {
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
+    if (document.hidden) hiddenAt = Date.now()
+    else {
+      if (updateReady) reloadWhenSafe(Date.now() - hiddenAt)
       navigator.serviceWorker.ready.then((registration) => {
         registration.update()
       })
@@ -40,13 +47,9 @@ if ('serviceWorker' in navigator) {
   })
 }
 
-// Reload when a new service worker takes control of the page
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshing) return
-    refreshing = true
-    window.location.reload()
-  })
+// A new version took over from an older one. The very first visit has no older one.
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => reloadWhenSafe())
 }
 
 // Capture PWA install prompt globally so it isn't missed before visiting Profile

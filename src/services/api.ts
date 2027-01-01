@@ -102,17 +102,21 @@ import type {
 } from '@/types'
 import type { CategoryId } from '@/lib/push-categories'
 import type { WegotchaApi } from './contract'
+import { toast } from 'sonner'
+import { t } from '../lib/t'
+import { READ_TIMEOUT, requestTimeout } from '../lib/session'
 import { ApiError, tokenStorage } from './token'
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'https://wegotcha-backend.onrender.com/api/v1'
 
 export const http = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15_000,
+  timeout: READ_TIMEOUT,
   headers: { 'Content-Type': 'application/json' },
 })
 
 http.interceptors.request.use((config) => {
+  config.timeout = requestTimeout(config.method, config.timeout)
   const token = tokenStorage.get()
   // A caller-set Authorization wins (push cleanup after sign-out sends the old user's token).
   if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`
@@ -123,7 +127,9 @@ http.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiErrorDTO>) => {
     const status = error.response?.status ?? 0
-    if (status === 401) tokenStorage.expire(error.config?.headers?.Authorization)
+    if (status === 401 && tokenStorage.expire(error.config?.headers?.Authorization)) {
+      toast.info(t('Your login has ended'), { description: t('Log in again to continue.') })
+    }
     const message =
       error.response?.data?.message || (status === 0 ? 'Cannot reach the server. Check your connection.' : error.message)
     return Promise.reject(new ApiError(status, message))

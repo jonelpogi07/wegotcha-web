@@ -17,6 +17,9 @@ async function uploadImage(original: File, folder: string): Promise<string> {
       Authorization: `Bearer ${tokenStorage.get() ?? ''}`,
     },
     body: formData,
+    signal: AbortSignal.timeout?.(120_000),
+  }).catch(() => {
+    throw new Error(t('The photo could not be sent. Check your connection and try again.'))
   })
   if (!res.ok) {
     const message = await res

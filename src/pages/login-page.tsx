@@ -19,6 +19,7 @@ import { PasswordRules } from '@/components/password-rules'
 import { tooEasy } from '@/lib/easy-password'
 import { GOOGLE_CLIENT_ID } from '@/lib/google'
 import { LEGAL_VERSION } from '@/lib/legal'
+import { safeRedirect } from '@/lib/session'
 import type { AuthResponse, GoogleLoginResponse } from '@/types'
 
 type Mode = 'login' | 'register' | 'reset'
@@ -27,7 +28,7 @@ export function LoginPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { signIn } = useAuth()
-  const redirect = params.get('redirect') || '/explore'
+  const redirect = safeRedirect(params.get('redirect'))
 
   const [mode, setMode] = useState<Mode>('login')
   useDocumentTitle(mode === 'login' ? t('Log In') : mode === 'reset' ? t('New Password') : t('Sign Up'))
