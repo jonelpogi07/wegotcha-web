@@ -7,6 +7,8 @@ import {
   codBadgeText,
   formatPeso,
   isClosedOrder,
+  linkedFirst,
+  linkedOrderState,
   secondsLeft,
   sortOpenOrders,
   stepIndex,
@@ -49,5 +51,11 @@ assert.deepEqual(openOrders.map((o) => o.id), [1, 2, 3]) // input is not changed
 
 assert.equal(formatPeso(39), '₱39')
 assert.equal(formatPeso(1250.5), '₱1,250.50')
+
+assert.equal(linkedOrderState(2, [{ id: 2 }], []), 'open')
+assert.equal(linkedOrderState(9, [{ id: 2 }], [{ id: 9 }]), 'mine')
+assert.equal(linkedOrderState(9, [{ id: 2 }], []), 'gone')
+assert.equal(linkedOrderState(9, undefined, []), null)
+assert.deepEqual(linkedFirst([{ id: 1 }], [{ id: 1 }, { id: 3 }], 3), [{ id: 3 }, { id: 1 }])
 
 console.log('rider-order.check: ok')

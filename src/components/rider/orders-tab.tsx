@@ -15,7 +15,7 @@ import { useAuth } from '@/lib/auth'
 import { api } from '@/services/api'
 import { presetToDayRange } from '@/lib/date-range-presets'
 import { totalsOf } from '@/lib/earnings'
-import { canDeliver, formatPeso, sortOpenOrders, type OrderSort } from '@/lib/rider-order'
+import { canDeliver, formatPeso, linkedFirst, linkedOrderState, sortOpenOrders, type OrderSort } from '@/lib/rider-order'
 import { cn } from '@/lib/utils'
 import type { RiderJobDTO, RiderPaymentMethod } from '@/types'
 import { BrandLoader } from '@/components/brand-loader'
@@ -69,7 +69,7 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
   const rides = canDeliver(rider)
   const { data: active, error: activeError, mutate: mutateActive } = useActiveRiderJobs(rides)
   const { lat, lng, error: locationError } = useRiderLocation(rides && (Boolean(rider?.isAvailable) || (active ?? []).some((job) => !job.riderDeliveredAt)))
-  const { data: jobs, mutate: mutateJobs } = useAvailableRiderJobs(approved && Boolean(rider?.isAvailable), lat, lng)
+  const { data: jobs, error: jobsError, mutate: mutateJobs } = useAvailableRiderJobs(approved && Boolean(rider?.isAvailable), lat, lng)
   // Orders that arrived while this tab was open: badge on the pill and a toast, so a new job never slips by.
   const seenJobIds = useRef<Set<number> | null>(null)
   const [newJobs, setNewJobs] = useState(0)
@@ -92,10 +92,23 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
   const [searchParams, setSearchParams] = useSearchParams()
   const pillParam = searchParams.get('pill')
   const picked: OrdersPill | null = pillParam === 'mine' || pillParam === 'available' ? pillParam : null
+  // The delivery a notification is about.
+  const linkedOrder = Number(searchParams.get('order')) || null
+  // The saved list can be older than the notification, so it is loaded again before an order is called gone.
+  const [checkedOrder, setCheckedOrder] = useState<number | null>(null)
+  const seesJobs = approved && Boolean(rider?.isAvailable)
+  useEffect(() => {
+    if (linkedOrder === null || !seesJobs) return
+    let current = true
+    void Promise.allSettled([mutateJobs(), mutateActive()]).then(() => { if (current) setCheckedOrder(linkedOrder) })
+    return () => { current = false }
+  }, [linkedOrder, seesJobs, mutateJobs, mutateActive])
+  const linkedState = linkedOrderState(linkedOrder, jobs, active)
   function setPicked(next: OrdersPill) {
     if (next === 'available') setNewJobs(0)
     setSearchParams((params) => {
       params.set('pill', next)
+      params.delete('order')
       return params
     }, { replace: true })
   }
@@ -166,12 +179,12 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
   const activeJobs = (active ?? []).filter((job) => matchesQuery(job, query))
   const shownJobs = activeJobs.filter((job) => payment === null || job.paymentMethod === payment)
   const openJobs = jobs ?? []
-  const availableJobs = sortOpenOrders(
+  const availableJobs = linkedFirst(sortOpenOrders(
     openJobs.filter((job) => matchesQuery(job, query) && (payment === null || job.paymentMethod === payment)),
     sort,
-  )
+  ), openJobs, linkedOrder)
   const filtering = Boolean(query) || payment !== null
-  const pill = !approved ? 'mine' : picked ?? (activeJobs.length > 0 ? 'mine' : 'available')
+  const pill = !approved || linkedState === 'mine' ? 'mine' : picked ?? (activeJobs.length > 0 ? 'mine' : 'available')
   const orderCount = pill === 'mine' ? shownJobs.length : availableJobs.length
 
   return (
@@ -223,6 +236,13 @@ export function OrdersTab({ query = '', payment }: { query?: string; payment: Ri
         <p role="status" className="rounded-xl border border-warning-border bg-warning-soft px-3 py-2 text-sm font-medium text-warning-ink">
           {locationError}
         </p>
+      ) : null}
+
+      {pill === 'available' && rider.isAvailable && linkedState === 'gone' && checkedOrder === linkedOrder && !jobsError ? (
+        <div role="status" className="rounded-xl border border-warning-border bg-warning-soft px-3 py-2 text-sm text-warning-ink">
+          <p className="font-bold">{t('Delivery #{0} is no longer open', linkedOrder)}</p>
+          <p>{t('It was taken, cancelled, or is now too far from you.')}</p>
+        </div>
       ) : null}
 
       {pill === 'mine' ? <EarningsLink /> : null}

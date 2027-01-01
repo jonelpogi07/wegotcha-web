@@ -2538,4 +2538,6 @@ export const tl: Record<string, string> = {
   "GigCoins": "GigCoins",
   "Couldn't save. Try again.": "Hindi na-save. Subukan ulit.",
   "Your Partner Rider account is suspended. Open Rider Dashboard for details.": "Suspendido ang Partner Rider account mo. Buksan ang Rider Dashboard para sa detalye.",
+  "Delivery #{0} is no longer open": "Hindi na bukas ang delivery #{0}",
+  "It was taken, cancelled, or is now too far from you.": "May kumuha na, nakansela, o masyado nang malayo sa iyo.",
 }

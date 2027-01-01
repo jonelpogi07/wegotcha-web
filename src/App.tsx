@@ -1,6 +1,6 @@
 import { t } from '@/lib/t'
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
+import { createBrowserRouter, Navigate, RouterProvider, useSearchParams } from 'react-router'
 import { AppShell, PageLoading } from '@/components/layout/app-shell'
 import { AdminOnly, NonAdminOnly, RedirectIfAuthed, RequireAuth } from '@/components/require-auth'
 import { ExplorePage } from '@/pages/explore-page'
@@ -43,6 +43,12 @@ const AskPage = lazy(() => import('@/pages/ask-page').then((m) => ({ default: m.
 const HelpPage = lazy(() => import('@/pages/help-page').then((m) => ({ default: m.HelpPage })))
 const DeleteAccountPage = lazy(() => import('@/pages/delete-account-page').then((m) => ({ default: m.DeleteAccountPage })))
 
+/** Rider alerts link here; a new delivery names its order, so the list can show it first. */
+function RiderLink() {
+  const order = /^\d+$/.exec(useSearchParams()[0].get('order') ?? '')?.[0]
+  return <Navigate to={`/explore?tab=orders${order ? `&pill=available&order=${order}` : ''}`} replace />
+}
+
 const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
   {
     path: '/login',
@@ -63,7 +69,7 @@ const router = createBrowserRouter([{ errorElement: <CrashPage />, children: [
     children: [
       { index: true, element: <Navigate to="/explore" replace /> },
       { path: '/orders/:id', element: <RequireAuth title={t('Log in to see your order')}><MerchantOrderPage /></RequireAuth> },
-      { path: '/rider', element: <Navigate to="/explore?tab=orders" replace /> },
+      { path: '/rider', element: <RiderLink /> },
       { path: '/gigsters/:id', element: <NonAdminOnly><GigsterPage /></NonAdminOnly> },
       { path: '/merchants/:id', element: <NonAdminOnly><MerchantDetailPage /></NonAdminOnly> },
       { path: '/services/:id', element: <NonAdminOnly><ServiceDetailPage /></NonAdminOnly> },

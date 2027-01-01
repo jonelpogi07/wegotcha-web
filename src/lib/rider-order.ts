@@ -68,6 +68,20 @@ export function codBadgeText(c: CodStatusDTO): string | null {
 /** How the open-orders list is ordered. 'server' keeps the order the server sent. */
 export type OrderSort = 'server' | 'new' | 'fee'
 
+/** Where the order from a notification is now. Null until both lists are known. */
+export function linkedOrderState(id: number | null, open: readonly { id: number }[] | undefined, mine: readonly { id: number }[] | undefined): 'open' | 'mine' | 'gone' | null {
+  if (id === null) return null
+  if (mine?.some((job) => job.id === id)) return 'mine'
+  if (!open) return null
+  return open.some((job) => job.id === id) ? 'open' : 'gone'
+}
+
+/** Puts the order from a notification first, also when a filter would hide it. */
+export function linkedFirst<T extends { id: number }>(shown: T[], open: readonly T[], id: number | null): T[] {
+  const linked = open.find((job) => job.id === id)
+  return linked ? [linked, ...shown.filter((job) => job.id !== id)] : shown
+}
+
 /** Ordered copy of the open orders. */
 export function sortOpenOrders<
   T extends { deliveryFee: number; searchStartedAt: string },
