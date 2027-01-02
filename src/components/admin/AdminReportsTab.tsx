@@ -15,9 +15,11 @@ import {
 } from '@/components/ui/dialog'
 import { useAdminReports } from '@/hooks/use-admin-api'
 import { api } from '@/services/api'
+import { reportSubject } from '@/lib/chat-photo'
 import { formatManilaDateTime } from '@/lib/date-time'
 import type { AdminReportDTO, ReportStatus } from '@/types'
 import { EmptyState, Loading, Pagination, StatusPill } from './admin-shared'
+import { ReportExcerpt } from './report-excerpt'
 
 const PAGE_SIZE = 20
 
@@ -42,11 +44,12 @@ const TARGET_LABEL: Record<string, string> = {
   MERCHANT: 'Store',
   SERVICE: 'Service',
   PROPERTY: 'Property',
-  MERCHANT_ORDER: 'Delivery order',
 }
 
 function targetLabel(report: AdminReportDTO): string {
-  if (report.type === 'USER_REPORT') return report.targetName ?? `User #${report.targetUserId ?? '?'}`
+  const subject = reportSubject(report)
+  if (report.type === 'USER_REPORT') return [report.targetName ?? `User #${report.targetUserId ?? '?'}`, subject].filter(Boolean).join(' · ')
+  if (subject) return subject
   const kind = report.targetKind ? (TARGET_LABEL[report.targetKind] ?? report.targetKind) : 'Listing'
   return `${kind} #${report.targetId ?? '?'}`
 }
@@ -163,6 +166,7 @@ export function AdminReportsTab() {
             </p>
             <p className="text-sm text-muted-foreground">Reason: {report.reason}</p>
             {report.note ? <p className="text-sm text-foreground/80">“{report.note}”</p> : null}
+            {report.chatSnapshot || report.chatPhotos?.length ? <ReportExcerpt report={report} /> : null}
             {report.adminNote ? (
               <p className="text-xs text-muted-foreground">Admin note: {report.adminNote}</p>
             ) : null}

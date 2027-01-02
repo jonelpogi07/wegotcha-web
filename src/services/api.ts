@@ -504,6 +504,12 @@ const springBootApi: WegotchaApi = {
     messages: (threadId, afterId) =>
       data(http.get<ChatMessageDTO[]>(`/chat/threads/${threadId}/messages`, { params: { afterId } })),
     send: (threadId, req) => data(http.post<ChatMessageDTO>(`/chat/threads/${threadId}/messages`, req)),
+    sendPhoto: (threadId, file, clientKey) => {
+      const form = new FormData()
+      form.append('file', file)
+      form.append('clientKey', clientKey)
+      return data(http.post<ChatMessageDTO>(`/chat/threads/${threadId}/photos`, form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120_000 }))
+    },
     markAsRead: (threadId, lastReadId) => data(http.post<void>(`/chat/threads/${threadId}/read`, { lastReadId })),
     report: (threadId, req) => data(http.post<ReportDTO>(`/chat/threads/${threadId}/report`, req)),
   },

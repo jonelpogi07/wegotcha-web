@@ -15,6 +15,7 @@ import type {
 import { DEFAULT_ADMIN_DATE_RANGE, getAdminDateRangeBounds } from '@/components/admin/AdminDateRangeFilter'
 import { monthlyRows, totals } from '@/lib/admin-numbers'
 import { ORDER_STATUS_LABELS } from '@/lib/admin-orders'
+import { reportSubject } from '@/lib/chat-photo'
 import { manilaDateKey } from '@/lib/date-time'
 import {
   APPLICATION_STATUS_LABELS,
@@ -137,6 +138,7 @@ const reportColumns: AdminReportColumn<AdminReportDTO>[] = [
   { header: 'Gig ID', key: 'jobId', width: 14, value: (report) => report.jobId },
   { header: 'Application ID', key: 'applicationId', width: 18, value: (report) => report.applicationId },
   { header: 'Gig title', key: 'jobTitle', width: 32, value: (report) => report.jobTitle ?? '' },
+  { header: 'Stay or order', key: 'subject', width: 20, value: (report) => reportSubject(report) ?? '' },
   { header: 'Reporter', key: 'reporterName', width: 26, value: (report) => report.reporterName ?? '' },
   { header: 'Target user ID', key: 'targetUserId', width: 18, value: (report) => report.targetUserId },
   { header: 'Target', key: 'targetName', width: 26, value: (report) => report.targetName ?? '' },

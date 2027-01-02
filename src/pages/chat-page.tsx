@@ -5,11 +5,13 @@ import { BrandLoader } from '@/components/brand-loader'
 import { useGoBack } from '@/hooks/use-go-back'
 import { useSWRConfig } from 'swr'
 import { toast } from 'sonner'
-import { ArrowLeft, AlertCircle, Flag, Loader2, MessageCircle, Send, ShieldAlert, ShieldCheck, UserRound, X } from 'lucide-react'
+import { ArrowLeft, AlertCircle, Flag, ImagePlus, Loader2, MessageCircle, Send, ShieldAlert, ShieldCheck, UserRound, X } from 'lucide-react'
 import { ChatAboutBar } from '@/components/chat-about-bar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { BottomSheetModal } from '@/components/ui/bottom-sheet-modal'
+import { ChatPhoto, FileImage } from '@/components/chat-photo'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { RequireAuth } from '@/components/require-auth'
 import { MoreMenu } from '@/components/more-menu'
@@ -19,6 +21,9 @@ import { CHAT_THREADS_KEY, useChatMessages, useChatThread, useChatThreads, useCr
 import { canChat, isDeliveryThread, isOrderThread, isStayThread as isStayThreadId } from '@/lib/application-access'
 import { useAuth } from '@/lib/auth'
 import { chatAbout } from '@/lib/chat-about'
+import { canReportChat, chatReportReasons, photoErrorText, photoFailure, photoState } from '@/lib/chat-photo'
+import { mergeChat } from '@/lib/chat-poll'
+import { toChatImage } from '@/lib/image'
 import { parseManilaDateTime } from '@/lib/date-time'
 import { activeLabel, formatClock, formatDayLabel } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -32,11 +37,19 @@ const LOOKUP_TIMEOUT_MS = 10_000
 const CLOSED_NOTE = t('This conversation closed 6 hours after it ended.')
 
 export function ChatPage() {
+  const { threadId } = useParams()
   return (
     <RequireAuth title={t('Log in to chat')}>
-      <ChatConversation />
+      {/* Keyed, so a photo still uploading never shows up in another chat. */}
+      <ChatConversation key={threadId} />
     </RequireAuth>
   )
+}
+
+interface PendingPhoto {
+  key: string
+  file: File
+  failed: boolean
 }
 
 function ChatConversation() {
@@ -63,6 +76,11 @@ function ChatConversation() {
   const [reportOpen, setReportOpen] = useState(false)
   const [reporting, setReporting] = useState(false)
   const [dismissedSafetyNoticeKeys, setDismissedSafetyNoticeKeys] = useState<Set<string>>(() => new Set())
+  const [picked, setPicked] = useState<File | null>(null)
+  const [preparing, setPreparing] = useState(false)
+  const [pending, setPending] = useState<PendingPhoto[]>([])
+  const inFlight = useRef(new Set<string>())
+  const photoButtonRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const count = messages?.length ?? 0
   const refreshAll = useRefreshAll()
@@ -80,7 +98,7 @@ function ChatConversation() {
   useEffect(() => {
     const el = scrollRef.current
     if (el) el.scrollTop = el.scrollHeight
-  }, [count, thread?.id])
+  }, [count, pending.length, thread?.id])
 
   useEffect(() => {
     if (!Number.isFinite(parsedId)) {
@@ -239,6 +257,57 @@ function ChatConversation() {
     }
   }
 
+  async function pickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // so the same photo can be picked again
+    if (!file) return
+    setPreparing(true)
+    try {
+      setPicked(await toChatImage(file))
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('Please try again.'))
+    } finally {
+      setPreparing(false)
+    }
+  }
+
+  function closePreview() {
+    setPicked(null)
+    photoButtonRef.current?.focus()
+  }
+
+  async function sendPhoto({ key, file }: PendingPhoto) {
+    if (!thread || inFlight.current.has(key)) return
+    inFlight.current.add(key)
+    const drop = (list: PendingPhoto[]) => list.filter((p) => p.key !== key)
+    setPending((list) => [...drop(list), { key, file, failed: false }])
+    try {
+      const message = await api.chat.sendPhoto(thread.id, file, key)
+      // By id: after a lost answer the poll may have brought this message already.
+      void mutate((list) => mergeChat(list ?? [], [message]), { revalidate: true })
+      setPending(drop)
+      void globalMutate(CHAT_THREADS_KEY)
+    } catch (err) {
+      const status = err instanceof ApiError ? err.status : 0
+      const text = err instanceof Error ? photoErrorText(err.message) : ''
+      const failure = photoFailure(status)
+      if (failure === 'closed') {
+        setClosedByServer(true)
+        setPending([])
+        toast.error(text || CLOSED_NOTE)
+      } else if (failure === 'limit') {
+        setPending(drop)
+        toast.error(text)
+      } else {
+        setPending((list) => list.map((p) => (p.key === key ? { ...p, failed: true } : p)))
+        // A refusal will not fix itself on retry, so say why.
+        if (status === 400 || status === 403) toast.error(text)
+      }
+    } finally {
+      inFlight.current.delete(key)
+    }
+  }
+
   async function submitQuickReport(reason: string, note: string) {
     if (!thread || reporting) return
     setReporting(true)
@@ -266,7 +335,7 @@ function ChatConversation() {
   const isStayThread = isStayThreadId(thread.id)
   const isLocked = isStayThread ? false : !canChat(thread.applicationStatus)
   const isSystemThread = thread.id < 0 && !isStayThread
-  const canQuickReport = !isSystemThread && !isStayThread && !thread.asStaff && thread.otherUser.id !== user?.id
+  const canQuickReport = canReportChat({ threadId: thread.id, asStaff: thread.asStaff, otherId: thread.otherUser.id, me: user?.id })
   // A store or stay chat is with the business, not with the person who answers it.
   const hasProfile = !isSystemThread && thread.otherUser.id !== user?.id && (!isStayThread || isDeliveryThread(thread.id))
   const verified = thread.otherUser.idVerified ? t('ID verified') : thread.otherUser.phoneVerified ? t('Phone verified') : null
@@ -375,7 +444,7 @@ function ChatConversation() {
             <BrandLoader />
             <span className="sr-only">{t('Loading messages')}</span>
           </div>
-        ) : !messages?.length ? (
+        ) : !messages?.length && !pending.length ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-primary-soft text-[var(--accent-ink)]">
               <MessageCircle className="size-6" aria-hidden="true" />
@@ -387,9 +456,9 @@ function ChatConversation() {
           </div>
         ) : (
           <ul className="flex flex-col gap-3">
-            {messages.map((message, index) => {
+            {(messages ?? []).map((message, index) => {
               const day = formatDayLabel(message.createdAt)
-              const showDay = index === 0 || formatDayLabel(messages[index - 1].createdAt) !== day
+              const showDay = index === 0 || formatDayLabel(messages![index - 1].createdAt) !== day
               return (
                 <li key={message.id}>
                   {showDay ? <DayDivider label={day} /> : null}
@@ -415,11 +484,23 @@ function ChatConversation() {
                   ) : message.type === 'system' ? (
                     <SystemNotice key={message.id} message={message} />
                   ) : (
-                    <Bubble message={message} mine={message.senderId === user?.id} />
+                    <Bubble message={message} mine={message.senderId === user?.id} from={firstName} />
                   )}
                 </li>
               )
             })}
+            {pending.map((photo) => (
+              <li key={photo.key} className="flex flex-col items-end">
+                <FileImage file={photo.file} alt={t('Photo you are sending')} className="size-56 rounded-2xl object-cover opacity-70" />
+                {photo.failed ? (
+                  <button type="button" onClick={() => void sendPhoto(photo)} className="min-h-11 px-1 text-xs font-semibold text-destructive underline-offset-4 hover:underline">
+                    {t('Not sent · Tap to retry')}
+                  </button>
+                ) : (
+                  <span role="status" className="mt-1 px-1 text-[10px] text-muted-foreground">{t('Sending…')}</span>
+                )}
+              </li>
+            ))}
           </ul>
         )}
       </div>
@@ -442,6 +523,25 @@ function ChatConversation() {
          className="shrink-0 bg-card px-3 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
        >
          <div className="flex items-center gap-2">
+           <input
+             id="chat-photo"
+             type="file"
+             accept="image/*"
+             className="hidden"
+             onChange={(e) => void pickPhoto(e)}
+           />
+           <Button
+             ref={photoButtonRef}
+             type="button"
+             variant="ghost"
+             size="icon-lg"
+             className="size-11 shrink-0 rounded-full"
+             disabled={isLocked || preparing}
+             aria-label={t('Add a photo')}
+             onClick={() => document.getElementById('chat-photo')?.click()}
+           >
+             {preparing ? <Loader2 className="animate-spin" aria-hidden="true" /> : <ImagePlus aria-hidden="true" />}
+           </Button>
            <Input
              value={draft}
              onChange={(e) => setDraft(e.target.value)}
@@ -464,6 +564,23 @@ function ChatConversation() {
        </form>
        )}
 
+      <BottomSheetModal isOpen={!!picked} onClose={closePreview} title={t('Send photo')}>
+        {picked ? (
+          <div className="flex min-h-0 flex-col gap-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <FileImage file={picked} alt={t('Photo you are sending')} className="max-h-[55dvh] min-h-0 w-full rounded-xl object-contain" />
+            <Button
+              autoFocus
+              onClick={() => {
+                void sendPhoto({ key: crypto.randomUUID(), file: picked, failed: false })
+                closePreview()
+              }}
+            >
+              {t('Send')}
+            </Button>
+          </div>
+        ) : null}
+      </BottomSheetModal>
+
       <AppealModal
         open={appealOpen}
         onOpenChange={setAppealOpen}
@@ -476,6 +593,7 @@ function ChatConversation() {
         }}
       />
       <QuickReportSheet
+        threadId={thread.id}
         open={reportOpen}
         onOpenChange={setReportOpen}
         loading={reporting}
@@ -485,32 +603,26 @@ function ChatConversation() {
   )
 }
 
-/** The server accepts these exact English values; only the label is translated. */
-const CHAT_REPORT_REASONS = [
-  { value: 'Data farming / Asking for personal info', label: t('Data farming / Asking for personal info') },
-  { value: 'Off-platform contact or payment request', label: t('Off-platform contact or payment request') },
-  { value: 'Scam / Fake gig', label: t('Scam / Fake gig') },
-  { value: 'Harassment / Abusive behavior', label: t('Harassment / Abusive behavior') },
-  { value: 'Other', label: t('Other') },
-]
-
 function QuickReportSheet({
+  threadId,
   open,
   onOpenChange,
   loading,
   onSubmitReport,
 }: {
+  threadId: number
   open: boolean
   onOpenChange: (open: boolean) => void
   loading: boolean
   onSubmitReport: (reason: string, note: string) => Promise<void>
 }) {
-  const [reason, setReason] = useState(CHAT_REPORT_REASONS[0].value)
+  const reasons = chatReportReasons(threadId)
+  const [reason, setReason] = useState(reasons[0].value)
   const [details, setDetails] = useState('')
 
   useEffect(() => {
     if (open) {
-      setReason(CHAT_REPORT_REASONS[0].value)
+      setReason(reasons[0].value)
       setDetails('')
     }
   }, [open])
@@ -530,13 +642,13 @@ function QuickReportSheet({
         <SheetHeader>
           <SheetTitle className="text-foreground">{t('Report this conversation')}</SheetTitle>
           <SheetDescription className="text-muted-foreground">
-            {t('Choose the reason that best fits. We\'ll include a recent text-only excerpt for review.')}
+            {t('Choose the reason that best fits. We\'ll include recent messages and photos for review.')}
           </SheetDescription>
         </SheetHeader>
         <form onSubmit={submit} className="flex flex-col gap-4 px-5 pb-5">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-semibold">{t('What happened?')}</legend>
-            {CHAT_REPORT_REASONS.map(({ value: option, label }) => (
+            {reasons.map(({ value: option, label }) => (
               <label
                 key={option}
                 className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground has-[:checked]:border-warning has-[:checked]:bg-warning-soft"
@@ -594,17 +706,23 @@ function DayDivider({ label }: { label: string }) {
   )
 }
 
-function Bubble({ message, mine }: { message: ChatMessageDTO; mine: boolean }) {
+function Bubble({ message, mine, from }: { message: ChatMessageDTO; mine: boolean; from: string }) {
+  const photo = photoState(message)
   return (
     <div className={cn('flex flex-col', mine ? 'items-end' : 'items-start')}>
-      <div
-        className={cn(
-          'max-w-[80%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap',
-          mine ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md bg-secondary text-foreground',
-        )}
-      >
-        {message.body}
-      </div>
+      {photo && photo !== 'expired' ? (
+        <ChatPhoto url={photo.url} alt={mine ? t('Photo you sent') : t('Photo from {0}', from)} />
+      ) : (
+        <div
+          className={cn(
+            'max-w-[80%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap',
+            mine ? 'rounded-br-md bg-primary text-primary-foreground' : 'rounded-bl-md bg-secondary text-foreground',
+            photo === 'expired' && 'italic',
+          )}
+        >
+          {photo === 'expired' ? t('Photo expired') : message.body}
+        </div>
+      )}
       <span className="mt-1 px-1 text-[10px] text-muted-foreground">
         {formatClock(message.createdAt)}
         {mine ? (message.readAt ? ' ' + t('· Read') : ' ' + t('· Sent')) : ''}

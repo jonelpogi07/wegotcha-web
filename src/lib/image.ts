@@ -88,19 +88,22 @@ async function canvasToJpeg(canvas: HTMLCanvasElement, quality: number): Promise
  * in pixels that iOS Safari can encode it. Conversion also turns HEIC into JPEG, which the backend
  * only accepts.
  */
-export async function toUploadableImage(file: File): Promise<File> {
+export async function toUploadableImage(
+  file: File,
+  { maxSide = MAX_IMAGE_DIMENSION, maxBytes = MAX_IMAGE_BYTES, reencode = false } = {},
+): Promise<File> {
   const type = file.type.toLowerCase()
   // Animated GIFs must keep their frames, so they are never drawn through a canvas.
-  if (type === 'image/gif') return file
+  if (type === 'image/gif' && !reencode) return file
 
   const decoded = await decodeImage(file)
   try {
     const { source, width, height } = decoded
-    const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(width, height))
+    const scale = Math.min(1, maxSide / Math.max(width, height))
     const targetWidth = Math.max(1, Math.round(width * scale))
     const targetHeight = Math.max(1, Math.round(height * scale))
     // A common JPEG that is already small enough and within the size limit can go as it is.
-    if (scale === 1 && UPLOAD_TYPES.has(type) && file.size <= MAX_IMAGE_BYTES) return file
+    if (!reencode && scale === 1 && UPLOAD_TYPES.has(type) && file.size <= maxBytes) return file
 
     const canvas = document.createElement('canvas')
     canvas.width = targetWidth
@@ -114,13 +117,19 @@ export async function toUploadableImage(file: File): Promise<File> {
     let blob = await canvasToJpeg(canvas, 0.85)
     if (!blob) throw new Error(t('Could not convert "{0}".', file.name))
     // A second try at a lower quality keeps a busy photo under the backend limit.
-    if (blob.size > MAX_IMAGE_BYTES) blob = (await canvasToJpeg(canvas, 0.7)) ?? blob
-    if (blob.size > MAX_IMAGE_BYTES) throw new Error(t('"{0}" is too large. Please choose a smaller image.', file.name))
+    if (blob.size > maxBytes) blob = (await canvasToJpeg(canvas, 0.7)) ?? blob
+    if (blob.size > maxBytes) throw new Error(t('"{0}" is too large. Please choose a smaller image.', file.name))
 
     return new File([blob], file.name.replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' })
   } finally {
     decoded.release()
   }
+}
+
+/** A chat photo is always a small new JPEG, so a large PNG or GIF cannot pass through. */
+export function toChatImage(file: File): Promise<File> {
+  assertSourceImage(file)
+  return toUploadableImage(file, { maxSide: 1600, maxBytes: 2 * 1024 * 1024, reencode: true })
 }
 
 function readAsDataUrl(file: File): Promise<string> {

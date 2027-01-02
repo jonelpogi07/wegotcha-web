@@ -23,9 +23,11 @@ import { GenerateReportButton } from '@/components/admin/GenerateReportButton'
 import { excelDate, exportAdminXlsx } from '@/lib/admin-xlsx'
 import { cn } from '@/lib/utils'
 import { api } from '@/services/api'
+import { reportSubject } from '@/lib/chat-photo'
 import { formatManilaDateTime, parseManilaDateTime } from '@/lib/date-time'
 import type { AdminReportDTO, ReportStatus, AppealEvidence } from '@/types'
 import { AdminRow } from './admin-row'
+import { ReportExcerpt } from './report-excerpt'
 import { EmptyState, Loading, Pagination, StatusPill, useDebouncedValue } from './admin-shared'
 import { PhotoLightbox, type LightboxItem } from '@/components/photo-lightbox'
 
@@ -212,6 +214,7 @@ export function AdminDisputesTab({
     columns: [
       { header: 'Report ID', key: 'id', width: 14, value: (report) => report.id },
       { header: 'Gig title', key: 'jobTitle', width: 32, value: (report) => report.jobTitle ?? '' },
+      { header: 'Stay or order', key: 'subject', width: 20, value: (report) => reportSubject(report) ?? '' },
       { header: 'Reporter', key: 'reporterName', width: 26, value: (report) => report.reporterName ?? '' },
       { header: 'Target', key: 'targetName', width: 26, value: (report) => report.targetName ?? '' },
       { header: 'Report type', key: 'type', width: 18, value: (report) => report.type === 'CHAT_REPORT' ? 'Chat Report' : 'Gig Report' },
@@ -311,7 +314,7 @@ export function AdminDisputesTab({
             return (
               <AdminRow
                 key={r.id}
-                title={r.jobTitle ?? (r.type === 'CHAT_REPORT' ? 'Chat report' : 'Gig report')}
+                title={r.jobTitle ?? reportSubject(r) ?? (r.type === 'CHAT_REPORT' ? 'Chat report' : 'Gig report')}
                 status={<StatusPill label={REPORT_STATUS_LABELS[r.status]} tone={reportTone(r.status)} />}
                 lines={[
                   <><span className="font-semibold text-foreground">{r.reporterName ?? 'Someone'}</span> reported <span className="font-semibold text-foreground">{r.targetName ?? 'someone'}</span></>,
@@ -346,7 +349,7 @@ export function AdminDisputesTab({
                   <tr key={r.id}>
                     <td className="max-w-48 px-3 py-2">
                       <p className="font-semibold">Report #{r.id}</p>
-                      <p className="truncate text-xs text-muted-foreground">{r.jobTitle ?? 'Gig report'}</p>
+                      <p className="truncate text-xs text-muted-foreground">{r.jobTitle ?? reportSubject(r) ?? 'Gig report'}</p>
                       {r.type === 'CHAT_REPORT' ? <StatusPill label="Chat Report" tone="blue" /> : null}
                     </td>
                     <td className="max-w-48 px-3 py-2 text-xs">
@@ -535,15 +538,13 @@ return (
                 <p className="text-xs text-sky-800 dark:text-sky-200">
                   Thread #{detail.chatThreadId ?? detail.applicationId ?? '—'}
                   {detail.jobId != null ? ` · Gig #${detail.jobId}` : ''}
+                  {reportSubject(detail) ? ` · ${reportSubject(detail)}` : ''}
                 </p>
                 {detail.note ? <p className="break-words">{detail.note}</p> : null}
-                <div>
-                  <p className="mb-1 text-xs font-bold uppercase tracking-wide">Captured chat excerpt</p>
-                  <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-surface-sunken p-2 text-xs">
-                    {detail.chatSnapshot || 'No text messages were available when this report was filed.'}
-                  </pre>
-                </div>
+                <ReportExcerpt report={detail} />
               </div>
+            ) : detail && (detail.chatSnapshot || detail.chatPhotos?.length) ? (
+              <ReportExcerpt report={detail} />
             ) : null}
 
             {detail && (detail.appealReason || detail.appealedAt) ? (

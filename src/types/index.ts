@@ -51,7 +51,7 @@ export type GigVisibility = 'PUBLIC' | 'DIRECT'
 export type MerchantCategory = 'FOOD' | 'DRINKS' | 'RETAIL' | 'BAKERY' | 'OTHER'
 export type ServiceCategory = 'PLUMBING' | 'AIRCON' | 'ELECTRICAL' | 'CLEANING' | 'CARPENTRY' | 'PAINTING' | 'APPLIANCE_REPAIR' | 'OTHER'
 
-export type ChatMessageType = 'text' | 'system' | 'marker' | 'report' | 'appeal'
+export type ChatMessageType = 'text' | 'photo' | 'system' | 'marker' | 'report' | 'appeal'
 
 export interface Pin {
   lat: number
@@ -760,7 +760,7 @@ export interface ChatMessageDTO {
   readAt: string | null
   /** `text` for ordinary chat messages; `system`/`report`/`appeal` for notification cards. */
   type?: ChatMessageType
-  /** Structured payload for system/report/appeal messages (JSON string). */
+  /** Structured payload for photo/system/report/appeal messages (JSON string). */
   data?: string
 }
 
@@ -1316,10 +1316,12 @@ export interface AdminReportDTO {
   jobTitle: string | null
   applicationId: number | null
   type?: ReportType | null
-  targetKind?: 'GIG' | 'MERCHANT' | 'SERVICE' | 'PROPERTY' | null
+  targetKind?: 'GIG' | 'MERCHANT' | 'SERVICE' | 'PROPERTY' | 'MERCHANT_ORDER' | 'STAY_BOOKING' | null
   targetId?: number | null
   chatThreadId?: number | null
   chatSnapshot?: string | null
+  /** Links of the reported photos that still exist. */
+  chatPhotos?: string[] | null
   reason: string
   note?: string | null
   adminNote?: string | null

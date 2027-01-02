@@ -500,6 +500,8 @@ export interface WegotchaApi {
     messages(threadId: number, afterId?: number): Promise<ChatMessageDTO[]>
     /** POST /chat/threads/{id}/messages */
     send(threadId: number, req: SendMessageRequest): Promise<ChatMessageDTO>
+    /** POST /chat/threads/{id}/photos. The same clientKey on a retry never sends a second photo. */
+    sendPhoto(threadId: number, file: File, clientKey: string): Promise<ChatMessageDTO>
     /** POST /chat/threads/{id}/read */
     markAsRead(threadId: number, lastReadId: number): Promise<void>
     /** POST /chat/threads/{id}/report */
