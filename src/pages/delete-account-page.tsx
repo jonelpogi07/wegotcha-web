@@ -26,7 +26,7 @@ export function DeleteAccountPage() {
       <LegalSection heading={t('What is deleted and what stays')}>
         <LegalList
           items={[
-            t('Deleted: your photo, phone, email, home pin, bio and notification addresses. Your name becomes "Deleted user". Any GigCoins left are given up.'),
+            t('Deleted: your photo, the photos on your gigs and reviews, your phone, email, home pin, bio and notification addresses. Your name becomes "Deleted user". Any GigCoins left are given up.'),
             t('Kept: payment and GigCoin records, orders, bookings, reports, chat messages and the details you sent to apply as a partner, because they are financial and safety records.'),
             t('Kept for 1 year if your ID was approved: the ID type and two scrambled codes that tell us if the same person or ID is used again. Your ID photos and ID number are not kept.'),
           ]}

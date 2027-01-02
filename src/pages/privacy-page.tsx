@@ -68,7 +68,7 @@ export function PrivacyPage() {
 
       <LegalSection heading="How long we keep it">
         <p>
-          Your data stays while your account exists. When you delete your account, we remove your photo, phone,
+          Your data stays while your account exists. When you delete your account, we remove your photo, the photos on your gigs and reviews, your phone,
           email, home pin, bio and push subscriptions, and the account shows only the name "Deleted user".
           Ledger entries, orders, bookings, reports, chat messages and documents you sent to apply as a partner stay, because they are financial and safety records. Open
           gigs, orders, bookings and reports must be settled before you can delete the account. Your shop, service,

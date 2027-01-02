@@ -52,7 +52,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
         <DialogHeader>
           <DialogTitle>{t('Delete your account?')}</DialogTitle>
           <DialogDescription>
-            {t('This cannot be undone. Your photo, bio, phone, email, home pin and devices are erased, and the account is disabled. The name shown on old gigs, orders and reports becomes "Deleted user". GigCoin and safety records stay.')}
+            {t('This cannot be undone. Your photo, bio, phone, email, home pin and devices are erased, with the photos on your gigs and reviews, and the account is disabled. The name shown on old gigs, orders and reports becomes "Deleted user". GigCoin and safety records stay.')}
           </DialogDescription>
         </DialogHeader>
         {byGoogle ? (
