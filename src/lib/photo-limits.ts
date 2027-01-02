@@ -6,6 +6,7 @@ export function serverReason(message: string): string {
     "You've reached the limit for active gigs. Finish or cancel one to post another.": t("You've reached the limit for active gigs. Finish or cancel one to post another."),
     "You've reached today's limit for gig photos. Please try again tomorrow.": t("You've reached today's limit for gig photos. Please try again tomorrow."),
     "You've reached today's limit for profile photos. Please try again tomorrow.": t("You've reached today's limit for profile photos. Please try again tomorrow."),
+    "You've reached today's limit for review photos. Please try again tomorrow.": t("You've reached today's limit for review photos. Please try again tomorrow."),
   }
   return limits[message] ?? t(message)
 }

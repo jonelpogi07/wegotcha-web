@@ -1489,10 +1489,11 @@ export interface SystemSettingsDTO {
   displayQrUrl: string | null
   /** Work before this Manila day is left out of Numbers. */
   countFrom: string | null
-  /** The three limits: 0 means no limit. */
+  /** The four limits: 0 means no limit. */
   maxActiveGigs: number
   gigPhotosPerDay: number
   profilePhotosPerDay: number
+  reviewPhotosPerDay: number
   updatedAt: string
   updatedBy: string | null
 }
@@ -1534,6 +1535,7 @@ export interface UpdateSystemSettingsRequest {
   maxActiveGigs?: number
   gigPhotosPerDay?: number
   profilePhotosPerDay?: number
+  reviewPhotosPerDay?: number
 }
 
 export interface UpdateCompletionDeductionRequest {

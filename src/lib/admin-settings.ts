@@ -26,5 +26,6 @@ export function settingsForm(value: SystemSettingsDTO): UpdateSystemSettingsRequ
     maxActiveGigs: value.maxActiveGigs ?? 0,
     gigPhotosPerDay: value.gigPhotosPerDay ?? 0,
     profilePhotosPerDay: value.profilePhotosPerDay ?? 0,
+    reviewPhotosPerDay: value.reviewPhotosPerDay ?? 0,
   }
 }

@@ -14,7 +14,7 @@ test('a limit box: empty and 0 mean no limit, junk is dropped, and 1000 is the m
 
 test('an older server answer without the limits reads as no limit', () => {
   const form = settingsForm({} as SystemSettingsDTO)
-  assert.deepEqual([form.maxActiveGigs, form.gigPhotosPerDay, form.profilePhotosPerDay], [0, 0, 0])
+  assert.deepEqual([form.maxActiveGigs, form.gigPhotosPerDay, form.profilePhotosPerDay, form.reviewPhotosPerDay], [0, 0, 0, 0])
 })
 
 test('a retry uploads only the photos that did not get through, and keeps their order', async () => {

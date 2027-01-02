@@ -237,7 +237,7 @@ export function AdminSettingsTab() {
     </div>
   )
 
-  const limitField = (field: 'maxActiveGigs' | 'gigPhotosPerDay' | 'profilePhotosPerDay', label: string, hint: string) => (
+  const limitField = (field: 'maxActiveGigs' | 'gigPhotosPerDay' | 'profilePhotosPerDay' | 'reviewPhotosPerDay', label: string, hint: string) => (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={`setting-${field}`}>{label}</Label>
       <Input id={`setting-${field}`} type="text" inputMode="numeric" className="h-11" placeholder="No limit"
@@ -263,6 +263,7 @@ export function AdminSettingsTab() {
         {limitField('maxActiveGigs', 'Active gigs per person', 'Open or ongoing gigs one person can have. Empty means no limit.')}
         {limitField('gigPhotosPerDay', 'Gig photo uploads a day per person', 'Starts again at midnight. Empty means no limit.')}
         {limitField('profilePhotosPerDay', 'Profile photo uploads a day per person', 'Starts again at midnight. Empty means no limit.')}
+        {limitField('reviewPhotosPerDay', 'Review photo uploads a day per person', 'For ratings of gigs, orders and stays. Empty means no limit.')}
       </Group>
       <Group title="Delivery">
         {RIDER_FIELDS.map((field) => (
