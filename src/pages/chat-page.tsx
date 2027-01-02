@@ -492,13 +492,16 @@ function ChatConversation() {
             {pending.map((photo) => (
               <li key={photo.key} className="flex flex-col items-end">
                 <FileImage file={photo.file} alt={t('Photo you are sending')} className="size-56 rounded-2xl object-cover opacity-70" />
-                {photo.failed ? (
-                  <button type="button" onClick={() => void sendPhoto(photo)} className="min-h-11 px-1 text-xs font-semibold text-destructive underline-offset-4 hover:underline">
-                    {t('Not sent · Tap to retry')}
-                  </button>
-                ) : (
-                  <span role="status" className="mt-1 px-1 text-[10px] text-muted-foreground">{t('Sending…')}</span>
-                )}
+                {/* One live region for both states, so a failed send is read out. */}
+                <div role="status">
+                  {photo.failed ? (
+                    <button type="button" onClick={() => void sendPhoto(photo)} className="min-h-11 px-1 text-xs font-semibold text-destructive underline-offset-4 hover:underline">
+                      {t('Not sent · Tap to retry')}
+                    </button>
+                  ) : (
+                    <span className="mt-1 block px-1 text-[10px] text-muted-foreground">{t('Sending…')}</span>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

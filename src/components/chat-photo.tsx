@@ -9,7 +9,7 @@ export function ChatPhoto({ url, alt, className }: { url: string; alt: string; c
   return (
     <>
       <button type="button" onClick={() => setIndex(0)} className={cn('block size-56 overflow-hidden rounded-2xl bg-secondary outline-none focus-visible:ring-3 focus-visible:ring-ring/50', className)}>
-        <img src={url} alt={alt} className="size-full object-cover" />
+        <img src={url} alt={alt} loading="lazy" className="size-full object-cover" />
       </button>
       <PhotoLightbox items={[{ src: url, name: t('Photo'), isImage: true }]} index={index} onClose={() => setIndex(null)} onIndexChange={setIndex} immersive />
     </>
