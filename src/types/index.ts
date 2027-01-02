@@ -1489,6 +1489,10 @@ export interface SystemSettingsDTO {
   displayQrUrl: string | null
   /** Work before this Manila day is left out of Numbers. */
   countFrom: string | null
+  /** The three limits: 0 means no limit. */
+  maxActiveGigs: number
+  gigPhotosPerDay: number
+  profilePhotosPerDay: number
   updatedAt: string
   updatedBy: string | null
 }
@@ -1527,6 +1531,9 @@ export interface UpdateSystemSettingsRequest {
   inviteFriendCoins?: number
   /** YYYY-MM-DD; empty clears it. */
   countFrom?: string
+  maxActiveGigs?: number
+  gigPhotosPerDay?: number
+  profilePhotosPerDay?: number
 }
 
 export interface UpdateCompletionDeductionRequest {

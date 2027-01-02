@@ -1,4 +1,5 @@
 import { t } from './t.ts'
+import { serverReason } from './photo-limits.ts'
 import { API_BASE_URL } from '@/services/api'
 import { tokenStorage } from '@/services/token'
 import { assertImageSize, assertSourceImage, toUploadableImage } from '@/lib/image'
@@ -26,7 +27,7 @@ async function uploadImage(original: File, folder: string): Promise<string> {
       .json()
       .then((body: { message?: string }) => body?.message)
       .catch(() => undefined)
-    throw new Error(message || t('Upload failed'))
+    throw new Error(message ? serverReason(message) : t('Upload failed'))
   }
   const data = (await res.json()) as { url: string }
   return data.url

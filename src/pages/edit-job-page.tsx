@@ -28,6 +28,7 @@ import { gigDescription, postAgainFields } from '@/lib/post-again'
 import { firstProblem, priceState } from '@/lib/post-composer'
 import { isDirectBooking, isServiceBooking } from '@/lib/service-booking'
 import { uploadGigImage } from '@/lib/upload'
+import { photoUrls } from '@/lib/photo-limits'
 import { cn } from '@/lib/utils'
 import { venueEditFields } from '@/lib/venue'
 import { api, polishGigText } from '@/services/api'
@@ -119,6 +120,7 @@ function EditForm({ job, user }: { job: JobPostDTO; user: UserDTO }) {
   const [isNegotiable, setIsNegotiable] = useState(saved.isNegotiable)
   const [look, setLook] = useState<CardLook>({ color: saved.cardColor, design: saved.cardDesign })
   const [images, setImages] = useState<GigImage[]>(() => saved.images.map((url) => ({ id: url, url })))
+  const sentPhotos = useRef(new Map<string, string>())
   const [sheet, setSheet] = useState<'place' | 'time' | 'more' | null>(null)
   const [voiceOpen, setVoiceOpen] = useState(false)
   const [showErrors, setShowErrors] = useState(false)
@@ -210,7 +212,7 @@ function EditForm({ job, user }: { job: JobPostDTO; user: UserDTO }) {
         timing,
         scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
         estimatedDuration: duration.trim() || null,
-        images: await Promise.all(images.map((img) => (img.file ? uploadGigImage(img.file) : img.url))),
+        images: await photoUrls(images, sentPhotos.current, uploadGigImage),
         cardColor: look.color ?? undefined,
         cardDesign: look.design ?? undefined,
         isNegotiable,
@@ -222,7 +224,7 @@ function EditForm({ job, user }: { job: JobPostDTO; user: UserDTO }) {
       navigate(`/jobs/${job.id}`, { replace: true })
     } catch (e) {
       toast.error(t('Could not update gig'), {
-        description: e instanceof Error ? e.message : t('Please review your details and try again.'),
+        description: e instanceof Error ? t(e.message) : t('Please review your details and try again.'),
       })
     } finally {
       lock.current = false

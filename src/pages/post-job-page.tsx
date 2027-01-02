@@ -33,6 +33,7 @@ import { cn } from '@/lib/utils'
 import { api, polishGigText } from '@/services/api'
 import { manilaDateTimeInputToApi, getManilaDateTimeParts } from '@/lib/date-time'
 import { uploadGigImage } from '@/lib/upload'
+import { photoUrls } from '@/lib/photo-limits'
 import type { CompensationType, JobCategory, JobTiming, PaymentMethod, Pin } from '@/types'
 import { usePostJobModal } from '@/context/PostJobModalContext'
 import { isSpeechRecognitionSupported } from '@/components/explore/voice-to-gig-sheet'
@@ -69,6 +70,7 @@ export function PostJobModalContent() {
   const [scheduledAt, setScheduledAt] = useState('')
   const [duration, setDuration] = useState('')
   const [images, setImages] = useState<GigImage[]>([])
+  const sentPhotos = useRef(new Map<string, string>())
   // Null until picked by hand; until then the category decides the color.
   const [look, setLook] = useState<CardLook>(NO_LOOK)
   const [isNegotiable, setIsNegotiable] = useState(false)
@@ -207,14 +209,6 @@ export function PostJobModalContent() {
     setImages((prev) => prev.filter((_, i) => i !== index))
   }
 
-  async function resolveImageUrls(): Promise<string[]> {
-    const existing = images.filter((img) => !img.file).map((img) => img.url)
-    const toUpload = images.filter((img): img is GigImage & { file: File } => Boolean(img.file))
-    if (toUpload.length === 0) return existing
-    const uploaded = await Promise.all(toUpload.map((img) => uploadGigImage(img.file)))
-    return [...existing, ...uploaded]
-  }
-
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (lock.current) return
@@ -240,7 +234,7 @@ export function PostJobModalContent() {
         timing,
         scheduledAt: timing === 'SCHEDULED' ? manilaDateTimeInputToApi(scheduledAt) : null,
         estimatedDuration: duration.trim() || null,
-        images: await resolveImageUrls(),
+        images: await photoUrls(images, sentPhotos.current, uploadGigImage),
         cardColor: look.color ?? undefined,
         cardDesign: look.design ?? undefined,
         isNegotiable,
@@ -255,7 +249,7 @@ export function PostJobModalContent() {
       void refreshAll().catch(() => {})
     } catch (err) {
       toast.error(t('Could not post gig'), {
-        description: err instanceof Error ? err.message : t('Please review your details and try again.'),
+        description: err instanceof Error ? t(err.message) : t('Please review your details and try again.'),
       })
     } finally {
       lock.current = false

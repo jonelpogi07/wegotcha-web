@@ -2557,4 +2557,7 @@ export const tl: Record<string, string> = {
   "Photo you sent": "Photo na ipinadala mo",
   "Photo from {0}": "Photo mula kay {0}",
   "Photo expired": "Nag-expire na ang photo",
+  "You've reached the limit for active gigs. Finish or cancel one to post another.": "Naabot mo na ang limit ng active na gig. Tapusin o i-cancel muna ang isa bago mag-post ng bago.",
+  "You've reached today's limit for gig photos. Please try again tomorrow.": "Naabot mo na ang limit ng gig photo ngayong araw. Subukan ulit bukas.",
+  "You've reached today's limit for profile photos. Please try again tomorrow.": "Naabot mo na ang limit ng profile photo ngayong araw. Subukan ulit bukas.",
 }

@@ -90,14 +90,18 @@ export function EditProfileDialog({
   }, [open, user])
 
   async function onPickImage(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
+    const input = e.target
+    const file = input.files?.[0]
     if (!file) return
     try {
       setProfileImage(await uploadProfileImage(file))
-      e.target.value = ''
-    } catch {
-      toast.error(t('Upload failed'))
+    } catch (err) {
+      toast.error(t('Could not update photo'), {
+        description: err instanceof Error ? err.message : t('Please try again.'),
+      })
     }
+    // Cleared after a failure too, so the same file can be picked again.
+    input.value = ''
   }
 
   async function save(e: React.FormEvent) {
